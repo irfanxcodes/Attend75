@@ -5,7 +5,6 @@ import useAppStore from '../hooks/useAppStore'
 import FilterBar from '../components/notices/FilterBar'
 import NoticeCard from '../components/notices/NoticeCard'
 import NoticeDetail from '../components/notices/NoticeDetail'
-import TimetableView from '../components/notices/TimetableView'
 import {
   bookmarkNotice,
   fetchNotices,
@@ -279,8 +278,6 @@ function Notices() {
         )}
       </div>
 
-      {/* Timetable section */}
-      <TimetableView token={token} />
 
       {/* Detail modal */}
       {expandedNotice && (
