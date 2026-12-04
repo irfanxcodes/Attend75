@@ -38,7 +38,6 @@ from routers.support import router as support_router
 from routers.studyme import router as studyme_router
 from routers.workspace import router as workspace_router  # StudyMe 2.0
 from routers.internal import router as internal_router
-from routers.parse import router as parse_router
 from routers.portal_proxy import router as portal_proxy_router
 from routers.portal_helper import router as portal_helper_router
 from services.request_metrics import observe_request
@@ -132,6 +131,11 @@ def _cors_origin_regex() -> str:
 @app.on_event("startup")
 async def startup_event() -> None:
     init_database()
+    configured_workers = int(os.getenv("WEB_CONCURRENCY", "1") or "1")
+    if configured_workers != 1:
+        logging.getLogger(__name__).warning(
+            "Guest portal sessions are process-local; run exactly one Uvicorn worker (WEB_CONCURRENCY=1)."
+        )
     # One-time cleanup: stamp notification_sent_at on all existing notices that
     # have it NULL. These are notices that existed before the notification system
     # or were previously failed/retried — they should never trigger new alerts.
@@ -185,6 +189,8 @@ async def shutdown_event() -> None:
     nudge_scheduler.stop()
     from services.background_fetcher import background_fetch_scheduler
     background_fetch_scheduler.stop()
+    from services.async_login_jobs import async_login_jobs
+    async_login_jobs.shutdown()
 
 app.add_middleware(
     CORSMiddleware,
@@ -254,7 +260,6 @@ async def health_check():
 app.include_router(auth_router)
 app.include_router(admin_router)
 app.include_router(internal_router)
-app.include_router(parse_router)
 app.include_router(portal_proxy_router)
 app.include_router(portal_helper_router)
 app.include_router(advertisement_router)

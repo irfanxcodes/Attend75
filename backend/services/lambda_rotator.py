@@ -1,204 +1,193 @@
-"""
-AWS Lambda IP Rotation Service
+"""Thread-safe AWS Lambda endpoint selection and local invocation admission."""
 
-Manages rotation across multiple AWS Lambda function URLs deployed in different regions.
-Each Lambda invocation uses a different AWS IP from the regional pool.
+from __future__ import annotations
 
-Free Tier: 1,000,000 requests/month PERMANENT (never expires)
-Safe Cap: 900,000 requests/month (10% safety margin)
-"""
 import logging
 import os
-from datetime import datetime, timedelta
+import threading
+from datetime import datetime, timedelta, timezone
 from typing import Optional
 
 logger = logging.getLogger(__name__)
 
 
+def _utcnow() -> datetime:
+    return datetime.now(timezone.utc).replace(tzinfo=None)
+
+
 class LambdaRotator:
-    """
-    Rotates across AWS Lambda function URLs with usage tracking and hard cap enforcement.
-    
-    Similar to API Gateway rotator but with:
-    - Permanent free tier (vs 12 months)
-    - Monthly usage cap (900k requests)
-    - Automatic reset on 1st of month
-    """
-    
+    """Rotate Lambda endpoints without claiming local counters are AWS billing data."""
+
     def __init__(self):
-        # Parse Lambda endpoints from env
         endpoints_str = os.getenv("AWS_LAMBDA_ENDPOINTS", "")
-        self._endpoints = [e.strip() for e in endpoints_str.split(",") if e.strip()]
-        
-        if not self._endpoints:
-            logger.warning("[LambdaRotator] No Lambda endpoints configured")
-        else:
-            logger.info(f"[LambdaRotator] Initialized with {len(self._endpoints)} endpoints")
-        
-        # Rotation settings
+        self._endpoints = [e.strip().rstrip("/") for e in endpoints_str.split(",") if e.strip()]
         self._rotate_every = max(int(os.getenv("AWS_LAMBDA_ROTATE_EVERY", "10")), 1)
         self._cooldown_seconds = max(int(os.getenv("AWS_LAMBDA_COOLDOWN_SECONDS", "3600")), 60)
         self._session_cooldown_seconds = max(int(os.getenv("AWS_LAMBDA_SESSION_COOLDOWN_SECONDS", "300")), 60)
-        
-        # Hard cap settings (stay safely under 1M free tier limit)
-        self._monthly_cap = int(os.getenv("AWS_LAMBDA_MONTHLY_CAP", "900000"))  # 900k = 90% of 1M
-        
-        # State tracking
+        self._monthly_cap = max(int(os.getenv("AWS_LAMBDA_MONTHLY_CAP", "900000")), 1)
+
+        now = _utcnow()
+        self._lock = threading.RLock()
         self._current_index = 0
-        self._usage_count = 0  # Tracks rotations (for rotation logic)
-        self._monthly_usage = 0  # Tracks actual Lambda invocations (for cap)
-        self._current_month = datetime.utcnow().month
-        self._blocked_until: dict[int, datetime] = {}  # index -> unblock time
-        
-        logger.info(
-            f"[LambdaRotator] Config: rotate_every={self._rotate_every}, "
-            f"cooldown={self._cooldown_seconds}s, monthly_cap={self._monthly_cap}"
-        )
-    
-    def get_lambda_url(self) -> Optional[str]:
-        """
-        Get the current Lambda function URL, rotating if needed.
-        Returns None if all endpoints are blocked or monthly cap reached.
-        """
-        if not self._endpoints:
-            return None
-        
-        # Check if monthly cap reached
-        self._check_monthly_reset()
-        if self._monthly_usage >= self._monthly_cap:
-            logger.warning(
-                f"[LambdaRotator] Monthly cap reached: {self._monthly_usage}/{self._monthly_cap} requests"
-            )
-            return None
-        
-        # Rotate if usage count threshold met
-        if self._usage_count >= self._rotate_every:
-            self._usage_count = 0
-            self._current_index = (self._current_index + 1) % len(self._endpoints)
-            logger.info(f"[LambdaRotator] Rotating to endpoint {self._current_index}")
-        
-        # Find an unblocked endpoint
-        attempts = 0
-        while attempts < len(self._endpoints):
-            # Check if current endpoint is blocked
-            if self._current_index in self._blocked_until:
-                if datetime.utcnow() < self._blocked_until[self._current_index]:
-                    # Still blocked, try next
-                    self._current_index = (self._current_index + 1) % len(self._endpoints)
-                    attempts += 1
-                    continue
-                else:
-                    # Unblock expired
-                    del self._blocked_until[self._current_index]
-                    logger.info(f"[LambdaRotator] Endpoint {self._current_index} unblocked")
-            
-            # Found unblocked endpoint
-            self._usage_count += 1
-            self._monthly_usage += 1  # Increment monthly counter
-            
-            url = self._endpoints[self._current_index]
-            logger.debug(
-                f"[LambdaRotator] Using endpoint {self._current_index}: {url} "
-                f"(usage: {self._usage_count}/{self._rotate_every}, "
-                f"monthly: {self._monthly_usage}/{self._monthly_cap})"
-            )
-            return url
-        
-        # All endpoints blocked
-        logger.warning("[LambdaRotator] All Lambda endpoints are blocked")
-        return None
-    
-    def mark_current_blocked(self, is_session_issue: bool = False) -> None:
-        """
-        Mark the current Lambda endpoint as blocked.
-        
-        Args:
-            is_session_issue: If True, uses shorter session cooldown (5 min).
-                            If False, uses full IP block cooldown (1 hour).
-        """
-        if not self._endpoints:
-            return
-        
-        cooldown = self._session_cooldown_seconds if is_session_issue else self._cooldown_seconds
-        unblock_at = datetime.utcnow() + timedelta(seconds=cooldown)
-        self._blocked_until[self._current_index] = unblock_at
-        
-        lambda_url = self._endpoints[self._current_index]
-        block_reason = "session issue" if is_session_issue else "IP block"
-        logger.warning(
-            f"[LambdaRotator] Endpoint {self._current_index} ({lambda_url}) blocked "
-            f"due to {block_reason} until {unblock_at.isoformat()}Z (~{cooldown}s cooldown)"
-        )
-        
-        # Reset usage count and move to next endpoint
         self._usage_count = 0
-        self._current_index = (self._current_index + 1) % len(self._endpoints)
-    
-    def get_available_count(self) -> int:
-        """Return the number of currently unblocked Lambda endpoints."""
-        if not self._endpoints:
-            return 0
-        
-        now = datetime.utcnow()
-        return sum(
-            1 for i in range(len(self._endpoints))
-            if i not in self._blocked_until or now >= self._blocked_until[i]
-        )
-    
-    def get_usage_stats(self) -> dict:
-        """
-        Return current usage statistics for monitoring.
-        
-        Returns:
-            dict with:
-            - monthly_usage: Total Lambda invocations this month
-            - monthly_cap: Maximum allowed per month
-            - usage_percent: Percentage of cap used
-            - remaining: Requests remaining before cap
-            - current_month: Current month being tracked
-        """
-        self._check_monthly_reset()
-        
-        return {
-            "monthly_usage": self._monthly_usage,
-            "monthly_cap": self._monthly_cap,
-            "usage_percent": round((self._monthly_usage / self._monthly_cap * 100), 2),
-            "remaining": self._monthly_cap - self._monthly_usage,
-            "current_month": self._current_month,
-            "available_endpoints": self.get_available_count(),
-            "total_endpoints": len(self._endpoints),
-        }
-    
-    def _check_monthly_reset(self) -> None:
-        """Reset monthly usage counter if we've entered a new month."""
-        current_month = datetime.utcnow().month
-        if current_month != self._current_month:
-            old_usage = self._monthly_usage
+        self._monthly_usage = 0
+        self._current_period = (now.year, now.month)
+        self._current_month = now.month  # compatibility for the existing admin response
+        self._blocked_until: dict[int, datetime] = {}
+
+        if self._endpoints:
+            logger.info("[LambdaRotator] Initialized with %d endpoints", len(self._endpoints))
+        else:
+            logger.warning("[LambdaRotator] No Lambda endpoints configured")
+
+    def _check_monthly_reset_locked(self) -> None:
+        now = _utcnow()
+        period = (now.year, now.month)
+        if period != self._current_period:
+            previous = self._monthly_usage
             self._monthly_usage = 0
-            self._current_month = current_month
-            logger.info(
-                f"[LambdaRotator] Monthly reset: cleared {old_usage} requests, "
-                f"now tracking month {current_month}"
-            )
-    
+            self._current_period = period
+            self._current_month = now.month
+            logger.info("[LambdaRotator] Local monthly counter reset from %d", previous)
+
+    def _clear_expired_blocks_locked(self, now: datetime) -> None:
+        for index, blocked_until in list(self._blocked_until.items()):
+            if now >= blocked_until:
+                self._blocked_until.pop(index, None)
+
+    def _index_for_url_locked(self, url: str) -> int | None:
+        normalized = (url or "").rstrip("/")
+        for index, endpoint in enumerate(self._endpoints):
+            if normalized == endpoint or normalized.startswith(endpoint + "/"):
+                return index
+        return None
+
+    def matches(self, url: str) -> bool:
+        with self._lock:
+            return self._index_for_url_locked(url) is not None
+
+    def get_lambda_url(self) -> Optional[str]:
+        """Select an endpoint. Selection does not count as an invocation."""
+        with self._lock:
+            if not self._endpoints:
+                return None
+            self._check_monthly_reset_locked()
+            if self._monthly_usage >= self._monthly_cap:
+                return None
+            now = _utcnow()
+            self._clear_expired_blocks_locked(now)
+            if self._usage_count >= self._rotate_every:
+                self._usage_count = 0
+                self._current_index = (self._current_index + 1) % len(self._endpoints)
+            for _ in range(len(self._endpoints)):
+                if self._current_index not in self._blocked_until:
+                    self._usage_count += 1
+                    return self._endpoints[self._current_index]
+                self._current_index = (self._current_index + 1) % len(self._endpoints)
+            return None
+
+    def reserve_invocation(self, url: str) -> bool:
+        """Record one local Lambda HTTP attempt if the process-local cap allows it."""
+        with self._lock:
+            if self._index_for_url_locked(url) is None:
+                return True
+            self._check_monthly_reset_locked()
+            if self._monthly_usage >= self._monthly_cap:
+                return False
+            self._monthly_usage += 1
+            return True
+
+    def force_rotate(self, failed_url: str) -> None:
+        with self._lock:
+            index = self._index_for_url_locked(failed_url)
+            if index is None or not self._endpoints:
+                return
+            self._usage_count = 0
+            self._current_index = (index + 1) % len(self._endpoints)
+
+    def mark_blocked(self, failed_url: str, *, is_session_issue: bool = False) -> None:
+        """Block the endpoint identified by URL, never a mutable shared index."""
+        with self._lock:
+            index = self._index_for_url_locked(failed_url)
+            if index is None:
+                return
+            cooldown = self._session_cooldown_seconds if is_session_issue else self._cooldown_seconds
+            self._blocked_until[index] = _utcnow() + timedelta(seconds=cooldown)
+            self._usage_count = 0
+            self._current_index = (index + 1) % len(self._endpoints)
+
+    def mark_current_blocked(self, is_session_issue: bool = False) -> None:
+        """Compatibility wrapper for callers that do not yet retain the URL."""
+        with self._lock:
+            if not self._endpoints:
+                return
+            endpoint = self._endpoints[self._current_index]
+        self.mark_blocked(endpoint, is_session_issue=is_session_issue)
+
+    def clear_blocks(self) -> int:
+        with self._lock:
+            count = len(self._blocked_until)
+            self._blocked_until.clear()
+            self._current_index = 0
+            self._usage_count = 0
+            return count
+
+    def block_all(self, seconds: int) -> int:
+        with self._lock:
+            until = _utcnow() + timedelta(seconds=max(1, seconds))
+            for index in range(len(self._endpoints)):
+                self._blocked_until[index] = until
+            self._usage_count = 0
+            return len(self._endpoints)
+
+    def get_available_count(self) -> int:
+        with self._lock:
+            now = _utcnow()
+            self._clear_expired_blocks_locked(now)
+            return sum(1 for index in range(len(self._endpoints)) if index not in self._blocked_until)
+
+    def get_usage_stats(self) -> dict:
+        with self._lock:
+            self._check_monthly_reset_locked()
+            available = self.get_available_count()
+            usage = self._monthly_usage
+            return {
+                # Compatibility keys used by the current admin UI.
+                "monthly_usage": usage,
+                "monthly_cap": self._monthly_cap,
+                "current_month": self._current_month,
+                "usage_percent": round((usage / self._monthly_cap) * 100, 2),
+                "remaining": max(0, self._monthly_cap - usage),
+                "available_endpoints": available,
+                "total_endpoints": len(self._endpoints),
+                # Honest accounting metadata.
+                "local_attempted_invocations": usage,
+                "local_monthly_cap": self._monthly_cap,
+                "accounting_scope": "process_local",
+                "resets_on_restart": True,
+                "accounting_period": f"{self._current_period[0]:04d}-{self._current_period[1]:02d}",
+            }
+
+    def endpoint_snapshot(self) -> dict:
+        with self._lock:
+            self._clear_expired_blocks_locked(_utcnow())
+            return {
+                "endpoints": list(self._endpoints),
+                "current_index": self._current_index,
+                "blocked_until": dict(self._blocked_until),
+            }
+
     def is_available(self) -> bool:
-        """Check if Lambda rotation is available (not at cap and has endpoints)."""
-        if not self._endpoints:
-            return False
-        
-        self._check_monthly_reset()
-        
-        # Check monthly cap
-        if self._monthly_usage >= self._monthly_cap:
-            return False
-        
-        # Check if any endpoint is unblocked
+        with self._lock:
+            if not self._endpoints:
+                return False
+            self._check_monthly_reset_locked()
+            if self._monthly_usage >= self._monthly_cap:
+                return False
         return self.get_available_count() > 0
 
     def any_available(self) -> bool:
-        """Alias for is_available() — matches the interface used by APIGatewayRotator and proxy_rotator."""
         return self.is_available()
 
 
-# Global singleton instance
 lambda_rotator = LambdaRotator()

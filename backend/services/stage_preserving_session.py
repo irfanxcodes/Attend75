@@ -105,6 +105,17 @@ class StagePreservingSession(requests.Session):
         effective_proxies = {**self.proxies, **request_proxies}
         tracking_url = self._extract_tracking_url(url, effective_proxies)
 
+        # Count actual HTTP attempts to configured Lambda endpoints. This local
+        # admission counter is intentionally not presented as AWS billing data.
+        try:
+            from services.lambda_rotator import lambda_rotator
+            if lambda_rotator.matches(url) and not lambda_rotator.reserve_invocation(url):
+                raise requests.RequestException("Local Lambda invocation cap reached")
+        except requests.RequestException:
+            raise
+        except Exception as exc:
+            logger.warning("[StagePreservingSession] Lambda admission check failed: %s", type(exc).__name__)
+
         try:
             response = super().request(method, url, **kwargs)
             if tracking_url:

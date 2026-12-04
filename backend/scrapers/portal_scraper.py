@@ -236,10 +236,7 @@ class PortalScraper:
             # Could be Lambda (base_url was rewritten) or direct access
             try:
                 from services.lambda_rotator import lambda_rotator as _lr
-                lambda_active = any(
-                    self.base_url.startswith(ep.rstrip("/"))
-                    for ep in (_lr._endpoints or [])
-                )
+                lambda_active = _lr.matches(self.base_url)
             except Exception:
                 lambda_active = False
             if lambda_active:
@@ -252,166 +249,116 @@ class PortalScraper:
         return self._do_login(roll_number, password)
     
     def _try_lambda_intercept_login(self, roll_number: str, password: str) -> bool:
-        """
-        Use Lambda's /login intercept endpoint to perform the full login
-        (GET page + GET captcha + POST credentials) in a single Lambda invocation,
-        guaranteeing IP consistency across all 3 portal requests.
-
-        Returns True if login succeeded (session cookies are now set), False otherwise.
-        Raises PortalAuthenticationError on definitive credential failures.
-        """
+        """Run the complete portal login in one versioned Lambda invocation."""
         try:
             from services.lambda_rotator import lambda_rotator as _lr
-            # Find the Lambda endpoint that matches our current base_url
+            snapshot = _lr.endpoint_snapshot()
+            lambda_url = next(
+                (ep.rstrip("/") for ep in snapshot["endpoints"] if self.base_url.startswith(ep.rstrip("/"))),
+                None,
+            )
+        except Exception:
             lambda_url = None
-            for ep in (_lr._endpoints or []):
-                if self.base_url.startswith(ep.rstrip("/")):
-                    lambda_url = ep.rstrip("/")
-                    break
-            if not lambda_url:
-                return False
-        except Exception as exc:
-            self._logger.warning("[PortalScraper] Lambda intercept setup failed: %s", exc)
+        if not lambda_url:
             return False
 
-        # The Lambda intercepts POST requests to /sz/login.aspx when it detects
-        # form data with txtLogin, txtPassword, and bl fields. It then runs the full
-        # login flow (GET page + GET captcha + POST creds) in a single invocation,
-        # ensuring IP consistency across all 3 portal requests.
-        intercept_url = lambda_url.rstrip("/") + "/sz/login.aspx"
-        normalized_roll = (roll_number or "").strip().upper()
+        secret = os.getenv("LAMBDA_INTERCEPT_SECRET", "").strip()
+        if not secret:
+            raise PortalNetworkError(
+                "Lambda login intercept is not configured",
+                code="LAMBDA_INTERCEPT_UNAVAILABLE",
+                stage="LAMBDA_INTERCEPT",
+                retriable=True,
+            )
 
+        intercept_url = lambda_url + "/intercept/v1/login"
+        normalized_roll = (roll_number or "").strip().upper()
         try:
-            # Send minimal form data that triggers Lambda intercept mode
             resp = self.session.post(
                 intercept_url,
-                data={
-                    "txtLogin": normalized_roll,
-                    "txtPassword": password,
-                    "bl": "Student",
-                    "btnSubmit": "Submit"
-                },
+                json={"roll_number": normalized_roll, "password": password},
+                headers={"X-Intercept-Key": secret},
                 timeout=self.request_timeout,
                 allow_redirects=False,
             )
         except requests.RequestException as exc:
-            self._logger.warning("[PortalScraper] Lambda intercept request failed: %s", exc)
-            return False
+            raise self._portal_network_error(
+                exc,
+                stage="LAMBDA_INTERCEPT",
+                message_prefix="Lambda login intercept failed",
+            ) from exc
 
-        if resp.status_code in (301, 302, 303, 307, 308):
-            # Legacy: Lambda returned a redirect with Set-Cookie headers
-            self._logger.info(
-                "[PortalScraper] Lambda intercept login succeeded (redirect) for %s", normalized_roll
-            )
-            return True
-
-        # Current: Lambda returns 200 JSON with cookies dict
         try:
             body = resp.json()
-        except Exception:
-            self._logger.warning(
-                "[PortalScraper] Lambda intercept bad JSON response [status=%d]: %s",
-                resp.status_code, resp.text[:200],
-            )
-            return False
+        except Exception as exc:
+            raise PortalNetworkError(
+                "Lambda login intercept returned an invalid response",
+                code="LAMBDA_INTERCEPT_BAD_RESPONSE",
+                stage="LAMBDA_INTERCEPT",
+                retriable=True,
+                http_status=resp.status_code,
+            ) from exc
 
-        if body.get("success"):
-            # Inject cookies into our session. Use update() instead of set() to
-            # avoid domain restrictions - cookies become session-scoped automatically.
-            cookies = body.get("cookies", {})
-            
-            # Convert cookie dict to a proper cookie jar update
-            # This allows subsequent requests to work regardless of domain
-            cookie_jar = self.session.cookies
+        if body.get("contract_version") != 1:
+            raise PortalNetworkError(
+                "Lambda login intercept contract mismatch",
+                code="LAMBDA_INTERCEPT_CONTRACT_MISMATCH",
+                stage="LAMBDA_INTERCEPT",
+                retriable=True,
+                http_status=resp.status_code,
+            )
+
+        code = str(body.get("code") or "LOGIN_FAILED").upper()
+        if body.get("success") and code == "LOGIN_SUCCESS":
+            cookies = body.get("cookies")
+            if not isinstance(cookies, dict) or not cookies:
+                raise PortalNetworkError(
+                    "Lambda login intercept omitted portal cookies",
+                    code="LAMBDA_INTERCEPT_BAD_RESPONSE",
+                    stage="LAMBDA_INTERCEPT",
+                    retriable=True,
+                )
             for name, value in cookies.items():
-                # Set cookie without domain - makes it work for all requests in session
-                cookie_jar.set(name, value, domain="", path="/")
-            
+                if isinstance(name, str) and isinstance(value, str):
+                    self.session.cookies.set(name, value, domain="", path="/")
             self._logger.info(
-                "[PortalScraper] Lambda intercept login succeeded (%d cookies) for %s",
-                len(cookies), normalized_roll,
+                "[PortalScraper] Lambda intercept login succeeded (%d cookies)",
+                len(cookies),
             )
             return True
 
-        # Login failed — check error code from Lambda
-        code = body.get("code", "")
-        error = body.get("error", "")
-
-        if code == "INCORRECT_CREDENTIALS":
+        if code in {"INVALID_USERNAME", "INCORRECT_PASSWORD", "CAPTCHA_FAILED"}:
             raise PortalAuthenticationError(
-                "Portal rejected login due to incorrect credentials",
-                code="INCORRECT_PASSWORD",
+                "Portal rejected the login request",
+                code=code,
             )
-        if code == "CAPTCHA_FAILED":
-            self._logger.warning(
-                "[PortalScraper] Lambda intercept captcha failed: %s", error
+        if code == "PORTAL_BLOCKED":
+            raise PortalNetworkError(
+                "Portal blocked the Lambda endpoint",
+                code="PORTAL_BLOCKED",
+                stage="LAMBDA_INTERCEPT",
+                retriable=True,
+                http_status=403,
             )
-            return False
-
-        self._logger.warning(
-            "[PortalScraper] Lambda intercept login failed [%s]: %s", code, error
+        raise PortalNetworkError(
+            "Lambda login intercept could not complete login",
+            code=code,
+            stage="LAMBDA_INTERCEPT",
+            retriable=True,
+            http_status=resp.status_code,
         )
-        return False
-
-    def _switch_from_lambda_to_api_gateway_after_login(self) -> None:
-        """
-        Switch from Lambda to API Gateway after login and copy cookies.
-        
-        Lambda intercept login works, but Lambda doesn't maintain sessions across
-        invocations. Copy cookies from Lambda domain to API Gateway domain and
-        switch the base tier.
-        """
-        # Get all cookies from Lambda domain
-        lambda_cookies = {}
-        for cookie in list(self.session.cookies):
-            if 'execute-api' in (cookie.domain or ''):
-                lambda_cookies[cookie.name] = cookie.value
-        
-        # Mark Lambda as unavailable so _apply_fallback_tiers skips it
-        try:
-            from services.lambda_rotator import lambda_rotator
-            # Mark all Lambda endpoints as blocked temporarily (just for this session)
-            for endpoint in (lambda_rotator._endpoints or []):
-                lambda_rotator._endpoint_status[endpoint] = {
-                    'blocked': True,
-                    'blocked_until': float('inf'),  # Blocked for rest of session
-                }
-        except Exception:
-            pass
-        
-        # Reset base_url to portal default so _apply_fallback_tiers can reassign it
-        self.base_url = "http://111.93.16.209/sz"
-        
-        # Switch to API Gateway tier
-        self._apply_fallback_tiers()
-        
-        # Copy cookies to API Gateway domain
-        if self._api_gateway_base:
-            from urllib.parse import urlparse
-            api_gateway_domain = urlparse(self._api_gateway_base).netloc
-            for name, value in lambda_cookies.items():
-                self.session.cookies.set(name, value, domain=api_gateway_domain)
-            self._logger.info(
-                "[PortalScraper] Switched from Lambda to API Gateway, copied %d cookies",
-                len(lambda_cookies)
-            )
-        else:
-            self._logger.warning("[PortalScraper] Could not switch to API Gateway after login")
 
     def _do_login(self, roll_number: str, password: str) -> dict:
         login_url = self._build_url(self.login_path)
         normalized_roll = (roll_number or "").strip().upper()
 
         # ── Lambda intercept fast path ────────────────────────────────────────
-        # When Lambda is active, use /proxy/login which runs the full login flow
-        # (GET page + GET captcha + POST) in one invocation — same IP, no mismatch.
+        # When Lambda is active, /intercept/v1/login runs the complete portal
+        # login in one invocation so the ASP.NET session and captcha share an IP.
         _lambda_intercept_succeeded = False
         try:
             from services.lambda_rotator import lambda_rotator as _lr
-            _lambda_is_active = any(
-                self.base_url.startswith(ep.rstrip("/"))
-                for ep in (_lr._endpoints or [])
-            )
+            _lambda_is_active = _lr.matches(self.base_url)
         except Exception:
             _lambda_is_active = False
 
@@ -3174,13 +3121,13 @@ class PortalScraper:
                 # Rotate to the next endpoint without any cooldown penalty.
                 try:
                     from services.lambda_rotator import lambda_rotator as _lr
-                    lambda_is_active = any(
-                        self.base_url.startswith(ep.rstrip("/"))
-                        for ep in (_lr._endpoints or [])
+                    snapshot = _lr.endpoint_snapshot()
+                    active_endpoint = next(
+                        (ep for ep in snapshot["endpoints"] if self.base_url.startswith(ep.rstrip("/"))),
+                        None,
                     )
-                    if lambda_is_active:
-                        # Just advance the rotator index — no cooldown
-                        _lr._usage_count = _lr._rotate_every  # force rotation on next pick
+                    if active_endpoint:
+                        _lr.force_rotate(active_endpoint)
                         self._logger.info(
                             "[PortalScraper] Lambda timeout (slow portal) — rotating to next endpoint, no cooldown"
                         )
@@ -3284,13 +3231,13 @@ class PortalScraper:
                 # Check if Lambda is the active tier
                 try:
                     from services.lambda_rotator import lambda_rotator as _lr
-                    lambda_is_active = any(
-                        self.base_url.startswith(ep.rstrip("/"))
-                        for ep in (_lr._endpoints or [])
+                    snapshot = _lr.endpoint_snapshot()
+                    active_endpoint = next(
+                        (ep for ep in snapshot["endpoints"] if self.base_url.startswith(ep.rstrip("/"))),
+                        None,
                     )
-                    if lambda_is_active:
-                        # Lambda timeout (502) — just rotate, no cooldown
-                        _lr._usage_count = _lr._rotate_every  # force rotation on next pick
+                    if active_endpoint:
+                        _lr.force_rotate(active_endpoint)
                         self._logger.info(
                             "[PortalScraper] Lambda 502 (timeout) — rotating to next endpoint, no cooldown"
                         )
@@ -3321,12 +3268,13 @@ class PortalScraper:
                     # Check if Lambda is the active tier
                     try:
                         from services.lambda_rotator import lambda_rotator as _lr
-                        lambda_is_active = any(
-                            self.base_url.startswith(ep.rstrip("/"))
-                            for ep in (_lr._endpoints or [])
+                        snapshot = _lr.endpoint_snapshot()
+                        active_endpoint = next(
+                            (ep for ep in snapshot["endpoints"] if self.base_url.startswith(ep.rstrip("/"))),
+                            None,
                         )
-                        if lambda_is_active:
-                            _lr.mark_current_blocked(is_session_issue=False)
+                        if active_endpoint:
+                            _lr.mark_blocked(active_endpoint, is_session_issue=False)
                             self._apply_fallback_tiers()
                             return PortalNetworkError(
                                 f"{message_prefix}: college portal blocked the request (HTTP 403)",

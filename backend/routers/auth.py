@@ -15,7 +15,7 @@ from services.auth_service import (
     fetch_subject_history,
     get_mails_sent,
     get_session_status,
-    login_user,
+    logout_user,
     track_feature_usage_event,
 )
 
@@ -138,13 +138,13 @@ def _login_error_response(error_code: str) -> JSONResponse:
         "PORTAL_BLOCKED": "Access to the college portal was blocked. Please try again later.",
         "PORTAL_UNREACHABLE": "Unable to connect to the college portal. Please check your internet connection.",
         "PORTAL_TIMEOUT": "The college portal is taking too long to respond. It might be under heavy load. Please try again in a few minutes.",
+        "LOGIN_QUEUE_FULL": "Too many login attempts are in progress. Please wait and try again.",
     }
-    # Network errors get 502 status, auth errors get 401
     network_error_codes = (
-        "PORTAL_DOWN", "PORTAL_OFFLINE", "PORTAL_BLOCKED", 
-        "PORTAL_UNREACHABLE", "PORTAL_TIMEOUT"
+        "PORTAL_DOWN", "PORTAL_OFFLINE", "PORTAL_BLOCKED",
+        "PORTAL_UNREACHABLE", "PORTAL_TIMEOUT", "LOGIN_QUEUE_FULL",
     )
-    status_code = 502 if error_code in network_error_codes else 401
+    status_code = 503 if error_code == "LOGIN_QUEUE_FULL" else (502 if error_code in network_error_codes else 401)
     return JSONResponse(
         status_code=status_code,
         content={
@@ -185,131 +185,85 @@ def _data_error_response(error_code: str, status_code: int = 502) -> JSONRespons
     )
 
 
-@router.post("/login", response_model=ApiResponse)
-async def login(payload: LoginRequest, request: Request):
+@router.post("/login", include_in_schema=False)
+async def retired_synchronous_login():
+    """Prevent callers from bypassing bounded async-login admission controls."""
+    return JSONResponse(
+        status_code=410,
+        content={
+            "status": "error",
+            "error_code": "LOGIN_ENDPOINT_RETIRED",
+            "message": "Use POST /login/start and poll GET /login/result.",
+        },
+    )
+
+
+# ── Async login (bounded, process-local) ─────────────────────────────────────
+# POST /login/start  → returns job_id immediately
+# GET  /login/result?job_id=xxx → poll for result
+# DELETE /login/jobs/{job_id} → cooperatively cancel abandoned work
+
+from services.async_login_jobs import LoginAdmissionError, async_login_jobs
+
+
+@router.post("/login/start", status_code=202)
+async def login_start(payload: LoginRequest, request: Request):
+    """Admit a bounded async login job and return its polling ID."""
+    ua = request.headers.get("user-agent", "")
+    client_key = request.client.host if request.client else "unknown"
     try:
-        ua = request.headers.get("user-agent", "")
-        data = await run_in_threadpool(
-            login_user,
+        job_id = async_login_jobs.start(
             payload.roll_number,
             payload.password,
             ua,
+            client_key,
         )
-        return ApiResponse(status="success", message="Login successful", data=data)
-    except PortalAuthenticationError as exc:
-        error_code = getattr(exc, "code", "LOGIN_FAILED")
-        logger.warning(
-            "Guest login failed [code=%s, roll_number=%s, detail=%s]",
-            error_code,
-            payload.roll_number,
-            str(exc),
-        )
-        return _login_error_response(error_code)
-    except PortalNetworkError as exc:
-        error_code = getattr(exc, "code", "DATA_FETCH_FAILED")
-        mapped_code = _map_network_error_code(error_code)
-        
-        logger.exception(
-            "Guest login portal/network error for roll_number=%s [code=%s, mapped=%s]", 
-            payload.roll_number, error_code, mapped_code
-        )
-        return _login_error_response(mapped_code)
-    except Exception as exc:
-        # Log full traceback for debugging unexpected errors
-        logger.exception("Unexpected guest login error for roll_number=%s: %s", payload.roll_number, str(exc))
-        # Return INTERNAL_ERROR instead of misleading PORTAL_UNREACHABLE
+    except LoginAdmissionError as exc:
         return JSONResponse(
-            status_code=500,
+            status_code=exc.status_code,
+            headers={"Retry-After": str(exc.retry_after)},
             content={
                 "status": "error",
-                "error_code": "INTERNAL_ERROR",
-                "message": "An unexpected error occurred. Please try again or contact support if this persists.",
+                "error_code": exc.code,
+                "message": "Too many login attempts are in progress. Please wait and try again.",
             },
         )
-
-
-# ── Async login (non-blocking) ────────────────────────────────────────────────
-# POST /login/start  → returns job_id immediately
-# GET  /login/result?job_id=xxx → poll for result
-
-import threading as _threading
-_async_login_jobs: dict[str, dict] = {}
-_async_login_lock = _threading.Lock()
-
-
-def _run_async_login(job_id: str, roll_number: str, password: str, ua: str) -> None:
-    try:
-        data = login_user(roll_number, password, ua)
-        with _async_login_lock:
-            _async_login_jobs[job_id] = {"status": "success", "data": data}
-    except PortalAuthenticationError as exc:
-        code = getattr(exc, "code", "LOGIN_FAILED")
-        with _async_login_lock:
-            _async_login_jobs[job_id] = {"status": "auth_error", "code": code}
-    except PortalNetworkError as exc:
-        code = getattr(exc, "code", "PORTAL_UNREACHABLE")
-        mapped_code = _map_network_error_code(code)
-        
-        with _async_login_lock:
-            _async_login_jobs[job_id] = {"status": "network_error", "code": mapped_code}
-    except Exception as exc:
-        logger.exception("Async login error job_id=%s: %s", job_id, exc)
-        with _async_login_lock:
-            _async_login_jobs[job_id] = {"status": "internal_error", "code": "INTERNAL_ERROR"}
-
-
-@router.post("/login/start")
-async def login_start(payload: LoginRequest, request: Request):
-    """Start an async login. Returns job_id immediately — poll /login/result."""
-    import uuid, time
-    ua = request.headers.get("user-agent", "")
-    job_id = str(uuid.uuid4())
-
-    # Clean up old jobs (>10 min)
-    with _async_login_lock:
-        cutoff = time.time() - 600
-        stale = [k for k, v in _async_login_jobs.items() if v.get("started_at", 0) < cutoff]
-        for k in stale:
-            del _async_login_jobs[k]
-        _async_login_jobs[job_id] = {"status": "pending", "started_at": time.time()}
-
-    t = _threading.Thread(
-        target=_run_async_login,
-        args=(job_id, payload.roll_number, payload.password, ua),
-        daemon=True,
-        name=f"async-login-{job_id[:8]}",
-    )
-    t.start()
-
-    return JSONResponse({"status": "pending", "job_id": job_id})
+    return JSONResponse({"status": "pending", "job_id": job_id}, status_code=202)
 
 
 @router.get("/login/result")
 async def login_result(job_id: str):
-    """Poll for async login result."""
-    with _async_login_lock:
-        job = _async_login_jobs.get(job_id)
-
+    """Poll once for a login result. Terminal results are consumed once."""
+    job = async_login_jobs.result(job_id)
     if job is None:
         return JSONResponse({"status": "not_found"}, status_code=404)
-
     if job["status"] == "pending":
         return JSONResponse({"status": "pending"})
-
     if job["status"] == "success":
-        # Clean up after reading
-        with _async_login_lock:
-            _async_login_jobs.pop(job_id, None)
         return JSONResponse({
             "status": "success",
             "message": "Login successful",
             "data": job["data"],
         })
+    if job["status"] == "cancelled":
+        return JSONResponse(
+            {"status": "error", "error_code": "LOGIN_CANCELLED", "message": "Login was cancelled."},
+            status_code=409,
+        )
+    code = job.get("code") or "PORTAL_UNREACHABLE"
+    if job["status"] == "network_error":
+        code = _map_network_error_code(code)
+    if job["status"] == "internal_error":
+        return JSONResponse(
+            {"status": "error", "error_code": "INTERNAL_ERROR", "message": "An unexpected error occurred."},
+            status_code=500,
+        )
+    return _login_error_response(code)
 
-    # Error
-    with _async_login_lock:
-        _async_login_jobs.pop(job_id, None)
-    return _login_error_response(job.get("code", "PORTAL_UNREACHABLE"))
+
+@router.delete("/login/jobs/{job_id}")
+async def cancel_login(job_id: str):
+    return JSONResponse({"status": "success", "cancelled": async_login_jobs.cancel(job_id)})
 
 
 @router.post("/attendance", response_model=ApiResponse)
@@ -386,6 +340,12 @@ async def session_status(payload: SessionStatusRequest):
             status_code=500,
             content={"status": "error", "error_code": "UNKNOWN_ERROR", "message": "Unable to load your data. Please try again later."},
         )
+
+
+@router.post("/session/logout", response_model=ApiResponse)
+async def session_logout(payload: SessionStatusRequest):
+    data = await run_in_threadpool(logout_user, payload.token)
+    return ApiResponse(status="success", message="Session revoked", data=data)
 
 
 @router.post("/marks/consolidated", response_model=ApiResponse)

@@ -34,7 +34,9 @@ def get_scraper_config() -> tuple[str, str | None]:
     # Package: 39MB bundled - ddddocr 1.0.6 + onnxruntime 1.16.3 + numpy 1.26.4 + Pillow 9.5.0
     try:
         from services.lambda_rotator import lambda_rotator
-        if lambda_rotator.any_available():
+        if not os.getenv("LAMBDA_INTERCEPT_SECRET", "").strip():
+            logger.warning("[TierSelector] Skipping Lambda: LAMBDA_INTERCEPT_SECRET is not configured")
+        elif lambda_rotator.any_available():
             lambda_url = lambda_rotator.get_lambda_url()
             if lambda_url:
                 base_url = lambda_url.rstrip("/") + "/sz"
@@ -72,16 +74,14 @@ def mark_current_tier_failed(base_url: str | None = None, is_session_issue: bool
     # Determine which rotator owns this URL by checking its endpoint list
     try:
         from services.lambda_rotator import lambda_rotator
-        for ep in (lambda_rotator._endpoints or []):
+        snapshot = lambda_rotator.endpoint_snapshot()
+        for ep in snapshot["endpoints"]:
             if base_url.startswith(ep.rstrip("/")):
-                # Lambda: Only block on confirmed IP blocks (403), not session issues.
-                # Session issues (HTML errors, timeouts) just rotate without cooldown.
                 if not is_session_issue:
-                    lambda_rotator.mark_current_blocked(is_session_issue=False)
+                    lambda_rotator.mark_blocked(ep, is_session_issue=False)
                     logger.info("[TierSelector] Marked Lambda endpoint blocked (IP block): %s", ep)
                 else:
-                    # Session issue - just force rotation, no cooldown
-                    lambda_rotator._usage_count = lambda_rotator._rotate_every
+                    lambda_rotator.force_rotate(ep)
                     logger.info("[TierSelector] Lambda session issue - forcing rotation, no block: %s", ep)
                 return
     except Exception as exc:
@@ -104,9 +104,7 @@ def clear_all_blocks() -> dict:
     cleared = {"lambda": 0, "api_gateway": 0}
     try:
         from services.lambda_rotator import lambda_rotator
-        cleared["lambda"] = len(lambda_rotator._blocked_until)
-        lambda_rotator._blocked_until.clear()
-        lambda_rotator._current_index = 0
+        cleared["lambda"] = lambda_rotator.clear_blocks()
         logger.info("[TierSelector] Cleared all Lambda blocks")
     except Exception as exc:
         logger.warning("[TierSelector] Lambda clear error: %s", exc)
@@ -145,14 +143,10 @@ def force_next_tier() -> dict:
     try:
         from services.lambda_rotator import lambda_rotator
         if lambda_rotator.any_available():
-            # Lambda is active, block all Lambda endpoints for 30 minutes
-            block_until = datetime.utcnow() + timedelta(minutes=auto_unblock_minutes)
-            for i in range(len(lambda_rotator._endpoints)):
-                lambda_rotator._blocked_until[i] = block_until
-            blocked_count = len(lambda_rotator._endpoints)
+            blocked_count = lambda_rotator.block_all(auto_unblock_minutes * 60)
             blocked_tier = "lambda"
-            logger.info("[TierSelector] Force-blocked all %d Lambda endpoints until %s", 
-                       blocked_count, block_until.isoformat())
+            logger.info("[TierSelector] Force-blocked all %d Lambda endpoints for %d minutes",
+                       blocked_count, auto_unblock_minutes)
             
             # Check what's next
             from services.api_gateway_rotator import api_gateway_rotator

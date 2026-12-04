@@ -1,0 +1,117 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { login, revokeSession } from '../services/attendanceApi'
+import {
+  loadPersistedSession,
+  persistSession,
+} from '../services/sessionPersistence'
+
+function jsonResponse(body, status = 200) {
+  return {
+    ok: status >= 200 && status < 300,
+    status,
+    json: vi.fn().mockResolvedValue(body),
+  }
+}
+
+describe('login API security contract', () => {
+  beforeEach(() => {
+    vi.useFakeTimers()
+    vi.stubGlobal('fetch', vi.fn())
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
+    vi.unstubAllGlobals()
+  })
+
+  it('starts only when login is called, polls, and never uses parse/login', async () => {
+    fetch
+      .mockResolvedValueOnce(jsonResponse({ status: 'pending', job_id: 'job-1' }, 202))
+      .mockResolvedValueOnce(jsonResponse({
+        status: 'success',
+        data: {
+          token: 'token-1',
+          roll_number: 'ROLL1',
+          student_name: 'Student',
+          session_expires_at: '2030-01-01T00:00:00Z',
+          attendance: [],
+        },
+      }))
+
+    expect(fetch).not.toHaveBeenCalled()
+    const promise = login({ username: 'roll1', password: ' password with spaces ' })
+    await vi.advanceTimersByTimeAsync(1000)
+    const session = await promise
+
+    expect(session.token).toBe('token-1')
+    expect(session.expiresAt).toBe('2030-01-01T00:00:00Z')
+    expect(fetch.mock.calls[0][1].body).toContain(' password with spaces ')
+    expect(fetch.mock.calls.map(([url]) => String(url)).some((url) => url.includes('/parse/login'))).toBe(false)
+  })
+
+  it('cancels the backend job when the caller aborts', async () => {
+    fetch
+      .mockResolvedValueOnce(jsonResponse({ status: 'pending', job_id: 'job-cancel' }, 202))
+      .mockResolvedValueOnce(jsonResponse({ status: 'success', cancelled: true }))
+
+    const controller = new AbortController()
+    const promise = login({ username: 'roll1', password: 'password' }, { signal: controller.signal })
+    await Promise.resolve()
+    await Promise.resolve()
+    controller.abort()
+
+    await expect(promise).rejects.toMatchObject({ name: 'AbortError' })
+    await Promise.resolve()
+    expect(fetch.mock.calls.some(([url, options]) =>
+      String(url).includes('/login/jobs/job-cancel') && options?.method === 'DELETE'
+    )).toBe(true)
+  })
+
+  it('revokes the current backend token', async () => {
+    fetch.mockResolvedValueOnce(jsonResponse({ status: 'success', data: { revoked: true } }))
+
+    await expect(revokeSession('token-1')).resolves.toEqual({ revoked: true })
+    expect(fetch).toHaveBeenCalledWith(
+      expect.stringContaining('/session/logout'),
+      expect.objectContaining({ method: 'POST', body: JSON.stringify({ token: 'token-1' }) }),
+    )
+  })
+})
+
+describe('server-issued session expiry', () => {
+  beforeEach(() => {
+    localStorage.clear()
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date('2029-12-31T23:00:00Z'))
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
+    localStorage.clear()
+  })
+
+  it('persists and loads the server expiry without inventing savedAt', () => {
+    persistSession({
+      token: 'token-1',
+      expiresAt: '2030-01-01T00:00:00Z',
+      rollNumber: 'ROLL1',
+      authProvider: 'guest',
+    })
+
+    const raw = localStorage.getItem('attend75.persistedSession')
+    expect(raw).toContain('2030-01-01T00:00:00Z')
+    expect(raw).not.toContain('savedAt')
+    expect(loadPersistedSession()).toMatchObject({ token: 'token-1', expiresAt: '2030-01-01T00:00:00Z' })
+  })
+
+  it('removes expired and legacy sessions', () => {
+    localStorage.setItem('attend75.persistedSession', JSON.stringify({ token: 'old', savedAt: Date.now() }))
+    expect(loadPersistedSession()).toBeNull()
+    expect(localStorage.getItem('attend75.persistedSession')).toBeNull()
+
+    localStorage.setItem('attend75.persistedSession', JSON.stringify({
+      token: 'expired', expiresAt: '2020-01-01T00:00:00Z',
+    }))
+    expect(loadPersistedSession()).toBeNull()
+  })
+})

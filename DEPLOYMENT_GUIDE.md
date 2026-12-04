@@ -258,7 +258,7 @@ Current records in Cloudflare DNS for `attend75.xyz`:
 
 ### Step 11: Cloudflare Pages Frontend
 
-Frontend is hosted on Cloudflare Pages (migrated from Vercel on 2026-08-24).
+Frontend is hosted on Cloudflare Pages.
 
 - Project: `attend75` at https://dash.cloudflare.com → Workers & Pages
 - Production URL: https://attend75.xyz (custom domain)

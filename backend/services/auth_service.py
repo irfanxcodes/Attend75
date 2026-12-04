@@ -2,6 +2,7 @@ import time
 import os
 import logging
 import threading
+from concurrent.futures import CancelledError
 
 from scrapers.portal_scraper import PortalAuthenticationError, PortalNetworkError, PortalScraper
 
@@ -265,10 +266,46 @@ def _evaluate_attendance_from_login(roll_number: str, overall_percent: float | N
         pass
 
 
-def login_user(roll_number: str, password: str, user_agent: str | None = None) -> dict:
+def _raise_if_cancelled(cancel_event: threading.Event | None) -> None:
+    if cancel_event is not None and cancel_event.is_set():
+        raise CancelledError("Login was cancelled")
+
+
+_login_concurrency_limit = max(1, int(os.getenv("LOGIN_MAX_WORKERS", "4")))
+_login_concurrency = threading.BoundedSemaphore(_login_concurrency_limit)
+
+
+def login_user(
+    roll_number: str,
+    password: str,
+    user_agent: str | None = None,
+    cancel_event: threading.Event | None = None,
+) -> dict:
+    """Run one portal login within the process-wide concurrency bound."""
+    if not _login_concurrency.acquire(blocking=False):
+        raise PortalNetworkError(
+            "Login capacity is currently full",
+            code="LOGIN_QUEUE_FULL",
+            stage="LOGIN_ADMISSION",
+            retriable=False,
+            http_status=503,
+        )
+    try:
+        return _login_user_impl(roll_number, password, user_agent, cancel_event)
+    finally:
+        _login_concurrency.release()
+
+
+def _login_user_impl(
+    roll_number: str,
+    password: str,
+    user_agent: str | None = None,
+    cancel_event: threading.Event | None = None,
+) -> dict:
     started = time.perf_counter()
     data = None
-    last_network_exc = None
+    scraper = None
+    last_retryable_exc = None
 
     max_ip_attempts = _portal_operation_retry_attempts()
     backoff = _portal_operation_retry_backoff_seconds()
@@ -278,71 +315,70 @@ def login_user(roll_number: str, password: str, user_agent: str | None = None) -
     from db.session import SessionLocal
 
     for attempt in range(1, max_ip_attempts + 1):
-        # ── Pick the highest-priority available tier ──────────────────────────
+        _raise_if_cancelled(cancel_event)
         base_url, stage_prefix = get_scraper_config()
         session = StagePreservingSession(stage_prefix=stage_prefix)
-        
-        # Create database session for cookie storage
         db = SessionLocal()
         try:
-            scraper = PortalScraper(session=session, base_url=base_url, db_session=db)
-
-            try:
-                data = scraper.login(roll_number=roll_number, password=password)
-                break  # success — exit retry loop
-            finally:
-                # Close database session after login attempt
-                db.close()
-        except Exception:
-            db.close()
-            raise
+            candidate = PortalScraper(session=session, base_url=base_url, db_session=db)
+            data = candidate.login(roll_number=roll_number, password=password)
+            _raise_if_cancelled(cancel_event)
+            scraper = candidate
+            break
         except PortalNetworkError as exc:
-            last_network_exc = exc
+            session.close()
+            last_retryable_exc = exc
             error_code = str(getattr(exc, "code", "") or "").upper()
             is_timeout = error_code.endswith("_TIMEOUT")
-            is_confirmed_block = "_HTTP_403" in error_code
+            is_confirmed_block = "_HTTP_403" in error_code or error_code == "PORTAL_BLOCKED"
 
             if is_confirmed_block:
-                # Portal explicitly rejected our IP — apply full tier penalty
                 mark_current_tier_failed(base_url=base_url, is_session_issue=False)
             elif is_timeout:
-                # Portal was slow, not blocking us. Phase 2 already rotated the
-                # endpoint index inside _portal_network_error() without a cooldown.
-                # Don't add an extra tier-level penalty here — let the next
-                # attempt pick the next endpoint cleanly.
                 _logger.info(
                     "[login_user] Timeout on attempt %d/%d (portal slow, no tier penalty) [%s]",
                     attempt, max_ip_attempts, error_code,
                 )
             else:
-                # Connection error, bad proxy response, or unknown — short penalty
-                # so we don't keep hammering a broken endpoint, but recover fast.
                 mark_current_tier_failed(base_url=base_url, is_session_issue=True)
 
-            if not getattr(exc, "retriable", True):
+            if not getattr(exc, "retriable", True) or attempt >= max_ip_attempts:
                 break
-            if attempt < max_ip_attempts:
-                _logger.warning(
-                    "[login_user] Network error attempt %d/%d [%s] — retrying with next tier",
-                    attempt, max_ip_attempts, error_code or exc,
-                )
-                if backoff > 0:
-                    time.sleep(backoff)
+            _logger.warning(
+                "[login_user] Network error attempt %d/%d [%s] — retrying with next tier",
+                attempt, max_ip_attempts, error_code or type(exc).__name__,
+            )
+            if backoff > 0:
+                time.sleep(backoff)
             continue
         except PortalAuthenticationError as exc:
-            if exc.code == "LOGIN_FAILED":
-                # IP-consistency issue (not wrong credentials) — short cooldown, retry next endpoint
+            session.close()
+            if exc.code == "LOGIN_FAILED" and attempt < max_ip_attempts:
+                last_retryable_exc = exc
                 mark_current_tier_failed(base_url=base_url, is_session_issue=True)
-            # CAPTCHA_FAILED: OCR couldn't solve the captcha — don't penalise the tier,
-            # the endpoint itself is fine. Just raise so the user can retry.
+                if backoff > 0:
+                    time.sleep(backoff)
+                continue
             raise
+        except Exception:
+            session.close()
+            raise
+        finally:
+            db.close()
 
-    if data is None and last_network_exc is not None:
-        observe_scrape(success=False, duration_ms=(time.perf_counter() - started) * 1000,
-                       failure_kind="network", failure_code=getattr(last_network_exc, "code", None),
-                       failure_stage=getattr(last_network_exc, "stage", None),
-                       retriable=getattr(last_network_exc, "retriable", None))
-        raise last_network_exc
+    if data is None:
+        if isinstance(last_retryable_exc, PortalNetworkError):
+            observe_scrape(
+                success=False,
+                duration_ms=(time.perf_counter() - started) * 1000,
+                failure_kind="network",
+                failure_code=getattr(last_retryable_exc, "code", None),
+                failure_stage=getattr(last_retryable_exc, "stage", None),
+                retriable=getattr(last_retryable_exc, "retriable", None),
+            )
+        if last_retryable_exc is not None:
+            raise last_retryable_exc
+        raise PortalNetworkError("No portal tier completed login", code="PORTAL_UNREACHABLE")
 
     try:
         resolved_user_name = str(data.get("student_name") or roll_number).strip() or roll_number.strip().upper()
@@ -353,6 +389,7 @@ def login_user(roll_number: str, password: str, user_agent: str | None = None) -
         total_sessions = sum(int(row.get("sessions") or 0) for row in attendance_rows)
         overall_percent = round((total_attended / total_sessions) * 100, 1) if total_sessions > 0 else None
 
+        _raise_if_cancelled(cancel_event)
         record = session_store.create(
             roll_number=roll_number,
             scraper=scraper,
@@ -364,6 +401,9 @@ def login_user(roll_number: str, password: str, user_agent: str | None = None) -
             program_full=data.get("program_full"),
             selected_semester_label=_resolve_semester_label(data),
         )
+        if cancel_event is not None and cancel_event.is_set():
+            session_store.revoke(record.token)
+            raise CancelledError("Login was cancelled")
 
         if attendance_rows:
             subjects = []
@@ -409,9 +449,10 @@ def login_user(roll_number: str, password: str, user_agent: str | None = None) -
         )
 
         return {
+            **data,
             "token": record.token,
             "roll_number": roll_number.strip().upper(),
-            **data,
+            **session_store.expiry_payload(record),
         }
     except PortalNetworkError as exc:
         observe_scrape(success=False, duration_ms=(time.perf_counter() - started) * 1000,
@@ -649,19 +690,25 @@ def get_session_status(token: str) -> dict:
             lambda: _run_with_network_retry(lambda: record.scraper.fetch_attendance_for_semester(force_refresh=True)),
         )
         observe_scrape(success=True, duration_ms=(time.perf_counter() - started) * 1000)
-        return {"session_status": "linked"}
+        return {"session_status": "linked", **session_store.expiry_payload(record)}
     except PortalNetworkError as exc:
         observe_scrape(success=False, duration_ms=(time.perf_counter() - started) * 1000,
                        failure_kind="network", failure_code=getattr(exc, "code", None),
                        failure_stage=getattr(exc, "stage", None), retriable=getattr(exc, "retriable", None))
-        return {"session_status": "unknown"}
+        return {"session_status": "unknown", **session_store.expiry_payload(record)}
     except PortalAuthenticationError as exc:
         observe_scrape(success=False, duration_ms=(time.perf_counter() - started) * 1000,
                        failure_kind="auth", failure_code=getattr(exc, "code", None))
+        session_store.revoke(token)
         return {"session_status": "expired"}
     except Exception:
         observe_scrape(success=False, duration_ms=(time.perf_counter() - started) * 1000, failure_kind="unknown")
-        return {"session_status": "unknown"}
+        return {"session_status": "unknown", **session_store.expiry_payload(record)}
+
+
+def logout_user(token: str) -> dict:
+    """Revoke an Attend75 guest session. The operation is idempotent."""
+    return {"revoked": session_store.revoke(token)}
 
 
 def track_feature_usage_event(

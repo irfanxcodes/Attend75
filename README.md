@@ -236,7 +236,9 @@ Attend75/
 ├── frontend/
 │   ├── package.json
 │   ├── vite.config.js
-│   ├── vercel.json              # Deployment + API proxy config
+│   ├── wrangler.toml            # Cloudflare Pages deployment config
+│   ├── public/_headers          # Cloudflare response headers
+│   ├── public/_redirects        # SPA route fallback
 │   ├── index.html
 │   └── src/
 │       ├── App.jsx

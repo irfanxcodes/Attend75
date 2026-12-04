@@ -5,10 +5,9 @@ import useAppStore from '../hooks/useAppStore'
 import { isFirebaseAuthError, isPortalCredentialError, linkFirebaseCredentials, login, loginWithFirebase } from '../services/attendanceApi'
 import { signInWithGoogleAndGetIdToken, signOutFirebaseUser } from '../services/firebaseAuth'
 import { buildDemoSession } from '../constants/demoData'
-import { usePreLogin } from '../services/preLoginService'
 
 const REMEMBERED_LOGIN_ID_KEY = 'attend75.rememberedLoginId'
-const REMEMBERED_PASSWORD_KEY = 'attend75.rememberedPassword'
+const DEPRECATED_PASSWORD_KEY = 'attend75.rememberedPassword'
 const LEGACY_REMEMBER_KEY = 'attend75_remember'
 
 function UserIcon() {
@@ -86,6 +85,7 @@ function Login() {
   const [signingInMessage, setSigningInMessage] = useState(SIGNING_IN_MESSAGES[0])
   const messageIndexRef = useRef(0)
   const messageTimerRef = useRef(null)
+  const loginAbortRef = useRef(null)
 
   function startMessageCycle() {
     messageIndexRef.current = 0
@@ -106,9 +106,9 @@ function Login() {
   const [form, setForm] = useState(() => {
     try {
       localStorage.removeItem(LEGACY_REMEMBER_KEY)
+      localStorage.removeItem(DEPRECATED_PASSWORD_KEY)
       const savedId = localStorage.getItem(REMEMBERED_LOGIN_ID_KEY) || ''
-      const savedPassword = savedId ? (localStorage.getItem(REMEMBERED_PASSWORD_KEY) || '') : ''
-      return { username: savedId, password: savedPassword }
+      return { username: savedId, password: '' }
     } catch {
       // Ignore unavailable storage
     }
@@ -133,45 +133,12 @@ function Login() {
   const [isAuthOverlayMounted, setIsAuthOverlayMounted] = useState(false)
   const [isAuthOverlayVisible, setIsAuthOverlayVisible] = useState(false)
 
-  // Pre-login: Start login process when fields are detected as filled
-  const [preLoginStarted, setPreLoginStarted] = useState(false)
-  const { 
-    triggerPreLogin, 
-    schedulePreLoginCheck, 
-    getJobId, 
-    reset: resetPreLogin 
-  } = usePreLogin({
-    username: form.username,
-    password: form.password,
-    enabled: !isSubmitting && !isGoogleSubmitting && !isLinkingSubmitting,
-    onStart: ({ jobId, timeSaved }) => {
-      console.log(`[PreLogin] Started early! Job ID: ${jobId}, Time saved: ${timeSaved}ms`)
-      setPreLoginStarted(true)
+  useEffect(() => () => {
+    loginAbortRef.current?.abort()
+    if (messageTimerRef.current) {
+      window.clearInterval(messageTimerRef.current)
     }
-  })
-
-  // Auto-detect autofill and trigger pre-login
-  useEffect(() => {
-    // Check for autofill immediately (catches fast browser autofill)
-    schedulePreLoginCheck()
-
-    // Set up interval to catch delayed autofill (Face ID, password managers)
-    const autofillInterval = setInterval(() => {
-      if (form.username && form.password && !preLoginStarted) {
-        schedulePreLoginCheck()
-      }
-    }, 500)
-
-    return () => clearInterval(autofillInterval)
-  }, [form.username, form.password, preLoginStarted, schedulePreLoginCheck])
-
-  // Trigger pre-login on manual typing
-  useEffect(() => {
-    if (form.username && !preLoginStarted) {
-      // User started typing - schedule pre-login check
-      schedulePreLoginCheck()
-    }
-  }, [form.username, preLoginStarted, schedulePreLoginCheck])
+  }, [])
 
   const isAuthLoading = isGoogleSubmitting || isLinkingSubmitting
 
@@ -199,29 +166,24 @@ function Login() {
 
   async function handleSubmit(event) {
     event.preventDefault()
-
-    // Check if we have a pre-started job
-    const preStartedJobId = getJobId()
-    if (preStartedJobId) {
-      console.log('[PreLogin] Using pre-started job:', preStartedJobId)
-    }
+    loginAbortRef.current?.abort()
+    const controller = new AbortController()
+    loginAbortRef.current = controller
 
     try {
       setError('')
       setIsSubmitting(true)
       startMessageCycle()
-      
-      // Pass pre-started job ID to login function (will be used in next step)
-      const session = await login(form, preStartedJobId)
+
+      const session = await login(form, { signal: controller.signal })
 
       try {
         localStorage.removeItem(LEGACY_REMEMBER_KEY)
+        localStorage.removeItem(DEPRECATED_PASSWORD_KEY)
         if (rememberLoginId) {
           localStorage.setItem(REMEMBERED_LOGIN_ID_KEY, form.username.trim())
-          localStorage.setItem(REMEMBERED_PASSWORD_KEY, form.password)
         } else {
           localStorage.removeItem(REMEMBERED_LOGIN_ID_KEY)
-          localStorage.removeItem(REMEMBERED_PASSWORD_KEY)
         }
       } catch {
         // Login should not fail just because browser storage is unavailable.
@@ -231,11 +193,15 @@ function Login() {
       actions.setAttendanceData(session.attendanceData)
       navigate('/loading')
     } catch (requestError) {
-      setError(requestError.message)
+      if (requestError?.name !== 'AbortError') {
+        setError(requestError.message)
+      }
     } finally {
+      if (loginAbortRef.current === controller) {
+        loginAbortRef.current = null
+      }
       setIsSubmitting(false)
       stopMessageCycle()
-      resetPreLogin()
     }
   }
 
@@ -395,7 +361,7 @@ function Login() {
                   if (prev) {
                     try {
                       localStorage.removeItem(REMEMBERED_LOGIN_ID_KEY)
-                      localStorage.removeItem(REMEMBERED_PASSWORD_KEY)
+                      localStorage.removeItem(DEPRECATED_PASSWORD_KEY)
                       localStorage.removeItem(LEGACY_REMEMBER_KEY)
                     } catch {
                       // Ignore unavailable storage

@@ -10,8 +10,7 @@ function resolveApiBaseUrl() {
   }
 
   // Always use the absolute backend URL in production.
-  // Using relative '/api' causes Vercel to 308-redirect attend75.xyz → www.attend75.xyz,
-  // which breaks CORS on POST requests (browser drops the request on redirect).
+  // Relative API routes can redirect between hostnames and break CORS on POST.
   return 'https://api.attend75.xyz'
 }
 
@@ -48,6 +47,47 @@ function delay(ms) {
   return new Promise((resolve) => {
     window.setTimeout(resolve, ms)
   })
+}
+
+function abortError(message = 'Request cancelled') {
+  return new DOMException(message, 'AbortError')
+}
+
+function delayWithSignal(ms, signal) {
+  if (signal?.aborted) return Promise.reject(abortError())
+  return new Promise((resolve, reject) => {
+    const timer = window.setTimeout(() => {
+      signal?.removeEventListener('abort', onAbort)
+      resolve()
+    }, ms)
+    const onAbort = () => {
+      window.clearTimeout(timer)
+      reject(abortError())
+    }
+    signal?.addEventListener('abort', onAbort, { once: true })
+  })
+}
+
+async function fetchWithTimeout(url, options = {}, timeoutMs = 10000, callerSignal) {
+  if (callerSignal?.aborted) throw abortError()
+  const controller = new AbortController()
+  let timedOut = false
+  const onAbort = () => controller.abort()
+  callerSignal?.addEventListener('abort', onAbort, { once: true })
+  const timer = window.setTimeout(() => {
+    timedOut = true
+    controller.abort()
+  }, timeoutMs)
+  try {
+    return await fetch(url, { ...options, signal: controller.signal })
+  } catch (error) {
+    if (callerSignal?.aborted) throw abortError()
+    if (timedOut) throw new DOMException('Request timed out', 'TimeoutError')
+    throw error
+  } finally {
+    window.clearTimeout(timer)
+    callerSignal?.removeEventListener('abort', onAbort)
+  }
 }
 
 function buildFriendlyMessage(endpoint, code, fallbackMessage) {
@@ -255,152 +295,85 @@ export function isPortalCredentialError(error) {
   return (error?.code || '').toUpperCase() === 'PORTAL_CREDENTIALS_INVALID'
 }
 
-export async function login(credentials, preStartedJobId = null) {
+export async function login(credentials, { signal } = {}) {
   const username = credentials?.username?.trim()
-  const password = credentials?.password?.trim()
+  const password = credentials?.password ?? ''
 
   if (!username || !password) {
     throw new Error('Enter both username and password to continue.')
   }
 
-  // --- Attempt 1: Server-side scraping (async — non-blocking) ---
-  let serverError = null
+  let jobId = null
+  let terminalResultConsumed = false
   try {
-    let jobId = preStartedJobId
-
-    // If we don't have a pre-started job, start one now
-    if (!jobId) {
-      // Start login job (returns instantly)
-      let startResp
-      try {
-        startResp = await fetch(`${API_BASE_URL}/login/start`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ roll_number: username, password }),
-        })
-      } catch {
-        throw new ApiError(
-          'Unable to reach the server. Please check your internet connection and try again.',
-          { code: 'PORTAL_UNREACHABLE', status: 0, endpoint: 'login' },
-        )
-      }
-
-      if (!startResp.ok) {
-        const errData = await startResp.json().catch(() => ({}))
-        const errorCode = (errData?.error_code || '').toUpperCase()
-        if (['INVALID_USERNAME', 'INCORRECT_PASSWORD'].includes(errorCode)) {
-          throw new ApiError(
-            buildFriendlyMessage('login', errorCode, errData?.message || ''),
-            { code: errorCode, status: startResp.status, endpoint: 'login' },
-          )
-        }
-        serverError = errorCode || `HTTP_${startResp.status}`
-        throw new ApiError('server_error', { code: serverError, status: startResp.status, endpoint: 'login' })
-      }
-
-      const startData = await startResp.json()
-      jobId = startData.job_id
-    } else {
-      console.log('[Login] Using pre-started job ID:', jobId)
+    let startResp
+    try {
+      startResp = await fetchWithTimeout(`${API_BASE_URL}/login/start`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ roll_number: username, password }),
+      }, 10000, signal)
+    } catch (error) {
+      if (signal?.aborted) throw error
+      const code = error?.name === 'TimeoutError' ? 'PORTAL_TIMEOUT' : 'PORTAL_UNREACHABLE'
+      throw new ApiError(buildFriendlyMessage('login', code, ''), {
+        code,
+        status: error?.name === 'TimeoutError' ? 504 : 0,
+        endpoint: 'login',
+      })
     }
 
-    // Poll for result
+    const startData = await startResp.json().catch(() => ({}))
+    if (!startResp.ok || !startData.job_id) {
+      const errorCode = (startData?.error_code || `HTTP_${startResp.status}`).toUpperCase()
+      throw new ApiError(
+        startData?.message || buildFriendlyMessage('login', errorCode, ''),
+        { code: errorCode, status: startResp.status, endpoint: 'login' },
+      )
+    }
+    jobId = startData.job_id
+
     const pollStart = Date.now()
-    const MAX_WAIT_MS = 270000 // 4.5 minutes
-    const POLL_INTERVAL_MS = 1000 // Poll every 1s for faster login feedback
-
-    while (Date.now() - pollStart < MAX_WAIT_MS) {
-      await new Promise((r) => setTimeout(r, POLL_INTERVAL_MS))
-
+    while (Date.now() - pollStart < 270000) {
+      await delayWithSignal(1000, signal)
       let pollResp
       try {
-        pollResp = await fetch(`${API_BASE_URL}/login/result?job_id=${jobId}`)
-      } catch {
-        continue // network hiccup, keep polling
+        pollResp = await fetchWithTimeout(
+          `${API_BASE_URL}/login/result?job_id=${encodeURIComponent(jobId)}`,
+          {},
+          10000,
+          signal,
+        )
+      } catch (error) {
+        if (signal?.aborted) throw error
+        if (error?.name === 'TimeoutError' || error instanceof TypeError) continue
+        throw error
       }
 
       const pollData = await pollResp.json().catch(() => ({}))
-
       if (pollData.status === 'pending') continue
-
+      terminalResultConsumed = true
       if (pollData.status === 'success') {
-        const data = pollData.data || {}
-        return _buildLoginResult(data, username)
+        return _buildLoginResult(pollData.data || {}, username)
       }
 
-      // Error response from poll
-      const errorCode = (pollData?.error_code || '').toUpperCase()
-      if (['INVALID_USERNAME', 'INCORRECT_PASSWORD'].includes(errorCode)) {
-        throw new ApiError(
-          buildFriendlyMessage('login', errorCode, pollData?.message || ''),
-          { code: errorCode, status: pollResp.status, endpoint: 'login' },
-        )
-      }
-
-      serverError = errorCode || 'PORTAL_UNREACHABLE'
-      throw new ApiError('server_error', { code: serverError, status: pollResp.status, endpoint: 'login' })
-    }
-
-    // Timed out polling
-    serverError = 'PORTAL_TIMEOUT'
-    throw new ApiError('timeout', { code: 'PORTAL_TIMEOUT', status: 504, endpoint: 'login' })
-
-  } catch (err) {
-    if (err instanceof ApiError && ['INVALID_USERNAME', 'INCORRECT_PASSWORD'].includes(err.code)) {
-      throw err
-    }
-    serverError = err?.code || 'SERVER_ERROR'
-  }
-
-  // --- Attempt 2: Browser-side scraping (uses student's residential IP) ---
-  try {
-    const { portalLoginViaFrame } = await import('./portalScraper.js')
-
-    // Login via hidden iframe — browser's residential IP, no proxy needed
-    const { attendanceHtml, coursesHtml, selectedSemester } =
-      await portalLoginViaFrame(username, password)
-
-    const parseResp = await fetch(`${API_BASE_URL}/parse/login`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        roll_number: username,
-        student_name: username,
-        attendance_html: attendanceHtml,
-        courses_html: coursesHtml,
-        selected_semester: selectedSemester,
-        student_photo_url: `http://111.93.16.209/photos/${username.toUpperCase()}.jpg`,
-      }),
-    })
-
-    const parseData = await parseResp.json()
-    if (parseData.status !== 'success' || !parseData.data?.token) {
+      const errorCode = (pollData?.error_code || 'PORTAL_UNREACHABLE').toUpperCase()
       throw new ApiError(
-        parseData.message || 'Failed to parse attendance data',
-        { code: parseData.error_code || 'PARSE_FAILED', status: parseResp.status, endpoint: 'login' },
+        pollData?.message || buildFriendlyMessage('login', errorCode, ''),
+        { code: errorCode, status: pollResp.status, endpoint: 'login' },
       )
     }
 
-    return _buildLoginResult(parseData.data, username)
-  } catch (browserErr) {
-    // If browser-side also failed with auth error, surface that
-    if (browserErr?.portalCode === 'INCORRECT_PASSWORD') {
-      throw new ApiError('Incorrect password. Please try again.', {
-        code: 'INCORRECT_PASSWORD', status: 401, endpoint: 'login',
-      })
+    throw new ApiError(buildFriendlyMessage('login', 'PORTAL_TIMEOUT', ''), {
+      code: 'PORTAL_TIMEOUT', status: 504, endpoint: 'login',
+    })
+  } finally {
+    if (jobId && !terminalResultConsumed) {
+      fetch(`${API_BASE_URL}/login/jobs/${encodeURIComponent(jobId)}`, {
+        method: 'DELETE',
+        keepalive: true,
+      }).catch(() => {})
     }
-    if (browserErr?.portalCode === 'INVALID_USERNAME') {
-      throw new ApiError('Invalid username or roll number.', {
-        code: 'INVALID_USERNAME', status: 401, endpoint: 'login',
-      })
-    }
-    if (browserErr instanceof ApiError) throw browserErr
-
-    // Both approaches failed — show generic portal error
-    throw new ApiError(
-      'The portal is busy right now — too many students logging in at once. Give it a minute and try again.',
-      { code: serverError || 'PORTAL_UNREACHABLE', status: 502, endpoint: 'login' },
-    )
   }
 }
 
@@ -415,6 +388,7 @@ function _buildLoginResult(data, username) {
     rollNumber,
     authProvider: 'guest',
     token: data.token,
+    expiresAt: data.session_expires_at || null,
     semesters: normalized.semesters,
     selectedSemester: normalized.selectedSemester,
     programs: normalized.programs,
@@ -432,7 +406,7 @@ function _buildLoginResult(data, username) {
 export async function fetchSessionStatus(token) {
   const cleanedToken = (token || '').trim()
   if (!cleanedToken) {
-    return 'expired'
+    return { status: 'expired', expiresAt: null }
   }
 
   const requestKey = `session-status:${cleanedToken}`
@@ -444,8 +418,22 @@ export async function fetchSessionStatus(token) {
     })
 
     const data = await parseApiResponse(response, 'session-status')
-    return data?.session_status || 'unknown'
+    return {
+      status: data?.session_status || 'unknown',
+      expiresAt: data?.session_expires_at || null,
+    }
   })
+}
+
+export async function revokeSession(token) {
+  const cleanedToken = (token || '').trim()
+  if (!cleanedToken) return { revoked: false }
+  const response = await fetchWithTimeout(`${API_BASE_URL}/session/logout`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ token: cleanedToken }),
+  }, 5000)
+  return parseApiResponse(response, 'session-logout')
 }
 
 export async function fetchAttendance({ token, semesterId, programId, forceRefresh = false }) {
@@ -707,6 +695,7 @@ function buildSessionFromAuthPayload(data, fallbackRollNumber = '') {
     rollNumber,
     authProvider: 'firebase',
     token: data?.token || null,
+    expiresAt: data?.session_expires_at || null,
     semesters: normalized.semesters,
     selectedSemester: normalized.selectedSemester,
     attendanceData: {

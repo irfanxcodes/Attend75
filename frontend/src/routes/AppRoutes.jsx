@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom'
 import useAppStore from '../hooks/useAppStore'
 import { parseAdminSession } from '../services/adminApi'
@@ -176,7 +176,7 @@ function AppRoutes() {
     if (persistedSession && persistedSession.token) {
       // Validate the token with the server in the background
       fetchSessionStatus(persistedSession.token)
-        .then((status) => {
+        .then(({ status, expiresAt }) => {
           if (!isActive) return
 
           if (status === 'linked' || status === 'unknown') {
@@ -190,6 +190,7 @@ function AppRoutes() {
               rollNumber: persistedSession.rollNumber,
               authProvider: persistedSession.authProvider,
               token: persistedSession.token,
+              expiresAt: expiresAt || persistedSession.expiresAt,
               semesters: persistedSession.semesters,
               selectedSemester: persistedSession.selectedSemester,
               programs: persistedSession.programs,
@@ -241,6 +242,7 @@ function AppRoutes() {
               rollNumber: persistedSession.rollNumber,
               authProvider: persistedSession.authProvider,
               token: persistedSession.token,
+              expiresAt: persistedSession.expiresAt,
               semesters: persistedSession.semesters,
               selectedSemester: persistedSession.selectedSemester,
               programs: persistedSession.programs,

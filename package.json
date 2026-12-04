@@ -5,6 +5,10 @@
     "dev": "cd frontend && npx vite",
     "build": "cd frontend && npx vite build",
     "lint": "cd frontend && npx eslint .",
-    "preview": "cd frontend && npx vite preview"
+    "preview": "cd frontend && npx vite preview",
+    "deploy:frontend:cloudflare": "npm run build && env -u CLOUDFLARE_API_TOKEN wrangler pages deploy dist --cwd frontend --project-name attend75 --branch main"
+  },
+  "devDependencies": {
+    "wrangler": "^4.171.0"
   }
 }

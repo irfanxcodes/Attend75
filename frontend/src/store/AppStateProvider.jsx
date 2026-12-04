@@ -31,6 +31,7 @@ const initialState = {
   },
   session: {
     token: null,
+    expiresAt: null,
     semesters: [],
     selectedSemester: null,
     programs: [],
@@ -63,6 +64,7 @@ function appStateReducer(state, action) {
         },
         session: {
           token: action.payload.token,
+          expiresAt: action.payload.expiresAt || null,
           semesters: action.payload.semesters || [],
           selectedSemester: action.payload.selectedSemester || null,
           programs: action.payload.programs || [],
@@ -83,6 +85,7 @@ function appStateReducer(state, action) {
         },
         session: {
           token: null,
+          expiresAt: null,
           semesters: [],
           selectedSemester: null,
           programs: [],

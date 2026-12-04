@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 import { signOutFirebaseUser } from '../services/firebaseAuth'
+import { revokeSession } from '../services/attendanceApi'
 import { useAppDispatch, useAppState } from '../store/AppStateProvider'
 import {
   clearAllCachedData,
@@ -39,6 +40,7 @@ function useAppStore() {
           name: state.user.name,
           portalName: state.user.portalName,
           authProvider: state.user.authProvider,
+          expiresAt: state.session.expiresAt,
           semesters: semesters || [],
           selectedSemester: selectedSemester || null,
           programs: persistedPrograms || [],
@@ -50,19 +52,10 @@ function useAppStore() {
       setSelectedSemester: (semesterId) => dispatch({ type: 'SET_SELECTED_SEMESTER', payload: semesterId }),
       setSelectedProgram: (programId) => dispatch({ type: 'SET_SELECTED_PROGRAM', payload: programId }),
       logout: async () => {
-        try {
-          if (state.user.authProvider === 'firebase') {
-            await signOutFirebaseUser()
-          }
-        } catch {
-          // Ensure local logout still proceeds if Firebase sign-out fails.
-        }
+        const token = state.session?.token
 
-        // Unsubscribe push notifications for this device before clearing session.
-        // This removes the device endpoint from the backend so this roll number
-        // stops receiving push notifications after logout.
+        // Unsubscribe push notifications for this device before revoking the token.
         try {
-          const token = state.session?.token
           if (token && 'serviceWorker' in navigator && 'PushManager' in window) {
             // Use a timeout so a missing/unregistered service worker doesn't
             // block logout indefinitely (serviceWorker.ready never resolves in dev).
@@ -80,6 +73,20 @@ function useAppStore() {
           }
         } catch {
           // Non-critical — local logout still proceeds even if push unsubscribe fails.
+        }
+
+        try {
+          if (token) await revokeSession(token)
+        } catch {
+          // Network failure must not trap the user in the local session.
+        }
+
+        try {
+          if (state.user.authProvider === 'firebase') {
+            await signOutFirebaseUser()
+          }
+        } catch {
+          // Ensure local logout still proceeds if Firebase sign-out fails.
         }
 
         window.localStorage.removeItem('attend75.selectedSemester')
@@ -104,7 +111,7 @@ function useAppStore() {
       setLoading: (isLoading) => dispatch({ type: 'SET_LOADING', payload: isLoading }),
       setError: (errorMessage) => dispatch({ type: 'SET_ERROR', payload: errorMessage }),
     }),
-    [dispatch, state.user.authProvider, state.session],
+    [dispatch, state.user.authProvider, state.user.name, state.user.portalName, state.user.rollNumber, state.session],
   )
 
   return {

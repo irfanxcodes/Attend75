@@ -45,7 +45,6 @@ Attend75/
 │   ├── .git/                              # Git repository
 │   ├── .vscode/                           # VS Code settings
 │   ├── .kiro/                             # Kiro AI configuration
-│   ├── .vercel/                           # Vercel deployment config
 │   └── .wrangler/                         # Wrangler cache
 │
 └── 🗑️ Backup (cleanup)

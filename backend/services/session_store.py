@@ -4,6 +4,7 @@ import threading
 import time
 from dataclasses import dataclass
 from dataclasses import field
+from datetime import datetime, timezone
 
 from scrapers.portal_scraper import PortalScraper
 
@@ -17,6 +18,7 @@ class SessionRecord:
     scraper: PortalScraper
     created_at: float
     last_accessed_at: float
+    expires_at: float
     attendance_percent: float | None = None
     user_agent: str | None = None
     event_count: int = 0
@@ -53,7 +55,7 @@ class SessionStore:
         expired_tokens = [
             token
             for token, record in self._sessions.items()
-            if (now - record.last_accessed_at) > self._session_ttl_seconds
+            if now >= record.expires_at
         ]
         for token in expired_tokens:
             record = self._sessions.pop(token, None)
@@ -85,6 +87,7 @@ class SessionStore:
             scraper=scraper,
             created_at=now,
             last_accessed_at=now,
+            expires_at=now + self._session_ttl_seconds,
             attendance_percent=attendance_percent,
             user_agent=(user_agent or "").strip() or None,
             event_count=0,
@@ -94,8 +97,8 @@ class SessionStore:
         )
         with self._lock:
             self._prune_expired_locked(now)
-            self._prune_overflow_locked()
             self._sessions[token] = record
+            self._prune_overflow_locked()
         return record
 
     def get(self, token: str) -> SessionRecord | None:
@@ -107,6 +110,32 @@ class SessionStore:
                 record.last_accessed_at = now
                 record.event_count += 1
             return record
+
+    def revoke(self, token: str) -> bool:
+        """Invalidate a token immediately and release its portal connection."""
+        with self._lock:
+            record = self._sessions.pop((token or "").strip(), None)
+        if record is None:
+            return False
+        try:
+            record.scraper.session.cookies.clear()
+        except Exception:
+            pass
+        self._close_scraper(record)
+        return True
+
+    @staticmethod
+    def expiry_payload(record: SessionRecord) -> dict[str, str | int]:
+        remaining = max(0, int(record.expires_at - time.time()))
+        expires_at = datetime.fromtimestamp(record.expires_at, tz=timezone.utc)
+        return {
+            "session_expires_at": expires_at.isoformat().replace("+00:00", "Z"),
+            "session_expires_in_seconds": remaining,
+        }
+
+    @property
+    def ttl_seconds(self) -> int:
+        return self._session_ttl_seconds
 
     def stats(self) -> dict[str, int]:
         now = time.time()

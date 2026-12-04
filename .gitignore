@@ -58,12 +58,21 @@ lambda_pkg/
 lambda_build/
 *.zip
 lambda_function.py
+!lambda_intercept/lambda_function.py
+lambda_intercept/layer/
+lambda_intercept/layer_arn_*.txt
 
 # Deployment scripts (temporary)
 DEPLOY_*.sh
 *_SUMMARY.md
 DEBUGGING_*.md
 DEPLOYMENT_*.md
+!lambda_intercept/deploy_function.sh
+!lambda_intercept/deploy_layer.sh
+lambda_intercept/build_layer_local.sh
+lambda_intercept/buildspec.yml
+lambda_intercept/quick_deploy.sh
+lambda_intercept/test_layer.py
 
 # Cleanup backups
 cleanup_backup_*/
@@ -100,3 +109,6 @@ lambda_function_v2.zip
 
 # Environment backups
 *.backup_before_*
+
+# Cloudflare is the only frontend deployment target
+.vercel/

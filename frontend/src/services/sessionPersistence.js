@@ -6,7 +6,7 @@
  *
  * Security notes:
  * - We NEVER store passwords or credentials locally.
- * - Only the opaque session token is stored (expires server-side in 12h).
+ * - Only the opaque session token is stored (expiry is issued by the server).
  * - Token validation is always done server-side via POST /session/status.
  * - Firebase users don't need this — Firebase SDK handles its own persistence.
  */
@@ -15,15 +15,15 @@ const SESSION_KEY = 'attend75.persistedSession'
 const ATTENDANCE_CACHE_KEY = 'attend75.cachedAttendance'
 const MARKS_CACHE_KEY = 'attend75.cachedMarks'
 
-// Session expires client-side after 12 hours (matches server TTL)
-const SESSION_MAX_AGE_MS = 12 * 60 * 60 * 1000
+// Expiry is issued by the backend; the browser does not invent a separate TTL.
 
 /**
  * Persist a guest session after successful login.
  * Only stores the token + non-sensitive user info.
  */
-export function persistSession({ token, rollNumber, name, portalName, authProvider, semesters, selectedSemester, programs, selectedProgram, programFull, programSn }) {
-  if (!token || authProvider === 'firebase') {
+export function persistSession({ token, expiresAt, rollNumber, name, portalName, authProvider, semesters, selectedSemester, programs, selectedProgram, programFull, programSn }) {
+  const expiresAtMs = Date.parse(expiresAt || '')
+  if (!token || authProvider === 'firebase' || !Number.isFinite(expiresAtMs)) {
     // Firebase sessions are handled by Firebase SDK — no need to persist here.
     return
   }
@@ -40,7 +40,7 @@ export function persistSession({ token, rollNumber, name, portalName, authProvid
     selectedProgram: selectedProgram || null,
     programFull: programFull || null,
     programSn: programSn || null,
-    savedAt: Date.now(),
+    expiresAt,
   }
 
   try {
@@ -60,11 +60,8 @@ export function loadPersistedSession() {
     if (!raw) return null
 
     const payload = JSON.parse(raw)
-    if (!payload?.token || !payload?.savedAt) return null
-
-    // Check client-side expiry
-    const elapsed = Date.now() - payload.savedAt
-    if (elapsed > SESSION_MAX_AGE_MS) {
+    const expiresAtMs = Date.parse(payload?.expiresAt || '')
+    if (!payload?.token || !Number.isFinite(expiresAtMs) || expiresAtMs <= Date.now()) {
       clearPersistedSession()
       return null
     }
@@ -75,6 +72,7 @@ export function loadPersistedSession() {
       name: payload.name || '',
       portalName: payload.portalName || '',
       authProvider: payload.authProvider || 'guest',
+      expiresAt: payload.expiresAt,
       semesters: payload.semesters || [],
       selectedSemester: payload.selectedSemester || null,
       programs: payload.programs || [],
