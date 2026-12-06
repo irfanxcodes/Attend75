@@ -142,7 +142,7 @@ def _perform_login(
     form = {
         **fields,
         "txtLogin": roll_number,
-        "txtPassword": password,
+        "txtPassword": _normalize_password(password),
         "txtCaptcha": captcha_text,
         "bl": "Student",
         "btnSubmit": "Submit",
@@ -158,6 +158,11 @@ def _perform_login(
     )
     _update_cookies(cookies, login_response.headers)
     return _classify_login_response(login_response, cookies)
+
+
+def _normalize_password(password: str) -> str:
+    """Match the portal's maxlength=10 browser field behavior."""
+    return (password or "")[:10]
 
 
 def _get_ocr_model() -> Any:

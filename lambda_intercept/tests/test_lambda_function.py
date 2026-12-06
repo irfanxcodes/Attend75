@@ -111,6 +111,11 @@ def test_health_contract_does_not_require_auth(monkeypatch):
     assert response_body(response) == {"status": "ok", "contract_version": 1}
 
 
+def test_password_normalization_matches_portal_maxlength():
+    assert subject._normalize_password("short") == "short"
+    assert subject._normalize_password("1234567890EXTRA") == "1234567890"
+
+
 def test_ocr_model_is_reused_in_warm_environment(monkeypatch):
     created = 0
 
@@ -198,7 +203,7 @@ def test_success_uses_three_request_sequence_canonical_field_and_all_cookies(mon
     assert "Captcha=captcha-cookie-secret" in post_cookie
     form = parse_qs(post["body"], keep_blank_values=True)
     assert form["txtLogin"] == [ROLL]
-    assert form["txtPassword"] == [PASSWORD]
+    assert form["txtPassword"] == [PASSWORD[:10]]
     assert form["txtCaptcha"] == [CAPTCHA]
     assert "txtCapcha" not in form
     assert form["__VIEWSTATE"] == ["view-state-value"]
