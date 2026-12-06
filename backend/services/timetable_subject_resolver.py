@@ -63,15 +63,20 @@ def resolve_and_cache_subjects_for_student(
     from services.timetable_service import (
         _find_latest_timetable_notice,
         _build_abbr_lookup,
+        _build_student_classes,
         _extract_subjects,
         _parse_timetable_from_text,
-        _match_student_classes,
+        _registry_semester,
     )
 
     # Step 1: find any timetable notice to build the abbr lookup
     from services.notice_service import get_student_program as _gsp
     student_program = _gsp(roll_number)
-    bootstrap_notice = _find_latest_timetable_notice(student_subjects=None, student_program=student_program)
+    student_sem = _registry_semester(roll_number)
+    bootstrap_notice = _find_latest_timetable_notice(
+        student_subjects=None, roll_number=roll_number,
+        student_program=student_program, student_sem=student_sem,
+    )
     if not bootstrap_notice or not bootstrap_notice.cleaned_text:
         logger.debug("resolve_and_cache: no timetable notice in DB for %s", roll_number)
         return False
@@ -91,7 +96,10 @@ def resolve_and_cache_subjects_for_student(
     # Step 2: find the timetable notice that MATCHES this student's subjects
     # This is critical — using student_subjects ensures we pick the right notice
     # (e.g. semester 3/5/7 notice, not an induction/deeksharambh notice)
-    best_notice = _find_latest_timetable_notice(student_subjects=subjects, student_program=student_program) or bootstrap_notice
+    best_notice = _find_latest_timetable_notice(
+        student_subjects=subjects, roll_number=roll_number,
+        student_program=student_program, student_sem=student_sem,
+    ) or bootstrap_notice
 
     # Re-build lookup from the best notice (may differ from bootstrap_notice)
     if best_notice.notice_id != bootstrap_notice.notice_id:
@@ -101,7 +109,10 @@ def resolve_and_cache_subjects_for_student(
             subjects = resolved
 
     schedule = _parse_timetable_from_text(best_notice.cleaned_text or "")
-    has_matches = bool(schedule and _match_student_classes(schedule, subjects))
+    has_matches = False
+    if schedule:
+        matched_classes, subjects = _build_student_classes(schedule, subjects, student_sem)
+        has_matches = bool(matched_classes)
 
     subjects_json = json.dumps(subjects)
     with SessionLocal() as session:
@@ -152,6 +163,7 @@ def refresh_all_subscribers_from_timetable(notice_id: int | None = None) -> dict
         _find_latest_timetable_notice,
         _parse_timetable_from_text,
         _match_student_classes,
+        _registry_semester,
     )
     from db.models.notice import Notice
 
@@ -214,7 +226,11 @@ def refresh_all_subscribers_from_timetable(notice_id: int | None = None) -> dict
         if not matched:
             from services.notice_service import get_student_program as _gsp
             student_program = _gsp(roll_number)
-            best_notice = _find_latest_timetable_notice(student_subjects=subjects, student_program=student_program)
+            best_notice = _find_latest_timetable_notice(
+                student_subjects=subjects, roll_number=roll_number,
+                student_program=student_program,
+                student_sem=_registry_semester(roll_number),
+            )
             if best_notice and best_notice.cleaned_text:
                 best_schedule = _parse_timetable_from_text(best_notice.cleaned_text)
                 if best_schedule:

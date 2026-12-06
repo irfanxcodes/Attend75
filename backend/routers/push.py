@@ -223,6 +223,7 @@ async def timetable_debug(token: str = Query(..., description="Session token")):
         _find_latest_timetable_notice,
         _parse_timetable_from_text,
         _match_student_classes,
+        _registry_semester,
     )
 
     roll_number = _require_roll_number(token)
@@ -289,7 +290,7 @@ async def timetable_debug(token: str = Query(..., description="Session token")):
         else:
             student_subjects = json.loads(cached_json)
             from services.notice_service import get_student_program as _gsp
-            notice = _find_latest_timetable_notice(student_subjects, roll_number=roll_number, student_program=_gsp(roll_number))
+            notice = _find_latest_timetable_notice(student_subjects, roll_number=roll_number, student_program=_gsp(roll_number), student_sem=_registry_semester(roll_number))
             if not notice:
                 timetable_check = {"status": "no_timetable_notice_in_db"}
             else:
@@ -350,6 +351,7 @@ async def schedule_my_reminders(payload: dict):
         _find_latest_timetable_notice,
         _parse_timetable_from_text,
         _match_student_classes,
+        _registry_semester,
     )
     from services.timetable_reminder_engine import (
         VALID_LEAD_MINUTES,
@@ -391,7 +393,7 @@ async def schedule_my_reminders(payload: dict):
 
     student_subjects = json.loads(row[0])
     from services.notice_service import get_student_program as _gsp
-    notice = _find_latest_timetable_notice(student_subjects, roll_number=roll_number, student_program=_gsp(roll_number))
+    notice = _find_latest_timetable_notice(student_subjects, roll_number=roll_number, student_program=_gsp(roll_number), student_sem=_registry_semester(roll_number))
     if not notice or not notice.cleaned_text:
         return JSONResponse(status_code=400, content={"status": "error", "message": "No timetable notice found in database."})
 

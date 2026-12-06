@@ -81,7 +81,7 @@ class SessionStore:
         now = time.time()
         record = SessionRecord(
             token=token,
-            roll_number=roll_number,
+            roll_number=(roll_number or "").strip().upper(),
             user_name=(user_name or "").strip() or None,
             photo_url=(photo_url or "").strip() or None,
             scraper=scraper,

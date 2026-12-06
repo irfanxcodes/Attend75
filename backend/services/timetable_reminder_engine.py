@@ -190,8 +190,11 @@ def schedule_reminders_for_today() -> int:
         student_program = _gsp(roll_number)
 
         # Find the timetable notice matching this student's subjects
+        from services.timetable_service import _registry_semester, _filter_to_semester
+        student_sem = _registry_semester(roll_number)
         notice = _find_latest_timetable_notice(
-            student_subjects, roll_number=roll_number, student_program=student_program
+            student_subjects, roll_number=roll_number, student_program=student_program,
+            student_sem=student_sem,
         )
         if not notice or not notice.cleaned_text:
             continue
@@ -200,7 +203,10 @@ def schedule_reminders_for_today() -> int:
         if not schedule:
             continue
 
-        today_classes_all = _match_student_classes(schedule, student_subjects)
+        today_classes_all = _filter_to_semester(
+            _match_student_classes(schedule, student_subjects), student_sem,
+            {x.get("abbr", "").upper() for x in student_subjects},
+        )
         today_classes_all = [c for c in today_classes_all if c.get("day") == today_name]
 
         # Daily digest (Req 11)
@@ -374,8 +380,11 @@ def send_tomorrow_preview() -> int:
         student_program = _gsp(roll_number)
 
         # Find the timetable notice matching this student's subjects
+        from services.timetable_service import _registry_semester, _filter_to_semester
+        student_sem = _registry_semester(roll_number)
         notice = _find_latest_timetable_notice(
-            student_subjects, roll_number=roll_number, student_program=student_program
+            student_subjects, roll_number=roll_number, student_program=student_program,
+            student_sem=student_sem,
         )
         if not notice or not notice.cleaned_text:
             continue
@@ -384,7 +393,10 @@ def send_tomorrow_preview() -> int:
         if not schedule:
             continue
 
-        all_tomorrow_classes = _match_student_classes(schedule, student_subjects)
+        all_tomorrow_classes = _filter_to_semester(
+            _match_student_classes(schedule, student_subjects), student_sem,
+            {x.get("abbr", "").upper() for x in student_subjects},
+        )
         student_tomorrow = [c for c in all_tomorrow_classes if c.get("day") == tomorrow_name]
 
         if not student_tomorrow:

@@ -495,7 +495,13 @@ def fetch_attendance_for_semester(token: str, semester_id: str | None, program_i
         observe_sync_attendance(semester_id=resolved_id, semester_label=resolved_label)
 
         attendance_items = payload.get("attendance", [])
-        if attendance_items:
+        # Timetable subjects and attendance alerts always follow the login (current)
+        # semester; viewing a past semester must not overwrite them.
+        is_current_semester = (
+            not record.selected_semester_label
+            or _resolve_semester_label(payload) == record.selected_semester_label
+        )
+        if attendance_items and is_current_semester:
             subjects = []
             for item in attendance_items:
                 abbr = str(item.get("course_abbr", "")).strip().upper()
@@ -531,7 +537,7 @@ def fetch_attendance_for_semester(token: str, semester_id: str | None, program_i
         raise
 
 
-def fetch_subject_history(token: str, semester_id: str | None, date: str | None) -> dict:
+def fetch_subject_history(token: str, semester_id: str | None, date: str | None, program_id: str | None = None) -> dict:
     record = session_store.get(token)
     if record is None:
         raise PortalAuthenticationError("Session token not found while fetching attendance history", code="SESSION_EXPIRED")
@@ -544,7 +550,11 @@ def fetch_subject_history(token: str, semester_id: str | None, date: str | None)
             lambda: _run_with_portal_session_refresh(
                 record,
                 lambda: _run_with_network_retry(
-                    lambda: record.scraper.fetch_subject_attendance_history(semester_id=semester_id, date=date)
+                    lambda: record.scraper.fetch_subject_attendance_history(
+                        semester_id=semester_id,
+                        date=date,
+                        program_id=program_id,
+                    )
                 ),
                 operation_name="fetch_subject_attendance_history"
             )
@@ -556,7 +566,7 @@ def fetch_subject_history(token: str, semester_id: str | None, date: str | None)
     except PortalNetworkError as exc:
         observe_scrape(success=False, duration_ms=(time.perf_counter() - started) * 1000,
                        failure_kind="network", failure_code=getattr(exc, "code", None),
-                       failure_stage=getattr(exc, "code", None), retriable=getattr(exc, "retriable", None))
+                       failure_stage=getattr(exc, "stage", None), retriable=getattr(exc, "retriable", None))
         raise
     except PortalAuthenticationError as exc:
         observe_scrape(success=False, duration_ms=(time.perf_counter() - started) * 1000,
@@ -567,7 +577,7 @@ def fetch_subject_history(token: str, semester_id: str | None, date: str | None)
         raise
 
 
-def fetch_consolidated_marks(token: str, semester_id: str | None, force_refresh: bool = False) -> dict:
+def fetch_consolidated_marks(token: str, semester_id: str | None, force_refresh: bool = False, program_id: str | None = None) -> dict:
     record = session_store.get(token)
     if record is None:
         raise PortalAuthenticationError("Session token not found while fetching consolidated marks", code="SESSION_EXPIRED")
@@ -583,6 +593,7 @@ def fetch_consolidated_marks(token: str, semester_id: str | None, force_refresh:
                     lambda: record.scraper.fetch_consolidated_marks(
                         semester_id=semester_id,
                         force_refresh=force_refresh,
+                        program_id=program_id,
                     )
                 ),
                 operation_name="fetch_consolidated_marks"
@@ -613,20 +624,26 @@ def fetch_consolidated_marks(token: str, semester_id: str | None, force_refresh:
         raise
 
 
-def fetch_faculty_contacts(token: str, semester_id: str | None, force_refresh: bool = False) -> dict:
+def fetch_faculty_contacts(token: str, semester_id: str | None, force_refresh: bool = False, program_id: str | None = None) -> dict:
     record = session_store.get(token)
     if record is None:
         raise PortalAuthenticationError("Session token not found while fetching faculty contacts", code="SESSION_EXPIRED")
 
     started = time.perf_counter()
     try:
+        # Wrap with portal session refresh - will auto re-login if cookies expired
         payload = _run_with_session_lock(
             record,
-            lambda: _run_with_network_retry(
-                lambda: record.scraper.fetch_faculty_contacts(
-                    semester_id=semester_id,
-                    force_refresh=force_refresh,
-                )
+            lambda: _run_with_portal_session_refresh(
+                record,
+                lambda: _run_with_network_retry(
+                    lambda: record.scraper.fetch_faculty_contacts(
+                        semester_id=semester_id,
+                        force_refresh=force_refresh,
+                        program_id=program_id,
+                    )
+                ),
+                operation_name="fetch_faculty_contacts"
             )
         )
         observe_scrape(success=True, duration_ms=(time.perf_counter() - started) * 1000)
@@ -687,7 +704,11 @@ def get_session_status(token: str) -> dict:
     try:
         _run_with_session_lock(
             record,
-            lambda: _run_with_network_retry(lambda: record.scraper.fetch_attendance_for_semester(force_refresh=True)),
+            lambda: _run_with_portal_session_refresh(
+                record,
+                lambda: _run_with_network_retry(lambda: record.scraper.fetch_attendance_for_semester(force_refresh=True)),
+                operation_name="get_session_status",
+            ),
         )
         observe_scrape(success=True, duration_ms=(time.perf_counter() - started) * 1000)
         return {"session_status": "linked", **session_store.expiry_payload(record)}
@@ -744,7 +765,7 @@ def get_mails_sent(token: str) -> dict:
     return {"mails_sent": count, "user_identifier": record.roll_number}
 
 
-def calculate_attendance_streak(token: str, semester_id: str | None) -> dict:
+def calculate_attendance_streak(token: str, semester_id: str | None, program_id: str | None = None) -> dict:
     """Calculate current streak: consecutive academic days with full attendance, counting backwards from most recent."""
     record = session_store.get(token)
     if record is None:
@@ -752,11 +773,20 @@ def calculate_attendance_streak(token: str, semester_id: str | None) -> dict:
 
     started = time.perf_counter()
     try:
+        # Wrap with portal session refresh - will auto re-login if cookies expired
         payload = _run_with_session_lock(
             record,
-            lambda: _run_with_network_retry(
-                lambda: record.scraper.fetch_subject_attendance_history(semester_id=semester_id, date=None)
-            ),
+            lambda: _run_with_portal_session_refresh(
+                record,
+                lambda: _run_with_network_retry(
+                    lambda: record.scraper.fetch_subject_attendance_history(
+                        semester_id=semester_id,
+                        date=None,
+                        program_id=program_id,
+                    )
+                ),
+                operation_name="calculate_attendance_streak"
+            )
         )
         observe_scrape(success=True, duration_ms=(time.perf_counter() - started) * 1000)
 

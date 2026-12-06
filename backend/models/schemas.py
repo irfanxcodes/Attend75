@@ -68,6 +68,7 @@ class AttendanceRequest(BaseModel):
 class AttendanceHistoryRequest(BaseModel):
     token: str = Field(..., description="Session token from /login")
     semester_id: str | None = Field(default=None, description="Semester id from attendance dropdown")
+    program_id: str | None = Field(default=None, description="Program/course id for students with multiple programs")
     date: str | None = Field(default=None, description="Date in YYYY-MM-DD format")
 
     @field_validator("token")

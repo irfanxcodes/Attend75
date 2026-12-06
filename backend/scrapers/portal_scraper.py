@@ -129,7 +129,8 @@ class PortalScraper:
         # CGPA cache: single entry per session (not semester-specific), TTL 5 min
         self._cgpa_cache_ttl_seconds = max(float(os.getenv("PORTAL_CGPA_CACHE_TTL_SECONDS", "300")), 0.0)
         self._cgpa_cache: dict[str, tuple[float, dict]] = {}
-        self._history_cache: dict[str, dict[str, list[dict[str, str | bool]]]] = {}
+        self._history_cache_ttl_seconds = max(float(os.getenv("PORTAL_HISTORY_CACHE_TTL_SECONDS", "600")), 0.0)
+        self._history_cache: dict[str, tuple[float, dict[str, list[dict[str, str | bool]]]]] = {}
         self._last_courses_name_map: dict[str, str] = {}
         # Note: User-Agent is already set in __init__ - don't override it here
         # Keep X-Session-ID for worker-side cookie management
@@ -827,26 +828,28 @@ class PortalScraper:
             "overall": self._build_overall_feasibility(payload.get("attendance", []))
         }
         self._write_cache(self._attendance_cache, cache_key, payload, self._attendance_cache_ttl_seconds)
-        selected_semester = str(payload.get("selected_semester") or "").strip()
-        if selected_semester:
-            self._write_cache(self._attendance_cache, selected_semester, payload, self._attendance_cache_ttl_seconds)
+        if force_refresh:
+            # A forced refresh also drops this semester's cached class-by-class history
+            # (same key as fetch_subject_attendance_history).
+            history_semester = payload.get("selected_semester") or semester_id or "default"
+            self._history_cache.pop(self._semester_cache_key(history_semester, program_id), None)
         return payload
 
-    def fetch_subject_attendance_history(self, semester_id: str | None = None, date: str | None = None) -> dict:
+    def fetch_subject_attendance_history(self, semester_id: str | None = None, date: str | None = None, program_id: str | None = None) -> dict:
         # Load cookies from database if available (for Lambda/Worker session reuse)
         self._ensure_cookies_loaded()
         
-        attendance_payload = self.fetch_attendance_for_semester(semester_id=semester_id)
+        attendance_payload = self.fetch_attendance_for_semester(semester_id=semester_id, program_id=program_id)
         selected_semester = attendance_payload.get("selected_semester") or semester_id or "default"
-        cache_key = str(selected_semester)
+        cache_key = self._semester_cache_key(selected_semester, program_id)
 
         self._logger.debug(f"Fetch history: semester={selected_semester}, date={date}, subjects={len(attendance_payload.get('attendance', []))}")
 
         # Check if we need to fetch fresh history
-        need_fresh_history = cache_key not in self._history_cache
+        history_by_date = self._read_cache(self._history_cache, cache_key, self._history_cache_ttl_seconds)
+        need_fresh_history = history_by_date is None
         
-        if cache_key in self._history_cache:
-            history_by_date = self._history_cache[cache_key]
+        if history_by_date is not None:
             if not self._history_cache_has_abbreviations(history_by_date):
                 self._logger.debug(f"Cache needs refresh (no abbreviations)")
                 need_fresh_history = True
@@ -855,7 +858,16 @@ class PortalScraper:
         
         if need_fresh_history:
             self._logger.debug(f"Scraping fresh history for {len(attendance_payload.get('attendance', []))} subjects")
+            # swatt.aspx reads the semester from the SemesterID cookie, which
+            # stays at the portal default (Semester I) after login. Without
+            # this every subject returned "No session records found".
+            if str(selected_semester).strip().isdigit():
+                self._set_portal_cookie("SemesterID", selected_semester)
             
+            # The attendance payload may have come from cache, so make sure the portal
+            # is on the requested program before scraping the per-subject pages.
+            self._ensure_program(program_id)
+
             # Ensure we're on the attendance page before scraping history
             # This maintains proper session context and cookies
             try:
@@ -873,8 +885,15 @@ class PortalScraper:
             except Exception as e:
                 self._logger.warning(f"Pre-navigation to attendance page failed: {e}")
             
-            history_by_date = self._scrape_all_subject_history(attendance_payload.get("attendance", []))
-            self._history_cache[cache_key] = history_by_date
+            history_by_date, failed_codes = self._scrape_all_subject_history_with_failures(attendance_payload.get("attendance", []))
+            if failed_codes:
+                # Don't cache a partial result; the next request retries the failed subjects.
+                self._logger.warning(
+                    "Not caching history for %s: %d subject(s) failed (%s)",
+                    cache_key, len(failed_codes), ", ".join(failed_codes),
+                )
+            else:
+                self._write_cache(self._history_cache, cache_key, history_by_date, self._history_cache_ttl_seconds)
 
         if date:
             entries = history_by_date.get(date, [])
@@ -891,18 +910,20 @@ class PortalScraper:
             "selected_semester": selected_semester,
         }
 
-    def fetch_consolidated_marks(self, semester_id: str | None = None, force_refresh: bool = False) -> dict:
+    def fetch_consolidated_marks(self, semester_id: str | None = None, force_refresh: bool = False, program_id: str | None = None) -> dict:
         # Load cookies from database if available (for Lambda/Worker session reuse)
         self._ensure_cookies_loaded()
         
-        cache_key = self._semester_cache_key(semester_id)
+        cache_key = self._semester_cache_key(semester_id, program_id)
         if not force_refresh:
             cached_payload = self._read_cache(self._marks_cache, cache_key, self._marks_cache_ttl_seconds)
             if cached_payload is not None:
                 return cached_payload
 
+        self._ensure_program(program_id)
+
         if semester_id:
-            self.session.cookies.set("SemesterID", str(semester_id).strip())
+            self._set_portal_cookie("SemesterID", semester_id)
 
         transient_failure_codes = {
             "MARKS_TABLE_NOT_FOUND",
@@ -930,7 +951,7 @@ class PortalScraper:
                         html = switched_html
                     # Only update cookie if user explicitly provided semester_id
                     if semester_id:
-                        self.session.cookies.set("SemesterID", str(semester_id).strip())
+                        self._set_portal_cookie("SemesterID", semester_id)
 
                 if self._looks_like_login_page(html):
                     raise PortalAuthenticationError(
@@ -1077,15 +1098,17 @@ class PortalScraper:
         current_cgpa = semesters[-1]["cgpa"] if semesters else None
         return {"current_cgpa": current_cgpa, "semesters": semesters}
 
-    def fetch_faculty_contacts(self, semester_id: str | None = None, force_refresh: bool = False) -> dict:
+    def fetch_faculty_contacts(self, semester_id: str | None = None, force_refresh: bool = False, program_id: str | None = None) -> dict:
         # Load cookies from database if available (for Lambda/Worker session reuse)
         self._ensure_cookies_loaded()
         
-        cache_key = self._semester_cache_key(semester_id)
+        cache_key = self._semester_cache_key(semester_id, program_id)
         if not force_refresh:
             cached_payload = self._read_cache(self._faculty_cache, cache_key, self._faculty_cache_ttl_seconds)
             if cached_payload is not None:
                 return cached_payload
+
+        self._ensure_program(program_id)
 
         faculty_url = self._build_url("CommonS.aspx?qs=mf")
 
@@ -1966,6 +1989,17 @@ class PortalScraper:
                 )
                 course_name = name_div.get_text(" ", strip=True) if name_div else code
 
+                # Section: the card has a stat box labelled "Section"
+                # (<div class="ad-card-stat-value">N</div><div class="ad-card-stat-label">Section</div>).
+                section = ""
+                for box in card.find_all("div", class_="ad-card-stat-box"):
+                    label_div = box.find("div", class_="ad-card-stat-label")
+                    value_div = box.find("div", class_="ad-card-stat-value")
+                    if (label_div and value_div
+                            and label_div.get_text(" ", strip=True).lower() in {"section", "sec", "sec."}):
+                        section = value_div.get_text(" ", strip=True).upper()
+                        break
+
                 # History link: "View class-by-class history" → swatt.aspx?Code=SUBJECTCODE
                 history_link_tag = card.find("a", href=True)
                 history_link = None
@@ -1982,7 +2016,7 @@ class PortalScraper:
                         "attendance": percentage,
                         "code": code,
                         "history_link": history_link,
-                        "section": "",
+                        "section": section,
                         "sessions": sessions_raw,
                         "attended": attended_raw,
                     }
@@ -2096,6 +2130,18 @@ class PortalScraper:
         """Detect new-style AttendanceDashboard.aspx which uses ad-card divs."""
         soup = BeautifulSoup(html, "html.parser")
         return bool(soup.find("div", class_="ad-card"))
+
+    def _ensure_program(self, program_id: str | None) -> None:
+        """Put the portal session on program_id (dual-program students). No-op if unset or already active."""
+        requested_value = (program_id or "").strip()
+        if not requested_value:
+            return
+        if (self.session.cookies.get("ClassofID") or "").strip() == requested_value:
+            return
+        # _switch_program re-fetches the page it is given after posting the switch.
+        # Use the attendance dashboard, like the other callers: a GET of Index.aspx
+        # after the switch resets ClassofID to the portal's default program.
+        self._switch_program("", self._build_url("AttendanceDashboard.aspx"), requested_value)
 
     def _switch_program(self, html: str, attendance_url: str, program_id: str) -> str | None:
         """
@@ -2768,7 +2814,15 @@ class PortalScraper:
         }
 
     def _scrape_all_subject_history(self, attendance_items: list[dict[str, str]]) -> dict[str, list[dict[str, str | bool]]]:
+        history_by_date, _failed_codes = self._scrape_all_subject_history_with_failures(attendance_items)
+        return history_by_date
+
+    def _scrape_all_subject_history_with_failures(
+        self, attendance_items: list[dict[str, str]]
+    ) -> tuple[dict[str, list[dict[str, str | bool]]], list[str]]:
+        """Scrape every subject's history page. Also returns the codes of subjects that failed."""
         history_by_date: dict[str, list[dict[str, str | bool]]] = {}
+        failed_codes: list[str] = []
 
         self._logger.debug(f"Scraping history for {len(attendance_items)} subjects")
         
@@ -2799,11 +2853,12 @@ class PortalScraper:
                     history_by_date.setdefault(entry_date, []).append(entry)
             except Exception as e:
                 self._logger.error(f"Failed to scrape history for {code}: {e}")
+                failed_codes.append(code)
                 # Continue with next subject instead of failing entirely
                 continue
 
         self._logger.debug(f"History scraping complete: {len(history_by_date)} dates")
-        return history_by_date
+        return history_by_date, failed_codes
 
     def _scrape_subject_history_page(
         self,
@@ -3035,6 +3090,24 @@ class PortalScraper:
             if any(candidate in normalized for candidate in candidates):
                 return index
         return None
+
+    def _set_portal_cookie(self, name: str, value: str) -> None:
+        """
+        Set a portal cookie, replacing every existing copy of it.
+
+        The portal sets cookies such as SemesterID on its own domain. A plain
+        cookies.set(name, value) adds a second, domain-less copy, and the
+        portal keeps reading the old one, so pages kept showing Semester I.
+        """
+        value = str(value or "").strip()
+        if not value:
+            return
+        existing = [c for c in self.session.cookies if c.name == name]
+        if not existing:
+            self.session.cookies.set(name, value)
+            return
+        for cookie in existing:
+            self.session.cookies.set(name, value, domain=cookie.domain, path=cookie.path)
 
     def _semester_cache_key(self, semester_id: str | None, program_id: str | None = None) -> str:
         cleaned_sem = str(semester_id or "").strip() or "__active__"

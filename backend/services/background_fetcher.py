@@ -30,6 +30,16 @@ MAX_RETRIES_PER_JOB = 2
 PAUSE_AFTER_CONSECUTIVE_FAILURES = 3
 PAUSE_DURATION_HOURS = 24
 INACTIVE_THRESHOLD_DAYS = 30
+_UTC_MIN = datetime.min.replace(tzinfo=timezone.utc)
+
+
+def _as_utc(value: datetime | None) -> datetime | None:
+    """Return value as an aware UTC datetime. Naive values (SQLite, old rows) are treated as UTC."""
+    if value is None:
+        return None
+    if value.tzinfo is None:
+        return value.replace(tzinfo=timezone.utc)
+    return value.astimezone(timezone.utc)
 
 
 def get_eligible_students() -> list[dict]:
@@ -62,7 +72,7 @@ def get_eligible_students() -> list[dict]:
         for roll, encrypted_pw, cred_status in rows:
             # Check BackgroundFetchState for eligibility
             state = session.query(BackgroundFetchState).filter(BackgroundFetchState.roll_number == roll).one_or_none()
-            if state and state.next_eligible_at > now:
+            if state and _as_utc(state.next_eligible_at) > now:
                 continue  # Paused
             eligible.append({
                 "roll_number": roll,
@@ -71,7 +81,7 @@ def get_eligible_students() -> list[dict]:
             })
 
     # Sort by last_fetch_at ascending (least recently fetched first)
-    eligible.sort(key=lambda x: x["last_fetch_at"] or datetime.min)
+    eligible.sort(key=lambda x: _as_utc(x["last_fetch_at"]) or _UTC_MIN)
     return eligible
 
 
@@ -193,7 +203,8 @@ def _update_fetch_state(roll_number: str, status: str, now: datetime) -> None:
             state.consecutive_failures = 0
             state.next_eligible_at = now
         elif status == "transient_failure":
-            state.consecutive_failures += 1
+            # A new, unsaved state has consecutive_failures=None
+            state.consecutive_failures = (state.consecutive_failures or 0) + 1
             if state.consecutive_failures >= PAUSE_AFTER_CONSECUTIVE_FAILURES:
                 state.next_eligible_at = now + timedelta(hours=PAUSE_DURATION_HOURS)
             else:

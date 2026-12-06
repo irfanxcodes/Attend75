@@ -305,6 +305,7 @@ async def attendance_history(payload: AttendanceHistoryRequest):
             payload.token,
             payload.semester_id,
             payload.date,
+            payload.program_id,
         )
         return ApiResponse(status="success", message="Attendance history fetched", data=data)
     except PortalAuthenticationError as exc:
@@ -356,6 +357,7 @@ async def marks_consolidated(payload: AttendanceRequest):
             payload.token,
             payload.semester_id,
             payload.force_refresh,
+            payload.program_id,
         )
         return ApiResponse(status="success", message="Consolidated marks fetched", data=data)
     except PortalAuthenticationError as exc:
@@ -433,6 +435,7 @@ async def faculty_contacts(payload: AttendanceRequest):
             payload.token,
             payload.semester_id,
             payload.force_refresh,
+            payload.program_id,
         )
         return ApiResponse(status="success", message="Faculty contacts fetched", data=data)
     except PortalAuthenticationError as exc:
@@ -540,6 +543,7 @@ async def attendance_streak(payload: AttendanceRequest):
             calculate_attendance_streak,
             payload.token,
             payload.semester_id,
+            payload.program_id,
         )
         return ApiResponse(status="success", message="Streak calculated", data=data)
     except PortalAuthenticationError as exc:
