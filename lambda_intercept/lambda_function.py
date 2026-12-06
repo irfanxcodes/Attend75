@@ -27,6 +27,7 @@ http = urllib3.PoolManager(
     timeout=urllib3.Timeout(connect=10.0, read=90.0),
     retries=False,
 )
+_ocr_model: Any | None = None
 
 
 class _HiddenInputParser(HTMLParser):
@@ -159,17 +160,24 @@ def _perform_login(
     return _classify_login_response(login_response, cookies)
 
 
-def _solve_captcha(image: bytes) -> str | None:
-    try:
+def _get_ocr_model() -> Any:
+    """Initialize OCR once per warm Lambda execution environment."""
+    global _ocr_model
+    if _ocr_model is None:
         import ddddocr
 
         try:
-            ocr = ddddocr.DdddOcr(show_ad=False)
+            _ocr_model = ddddocr.DdddOcr(show_ad=False)
         except TypeError:
             # ddddocr 1.0.6 is the compact Lambda-compatible build and does not
             # expose the newer show_ad argument.
-            ocr = ddddocr.DdddOcr()
-        solution = ocr.classification(image)
+            _ocr_model = ddddocr.DdddOcr()
+    return _ocr_model
+
+
+def _solve_captcha(image: bytes) -> str | None:
+    try:
+        solution = _get_ocr_model().classification(image)
     except Exception:
         logger.warning("Captcha OCR failed")
         return None

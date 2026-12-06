@@ -334,8 +334,15 @@ export async function login(credentials, { signal } = {}) {
     jobId = startData.job_id
 
     const pollStart = Date.now()
+    let pollAttempt = 0
     while (Date.now() - pollStart < 270000) {
-      await delayWithSignal(1000, signal)
+      // Check once immediately. Use a short interval while logins normally
+      // finish, then back off to protect the single-process VPS on slow runs.
+      if (pollAttempt > 0) {
+        await delayWithSignal(pollAttempt <= 10 ? 500 : 1000, signal)
+      }
+      pollAttempt += 1
+
       let pollResp
       try {
         pollResp = await fetchWithTimeout(

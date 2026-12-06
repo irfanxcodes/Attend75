@@ -99,6 +99,7 @@ def login_responses(final_response=None):
 @pytest.fixture(autouse=True)
 def configured_secret(monkeypatch):
     monkeypatch.setenv("LAMBDA_INTERCEPT_SECRET", SECRET)
+    monkeypatch.setattr(subject, "_ocr_model", None)
 
 
 def test_health_contract_does_not_require_auth(monkeypatch):
@@ -108,6 +109,24 @@ def test_health_contract_does_not_require_auth(monkeypatch):
 
     assert response["statusCode"] == 200
     assert response_body(response) == {"status": "ok", "contract_version": 1}
+
+
+def test_ocr_model_is_reused_in_warm_environment(monkeypatch):
+    created = 0
+
+    class CountingOcr:
+        def __init__(self, show_ad=False):
+            nonlocal created
+            created += 1
+
+        def classification(self, _image):
+            return CAPTCHA
+
+    monkeypatch.setitem(sys.modules, "ddddocr", types.SimpleNamespace(DdddOcr=CountingOcr))
+
+    assert subject._solve_captcha(b"first") == CAPTCHA
+    assert subject._solve_captcha(b"second") == CAPTCHA
+    assert created == 1
 
 
 def test_missing_server_secret_returns_503(monkeypatch):

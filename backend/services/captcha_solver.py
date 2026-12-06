@@ -74,11 +74,11 @@ def extract_from_svg(svg_content: str | bytes) -> str:
 def extract_from_image(image_bytes: bytes) -> str:
     """
     Extract captcha text from a PNG/JPEG image.
-    Uses BOTH ddddocr and Tesseract in parallel and picks the best result.
-    This hybrid approach improves accuracy on difficult captchas.
+    Uses ddddocr first and runs Tesseract only when ddddocr cannot produce a
+    valid five-character result. This keeps the common path fast and avoids
+    unnecessary CPU-heavy subprocesses on the VPS.
     """
 
-    dddd_result = None
     tess_result = None
 
     # ── Primary: ddddocr ─────────────────────────────────────────────────────
@@ -89,8 +89,8 @@ def extract_from_image(image_bytes: bytes) -> str:
         
         # Validate result: portal captchas are 5 alphanumeric characters
         if result and len(result) == 5 and result.isalnum():
-            dddd_result = result
-            logger.info("ddddocr candidate: %s", result)
+            logger.info("Captcha solved with ddddocr")
+            return result
         elif result:
             logger.warning("ddddocr returned invalid format [text=%s, len=%d]", result, len(result))
         else:
@@ -98,7 +98,7 @@ def extract_from_image(image_bytes: bytes) -> str:
     except Exception as exc:
         logger.warning("ddddocr failed (%s)", exc)
 
-    # ── Also try: Tesseract with preprocessing ────────────────────────────────
+    # ── Fallback: Tesseract with preprocessing ────────────────────────────────
     try:
         from PIL import Image, ImageEnhance, ImageOps, ImageFilter
         import pytesseract
@@ -154,22 +154,8 @@ def extract_from_image(image_bytes: bytes) -> str:
     except Exception as exc:
         logger.warning("Tesseract failed: %s", exc)
 
-    # ── Choose best result ─────────────────────────────────────────────────────
-    # Prefer results that are exactly 5 characters
-    if dddd_result and tess_result:
-        # Both engines agree? Very high confidence
-        if dddd_result == tess_result:
-            logger.info("HIGH CONFIDENCE: Both engines agree [text=%s]", dddd_result)
-            return dddd_result
-        else:
-            # Different results - prefer ddddocr (usually more accurate for modern captchas)
-            logger.info("Engines disagree: ddddocr=%s vs Tesseract=%s, using ddddocr", dddd_result, tess_result)
-            return dddd_result
-    elif dddd_result:
-        logger.info("Captcha extracted via ddddocr [text=%s]", dddd_result)
-        return dddd_result
-    elif tess_result:
-        logger.info("Captcha extracted via Tesseract [text=%s]", tess_result)
+    if tess_result:
+        logger.info("Captcha solved with Tesseract fallback")
         return tess_result
 
     raise CaptchaSolveError(

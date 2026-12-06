@@ -586,7 +586,6 @@ class PortalScraper:
     ) -> dict:
         """Build the final login result dict from post-login navigation data."""
         attendance_response = navigation_payload["attendance_response"]
-        marks_response = navigation_payload.get("marks_response")
         student_name = navigation_payload.get("student_name")
         student_photo_url = navigation_payload.get("student_photo_url")
         nav_programs = navigation_payload.get("programs", [])
@@ -1831,23 +1830,8 @@ class PortalScraper:
                 if self._contains_attendance_table(self._decode_response_if_needed(fallback_response.text)) or self._contains_attendance_cards(self._decode_response_if_needed(fallback_response.text)):
                     attendance_response = fallback_response
 
-            # Fetch marks during login while Lambda session is fresh
-            marks_response = None
-            try:
-                marks_url = self._build_url("CommonS.aspx?qs=cmarks")
-                marks_response = self.session.get(
-                    marks_url,
-                    timeout=nav_timeout,
-                    headers={"Referer": index_url},
-                )
-                marks_response.raise_for_status()
-                self._logger.info("[PortalScraper] Fetched marks during login navigation")
-            except Exception as e:
-                self._logger.warning("[PortalScraper] Could not fetch marks during login: %s", e)
-
             return {
                 "attendance_response": attendance_response,
-                "marks_response": marks_response,
                 "student_name": student_name,
                 "student_photo_url": student_photo_url,
                 "programs": programs,

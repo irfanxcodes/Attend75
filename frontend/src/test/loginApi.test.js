@@ -40,13 +40,40 @@ describe('login API security contract', () => {
 
     expect(fetch).not.toHaveBeenCalled()
     const promise = login({ username: 'roll1', password: ' password with spaces ' })
-    await vi.advanceTimersByTimeAsync(1000)
+    await vi.advanceTimersByTimeAsync(0)
     const session = await promise
 
+    expect(fetch).toHaveBeenCalledTimes(2)
     expect(session.token).toBe('token-1')
     expect(session.expiresAt).toBe('2030-01-01T00:00:00Z')
     expect(fetch.mock.calls[0][1].body).toContain(' password with spaces ')
     expect(fetch.mock.calls.map(([url]) => String(url)).some((url) => url.includes('/parse/login'))).toBe(false)
+  })
+
+  it('polls immediately, then uses a short interval before backing off', async () => {
+    fetch
+      .mockResolvedValueOnce(jsonResponse({ status: 'pending', job_id: 'job-fast' }, 202))
+      .mockResolvedValueOnce(jsonResponse({ status: 'pending' }))
+      .mockResolvedValueOnce(jsonResponse({
+        status: 'success',
+        data: {
+          token: 'token-fast',
+          roll_number: 'ROLL1',
+          session_expires_at: '2030-01-01T00:00:00Z',
+          attendance: [],
+        },
+      }))
+
+    const promise = login({ username: 'roll1', password: 'password' })
+    await vi.advanceTimersByTimeAsync(0)
+    expect(fetch).toHaveBeenCalledTimes(2)
+
+    await vi.advanceTimersByTimeAsync(499)
+    expect(fetch).toHaveBeenCalledTimes(2)
+
+    await vi.advanceTimersByTimeAsync(1)
+    await expect(promise).resolves.toMatchObject({ token: 'token-fast' })
+    expect(fetch).toHaveBeenCalledTimes(3)
   })
 
   it('cancels the backend job when the caller aborts', async () => {
