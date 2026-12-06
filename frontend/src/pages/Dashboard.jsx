@@ -12,7 +12,7 @@ import Walkthrough, { hasCompletedWalkthrough } from '../components/common/Walkt
 import DemoWalkthrough, { hasDemoWalkthroughCompleted } from '../components/common/DemoWalkthrough'
 import useAppStore from '../hooks/useAppStore'
 import { fetchAttendance, fetchMailsSentCount, isSessionExpiredError } from '../services/attendanceApi'
-import { calculatePrediction } from '../utils/calculations'
+import { calculatePrediction, formatPercentage } from '../utils/calculations'
 import { calculateTotalAbsents } from '../utils/dashboardMetrics'
 import { loadAttendanceSnapshot } from '../services/sessionPersistence'
 import StaleDataBadge from '../components/common/StaleDataBadge'
@@ -24,22 +24,16 @@ const AD_MEDIA_BASE = import.meta.env.DEV
   ? 'http://127.0.0.1:8000'
   : (String(import.meta.env.VITE_API_BASE_URL || '').trim() || '/api')
 
-function formatPercentage(value) {
-  const num = Number(value) || 0
-  const rounded = Math.round(num * 100) / 100
-  if (rounded === Math.floor(rounded)) return `${Math.floor(rounded)}%`
-  return `${rounded.toFixed(2).replace(/0+$/, '').replace(/\.$/, '')}%`
-}
-
 function MobileSubjectRow({ subject, selectedTarget, isDemo }) {
   const [isExpanded, setExpanded] = useState(false)
   const navigate = useNavigate()
   const [showGuestPrompt, setShowGuestPrompt] = useState(false)
+  const target = selectedTarget || 75
   const percentageColor =
-    subject.percentage > 75 ? '#4EF0A0' : subject.percentage >= 60 ? '#FFB23E' : '#FF5B5B'
-  const statusLabel = subject.percentage > 75 ? 'Safe' : subject.percentage >= 65 ? 'Tight' : 'At Risk'
+    subject.percentage >= target ? '#4EF0A0' : subject.percentage >= 60 ? '#FFB23E' : '#FF5B5B'
+  const statusLabel = subject.percentage >= target ? 'Safe' : subject.percentage >= 65 ? 'Tight' : 'At Risk'
   const statusClass =
-    subject.percentage > 75
+    subject.percentage >= target
       ? 'border-[#4EF0A0]/50 bg-[#4EF0A0]/12 text-[#4EF0A0]'
       : subject.percentage >= 65
         ? 'border-[#FFB23E]/50 bg-[#FFB23E]/12 text-[#FFB23E]'
@@ -49,7 +43,7 @@ function MobileSubjectRow({ subject, selectedTarget, isDemo }) {
   const conductedClasses = Number(subject.totalClasses) || 0
   const leftClasses = Number(subject.classesLeft) || 0
   const totalSessions = conductedClasses + leftClasses
-  const targetRatio = (selectedTarget || 75) / 100
+  const targetRatio = target / 100
   // toAttend: consecutive classes needed to reach target% of conducted
   // (attended + x) / (conducted + x) = target → x = (target*conducted - attended)/(1-target)
   const toAttend = conductedClasses > 0
@@ -59,7 +53,7 @@ function MobileSubjectRow({ subject, selectedTarget, isDemo }) {
   // (attended + left - x) / (conducted + left) >= target → x <= attended + left - target*(conducted+left)
   const canMiss = Math.max(0, Math.floor(attendedClasses + leftClasses - targetRatio * totalSessions))
   const maxPossible = subject.maxPossiblePercentage
-  const isBelowTarget = subject.percentage < (selectedTarget || 75)
+  const isBelowTarget = subject.percentage < target
 
   return (
     <div className="rounded-xl bg-[#3D3660] px-3 py-2.5 transition-all duration-200">
@@ -80,9 +74,10 @@ function MobileSubjectRow({ subject, selectedTarget, isDemo }) {
               className="h-full rounded-full transition-all duration-500"
               style={{ width: `${Math.max(0, Math.min(100, subject.percentage))}%`, backgroundColor: percentageColor }}
             />
+            {/* Target marker */}
             <div
               className="absolute top-0 h-full w-px bg-[#F7F4FF]/70"
-              style={{ left: `${Math.max(0, Math.min(99, subject.percentage))}%` }}
+              style={{ left: `${Math.max(0, Math.min(99, target))}%` }}
             />
           </div>
           <span className="w-9 text-right text-[11px] font-bold" style={{ color: percentageColor }}>
@@ -107,7 +102,7 @@ function MobileSubjectRow({ subject, selectedTarget, isDemo }) {
               <p className="mt-0.5 text-base font-extrabold text-[#F7F4FF]">{leftClasses}</p>
             </div>
             <div>
-              {maxPossible !== null && maxPossible !== undefined && maxPossible < (selectedTarget || 75) ? (
+              {maxPossible !== null && maxPossible !== undefined && maxPossible < target ? (
                 <>
                   <p className="text-[8px] font-bold uppercase tracking-wider text-[#9F9AB5]">Max</p>
                   <p className="mt-0.5 text-base font-extrabold text-[#FF5B5B]">{maxPossible.toFixed(1)}%</p>
@@ -208,17 +203,18 @@ function Dashboard() {
   }, [])
 
   const status = useMemo(() => {
-    if (overallPercentage >= 75) return 'safe'
+    if (overallPercentage >= selectedTarget) return 'safe'
     if (overallPercentage >= 60) return 'borderline'
     return 'danger'
-  }, [overallPercentage])
+  }, [overallPercentage, selectedTarget])
 
   const handleRefresh = useCallback(async () => {
     if (isDemo) return
     try {
       actions.setLoading(true); actions.setError('')
       const result = await fetchAttendance({ token: session.token, semesterId: session.selectedSemester, programId: session.selectedProgram, forceRefresh: true })
-      actions.setAttendanceData(result.attendanceData)
+      // Tag the cached snapshot with the semester/program setSessionSemesters stores below
+      actions.setAttendanceData(result.attendanceData, { rollNumber: user.rollNumber, selectedSemester: result.selectedSemester, selectedProgram: result.selectedProgram })
       actions.setSessionSemesters(result.semesters, result.selectedSemester, result.programs, result.selectedProgram)
       if (result.selectedSemester) window.localStorage.setItem('attend75.selectedSemester', result.selectedSemester)
       if (result.selectedProgram) window.localStorage.setItem('attend75.selectedProgram', result.selectedProgram)
@@ -226,7 +222,7 @@ function Dashboard() {
       if (isSessionExpiredError(error)) { actions.logout(); window.localStorage.removeItem('attend75.selectedSemester'); window.localStorage.removeItem('attend75.selectedProgram'); navigate('/login', { replace: true }); return }
       actions.setError(error.message)
     } finally { actions.setLoading(false) }
-  }, [actions, isDemo, navigate, session.selectedProgram, session.selectedSemester, session.token])
+  }, [actions, isDemo, navigate, session.selectedProgram, session.selectedSemester, session.token, user.rollNumber])
 
   const handleSemesterChange = useCallback(async (event) => {
     const semesterId = event.target.value
@@ -235,13 +231,13 @@ function Dashboard() {
     try {
       actions.setLoading(true); actions.setError('')
       const result = await fetchAttendance({ token: session.token, semesterId, programId: session.selectedProgram })
-      actions.setAttendanceData(result.attendanceData)
+      actions.setAttendanceData(result.attendanceData, { rollNumber: user.rollNumber, selectedSemester: result.selectedSemester || semesterId, selectedProgram: result.selectedProgram })
       actions.setSessionSemesters(result.semesters, result.selectedSemester || semesterId, result.programs, result.selectedProgram)
     } catch (error) {
       if (isSessionExpiredError(error)) { actions.logout(); window.localStorage.removeItem('attend75.selectedSemester'); window.localStorage.removeItem('attend75.selectedProgram'); navigate('/login', { replace: true }); return }
       actions.setError(error.message)
     } finally { actions.setLoading(false) }
-  }, [actions, navigate, session.selectedProgram, session.token])
+  }, [actions, navigate, session.selectedProgram, session.token, user.rollNumber])
 
   const handleProgramChange = useCallback(async (event) => {
     const programId = event.target.value
@@ -250,13 +246,13 @@ function Dashboard() {
     try {
       actions.setLoading(true); actions.setError('')
       const result = await fetchAttendance({ token: session.token, semesterId: session.selectedSemester, programId })
-      actions.setAttendanceData(result.attendanceData)
+      actions.setAttendanceData(result.attendanceData, { rollNumber: user.rollNumber, selectedSemester: result.selectedSemester, selectedProgram: result.selectedProgram || programId })
       actions.setSessionSemesters(result.semesters, result.selectedSemester, result.programs, result.selectedProgram || programId)
     } catch (error) {
       if (isSessionExpiredError(error)) { actions.logout(); window.localStorage.removeItem('attend75.selectedSemester'); window.localStorage.removeItem('attend75.selectedProgram'); navigate('/login', { replace: true }); return }
       actions.setError(error.message)
     } finally { actions.setLoading(false) }
-  }, [actions, navigate, session.selectedSemester, session.token])
+  }, [actions, navigate, session.selectedSemester, session.token, user.rollNumber])
 
   useEffect(() => {
     if (hasSyncedSavedSemester.current) return
@@ -281,37 +277,39 @@ function Dashboard() {
       try {
         actions.setLoading(true); actions.setError('')
         const result = await fetchAttendance({ token: session.token, semesterId: nextSemesterId, programId: nextProgramId })
-        actions.setAttendanceData(result.attendanceData)
+        const syncedSemesterId = result.selectedSemester || session.selectedSemester || nextSemesterId
+        const syncedProgramId = result.selectedProgram || session.selectedProgram || nextProgramId
+        actions.setAttendanceData(result.attendanceData, { rollNumber: user.rollNumber, selectedSemester: syncedSemesterId, selectedProgram: syncedProgramId })
         actions.setSessionSemesters(
           result.semesters,
-          result.selectedSemester || session.selectedSemester || nextSemesterId,
+          syncedSemesterId,
           result.programs,
-          result.selectedProgram || session.selectedProgram || nextProgramId,
+          syncedProgramId,
         )
       } catch (error) {
         if (isSessionExpiredError(error)) { actions.logout(); window.localStorage.removeItem('attend75.selectedSemester'); window.localStorage.removeItem('attend75.selectedProgram'); navigate('/login', { replace: true }); return }
         actions.setError(error.message)
       } finally { actions.setLoading(false) }
     })()
-  }, [actions, navigate, session.selectedSemester, session.semesters, session.token])
+  }, [actions, navigate, session.selectedSemester, session.semesters, session.token, user.rollNumber])
 
   // Mobile attendance card gradient - mesh style (top-left corner glow)
   const bounded = Math.max(0, Math.min(100, overallPercentage))
-  const percentageColor = bounded > 75 ? '#4EF0A0' : bounded >= 60 ? '#FFB23E' : '#FF5B5B'
-  const meshGradient = bounded > 75
+  const percentageColor = bounded >= selectedTarget ? '#4EF0A0' : bounded >= 60 ? '#FFB23E' : '#FF5B5B'
+  const meshGradient = bounded >= selectedTarget
     ? 'radial-gradient(ellipse at 15% 20%, rgba(78,240,160,0.18) 0%, transparent 55%), linear-gradient(135deg, #4A466A 0%, #3D3660 100%)'
     : bounded >= 60
       ? 'radial-gradient(ellipse at 15% 20%, rgba(255,178,62,0.18) 0%, transparent 55%), linear-gradient(135deg, #4A466A 0%, #3D3660 100%)'
       : 'radial-gradient(ellipse at 15% 20%, rgba(255,91,91,0.18) 0%, transparent 55%), linear-gradient(135deg, #4A466A 0%, #3D3660 100%)'
-  const borderGradient = bounded > 75 ? 'border-[#4EF0A0]/40' : bounded >= 60 ? 'border-[#FFB23E]/40' : 'border-[#FF5B5B]/40'
+  const borderGradient = bounded >= selectedTarget ? 'border-[#4EF0A0]/40' : bounded >= 60 ? 'border-[#FFB23E]/40' : 'border-[#FF5B5B]/40'
   const circumference = 2 * Math.PI * 44
   const offset = circumference - (bounded / 100) * circumference
   const headline =
     status === 'safe'
-      ? "You're clear of the 75% line with room to spare."
+      ? `You're clear of the ${selectedTarget}% line with room to spare.`
       : status === 'borderline'
-        ? "Close to the 75% line."
-        : 'Need more classes for 75%.'
+        ? `Close to the ${selectedTarget}% line.`
+        : `Need more classes for ${selectedTarget}%.`
 
   // Mobile stats: show only the relevant prediction number — never both together
   // Use current % vs target to decide: at/above target → canMiss, below → toAttend
@@ -345,7 +343,7 @@ function Dashboard() {
         <div className="flex items-end justify-between">
           <div>
             <h1 className="text-2xl font-extrabold text-[#F7F4FF]">Dashboard</h1>
-            <p className="text-[10px] text-[#9F9AB5]"><StaleDataBadge cachedAt={loadAttendanceSnapshot()?.cachedAt} isRefreshing={ui.isLoading} /></p>
+            <p className="text-[10px] text-[#9F9AB5]"><StaleDataBadge cachedAt={loadAttendanceSnapshot({ rollNumber: user.rollNumber, selectedSemester: session.selectedSemester, selectedProgram: session.selectedProgram })?.cachedAt} isRefreshing={ui.isLoading} /></p>
           </div>
           <div className="flex items-center gap-2">
             {/* Program selector (only show if student has multiple programs) */}
@@ -588,7 +586,7 @@ function Dashboard() {
 
       {/* ===== DESKTOP LAYOUT (unchanged) ===== */}
       <div className="hidden space-y-3 md:block">
-        <Header />
+        <Header target={selectedTarget} />
 
         {ui.error ? (
           <div className="rounded-xl border border-[#FF5B5B]/40 bg-[#FF5B5B]/15 px-3 py-2 text-xs text-[#F7F4FF]">{ui.error}</div>
@@ -655,6 +653,7 @@ function Dashboard() {
             canMiss={prediction.canMiss}
             toAttend={prediction.toAttend}
             status={status}
+            target={selectedTarget}
             onRefresh={handleRefresh}
             isRefreshing={ui.isLoading}
           />
@@ -670,7 +669,7 @@ function Dashboard() {
         <ArcadeBanner />
 
         <div data-walkthrough="desktop-subjects-list">
-          <SubjectList subjects={subjects} />
+          <SubjectList subjects={subjects} target={selectedTarget} />
         </div>
 
         <div className="flex items-center justify-end gap-2 px-1 pb-0.5">

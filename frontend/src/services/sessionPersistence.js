@@ -14,6 +14,7 @@
 const SESSION_KEY = 'attend75.persistedSession'
 const ATTENDANCE_CACHE_KEY = 'attend75.cachedAttendance'
 const MARKS_CACHE_KEY = 'attend75.cachedMarks'
+const STREAK_CACHE_PREFIX = 'attend75.streak.'
 
 // Expiry is issued by the backend; the browser does not invent a separate TTL.
 
@@ -99,14 +100,44 @@ export function clearPersistedSession() {
 }
 
 /**
+ * Owner fields stored with each cached snapshot: which student, semester and program
+ * the data was fetched for. Empty semester/program ids normalise to null.
+ */
+function buildSnapshotOwner({ rollNumber, selectedSemester, selectedProgram } = {}) {
+  return {
+    rollNumber: String(rollNumber || '').trim().toUpperCase(),
+    selectedSemester: selectedSemester ? String(selectedSemester) : null,
+    selectedProgram: selectedProgram ? String(selectedProgram) : null,
+  }
+}
+
+/**
+ * True only if the snapshot was cached for this session's roll number, semester and program.
+ * Snapshots saved before the owner fields existed can't be attributed, so they never match.
+ */
+function isSnapshotForSession(payload, session) {
+  const hasOwnerFields = ['rollNumber', 'selectedSemester', 'selectedProgram'].every((field) => field in payload)
+  if (!hasOwnerFields) return false
+
+  const stored = buildSnapshotOwner(payload)
+  const current = buildSnapshotOwner(session)
+  return Boolean(stored.rollNumber)
+    && stored.rollNumber === current.rollNumber
+    && stored.selectedSemester === current.selectedSemester
+    && stored.selectedProgram === current.selectedProgram
+}
+
+/**
  * Cache attendance data snapshot for instant display on next app open.
  * This is non-sensitive aggregate data (subject names, percentages).
+ * `owner` is the session the data was fetched for: { rollNumber, selectedSemester, selectedProgram }.
  */
-export function persistAttendanceSnapshot(attendanceData) {
+export function persistAttendanceSnapshot(attendanceData, owner) {
   if (!attendanceData) return
 
   try {
     const payload = {
+      ...buildSnapshotOwner(owner),
       subjects: attendanceData.subjects || [],
       feasibility: attendanceData.feasibility || null,
       cachedAt: Date.now(),
@@ -118,17 +149,18 @@ export function persistAttendanceSnapshot(attendanceData) {
 }
 
 /**
- * Load cached attendance snapshot.
- * Returns null if no cache exists.
+ * Load cached attendance snapshot for `session` ({ rollNumber, selectedSemester, selectedProgram }).
+ * Returns null if no cache exists or it belongs to another student, semester or program.
  * Includes `cachedAt` timestamp for UI to show "last updated" info.
  */
-export function loadAttendanceSnapshot() {
+export function loadAttendanceSnapshot(session) {
   try {
     const raw = window.localStorage.getItem(ATTENDANCE_CACHE_KEY)
     if (!raw) return null
 
     const payload = JSON.parse(raw)
     if (!payload?.subjects) return null
+    if (!isSnapshotForSession(payload, session)) return null
 
     return {
       subjects: payload.subjects,
@@ -154,15 +186,16 @@ export function clearAttendanceSnapshot() {
 
 /**
  * Cache marks data snapshot for offline viewing.
+ * `owner` is the session the marks were fetched for: { rollNumber, selectedSemester, selectedProgram }.
  */
-export function persistMarksSnapshot(marksData) {
+export function persistMarksSnapshot(marksData, owner) {
   if (!marksData) return
 
   try {
     const payload = {
+      ...buildSnapshotOwner(owner),
       subjects: marksData.subjects || [],
       semesters: marksData.semesters || [],
-      selectedSemester: marksData.selected_semester || marksData.selectedSemester || null,
       cachedAt: Date.now(),
     }
     window.localStorage.setItem(MARKS_CACHE_KEY, JSON.stringify(payload))
@@ -172,16 +205,17 @@ export function persistMarksSnapshot(marksData) {
 }
 
 /**
- * Load cached marks snapshot.
- * Returns null if no cache exists.
+ * Load cached marks snapshot for `session` ({ rollNumber, selectedSemester, selectedProgram }).
+ * Returns null if no cache exists or it belongs to another student, semester or program.
  */
-export function loadMarksSnapshot() {
+export function loadMarksSnapshot(session) {
   try {
     const raw = window.localStorage.getItem(MARKS_CACHE_KEY)
     if (!raw) return null
 
     const payload = JSON.parse(raw)
     if (!payload?.subjects) return null
+    if (!isSnapshotForSession(payload, session)) return null
 
     return {
       subjects: payload.subjects,
@@ -195,13 +229,24 @@ export function loadMarksSnapshot() {
 }
 
 /**
- * Clear all cached data (attendance + marks + timetable).
+ * Clear all cached data (attendance + marks + streaks + timetable).
  * Called on logout.
  */
 export function clearAllCachedData() {
   clearAttendanceSnapshot()
   try {
     window.localStorage.removeItem(MARKS_CACHE_KEY)
+  } catch {
+    // Ignore
+  }
+  // Remove every cached streak (attend75.streak.<roll>.<program>.<semester>.<date>, see HistoryPage)
+  try {
+    const streakKeys = []
+    for (let index = 0; index < window.localStorage.length; index += 1) {
+      const key = window.localStorage.key(index)
+      if (key && key.startsWith(STREAK_CACHE_PREFIX)) streakKeys.push(key)
+    }
+    streakKeys.forEach((key) => window.localStorage.removeItem(key))
   } catch {
     // Ignore
   }

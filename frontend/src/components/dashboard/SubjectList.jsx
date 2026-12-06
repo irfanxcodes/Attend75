@@ -1,6 +1,6 @@
 import SubjectItem from './SubjectItem'
 
-function SubjectList({ subjects }) {
+function SubjectList({ subjects, target = 75 }) {
   if (!subjects.length) {
     return (
       <section className="rounded-2xl bg-[#4A466A] p-3 shadow-[0_8px_20px_rgba(40,36,62,0.18)] ring-1 ring-black/5">
@@ -27,7 +27,7 @@ function SubjectList({ subjects }) {
             className="animate-[fadeSlideIn_0.3s_ease-out_both]"
             style={{ animationDelay: `${index * 50}ms` }}
           >
-            <SubjectItem subject={subject} />
+            <SubjectItem subject={subject} target={target} />
           </div>
         ))}
       </div>

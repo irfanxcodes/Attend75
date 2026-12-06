@@ -190,7 +190,7 @@ function Login() {
       }
 
       actions.setAuthSession(session)
-      actions.setAttendanceData(session.attendanceData)
+      actions.setAttendanceData(session.attendanceData, session)
       navigate('/loading')
     } catch (requestError) {
       if (requestError?.name !== 'AbortError') {
@@ -223,7 +223,7 @@ function Login() {
 
       if (firebaseResult.linked && firebaseResult.session) {
         actions.setAuthSession(firebaseResult.session)
-        actions.setAttendanceData(firebaseResult.session.attendanceData)
+        actions.setAttendanceData(firebaseResult.session.attendanceData, firebaseResult.session)
         navigate('/loading')
         return
       }
@@ -269,7 +269,7 @@ function Login() {
       }
 
       actions.setAuthSession(linkResult.session)
-      actions.setAttendanceData(linkResult.session.attendanceData)
+      actions.setAttendanceData(linkResult.session.attendanceData, linkResult.session)
       navigate('/loading')
     } catch (requestError) {
       if (isFirebaseAuthError(requestError)) {
@@ -434,7 +434,7 @@ function Login() {
               onClick={() => {
                 const demoSession = buildDemoSession()
                 actions.setAuthSession(demoSession)
-                actions.setAttendanceData(demoSession.attendanceData)
+                actions.setAttendanceData(demoSession.attendanceData, demoSession)
                 navigate('/app/dashboard')
               }}
               className="h-[42px] w-full rounded-full border border-white/20 bg-transparent text-xs font-semibold text-[#E7DEDE] transition hover:bg-white/10"

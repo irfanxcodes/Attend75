@@ -163,10 +163,16 @@ function Marks() {
     // The token might be loading from persistence or the check might be premature.
     // If the session is truly expired, the API will return a 401 and we'll handle it below.
 
+    const snapshotOwner = {
+      rollNumber: user.rollNumber,
+      selectedSemester: session.selectedSemester,
+      selectedProgram: session.selectedProgram,
+    }
+
     try {
       setIsLoadingMarks(true)
       const [response, gradeData] = await Promise.allSettled([
-        fetchConsolidatedMarks({ token: session.token, semesterId: session.selectedSemester, forceRefresh }),
+        fetchConsolidatedMarks({ token: session.token, semesterId: session.selectedSemester, programId: session.selectedProgram, forceRefresh }),
         fetchGradeList({ token: session.token, forceRefresh }),
       ])
 
@@ -179,8 +185,8 @@ function Marks() {
       if (response.status === 'rejected') throw response.reason
       const marksRows = Array.isArray(marksResponse?.subjects) ? marksResponse.subjects : []
 
-      // Cache marks for offline access
-      persistMarksSnapshot(marksResponse)
+      // Cache marks for offline access, tagged with the student/semester/program they belong to
+      persistMarksSnapshot(marksResponse, snapshotOwner)
 
       const normalizedByCode = marksRows.reduce((acc, row) => {
         const n = normalizeMarksSubject(row)
@@ -208,8 +214,8 @@ function Marks() {
     } catch (error) {
       if (isSessionExpiredError(error)) { actions.logout(); navigate('/login', { replace: true }); return false }
 
-      // Try to show cached marks if available
-      const cachedMarks = loadMarksSnapshot()
+      // Try to show cached marks if available for this same student, semester and program
+      const cachedMarks = loadMarksSnapshot(snapshotOwner)
       if (cachedMarks && Array.isArray(cachedMarks.subjects) && cachedMarks.subjects.length > 0) {
         const marksRows = cachedMarks.subjects
         const normalizedByCode = marksRows.reduce((acc, row) => {
@@ -240,7 +246,7 @@ function Marks() {
     } finally {
       setIsLoadingMarks(false)
     }
-  }, [actions, hasFetchedMarks, navigate, session.selectedSemester, session.token, subjectOptions])
+  }, [actions, hasFetchedMarks, navigate, session.selectedProgram, session.selectedSemester, session.token, subjectOptions, user.rollNumber])
 
   useEffect(() => {
     if (isLoadingMarks || hasFetchedMarks) return

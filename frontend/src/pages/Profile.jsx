@@ -7,6 +7,7 @@ import { fetchSessionStatus, fetchUserRating, submitFeedback, submitRating } fro
 import { useInstallPrompt } from '../pwa/useInstallPrompt'
 import { getPreferences, updatePreferences } from '../services/pushApi'
 import { requestPushSubscription, isPushSubscribed, getNotificationPermission, ensurePushRegistered } from '../pwa/push/subscribe'
+import { formatPercentage } from '../utils/calculations'
 
 function getInitials(name) {
   if (!name) return 'A'
@@ -222,7 +223,7 @@ function Profile() {
         {/* Status badge */}
         <div className="mt-3 flex items-center gap-1.5 rounded-full border border-[#4EF0A0]/30 px-3 py-1">
           <span className="h-2 w-2 rounded-full bg-[#4EF0A0]" />
-          <span className="text-xs font-semibold text-[#4EF0A0]">{overallPercentage}% · {overallPercentage > 75 ? 'Safe' : overallPercentage >= 60 ? 'Tight' : 'At Risk'}</span>
+          <span className="text-xs font-semibold text-[#4EF0A0]">{formatPercentage(overallPercentage)} · {overallPercentage >= selectedTarget ? 'Safe' : overallPercentage >= 60 ? 'Tight' : 'At Risk'}</span>
         </div>
       </div>
 

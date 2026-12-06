@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
+import { formatPercentage } from '../../utils/calculations'
 
-function HistorySidebar({ subjects, overallPercentage, currentStreak }) {
+function HistorySidebar({ subjects, overallPercentage, currentStreak, target = 75 }) {
   // Calculate present/absent counts from subjects data
   const stats = useMemo(() => {
     if (!Array.isArray(subjects) || subjects.length === 0) {
@@ -30,7 +31,7 @@ function HistorySidebar({ subjects, overallPercentage, currentStreak }) {
   const bounded = Math.max(0, Math.min(100, overallPercentage || 0))
   const circumference = 2 * Math.PI * 40
   const offset = circumference - (bounded / 100) * circumference
-  const ringColor = bounded > 75 ? '#4EF0A0' : bounded >= 60 ? '#FFB23E' : '#FF5B5B'
+  const ringColor = bounded >= target ? '#4EF0A0' : bounded >= 60 ? '#FFB23E' : '#FF5B5B'
 
   // Bar widths for present/absent
   const maxCount = Math.max(stats.present, stats.absent, 1)
@@ -62,12 +63,12 @@ function HistorySidebar({ subjects, overallPercentage, currentStreak }) {
               />
             </svg>
             <div className="absolute inset-0 flex flex-col items-center justify-center">
-              <span className="text-xl font-extrabold leading-none" style={{ color: ringColor }}>{bounded}%</span>
+              <span className="text-xl font-extrabold leading-none" style={{ color: ringColor }}>{formatPercentage(bounded)}</span>
             </div>
           </div>
           <div>
             <p className="text-xs font-medium text-[#D8D4E7]">attendance</p>
-            <p className="mt-0.5 text-[10px] text-[#9F9AB5]">target · 75%</p>
+            <p className="mt-0.5 text-[10px] text-[#9F9AB5]">target · {target}%</p>
           </div>
         </div>
 
@@ -103,7 +104,7 @@ function HistorySidebar({ subjects, overallPercentage, currentStreak }) {
           </div>
           <div className="mt-3 space-y-2.5">
             {mostMissed.map((item) => {
-              const barColor = item.percentage > 75 ? '#4EF0A0' : item.percentage >= 60 ? '#FFB23E' : '#FF5B5B'
+              const barColor = item.percentage >= target ? '#4EF0A0' : item.percentage >= 60 ? '#FFB23E' : '#FF5B5B'
               return (
                 <div key={item.name} className="flex items-center gap-2.5">
                   <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: barColor }} />

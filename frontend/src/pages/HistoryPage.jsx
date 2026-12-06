@@ -9,6 +9,7 @@ import GuestLoginPrompt, { useGuestPrompt } from '../components/common/GuestLogi
 import useAppStore from '../hooks/useAppStore'
 import { fetchAttendanceHistory, fetchAttendanceStreak, fetchFacultyContacts, isSessionExpiredError, trackFeatureUsageEvent } from '../services/attendanceApi'
 import { DEMO_HISTORY } from '../constants/demoData'
+import { getLocalDateKey } from '../utils/date'
 
 const REASON_OPTIONS = [
   'Sick / Medical Reason',
@@ -142,7 +143,7 @@ function buildMailSendConfirmedStorageKey({ date, code, subject }) {
 function HistoryPage() {
   const navigate = useNavigate()
   const {
-    state: { user, session, attendance },
+    state: { user, session, attendance, selectedTarget },
     actions,
   } = useAppStore()
 
@@ -171,7 +172,8 @@ function HistoryPage() {
   const [composeError, setComposeError] = useState('')
   const [mailComposeOpenedKeys, setMailComposeOpenedKeys] = useState(() => new Set())
   const [mailSendConfirmedKeys, setMailSendConfirmedKeys] = useState(() => new Set())
-  const semesterCacheKey = String(session.selectedSemester || 'default')
+  // History and faculty results depend on program as well as semester
+  const semesterCacheKey = `${session.selectedProgram || 'default'}:${session.selectedSemester || 'default'}`
   const userName = String(user.portalName || user.name || user.rollNumber || user.id || 'Student').trim()
   const rollNumber = String(user.rollNumber || user.id || '').trim()
   const canComposeWithCollegeEmail = isCollegeEmailEligible(user)
@@ -273,6 +275,7 @@ function HistoryPage() {
       const result = await fetchAttendanceHistory({
         token: session.token,
         semesterId: session.selectedSemester,
+        programId: session.selectedProgram,
         date: dateKey,
       })
 
@@ -372,10 +375,19 @@ function HistoryPage() {
   // Compute current streak via backend endpoint (loads full history cache as side effect)
   const [currentStreak, setCurrentStreak] = useState(null)
   const [isStreakLoading, setIsStreakLoading] = useState(true)
-  const streakFetchedRef = useRef(false)
+  // Session/program/semester whose streak is shown; any change loads it again
+  const streakFetchedRef = useRef('')
 
   useEffect(() => {
-    if (!session.token || streakFetchedRef.current) {
+    if (!session.token) {
+      setIsStreakLoading(false)
+      return
+    }
+
+    const programKey = session.selectedProgram || 'default'
+    const semesterKey = session.selectedSemester || 'default'
+    const streakKey = `${session.token}|${rollNumber}|${programKey}|${semesterKey}`
+    if (streakFetchedRef.current === streakKey) {
       setIsStreakLoading(false)
       return
     }
@@ -384,34 +396,46 @@ function HistoryPage() {
     if (isDemo) {
       setCurrentStreak(6)
       setIsStreakLoading(false)
-      streakFetchedRef.current = true
+      streakFetchedRef.current = streakKey
       return
     }
 
-    // Check localStorage cache (valid for today only)
-    const cacheKey = `attend75.streak.${session.selectedSemester || 'default'}.${new Date().toISOString().slice(0, 10)}`
+    // Check localStorage cache (valid for today, local date) for this student, program and semester
+    const cacheKey = `attend75.streak.${rollNumber || 'unknown'}.${programKey}.${semesterKey}.${getLocalDateKey()}`
     const cached = window.localStorage.getItem(cacheKey)
     if (cached !== null) {
       setCurrentStreak(Number(cached) || 0)
       setIsStreakLoading(false)
-      streakFetchedRef.current = true
+      streakFetchedRef.current = streakKey
       return
     }
 
-    streakFetchedRef.current = true
+    let isCancelled = false
+    setIsStreakLoading(true)
     void (async () => {
       try {
-        const streak = await fetchAttendanceStreak({ token: session.token, semesterId: session.selectedSemester })
+        const streak = await fetchAttendanceStreak({
+          token: session.token,
+          semesterId: session.selectedSemester,
+          programId: session.selectedProgram,
+        })
+        if (isCancelled) return
         setCurrentStreak(streak)
+        streakFetchedRef.current = streakKey
         // Cache for today
         try { window.localStorage.setItem(cacheKey, String(streak)) } catch { /* ignore */ }
       } catch {
-        setCurrentStreak(0)
+        if (!isCancelled) setCurrentStreak(0)
       } finally {
-        setIsStreakLoading(false)
+        if (!isCancelled) setIsStreakLoading(false)
       }
     })()
-  }, [session.selectedSemester, session.token])
+
+    return () => {
+      // Ignore a response that arrives after the semester, program or session changed
+      isCancelled = true
+    }
+  }, [isDemo, rollNumber, session.selectedProgram, session.selectedSemester, session.token])
 
   const emailDraft = useMemo(() => {
     if (!selectedAbsentEntry) {
@@ -461,6 +485,7 @@ function HistoryPage() {
       const result = await fetchFacultyContacts({
         token: session.token,
         semesterId: session.selectedSemester,
+        programId: session.selectedProgram,
       })
 
       const contacts = Array.isArray(result.contacts) ? result.contacts : []
@@ -901,6 +926,7 @@ function HistoryPage() {
               subjects={attendance?.subjects || []}
               overallPercentage={attendance?.overallPercentage || 0}
               currentStreak={currentStreak ?? 0}
+              target={selectedTarget}
             />
           </div>
 

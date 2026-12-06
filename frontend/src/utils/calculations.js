@@ -17,6 +17,9 @@ function deriveClassesLeft(subject) {
   return 0
 }
 
+// Returns the unrounded percentage so safe/at-risk checks (percentage >= target) are exact.
+// Use formatPercentage() for display. Multiplying before dividing keeps exact ratios exact
+// (e.g. 57/100 is 57, not 56.99999999999999).
 export function calculateAttendancePercentage(attendedClasses, totalClasses) {
   const attended = safeNumber(attendedClasses)
   const total = safeNumber(totalClasses)
@@ -25,7 +28,13 @@ export function calculateAttendancePercentage(attendedClasses, totalClasses) {
     return 0
   }
 
-  return Math.round((attended / total) * 100)
+  return (attended * 100) / total
+}
+
+// Display a percentage with 1 decimal (74.5%), dropping a trailing .0 (75%).
+export function formatPercentage(value) {
+  const rounded = Math.round(safeNumber(value) * 10) / 10
+  return `${Number.isInteger(rounded) ? rounded : rounded.toFixed(1)}%`
 }
 
 export function enrichSubjectsWithPercentage(subjects = []) {
@@ -140,11 +149,12 @@ export function calculatePredictionFeasibility(subjects = [], targetPercentage =
   }
 
   const remaining = Math.max(totals.totalSessions - totals.sessions, 0)
-  const maxPossible = ((totals.attended + remaining) / totals.totalSessions) * 100
+  const maxPossible = ((totals.attended + remaining) * 100) / totals.totalSessions
   const roundedMax = Number(maxPossible.toFixed(2))
 
   return {
-    isTargetAchievable: targetPercentage <= roundedMax,
+    // Compare the unrounded value; the rounded one is for display only
+    isTargetAchievable: targetPercentage <= maxPossible,
     maxPossiblePercentage: roundedMax,
   }
 }

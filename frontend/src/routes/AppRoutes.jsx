@@ -180,8 +180,9 @@ function AppRoutes() {
           if (!isActive) return
 
           if (status === 'linked' || status === 'unknown') {
-            // Token is still valid — restore session immediately
-            const cachedAttendance = loadAttendanceSnapshot()
+            // Token is still valid — restore session immediately.
+            // Only reuse cached attendance saved for this roll number, semester and program.
+            const cachedAttendance = loadAttendanceSnapshot(persistedSession)
 
             actions.setAuthSession({
               id: persistedSession.rollNumber,
@@ -200,7 +201,7 @@ function AppRoutes() {
             })
 
             if (cachedAttendance) {
-              actions.setAttendanceData(cachedAttendance)
+              actions.setAttendanceData(cachedAttendance, persistedSession)
             }
 
             setAuthBootstrapComplete(true)
@@ -232,8 +233,8 @@ function AppRoutes() {
         })
         .catch(() => {
           if (!isActive) return
-          // Network error — still try to show cached data if available
-          const cachedAttendance = loadAttendanceSnapshot()
+          // Network error — still try to show cached data if it belongs to this session
+          const cachedAttendance = loadAttendanceSnapshot(persistedSession)
           if (cachedAttendance && persistedSession.token) {
             actions.setAuthSession({
               id: persistedSession.rollNumber,
@@ -250,7 +251,7 @@ function AppRoutes() {
               programFull: persistedSession.programFull || null,
               programSn: persistedSession.programSn || null,
             })
-            actions.setAttendanceData(cachedAttendance)
+            actions.setAttendanceData(cachedAttendance, persistedSession)
             setAuthBootstrapComplete(true)
           } else {
             startFirebaseBootstrap()
@@ -291,7 +292,7 @@ function AppRoutes() {
 
           if (result.linked && result.session) {
             actions.setAuthSession(result.session)
-            actions.setAttendanceData(result.session.attendanceData)
+            actions.setAttendanceData(result.session.attendanceData, result.session)
           }
         } catch {
           // Keep guest path unaffected when Firebase auto-login fails.

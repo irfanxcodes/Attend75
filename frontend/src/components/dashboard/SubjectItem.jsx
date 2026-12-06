@@ -8,6 +8,7 @@ import {
   isSessionExpiredError,
   trackFeatureUsageEvent,
 } from '../../services/attendanceApi'
+import { formatPercentage } from '../../utils/calculations'
 
 const REASON_OPTIONS = [
   'Sick / Medical Reason',
@@ -55,11 +56,13 @@ function buildEmailDraft({ subjectName, classDate, reasonType, additionalDetails
   const reasonParagraph = buildReasonParagraph(reasonType)
   const details = String(additionalDetails || '').trim()
   const detailLine = details ? ` ${details}` : ''
-  const emailSubject = `Request for attendance consideration for class on ${classDate}`
+  // No absence found in history: leave the date out rather than guessing one
+  const onDate = classDate ? ` on ${classDate}` : ''
+  const emailSubject = `Request for attendance consideration for class${onDate}`
   const emailBody = [
     'Dear Sir/Madam,',
     '',
-    `I hope you are doing well. I was marked absent for ${subjectName} on ${classDate}. ${reasonParagraph}${detailLine} I kindly request you to consider my attendance if possible.`,
+    `I hope you are doing well. I was marked absent for ${subjectName}${onDate}. ${reasonParagraph}${detailLine} I kindly request you to consider my attendance if possible.`,
     '',
     'Thank you for your time and understanding.',
     '',
@@ -81,27 +84,34 @@ function normalizeCode(value) {
   return String(value || '').toUpperCase().replace(/\s+/g, '')
 }
 
-function getAdvisoryText({ percentage, canMiss, toAttend, leftClasses, maxPossible, targetRatio }) {
-  const targetPercent = Math.round(targetRatio * 100)
-  if (maxPossible !== null && maxPossible < targetPercent) {
-    return `${targetPercent}% is unreachable. Best case is ${maxPossible.toFixed(1)}% — mail faculty to recover absences.`
+function getAdvisoryText({ percentage, canMiss, toAttend, leftClasses, maxPossible, target }) {
+  if (maxPossible !== null && maxPossible < target) {
+    return `${target}% is unreachable. Best case is ${maxPossible.toFixed(1)}% — mail faculty to recover absences.`
   }
-  if (percentage > 75 && canMiss > 0) {
-    return `Comfortable — you can skip up to ${canMiss} of the ${leftClasses} remaining and stay above ${targetPercent}%.`
+  if (percentage >= target && canMiss > 0) {
+    return `Comfortable — you can skip up to ${canMiss} of the ${leftClasses} remaining and stay above ${target}%.`
   }
-  if (percentage > 75 && canMiss === 0) {
-    return `Right at the edge — attend all remaining classes to stay above ${targetPercent}%.`
+  if (percentage >= target && canMiss === 0) {
+    return `Right at the edge — attend all remaining classes to stay above ${target}%.`
   }
   if (toAttend > 0 && toAttend >= leftClasses) {
-    return `No slack. Attend all ${leftClasses} remaining classes to finish at ${targetPercent}%.`
+    return `No slack. Attend all ${leftClasses} remaining classes to finish at ${target}%.`
   }
   if (toAttend > 0) {
-    return `Attend at least ${toAttend} more classes to reach ${targetPercent}%.`
+    return `Attend at least ${toAttend} more classes to reach ${target}%.`
   }
-  return `On track for ${targetPercent}%.`
+  return `On track for ${target}%.`
 }
 
-function SubjectItem({ subject }) {
+// History entries carry the subject code; fall back to abbreviation/name if the code is missing
+function isHistoryEntryForSubject(entry, subject) {
+  const entryCode = normalizeCode(entry?.code)
+  if (entryCode) return entryCode === normalizeCode(subject.id)
+  const entrySubject = normalizeCode(entry?.subject)
+  return Boolean(entrySubject) && (entrySubject === normalizeCode(subject.shortName) || entrySubject === normalizeCode(subject.name))
+}
+
+function SubjectItem({ subject, target = 75 }) {
   const navigate = useNavigate()
   const {
     state: { user, session },
@@ -126,10 +136,10 @@ function SubjectItem({ subject }) {
   const [isLoadingAbsence, setIsLoadingAbsence] = useState(false)
 
   const percentageColor =
-    subject.percentage > 75 ? '#4EF0A0' : subject.percentage >= 60 ? '#FFB23E' : '#FF5B5B'
-  const statusLabel = subject.percentage > 75 ? 'Safe' : subject.percentage >= 65 ? 'Tight' : 'At Risk'
+    subject.percentage >= target ? '#4EF0A0' : subject.percentage >= 60 ? '#FFB23E' : '#FF5B5B'
+  const statusLabel = subject.percentage >= target ? 'Safe' : subject.percentage >= 65 ? 'Tight' : 'At Risk'
   const statusClass =
-    subject.percentage > 75
+    subject.percentage >= target
       ? 'border-[#4EF0A0]/50 bg-[#4EF0A0]/12 text-[#4EF0A0]'
       : subject.percentage >= 65
         ? 'border-[#FFB23E]/50 bg-[#FFB23E]/12 text-[#FFB23E]'
@@ -138,28 +148,28 @@ function SubjectItem({ subject }) {
   const attendedClasses = Number(subject.attendedClasses) || 0
   const conductedClasses = Number(subject.totalClasses) || 0
   const totalSessions = conductedClasses + leftClasses
-  const targetRatio = 0.75
-  // toAttend: consecutive classes to reach 75% of conducted
+  const targetRatio = target / 100
+  // toAttend: consecutive classes to reach the target % of conducted
   const toAttend = conductedClasses > 0
     ? Math.min(leftClasses, Math.max(0, Math.ceil((targetRatio * conductedClasses - attendedClasses) / (1 - targetRatio))))
     : 0
-  // canMiss: classes that can be skipped while still ending semester at 75%
+  // canMiss: classes that can be skipped while still ending semester at the target %
   const canMiss = Math.max(0, Math.floor(attendedClasses + leftClasses - targetRatio * totalSessions))
   const shortName = subject.shortName || subject.name || subject.id?.toUpperCase?.() || 'Subject'
   const maxPossible = subject.maxPossiblePercentage
-  const isUnreachable = maxPossible !== null && maxPossible !== undefined && maxPossible < 75
+  const isUnreachable = maxPossible !== null && maxPossible !== undefined && maxPossible < target
   const canComposeWithCollegeEmail = isCollegeEmailEligible(user)
   const userName = String(user.portalName || user.name || user.rollNumber || user.id || 'Student').trim()
   const rollNumber = String(user.rollNumber || user.id || '').trim()
 
-  const advisory = getAdvisoryText({ percentage: subject.percentage, canMiss, toAttend, leftClasses, maxPossible, targetRatio })
+  const advisory = getAdvisoryText({ percentage: subject.percentage, canMiss, toAttend, leftClasses, maxPossible, target })
 
   let fourthLabel, fourthValue, fourthColor
   if (isUnreachable) {
     fourthLabel = 'Max'
     fourthValue = `${maxPossible.toFixed(1)}%`
     fourthColor = '#FF5B5B'
-  } else if (subject.percentage > 75) {
+  } else if (subject.percentage >= target) {
     fourthLabel = 'Can Miss'
     fourthValue = canMiss
     fourthColor = '#4EF0A0'
@@ -172,7 +182,7 @@ function SubjectItem({ subject }) {
   const emailDraft = useMemo(() => {
     return buildEmailDraft({
       subjectName: subject.name || shortName,
-      classDate: latestAbsenceDate || new Date().toISOString().slice(0, 10),
+      classDate: latestAbsenceDate,
       reasonType,
       additionalDetails,
       userName,
@@ -194,7 +204,7 @@ function SubjectItem({ subject }) {
     try {
       setIsFacultyLoading(true)
       setFacultyLoadError('')
-      const result = await fetchFacultyContacts({ token: session.token, semesterId: session.selectedSemester })
+      const result = await fetchFacultyContacts({ token: session.token, semesterId: session.selectedSemester, programId: session.selectedProgram })
       const contacts = Array.isArray(result.contacts) ? result.contacts : []
       const match = contacts.find((c) => normalizeCode(c?.subject_code) === code)
       setFacultyEmail(String(match?.faculty_email || '').trim())
@@ -209,48 +219,37 @@ function SubjectItem({ subject }) {
     } finally {
       setIsFacultyLoading(false)
     }
-  }, [actions, navigate, session.selectedSemester, session.token, subject.id])
+  }, [actions, navigate, session.selectedProgram, session.selectedSemester, session.token, subject.id])
 
   const findLatestAbsence = useCallback(async () => {
     if (!session.token) return
     try {
       setIsLoadingAbsence(true)
-      // Fetch recent days to find the most recent absence for this subject
-      const today = new Date()
-      const code = normalizeCode(subject.id)
-      let foundDate = ''
+      setLatestAbsenceDate('')
+      // One request for the whole semester: { 'YYYY-MM-DD': entries }
+      const result = await fetchAttendanceHistory({
+        token: session.token,
+        semesterId: session.selectedSemester,
+        programId: session.selectedProgram,
+      })
+      const historyByDate = result.historyByDate || {}
+      // Date keys are YYYY-MM-DD, so a reverse string sort is newest first
+      const latestAbsence = Object.keys(historyByDate)
+        .sort()
+        .reverse()
+        .find((dateKey) => {
+          const entries = Array.isArray(historyByDate[dateKey]) ? historyByDate[dateKey] : []
+          return entries.some((entry) => !entry?.attended && isHistoryEntryForSubject(entry, subject))
+        })
 
-      for (let daysBack = 0; daysBack <= 14; daysBack++) {
-        const checkDate = new Date(today)
-        checkDate.setDate(today.getDate() - daysBack)
-        const dateKey = checkDate.toISOString().slice(0, 10)
-
-        try {
-          const result = await fetchAttendanceHistory({
-            token: session.token,
-            semesterId: session.selectedSemester,
-            date: dateKey,
-          })
-          const entries = Array.isArray(result.entries) ? result.entries : []
-          const absence = entries.find(
-            (e) => normalizeCode(e?.code) === code && !e?.attended,
-          )
-          if (absence) {
-            foundDate = dateKey
-            break
-          }
-        } catch {
-          // Skip dates that fail
-        }
-      }
-
-      setLatestAbsenceDate(foundDate || today.toISOString().slice(0, 10))
+      // No absence found: leave the date empty instead of guessing today
+      setLatestAbsenceDate(latestAbsence || '')
     } catch {
-      setLatestAbsenceDate(new Date().toISOString().slice(0, 10))
+      setLatestAbsenceDate('')
     } finally {
       setIsLoadingAbsence(false)
     }
-  }, [session.selectedSemester, session.token, subject.id])
+  }, [session.selectedProgram, session.selectedSemester, session.token, subject])
 
   const handleMailFaculty = async () => {
     if (user.authProvider === 'demo') {
@@ -357,13 +356,14 @@ function SubjectItem({ subject }) {
                 className="h-full rounded-full transition-all duration-700 ease-out"
                 style={{ width: `${Math.max(0, Math.min(100, subject.percentage))}%`, backgroundColor: percentageColor }}
               />
+              {/* Target marker */}
               <div
                 className="absolute top-0 h-full w-0.5 bg-[#F7F4FF]/80"
-                style={{ left: `${Math.max(0, Math.min(99, subject.percentage))}%` }}
+                style={{ left: `${Math.max(0, Math.min(99, target))}%` }}
               />
             </div>
             <span className="w-10 text-right text-[13px] font-extrabold transition-colors duration-300" style={{ color: percentageColor }}>
-              {subject.percentage}%
+              {formatPercentage(subject.percentage)}
             </span>
           </div>
 
@@ -385,7 +385,7 @@ function SubjectItem({ subject }) {
             />
           </div>
           <span className="text-[11px] font-extrabold" style={{ color: percentageColor }}>
-            {subject.percentage}%
+            {formatPercentage(subject.percentage)}
           </span>
         </div>
 
@@ -421,7 +421,7 @@ function SubjectItem({ subject }) {
               </p>
 
               {/* Mail faculty button */}
-              {(isUnreachable || subject.percentage < 75) ? (
+              {(isUnreachable || subject.percentage < target) ? (
                 <button
                   type="button"
                   onClick={(e) => {
@@ -483,7 +483,7 @@ function SubjectItem({ subject }) {
                 </div>
                 <div>
                   <p className="text-sm font-bold text-white">Subject: {shortName}</p>
-                  <p className="text-xs text-white/80">Date: {latestAbsenceDate || '...'}</p>
+                  <p className="text-xs text-white/80">Date: {isLoadingAbsence ? '...' : latestAbsenceDate}</p>
                 </div>
               </div>
 

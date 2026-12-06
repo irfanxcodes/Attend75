@@ -1,3 +1,5 @@
+import { getLocalDateKey } from '../utils/date'
+
 const configuredApiBaseUrl = String(import.meta.env.VITE_API_BASE_URL || '').trim()
 
 function resolveApiBaseUrl() {
@@ -38,7 +40,7 @@ export async function trackStudyMeEvent({
     subject_name: String(subjectName || '').trim() || null,
     lesson_name: String(lessonName || '').trim() || null,
     topic_name: String(topicName || '').trim() || null,
-    event_date: new Date().toISOString().slice(0, 10),
+    event_date: getLocalDateKey(),
   }
 
   const response = await fetch(`${API_BASE_URL}/studyme/events`, {

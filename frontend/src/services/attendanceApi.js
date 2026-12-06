@@ -485,50 +485,68 @@ export async function fetchAttendance({ token, semesterId, programId, forceRefre
   })
 }
 
-export async function fetchAttendanceHistory({ token, semesterId, date }) {
+function normalizeHistoryEntry(entry, fallbackDate) {
+  return {
+    date: entry?.date || fallbackDate,
+    subject: entry?.subject_abbr || entry?.subject || entry?.code || 'Subject',
+    code: entry?.code || null,
+    status: entry?.attended ? 'Present' : 'Absent',
+    attended: Boolean(entry?.attended),
+  }
+}
+
+// With `date`, returns that day's { entries }. Without it, returns the whole semester as
+// { historyByDate: { 'YYYY-MM-DD': entries } } (backend field history_by_date).
+export async function fetchAttendanceHistory({ token, semesterId, programId, date }) {
   // Don't pre-validate token here - let the backend determine if session is expired.
   // If token is missing/invalid, the backend will return 401 and parseApiResponse
   // will throw an ApiError with SESSION_EXPIRED code.
 
-  if (!date) {
-    return { entries: [] }
-  }
-
-  const requestKey = `attendance-history:${token}:${semesterId || ''}:${date}`
+  const requestKey = `attendance-history:${token}:${programId || ''}:${semesterId || ''}:${date || 'all'}`
   return withInFlightRequest(requestKey, async () => {
     const response = await fetch(`${API_BASE_URL}/attendance/history`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ token, semester_id: semesterId || null, date }),
+      body: JSON.stringify({ token, semester_id: semesterId || null, program_id: programId || null, date: date || null }),
     })
 
     const data = await parseApiResponse(response, 'attendance-history')
+    const selectedSemester = data?.selected_semester || semesterId || null
+
+    if (!date) {
+      const rawHistory = data?.history_by_date && typeof data.history_by_date === 'object' ? data.history_by_date : {}
+      const historyByDate = {}
+      Object.entries(rawHistory).forEach(([dateKey, dayEntries]) => {
+        historyByDate[dateKey] = (Array.isArray(dayEntries) ? dayEntries : []).map((entry) => normalizeHistoryEntry(entry, dateKey))
+      })
+      return { selectedSemester, historyByDate }
+    }
+
     const entries = Array.isArray(data?.entries) ? data.entries : []
 
     return {
       date: data?.date || date,
-      selectedSemester: data?.selected_semester || semesterId || null,
-      entries: entries.map((entry) => ({
-        date: entry?.date,
-        subject: entry?.subject_abbr || entry?.subject || entry?.code || 'Subject',
-        code: entry?.code || null,
-        status: entry?.attended ? 'Present' : 'Absent',
-        attended: Boolean(entry?.attended),
-      })),
+      selectedSemester,
+      entries: entries.map((entry) => normalizeHistoryEntry(entry)),
     }
   })
 }
 
-export async function fetchConsolidatedMarks({ token, semesterId, forceRefresh = false }) {
+export async function fetchConsolidatedMarks({ token, semesterId, programId, forceRefresh = false }) {
   // Don't pre-validate token here - let the backend determine if session is expired.
   // If token is missing/invalid, the backend will return 401.
 
-  const requestKey = `marks:${token}:${semesterId || ''}:${forceRefresh ? 'fresh' : 'cache'}`
+  const requestKey = `marks:${token}:${programId || ''}:${semesterId || ''}:${forceRefresh ? 'fresh' : 'cache'}`
   return withInFlightRequest(requestKey, async () => {
     const response = await fetch(`${API_BASE_URL}/marks/consolidated`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ token, semester_id: semesterId || null, force_refresh: Boolean(forceRefresh) }),
+      body: JSON.stringify({
+        token,
+        semester_id: semesterId || null,
+        program_id: programId || null,
+        force_refresh: Boolean(forceRefresh),
+      }),
     })
 
     return parseApiResponse(response, 'marks')
@@ -547,16 +565,21 @@ export async function fetchGradeList({ token, forceRefresh = false }) {
   })
 }
 
-export async function fetchFacultyContacts({ token, semesterId, forceRefresh = false }) {
+export async function fetchFacultyContacts({ token, semesterId, programId, forceRefresh = false }) {
   // Don't pre-validate token here - let the backend determine if session is expired.
   // If token is missing/invalid, the backend will return 401.
 
-  const requestKey = `faculty-contacts:${token}:${semesterId || ''}:${forceRefresh ? 'fresh' : 'cache'}`
+  const requestKey = `faculty-contacts:${token}:${programId || ''}:${semesterId || ''}:${forceRefresh ? 'fresh' : 'cache'}`
   return withInFlightRequest(requestKey, async () => {
     const response = await fetch(`${API_BASE_URL}/faculty/contacts`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ token, semester_id: semesterId || null, force_refresh: Boolean(forceRefresh) }),
+      body: JSON.stringify({
+        token,
+        semester_id: semesterId || null,
+        program_id: programId || null,
+        force_refresh: Boolean(forceRefresh),
+      }),
     })
 
     const data = await parseApiResponse(response, 'faculty-contacts')
@@ -619,14 +642,14 @@ export async function fetchMailsSentCount(token) {
   }
 }
 
-export async function fetchAttendanceStreak({ token, semesterId }) {
+export async function fetchAttendanceStreak({ token, semesterId, programId }) {
   if (!token) return 0
 
   try {
     const response = await fetch(`${API_BASE_URL}/attendance/streak`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ token, semester_id: semesterId || null }),
+      body: JSON.stringify({ token, semester_id: semesterId || null, program_id: programId || null }),
     })
 
     const data = await parseApiResponse(response, 'attendance-streak')

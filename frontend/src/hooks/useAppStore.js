@@ -90,6 +90,7 @@ function useAppStore() {
         }
 
         window.localStorage.removeItem('attend75.selectedSemester')
+        window.localStorage.removeItem('attend75.selectedProgram')
         window.localStorage.setItem(
           'attend75.authEvent',
           JSON.stringify({ type: 'logout', ts: Date.now() }),
@@ -101,11 +102,18 @@ function useAppStore() {
 
         dispatch({ type: 'LOGOUT' })
       },
-      setAttendanceData: (attendanceData) => {
+      // `owner` is the session the data was fetched for ({ rollNumber, selectedSemester, selectedProgram }).
+      // Pass it whenever the session changes in the same tick (login, semester/program switch):
+      // `state` here is still the previous render's session.
+      setAttendanceData: (attendanceData, owner) => {
         dispatch({ type: 'SET_ATTENDANCE_DATA', payload: attendanceData })
 
         // Cache attendance snapshot for instant display on next PWA open
-        persistAttendanceSnapshot(attendanceData)
+        persistAttendanceSnapshot(attendanceData, owner || {
+          rollNumber: state.user.rollNumber,
+          selectedSemester: state.session.selectedSemester,
+          selectedProgram: state.session.selectedProgram,
+        })
       },
       setSelectedTarget: (target) => dispatch({ type: 'SET_SELECTED_TARGET', payload: target }),
       setLoading: (isLoading) => dispatch({ type: 'SET_LOADING', payload: isLoading }),

@@ -1,3 +1,5 @@
+import { formatPercentage } from '../../utils/calculations'
+
 function RefreshIcon() {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true" className="h-3.5 w-3.5">
@@ -21,6 +23,7 @@ function AttendanceCircle({
   canMiss,
   toAttend,
   status,
+  target = 75,
   onRefresh,
   isRefreshing,
 }) {
@@ -28,17 +31,17 @@ function AttendanceCircle({
   const circumference = 2 * Math.PI * 50
   const offset = circumference - (bounded / 100) * circumference
 
-  const percentageColor = bounded > 75 ? '#4EF0A0' : bounded >= 60 ? '#FFB23E' : '#FF5B5B'
+  const percentageColor = bounded >= target ? '#4EF0A0' : bounded >= 60 ? '#FFB23E' : '#FF5B5B'
   const headline =
     status === 'safe'
-      ? "You're clear of the 75% line."
+      ? `You're clear of the ${target}% line.`
       : status === 'borderline'
-        ? "Close to the 75% line."
-        : 'Need more classes for 75%.'
+        ? `Close to the ${target}% line.`
+        : `Need more classes for ${target}%.`
   const detail =
     status === 'safe'
       ? `Skip up to ${Math.max(0, canMiss)} more classes and stay above target.`
-      : `Attend your next classes to improve from ${bounded}%.`
+      : `Attend your next classes to improve from ${formatPercentage(bounded)}.`
 
   return (
     <section className="rounded-2xl border border-[#47D796]/70 bg-[#4A466A] p-3 shadow-[0_8px_20px_rgba(40,36,62,0.18)] md:p-4">
@@ -77,8 +80,8 @@ function AttendanceCircle({
             />
           </svg>
           <div className="absolute inset-0 flex flex-col items-center justify-center">
-            <span className="text-3xl font-extrabold leading-none" style={{ color: percentageColor }}>{bounded}%</span>
-            <span className="mt-1 text-[10px] font-semibold text-[#9F9AB5]">of 75% target</span>
+            <span className="text-3xl font-extrabold leading-none" style={{ color: percentageColor }}>{formatPercentage(bounded)}</span>
+            <span className="mt-1 text-[10px] font-semibold text-[#9F9AB5]">of {target}% target</span>
           </div>
         </div>
 
@@ -96,8 +99,8 @@ function AttendanceCircle({
           ['Attended', totalAttended, '#4EF0A0'],
           ['Classes Left', Math.max(0, classesLeft), '#6CB4FF'],
           // Show canMiss when currently at or above target; toAttend when below
-          // This prevents "To Attend 141" confusing a student who is already at 75%
-          percentage >= 75
+          // This prevents "To Attend 141" confusing a student who is already at the target
+          percentage >= target
             ? ['Can Miss', Math.max(0, canMiss), '#4EF0A0']
             : ['To Attend', Math.max(0, toAttend), '#FFB23E'],
         ].map(([label, value, color]) => (
@@ -110,9 +113,9 @@ function AttendanceCircle({
       {/* Contextual note so the number is never misread */}
       {classesLeft > 0 && (
         <p className="mt-2 text-[9px] text-[#9F9AB5] leading-relaxed">
-          {percentage >= 75
-            ? `You can skip up to ${Math.max(0, canMiss)} of your next ${classesLeft} classes and stay above 75%.`
-            : `Attend ${Math.max(0, toAttend)} of your next ${classesLeft} classes to reach 75%. You can skip ${Math.max(0, canMiss)}.`
+          {percentage >= target
+            ? `You can skip up to ${Math.max(0, canMiss)} of your next ${classesLeft} classes and stay above ${target}%.`
+            : `Attend ${Math.max(0, toAttend)} of your next ${classesLeft} classes to reach ${target}%. You can skip ${Math.max(0, canMiss)}.`
           }
         </p>
       )}

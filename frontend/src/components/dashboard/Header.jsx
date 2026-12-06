@@ -1,4 +1,4 @@
-function Header() {
+function Header({ target = 75 }) {
   return (
     <header className="flex items-end justify-between gap-3 pt-0.5 md:pt-3">
       <div>
@@ -12,7 +12,7 @@ function Header() {
       </div>
       <p className="hidden text-[11px] font-semibold text-[#D8D4E7] md:block">
         <span className="mr-1.5 inline-block h-1.5 w-1.5 rounded-full bg-[#4EF0A0]" />
-        Target <span className="ml-1 text-[#F7F4FF]">75%</span>
+        Target <span className="ml-1 text-[#F7F4FF]">{target}%</span>
       </p>
     </header>
   )
