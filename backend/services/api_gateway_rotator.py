@@ -39,49 +39,29 @@ class APIGatewayRotator:
         self._blocked_until: dict[int, datetime] = {}  # index -> unblock time
 
     def get_gateway_url(self) -> str | None:
-        """
-        Returns the current active API Gateway URL, or None if all are blocked.
-        Automatically rotates after ROTATE_EVERY requests.
-        Skips blocked gateways until their cooldown expires.
+        """Return the lowest-latency available region in configured order.
+
+        The first endpoint is Mumbai, followed by Singapore and Virginia. Each
+        API Gateway already rotates its own outbound IP, so cross-region
+        round-robin only adds latency. Confirmed failures still block an endpoint
+        and automatically move login to the next region.
         """
         if not self._endpoints:
             return None
 
-        # Find next available gateway (not blocked)
-        attempts = 0
-        max_attempts = len(self._endpoints)
-        
-        while attempts < max_attempts:
-            # Check if current gateway is blocked
-            if self._is_blocked(self._current_index):
-                logger.debug(f"[APIGatewayRotator] Gateway {self._current_index} blocked, trying next")
-                self._current_index = (self._current_index + 1) % len(self._endpoints)
-                attempts += 1
+        for index in range(len(self._endpoints)):
+            if self._is_blocked(index):
                 continue
-            
-            # Check if rotation is needed
-            if self._usage_count >= self._rotate_every:
-                logger.info(
-                    f"[APIGatewayRotator] Rotating gateway after {self._usage_count} requests"
-                )
-                self._current_index = (self._current_index + 1) % len(self._endpoints)
-                self._usage_count = 0
-                
-                # If new gateway is also blocked, keep trying
-                if self._is_blocked(self._current_index):
-                    attempts += 1
-                    continue
-            
-            # Found available gateway
+            self._current_index = index
             self._usage_count += 1
-            gateway_url = self._endpoints[self._current_index]
+            gateway_url = self._endpoints[index]
             logger.debug(
-                f"[APIGatewayRotator] Using gateway {self._current_index}: {gateway_url} "
-                f"(usage: {self._usage_count}/{self._rotate_every})"
+                "[APIGatewayRotator] Using preferred gateway %d: %s",
+                index,
+                gateway_url,
             )
             return gateway_url
-        
-        # All gateways are blocked
+
         logger.error("[APIGatewayRotator] All API Gateways are blocked")
         return None
 

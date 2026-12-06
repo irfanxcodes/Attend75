@@ -22,6 +22,12 @@ logger = logging.getLogger(__name__)
 _DIRECT_BASE = os.getenv("PORTAL_BASE_URL", "http://111.93.16.209/sz")
 
 
+def lambda_login_enabled() -> bool:
+    return os.getenv("AWS_LAMBDA_LOGIN_ENABLED", "true").strip().lower() not in {
+        "0", "false", "no", "off",
+    }
+
+
 def get_scraper_config() -> tuple[str, str | None]:
     """
     Return (base_url, stage_prefix) for the highest-priority available tier.
@@ -34,7 +40,9 @@ def get_scraper_config() -> tuple[str, str | None]:
     # Package: 39MB bundled - ddddocr 1.0.6 + onnxruntime 1.16.3 + numpy 1.26.4 + Pillow 9.5.0
     try:
         from services.lambda_rotator import lambda_rotator
-        if not os.getenv("LAMBDA_INTERCEPT_SECRET", "").strip():
+        if not lambda_login_enabled():
+            logger.info("[TierSelector] Skipping Lambda login: AWS_LAMBDA_LOGIN_ENABLED is false")
+        elif not os.getenv("LAMBDA_INTERCEPT_SECRET", "").strip():
             logger.warning("[TierSelector] Skipping Lambda: LAMBDA_INTERCEPT_SECRET is not configured")
         elif lambda_rotator.any_available():
             lambda_url = lambda_rotator.get_lambda_url()
