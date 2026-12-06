@@ -112,3 +112,15 @@ lambda_function_v2.zip
 
 # Cloudflare is the only frontend deployment target
 .vercel/
+
+# Local dev scratch (captcha experiments, mockups, review notes)
+backend/captcha_samples/
+backend/download_captchas.py
+backend/test_captcha_accuracy.py
+backend/verify_captchas.py
+semantic-review/
+*-mockup.html
+ui-design-inspirations.html
+cleanup_unused_files.sh
+LAMBDA_FAILURE_ROOT_CAUSE.md
+*.backup.jsx
