@@ -230,7 +230,9 @@ def test_sz_login_is_an_ordinary_proxy_and_not_an_intercept(monkeypatch):
     ("status", "html", "expected_code"),
     [
         (200, "Invalid login id", "INVALID_USERNAME"),
+        (403, "Invalid login id", "INVALID_USERNAME"),
         (200, "Incorrect password", "INCORRECT_PASSWORD"),
+        (403, "Incorrect password", "INCORRECT_PASSWORD"),
         (200, "Incorrect Captcha", "CAPTCHA_FAILED"),
         (403, "", "PORTAL_BLOCKED"),
         (200, "Session has expired", "SESSION_EXPIRED"),

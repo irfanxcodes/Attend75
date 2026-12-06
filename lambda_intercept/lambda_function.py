@@ -199,11 +199,6 @@ def _classify_login_response(response: Any, cookies: dict[str, str]) -> dict[str
     if "index.aspx" in text or re.search(r"\bwelcome\b", text):
         return _coded_response(200, "LOGIN_SUCCESS", "Login successful", success=True, cookies=cookies)
 
-    if status in (401, 403, 429) or _contains_any(
-        text,
-        ("unauthorized user", "unathorized user", "access denied", "request blocked"),
-    ):
-        return _coded_response(200, "PORTAL_BLOCKED", "The portal blocked the login request")
     if _contains_any(text, ("session has expired", "session expired", "invalid session")):
         return _coded_response(200, "SESSION_EXPIRED", "The portal session expired")
     if _contains_any(
@@ -229,6 +224,11 @@ def _classify_login_response(response: Any, cookies: dict[str, str]) -> dict[str
         ("incorrect captcha", "invalid captcha", "incorrect security code", "invalid security code"),
     ):
         return _coded_response(200, "CAPTCHA_FAILED", "Captcha verification failed")
+    if status in (401, 403, 429) or _contains_any(
+        text,
+        ("unauthorized user", "unathorized user", "access denied", "request blocked"),
+    ):
+        return _coded_response(200, "PORTAL_BLOCKED", "The portal blocked the login request")
     return _coded_response(200, "LOGIN_FAILED", "Login failed")
 
 
