@@ -191,6 +191,7 @@ def test_success_uses_three_request_sequence_canonical_field_and_all_cookies(mon
     assert "Route=route-cookie-secret" in captcha_cookie
 
     post = fake_http.requests[2][2]
+    assert post["headers"]["Origin"] == subject.PORTAL_BASE_URL
     post_cookie = post["headers"]["Cookie"]
     assert "ASP.NET_SessionId=session-cookie-secret" in post_cookie
     assert "Route=route-cookie-secret" in post_cookie

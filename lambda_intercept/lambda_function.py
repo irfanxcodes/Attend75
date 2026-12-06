@@ -298,6 +298,7 @@ def _portal_headers(
     }
     if is_post:
         headers["Content-Type"] = "application/x-www-form-urlencoded"
+        headers["Origin"] = PORTAL_BASE_URL
     return headers
 
 
