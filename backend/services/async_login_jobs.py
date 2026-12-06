@@ -30,6 +30,7 @@ class LoginJob:
     code: str | None = None
     data: dict | None = None
     future: Future | None = None
+    delivered_at: float | None = None
 
 
 class LoginAdmissionError(Exception):
@@ -146,15 +147,15 @@ class AsyncLoginJobManager:
             job.updated_at = time.time()
 
     def result(self, job_id: str) -> dict | None:
+        """Return a replayable job result until its terminal-result TTL expires."""
         with self._lock:
             self._cleanup_locked(time.time())
             job = self._jobs.get(job_id)
             if job is None:
                 return None
-            result = {"status": job.status, "code": job.code, "data": job.data}
-            if job.status != "pending":
-                self._jobs.pop(job_id, None)
-            return result
+            if job.status != "pending" and job.delivered_at is None:
+                job.delivered_at = time.time()
+            return {"status": job.status, "code": job.code, "data": job.data}
 
     def cancel(self, job_id: str) -> bool:
         with self._lock:
@@ -192,7 +193,7 @@ class AsyncLoginJobManager:
                 stale.append(job)
         for job in stale:
             token = str((job.data or {}).get("token") or "")
-            if token:
+            if token and job.status == "success" and job.delivered_at is None:
                 session_store.revoke(token)
 
     def shutdown(self) -> None:

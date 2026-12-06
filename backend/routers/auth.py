@@ -1,3 +1,4 @@
+import ipaddress
 import logging
 
 from fastapi import APIRouter, Request
@@ -155,6 +156,14 @@ def _login_error_response(error_code: str) -> JSONResponse:
     )
 
 
+def _login_poll_error_response(error_code: str) -> JSONResponse:
+    """Return a transport-success envelope so CDN 502 pages cannot hide CORS."""
+    import json
+
+    response = _login_error_response(error_code)
+    return JSONResponse(status_code=200, content=json.loads(response.body))
+
+
 def _data_error_response(error_code: str, status_code: int = 502) -> JSONResponse:
     message_map = {
         "SESSION_EXPIRED": "Your session has expired. Please log in again.",
@@ -206,11 +215,22 @@ async def retired_synchronous_login():
 from services.async_login_jobs import LoginAdmissionError, async_login_jobs
 
 
+def _client_rate_key(request: Request) -> str:
+    """Use Cloudflare's visitor IP instead of grouping users by edge POP."""
+    connecting_ip = request.headers.get("cf-connecting-ip", "").strip()
+    if connecting_ip:
+        try:
+            return ipaddress.ip_address(connecting_ip).compressed
+        except ValueError:
+            pass
+    return request.client.host if request.client else "unknown"
+
+
 @router.post("/login/start", status_code=202)
 async def login_start(payload: LoginRequest, request: Request):
     """Admit a bounded async login job and return its polling ID."""
     ua = request.headers.get("user-agent", "")
-    client_key = request.client.host if request.client else "unknown"
+    client_key = _client_rate_key(request)
     try:
         job_id = async_login_jobs.start(
             payload.roll_number,
@@ -248,7 +268,7 @@ async def login_result(job_id: str):
     if job["status"] == "cancelled":
         return JSONResponse(
             {"status": "error", "error_code": "LOGIN_CANCELLED", "message": "Login was cancelled."},
-            status_code=409,
+            status_code=200,
         )
     code = job.get("code") or "PORTAL_UNREACHABLE"
     if job["status"] == "network_error":
@@ -256,9 +276,9 @@ async def login_result(job_id: str):
     if job["status"] == "internal_error":
         return JSONResponse(
             {"status": "error", "error_code": "INTERNAL_ERROR", "message": "An unexpected error occurred."},
-            status_code=500,
+            status_code=200,
         )
-    return _login_error_response(code)
+    return _login_poll_error_response(code)
 
 
 @router.delete("/login/jobs/{job_id}")
