@@ -289,6 +289,7 @@ def get_decrypted_subscription_info(subscription_id: int) -> dict | None:
             return {
                 "id": row.id,
                 "roll_number": row.roll_number,
+                "fcm_token": row.fcm_token,
                 "endpoint": credential_crypto_service.decrypt(row.endpoint),
                 "keys": {
                     "p256dh": credential_crypto_service.decrypt(row.p256dh_key),

@@ -161,9 +161,13 @@ def _process_job(job: dict) -> None:
         logger.debug("FCM delivery attempt failed for %s: %s", roll_number, exc)
 
     if fcm_delivered:
-        _log_outcome(roll_number, notification, "sent")
-        notification_queue.mark_done(job["id"])
-        return
+        # The row carrying an FCM token is already handled by FCM. Rows without
+        # FCM (desktop/other browsers) still need Web Push.
+        targets = [target for target in targets if not target.get("fcm_token")]
+        if not targets:
+            _log_outcome(roll_number, notification, "sent")
+            notification_queue.mark_done(job["id"])
+            return
     if not targets:
         notification_queue.mark_done(job["id"])
         logger.info("Push job %d: no active target for %s", job["id"], roll_number)
@@ -201,6 +205,12 @@ def _process_job(job: dict) -> None:
         permanent_failure = True
         logger.warning("Push delivery to sub %d failed with status %d", target["id"], status)
 
+    if fcm_delivered:
+        # At least one device received the notification. Desktop Web Push is a
+        # best-effort secondary channel, so do not duplicate FCM with a retry.
+        _log_outcome(roll_number, notification, "sent")
+        notification_queue.mark_done(job["id"])
+        return
     if stale_count and not transient_failure and not permanent_failure and stale_count == len(targets):
         # Every target was already dead at the provider. Nothing useful can be
         # retried now, and future registrations create a new endpoint.

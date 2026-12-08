@@ -521,3 +521,70 @@ def test_future_scheduled_jobs_do_not_trigger_stuck_worker_warning(monkeypatch):
     )
     health = notification_health_service.get_push_notification_health()
     assert health["worker"]["warning"] == ""
+
+
+def test_fcm_success_still_delivers_webpush_to_non_fcm_devices(monkeypatch):
+    android = _subscription("ROLL1", "https://push.example/android")
+    android.fcm_token = "android-token"
+    desktop = _subscription("ROLL1", "https://push.example/desktop")
+    with SessionLocal() as session:
+        session.add_all([android, desktop])
+        session.commit()
+        android_id = android.id
+        desktop_id = desktop.id
+
+    from services import push_worker as worker_module
+    import services.fcm_service as fcm_module
+
+    monkeypatch.setattr(
+        fcm_module,
+        "get_fcm_tokens_for_roll",
+        lambda *_args, **_kwargs: [{"id": android_id, "fcm_token": "android-token"}],
+    )
+    monkeypatch.setattr(fcm_module, "send_fcm_notification", lambda *_args, **_kwargs: True)
+    monkeypatch.setattr(
+        worker_module.subscription_manager,
+        "get_decrypted_subscription_info",
+        lambda subscription_id: {
+            "id": subscription_id,
+            "roll_number": "ROLL1",
+            "fcm_token": "android-token" if subscription_id == android_id else None,
+            "endpoint": (
+                "https://push.example/android"
+                if subscription_id == android_id
+                else "https://push.example/desktop"
+            ),
+            "keys": {"p256dh": "key", "auth": "auth"},
+        },
+    )
+    monkeypatch.setattr(
+        worker_module.subscription_manager,
+        "touch_last_used",
+        lambda _subscription_id: None,
+    )
+    sent_endpoints = []
+    monkeypatch.setattr(
+        worker_module,
+        "_send_webpush",
+        lambda subscription, *_args, **_kwargs: sent_endpoints.append(subscription["endpoint"]) or 201,
+    )
+
+    worker_module._process_job({
+        "id": 997,
+        "target_roll": "ROLL1",
+        "attempts": 1,
+        "max_attempts": 3,
+        "payload": {
+            "roll_number": "ROLL1",
+            "notification": {
+                "category": "notice",
+                "title": "Multi-device",
+                "priority": "standard",
+            },
+        },
+    })
+
+    assert sent_endpoints == ["https://push.example/desktop"]
+    with SessionLocal() as session:
+        assert session.query(NotificationHistory).count() == 1
+        assert session.query(NotificationHistory).one().delivery_status == "sent"
