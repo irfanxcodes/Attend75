@@ -24,7 +24,7 @@ const messaging = firebase.messaging()
 
 // Handle background messages (when app is closed or in background)
 messaging.onBackgroundMessage((payload) => {
-  const { title, body, icon, badge, deepLink, category, priority } = payload.data || {}
+  const { title, body, icon, badge, deepLink, category, priority, dedupeKey } = payload.data || {}
 
   if (!title) return
 
@@ -46,8 +46,12 @@ messaging.onBackgroundMessage((payload) => {
     vibrate,
     requireInteraction: priority === 'high',
     actions: categoryActions[category] || [{ action: 'open', title: 'View' }],
-    tag: `attend75-${category || 'broadcast'}-${Date.now()}`,
-    renotify: true,
+    tag: dedupeKey
+      ? `attend75-${dedupeKey}`
+      : `attend75-${category || 'broadcast'}-${Date.now()}`,
+    // A provider retry or worker crash replaces the same logical notification
+    // without alerting the student twice.
+    renotify: false,
   }
 
   return self.registration.showNotification(title, options)

@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -28,6 +28,10 @@ vi.mock('../services/firebaseAuth', () => ({
 
 import Login from '../pages/Login'
 
+function renderLogin() {
+  return render(<MemoryRouter><Login /></MemoryRouter>)
+}
+
 describe('Login credential handling', () => {
   beforeEach(() => {
     localStorage.clear()
@@ -38,11 +42,118 @@ describe('Login credential handling', () => {
     localStorage.setItem('attend75.rememberedLoginId', 'ROLL1')
     localStorage.setItem('attend75.rememberedPassword', 'plaintext-password')
 
-    render(<MemoryRouter><Login /></MemoryRouter>)
+    renderLogin()
 
-    expect(screen.getByPlaceholderText('Roll number')).toHaveValue('ROLL1')
+    expect(screen.getByText('ROLL1')).toBeInTheDocument()
     expect(screen.getByPlaceholderText('Enter your password')).toHaveValue('')
     expect(localStorage.getItem('attend75.rememberedPassword')).toBeNull()
     expect(loginMock).not.toHaveBeenCalled()
+  })
+})
+
+describe('Login screen', () => {
+  beforeEach(() => {
+    localStorage.clear()
+    loginMock.mockReset()
+  })
+
+  it('shows the A75 × ICFAI lockup without the old tagline', () => {
+    renderLogin()
+    expect(screen.getByRole('heading', { level: 1, name: 'Attend75 × ICFAI' })).toBeInTheDocument()
+    expect(screen.queryByText(/study companion for IBS/i)).toBeNull()
+  })
+
+  it('keeps the form while the portal checks the details, with no skeleton', async () => {
+    let rejectLogin
+    loginMock.mockImplementation(() => new Promise((_resolve, reject) => { rejectLogin = reject }))
+    renderLogin()
+
+    fireEvent.change(screen.getByPlaceholderText('Roll number'), { target: { value: '25BBA0142' } })
+    fireEvent.change(screen.getByPlaceholderText('Enter your password'), { target: { value: 'wrong' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Sign in' }))
+
+    expect(await screen.findByText('Checking your details...')).toBeInTheDocument()
+    expect(screen.queryByRole('status', { name: 'Loading your dashboard' })).toBeNull()
+
+    rejectLogin(Object.assign(new Error('Incorrect password. Please try again.'), { code: 'INCORRECT_PASSWORD' }))
+    await waitFor(() => expect(screen.getByPlaceholderText('Enter your password')).toHaveAttribute('aria-invalid', 'true'))
+    expect(screen.queryByRole('status', { name: 'Loading your dashboard' })).toBeNull()
+  })
+
+  it('shows the dashboard skeleton once the portal accepts the details, and Cancel returns to the form', async () => {
+    loginMock.mockImplementation((_form, { signal, onAuthenticated }) => new Promise((_resolve, reject) => {
+      onAuthenticated()
+      signal.addEventListener('abort', () => reject(new DOMException('Aborted', 'AbortError')))
+    }))
+    renderLogin()
+
+    fireEvent.change(screen.getByPlaceholderText('Roll number'), { target: { value: '25BBA0142' } })
+    fireEvent.change(screen.getByPlaceholderText('Enter your password'), { target: { value: 'secret' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Sign in' }))
+
+    expect(await screen.findByRole('status', { name: 'Loading your dashboard' })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+
+    await waitFor(() => expect(screen.queryByRole('status', { name: 'Loading your dashboard' })).toBeNull())
+    expect(screen.queryByRole('alert')).toBeNull()
+    expect(screen.getByPlaceholderText('Enter your password')).toHaveValue('secret')
+  })
+
+  it('uses a switch for "Remember login ID"', () => {
+    renderLogin()
+    const toggle = screen.getByRole('switch', { name: 'Remember login ID' })
+    expect(toggle).toHaveAttribute('aria-checked', 'false')
+    fireEvent.click(toggle)
+    expect(toggle).toHaveAttribute('aria-checked', 'true')
+  })
+
+  it('shows a welcome-back card with name and last attendance for a remembered student', () => {
+    localStorage.setItem('attend75.rememberedLoginId', '25BBA0142')
+    localStorage.setItem(
+      'attend75.rememberedProfile',
+      JSON.stringify({ rollNumber: '25BBA0142', name: 'IBRAN ANSARI', overallPercentage: 78.4, syncedAt: Date.now() }),
+    )
+
+    renderLogin()
+
+    expect(screen.getByText('Welcome back')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Ibran.')
+    expect(screen.getByText('78.4%')).toBeInTheDocument()
+    expect(screen.queryByPlaceholderText('Roll number')).toBeNull()
+    expect(screen.getByRole('button', { name: 'Unlock dashboard' })).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Use another account' }))
+    expect(screen.getByPlaceholderText('Roll number')).toHaveValue('')
+  })
+
+  it('puts an empty roll number error under that field and moves the cursor there', async () => {
+    renderLogin()
+    fireEvent.click(screen.getByRole('button', { name: 'Sign in' }))
+
+    const input = screen.getByPlaceholderText('Roll number')
+    expect(input).toHaveAttribute('aria-invalid', 'true')
+    expect(screen.getByRole('alert')).toHaveTextContent('Enter your roll number.')
+    expect(input.closest('.group').className).toContain('animate-shake')
+    await waitFor(() => expect(input).toHaveFocus())
+    expect(loginMock).not.toHaveBeenCalled()
+  })
+
+  it('puts a wrong password error from the portal under the password field', async () => {
+    loginMock.mockRejectedValue(Object.assign(new Error('Incorrect password. Please try again.'), { code: 'INCORRECT_PASSWORD' }))
+    renderLogin()
+
+    fireEvent.change(screen.getByPlaceholderText('Roll number'), { target: { value: '25BBA0142' } })
+    fireEvent.change(screen.getByPlaceholderText('Enter your password'), { target: { value: 'wrong' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Sign in' }))
+
+    const password = screen.getByPlaceholderText('Enter your password')
+    await waitFor(() => expect(password).toHaveAttribute('aria-invalid', 'true'))
+    expect(screen.queryByRole('status', { name: 'Loading your dashboard' })).toBeNull()
+    expect(screen.getByRole('alert')).toHaveTextContent('Incorrect password. Please try again.')
+    expect(screen.getByPlaceholderText('Roll number')).not.toHaveAttribute('aria-invalid')
+    await waitFor(() => expect(password).toHaveFocus())
+
+    fireEvent.change(password, { target: { value: 'wrong2' } })
+    expect(password).not.toHaveAttribute('aria-invalid')
   })
 })

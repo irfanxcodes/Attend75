@@ -1,18 +1,22 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { AlertTriangle, ChevronDown, Flag, Send } from 'lucide-react'
+import { AlertTriangle, ChevronDown, Flag, RefreshCw, Send } from 'lucide-react'
+import { AnimatePresence, MotionConfig, motion as Motion } from 'framer-motion'
 import { useNavigate } from 'react-router-dom'
 import AttendanceCircle from '../components/dashboard/AttendanceCircle'
 import Header from '../components/dashboard/Header'
 import PredictionCard from '../components/dashboard/PredictionCard'
 import SubjectList from '../components/dashboard/SubjectList'
+import AttendanceOverviewCard from '../components/dashboard/AttendanceOverviewCard'
+import SubjectRow from '../components/dashboard/SubjectRow'
+import TargetCard from '../components/dashboard/TargetCard'
+import TermPicker from '../components/dashboard/TermPicker'
 import InstagramButton from '../components/common/InstagramButton'
 import { FollowCreatorBanner } from '../components/common/FollowCreatorBanner'
-import GuestLoginPrompt from '../components/common/GuestLoginPrompt'
 import Walkthrough, { hasCompletedWalkthrough } from '../components/common/Walkthrough'
 import DemoWalkthrough, { hasDemoWalkthroughCompleted } from '../components/common/DemoWalkthrough'
 import useAppStore from '../hooks/useAppStore'
 import { fetchAttendance, fetchMailsSentCount, isSessionExpiredError } from '../services/attendanceApi'
-import { calculatePrediction, formatPercentage } from '../utils/calculations'
+import { calculatePrediction } from '../utils/calculations'
 import { calculateTotalAbsents } from '../utils/dashboardMetrics'
 import { loadAttendanceSnapshot } from '../services/sessionPersistence'
 import StaleDataBadge from '../components/common/StaleDataBadge'
@@ -24,129 +28,7 @@ const AD_MEDIA_BASE = import.meta.env.DEV
   ? 'http://127.0.0.1:8000'
   : (String(import.meta.env.VITE_API_BASE_URL || '').trim() || '/api')
 
-function MobileSubjectRow({ subject, selectedTarget, isDemo }) {
-  const [isExpanded, setExpanded] = useState(false)
-  const navigate = useNavigate()
-  const [showGuestPrompt, setShowGuestPrompt] = useState(false)
-  const target = selectedTarget || 75
-  const percentageColor =
-    subject.percentage >= target ? '#4EF0A0' : subject.percentage >= 60 ? '#FFB23E' : '#FF5B5B'
-  const statusLabel = subject.percentage >= target ? 'Safe' : subject.percentage >= 65 ? 'Tight' : 'At Risk'
-  const statusClass =
-    subject.percentage >= target
-      ? 'border-[#4EF0A0]/50 bg-[#4EF0A0]/12 text-[#4EF0A0]'
-      : subject.percentage >= 65
-        ? 'border-[#FFB23E]/50 bg-[#FFB23E]/12 text-[#FFB23E]'
-        : 'border-[#FF5B5B]/50 bg-[#FF5B5B]/12 text-[#FF5B5B]'
-  const shortName = subject.shortName || subject.name || subject.id?.toUpperCase?.() || 'Subject'
-  const attendedClasses = Number(subject.attendedClasses) || 0
-  const conductedClasses = Number(subject.totalClasses) || 0
-  const leftClasses = Number(subject.classesLeft) || 0
-  const totalSessions = conductedClasses + leftClasses
-  const targetRatio = target / 100
-  // toAttend: consecutive classes needed to reach target% of conducted
-  // (attended + x) / (conducted + x) = target → x = (target*conducted - attended)/(1-target)
-  const toAttend = conductedClasses > 0
-    ? Math.min(leftClasses, Math.max(0, Math.ceil((targetRatio * conductedClasses - attendedClasses) / (1 - targetRatio))))
-    : 0
-  // canMiss: classes that can be skipped while still ending semester at target%
-  // (attended + left - x) / (conducted + left) >= target → x <= attended + left - target*(conducted+left)
-  const canMiss = Math.max(0, Math.floor(attendedClasses + leftClasses - targetRatio * totalSessions))
-  const maxPossible = subject.maxPossiblePercentage
-  const isBelowTarget = subject.percentage < target
-
-  return (
-    <div className="rounded-xl bg-[#3D3660] px-3 py-2.5 transition-all duration-200">
-      <button
-        type="button"
-        onClick={() => setExpanded((c) => !c)}
-        className="flex w-full items-center gap-2.5 text-left active:scale-[0.99]"
-      >
-        <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: percentageColor }} />
-        <span className="text-sm font-bold text-[#F7F4FF]">{shortName}</span>
-        <span className={`rounded-full border px-1.5 py-px text-[8px] font-bold uppercase ${statusClass}`}>
-          {statusLabel}
-        </span>
-        <div className="flex flex-1 items-center justify-end gap-2">
-          <span className="text-[10px] text-[#9F9AB5]">{attendedClasses}/{conductedClasses}</span>
-          <div className="relative h-1.5 w-14 overflow-hidden rounded-full bg-[#302A52]">
-            <div
-              className="h-full rounded-full transition-all duration-500"
-              style={{ width: `${Math.max(0, Math.min(100, subject.percentage))}%`, backgroundColor: percentageColor }}
-            />
-            {/* Target marker */}
-            <div
-              className="absolute top-0 h-full w-px bg-[#F7F4FF]/70"
-              style={{ left: `${Math.max(0, Math.min(99, target))}%` }}
-            />
-          </div>
-          <span className="w-9 text-right text-[11px] font-bold" style={{ color: percentageColor }}>
-            {formatPercentage(subject.percentage)}
-          </span>
-          <ChevronDown
-            className={`h-3 w-3 text-[#9F9AB5] transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}`}
-            strokeWidth={2.5}
-          />
-        </div>
-      </button>
-
-      {isExpanded ? (
-        <div className="mt-2 border-t border-white/10 pt-2">
-          <div className="grid grid-cols-3 gap-2">
-            <div>
-              <p className="text-[8px] font-bold uppercase tracking-wider text-[#9F9AB5]">Attended</p>
-              <p className="mt-0.5 text-base font-extrabold text-[#F7F4FF]">{attendedClasses}</p>
-            </div>
-            <div>
-              <p className="text-[8px] font-bold uppercase tracking-wider text-[#9F9AB5]">Left</p>
-              <p className="mt-0.5 text-base font-extrabold text-[#F7F4FF]">{leftClasses}</p>
-            </div>
-            <div>
-              {maxPossible !== null && maxPossible !== undefined && maxPossible < target ? (
-                <>
-                  <p className="text-[8px] font-bold uppercase tracking-wider text-[#9F9AB5]">Max</p>
-                  <p className="mt-0.5 text-base font-extrabold text-[#FF5B5B]">{maxPossible.toFixed(1)}%</p>
-                </>
-              ) : canMiss > 0 ? (
-                <>
-                  <p className="text-[8px] font-bold uppercase tracking-wider text-[#9F9AB5]">Can Miss</p>
-                  <p className="mt-0.5 text-base font-extrabold text-[#4EF0A0]">{canMiss}</p>
-                </>
-              ) : (
-                <>
-                  <p className="text-[8px] font-bold uppercase tracking-wider text-[#9F9AB5]">To Attend</p>
-                  <p className="mt-0.5 text-base font-extrabold text-[#FFB23E]">{toAttend}</p>
-                </>
-              )}
-            </div>
-          </div>
-
-          {/* Mail Faculty action — only for subjects below target */}
-          {isBelowTarget ? (
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation()
-                if (isDemo) { setShowGuestPrompt(true); return }
-                navigate('/app/history', { state: { autoMailSubjectCode: subject.id, autoMailSubjectName: shortName } })
-              }}
-              className="mt-2.5 flex w-full items-center justify-center gap-2 rounded-lg border border-[#FF916C]/25 py-2 transition active:scale-[0.98]"
-              style={{ background: 'linear-gradient(135deg, rgba(255,145,108,0.08) 0%, rgba(255,145,108,0.02) 100%)' }}
-            >
-              <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 text-[#FF916C]" fill="none" stroke="currentColor" strokeWidth="1.8">
-                <rect x="2" y="4" width="20" height="16" rx="2" /><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
-              </svg>
-              <span className="text-[11px] font-semibold text-[#FF916C]">Mail faculty</span>
-            </button>
-          ) : null}
-        </div>
-      ) : null}
-
-      <GuestLoginPrompt isOpen={showGuestPrompt} onClose={() => setShowGuestPrompt(false)} featureName="mail your faculty about attendance" />
-    </div>
-  )
-}
-
+const SUBJECTS_PREVIEW = 2
 function Dashboard() {
   const navigate = useNavigate()
   const {
@@ -173,7 +55,8 @@ function Dashboard() {
   const hasSyncedSavedSemester = useRef(false)
   const [mailsSent, setMailsSent] = useState(0)
   const [activeAd, setActiveAd] = useState(null)
-  const [mobileTargetExpanded, setMobileTargetExpanded] = useState(false)
+  const subjectsListRef = useRef(null)
+  const [showAllSubjects, setShowAllSubjects] = useState(false)
   const totals = useMemo(
     () =>
       subjects.reduce(
@@ -184,6 +67,12 @@ function Dashboard() {
         }),
         { totalClasses: 0, totalAttended: 0, totalClassesLeft: 0 },
       ),
+    [subjects],
+  )
+  // Mobile list: riskiest first (lowest percentage), so the two shown
+  // before "Show all" are the ones that need attention.
+  const subjectsByRisk = useMemo(
+    () => [...subjects].sort((a, b) => (Number(a.percentage) || 0) - (Number(b.percentage) || 0)),
     [subjects],
   )
   const totalAbsents = useMemo(() => calculateTotalAbsents(subjects), [subjects])
@@ -224,8 +113,7 @@ function Dashboard() {
     } finally { actions.setLoading(false) }
   }, [actions, isDemo, navigate, session.selectedProgram, session.selectedSemester, session.token, user.rollNumber])
 
-  const handleSemesterChange = useCallback(async (event) => {
-    const semesterId = event.target.value
+  const handleSemesterChange = useCallback(async (semesterId) => {
     actions.setSelectedSemester(semesterId)
     window.localStorage.setItem('attend75.selectedSemester', semesterId)
     try {
@@ -239,8 +127,7 @@ function Dashboard() {
     } finally { actions.setLoading(false) }
   }, [actions, navigate, session.selectedProgram, session.token, user.rollNumber])
 
-  const handleProgramChange = useCallback(async (event) => {
-    const programId = event.target.value
+  const handleProgramChange = useCallback(async (programId) => {
     actions.setSelectedProgram(programId)
     window.localStorage.setItem('attend75.selectedProgram', programId)
     try {
@@ -291,19 +178,31 @@ function Dashboard() {
         actions.setError(error.message)
       } finally { actions.setLoading(false) }
     })()
-  }, [actions, navigate, session.selectedSemester, session.semesters, session.token, user.rollNumber])
+  }, [actions, isDemo, navigate, session.programs, session.selectedProgram, session.selectedSemester, session.semesters, session.token, user.rollNumber])
 
-  // Mobile attendance card gradient - mesh style (top-left corner glow)
+  // Recovery for sessions saved with an empty semester list (an older bug when
+  // picking a semester with no data): ask the backend for the semester list once
+  // per app load so the semester picker comes back.
+  const semesterRecoveryTriedRef = useRef(false)
+  useEffect(() => {
+    if (isDemo || !session.token || session.semesters.length > 0) return
+    if (semesterRecoveryTriedRef.current) return
+    semesterRecoveryTriedRef.current = true
+    void (async () => {
+      try {
+        const result = await fetchAttendance({ token: session.token, programId: session.selectedProgram })
+        if (!result.semesters?.length) return
+        if (result.selectedSemester) window.localStorage.setItem('attend75.selectedSemester', result.selectedSemester)
+        actions.setAttendanceData(result.attendanceData, { rollNumber: user.rollNumber, selectedSemester: result.selectedSemester, selectedProgram: result.selectedProgram })
+        actions.setSessionSemesters(result.semesters, result.selectedSemester, result.programs, result.selectedProgram)
+      } catch {
+        // Leave the screen as it is; normal fetches still show their own errors.
+      }
+    })()
+  }, [actions, isDemo, session.selectedProgram, session.semesters.length, session.token, user.rollNumber])
+
+  // Mobile attendance card: percentage clamped to 0–100
   const bounded = Math.max(0, Math.min(100, overallPercentage))
-  const percentageColor = bounded >= selectedTarget ? '#4EF0A0' : bounded >= 60 ? '#FFB23E' : '#FF5B5B'
-  const meshGradient = bounded >= selectedTarget
-    ? 'radial-gradient(ellipse at 15% 20%, rgba(78,240,160,0.18) 0%, transparent 55%), linear-gradient(135deg, #4A466A 0%, #3D3660 100%)'
-    : bounded >= 60
-      ? 'radial-gradient(ellipse at 15% 20%, rgba(255,178,62,0.18) 0%, transparent 55%), linear-gradient(135deg, #4A466A 0%, #3D3660 100%)'
-      : 'radial-gradient(ellipse at 15% 20%, rgba(255,91,91,0.18) 0%, transparent 55%), linear-gradient(135deg, #4A466A 0%, #3D3660 100%)'
-  const borderGradient = bounded >= selectedTarget ? 'border-[#4EF0A0]/40' : bounded >= 60 ? 'border-[#FFB23E]/40' : 'border-[#FF5B5B]/40'
-  const circumference = 2 * Math.PI * 44
-  const offset = circumference - (bounded / 100) * circumference
   const headline =
     status === 'safe'
       ? `You're clear of the ${selectedTarget}% line with room to spare.`
@@ -323,8 +222,6 @@ function Dashboard() {
     mobileStats.push({ label: 'To Attend', value: Math.max(0, prediction.toAttend), color: '#FFB23E' })
   }
 
-  const mobileTargetPresets = [65, 70, 75, 80, 85]
-
   // Calculate max possible percentage for disabling unreachable targets
   const maxPossiblePercentage = useMemo(() => {
     const attended = totals.totalAttended
@@ -338,47 +235,12 @@ function Dashboard() {
   return (
     <section className="md:py-0">
       {/* ===== MOBILE LAYOUT ===== */}
-      <div className="space-y-2.5 md:hidden">
+      <MotionConfig reducedMotion="user">
+      <div className="a75-rise space-y-2.5 md:hidden">
         {/* Header */}
-        <div className="flex items-end justify-between">
-          <div>
-            <h1 className="text-2xl font-extrabold text-[#F7F4FF]">Dashboard</h1>
-            <p className="text-[10px] text-[#9F9AB5]"><StaleDataBadge cachedAt={loadAttendanceSnapshot({ rollNumber: user.rollNumber, selectedSemester: session.selectedSemester, selectedProgram: session.selectedProgram })?.cachedAt} isRefreshing={ui.isLoading} /></p>
-          </div>
-          <div className="flex items-center gap-2">
-            {/* Program selector (only show if student has multiple programs) */}
-            {session.programs.length > 0 ? (
-              <div className="flex items-center gap-1.5 rounded-full border border-[#6CB4FF]/30 bg-[#6CB4FF]/10 px-2.5 py-1">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#6CB4FF]" />
-                <select
-                  value={session.selectedProgram || ''}
-                  onChange={handleProgramChange}
-                  disabled={ui.isLoading}
-                  className="bg-transparent text-[10px] font-semibold text-[#6CB4FF] outline-none disabled:opacity-60"
-                >
-                  {session.programs.map((prog) => (
-                    <option key={prog.id} value={prog.id}>{prog.label}</option>
-                  ))}
-                </select>
-              </div>
-            ) : null}
-            {/* Semester selector */}
-            {session.semesters.length > 0 ? (
-              <div data-walkthrough="semester-selector" className="flex items-center gap-1.5 rounded-full border border-[#FF916C]/30 bg-[#FF916C]/10 px-2.5 py-1">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#FF916C]" />
-                <select
-                  value={session.selectedSemester || ''}
-                  onChange={handleSemesterChange}
-                  disabled={ui.isLoading}
-                  className="bg-transparent text-[10px] font-semibold text-[#FF916C] outline-none disabled:opacity-60"
-                >
-                  {session.semesters.map((sem) => (
-                    <option key={sem.id} value={sem.id}>{sem.label}</option>
-                  ))}
-                </select>
-              </div>
-            ) : null}
-          </div>
+        <div className="flex items-baseline justify-between gap-3">
+          <h1 className="text-2xl font-extrabold text-[#F7F4FF]">Dashboard</h1>
+          <p className="text-[10px] text-[#C7C0E2]"><StaleDataBadge cachedAt={loadAttendanceSnapshot({ rollNumber: user.rollNumber, selectedSemester: session.selectedSemester, selectedProgram: session.selectedProgram })?.cachedAt} isRefreshing={ui.isLoading} /></p>
         </div>
 
         {ui.error ? (
@@ -431,158 +293,106 @@ function Dashboard() {
           null
         )}
 
-        {/* Attendance card with mesh gradient glow */}
-        <div
-          data-walkthrough="attendance-ring"
-          className={`overflow-hidden rounded-2xl border ${borderGradient} p-4 ring-1 ring-white/5`}
-          style={{ background: meshGradient }}
-        >
-          <div className="flex items-center gap-4">
-            {/* Larger ring */}
-            <div className="relative h-[110px] w-[110px] shrink-0">
-              <svg viewBox="0 0 100 100" className="h-full w-full -rotate-90">
-                <circle cx="50" cy="50" r="44" stroke="#302A52" strokeWidth="9" fill="none" />
-                <circle
-                  cx="50" cy="50" r="44"
-                  stroke={percentageColor}
-                  strokeWidth="9"
-                  strokeLinecap="round"
-                  fill="none"
-                  strokeDasharray={circumference}
-                  strokeDashoffset={offset}
-                  className="transition-all duration-700"
-                />
-                {/* End-cap dot */}
-                <circle cx="50" cy="6" r="3" fill="#F7F4FF" opacity="0.7" />
-              </svg>
-              <div className="absolute inset-0 flex flex-col items-center justify-center">
-                <span className="text-2xl font-extrabold leading-none" style={{ color: percentageColor }}>{formatPercentage(bounded)}</span>
-                <span className="mt-0.5 text-[9px] text-[#9F9AB5]">of {selectedTarget}%</span>
-              </div>
+        <div className={`a75-rise space-y-2.5 transition-opacity duration-300 ${ui.isLoading ? 'opacity-60' : ''}`}>
+        <AttendanceOverviewCard
+          percentage={bounded}
+          target={selectedTarget}
+          status={status}
+          headline={headline}
+          stats={mobileStats}
+          subjectsBelowTarget={subjectsBelowTarget}
+          onShowBelowTarget={() => {
+            if (subjectsBelowTarget > SUBJECTS_PREVIEW) setShowAllSubjects(true)
+            subjectsListRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+          }}
+          topRight={(
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={handleRefresh}
+                disabled={ui.isLoading}
+                aria-label="Refresh attendance"
+                className="a75-btn flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-white/[0.06] text-[#D8D4E7] disabled:opacity-50"
+              >
+                <RefreshCw className={`h-3.5 w-3.5 ${ui.isLoading ? 'animate-spin' : ''}`} />
+              </button>
+              <TermPicker
+                compact
+                programs={session.programs}
+                selectedProgram={session.selectedProgram}
+                semesters={session.semesters}
+                selectedSemester={session.selectedSemester}
+                onProgramChange={handleProgramChange}
+                onSemesterChange={handleSemesterChange}
+                isLoading={ui.isLoading}
+              />
             </div>
-
-            {/* Status + headline */}
-            <div className="min-w-0 flex-1">
-              <span className="inline-flex rounded-full bg-[#4EF0A0] px-2.5 py-1 text-[10px] font-extrabold uppercase text-[#1C2030]">
-                {status}
-              </span>
-              <p className="mt-2 text-sm font-bold leading-snug text-[#F7F4FF]">{headline}</p>
-            </div>
-          </div>
-
-          {/* Stats row */}
-          <div className="mt-4 grid grid-cols-4 gap-2 border-t border-white/10 pt-3">
-            {mobileStats.slice(0, 4).map((stat) => (
-              <div key={stat.label}>
-                <p className="text-[8px] font-bold uppercase tracking-widest text-[#9F9AB5]">{stat.label}</p>
-                <p className="mt-0.5 text-lg font-extrabold" style={{ color: stat.color }}>{stat.value}</p>
-              </div>
-            ))}
-          </div>
-          {mobileStats.length > 4 ? (
-            <div className="mt-2 grid grid-cols-4 gap-2">
-              {mobileStats.slice(4).map((stat) => (
-                <div key={stat.label}>
-                  <p className="text-[8px] font-bold uppercase tracking-widest text-[#9F9AB5]">{stat.label}</p>
-                  <p className="mt-0.5 text-lg font-extrabold" style={{ color: stat.color }}>{stat.value}</p>
-                </div>
-              ))}
-            </div>
-          ) : null}
-        </div>
+          )}
+          footer={(
+            <TargetCard
+              attached
+              target={selectedTarget}
+              onChange={actions.setSelectedTarget}
+              isAboveTarget={overallPercentage >= selectedTarget}
+              canMiss={prediction.canMiss}
+              toAttend={prediction.toAttend}
+              maxPossible={maxPossiblePercentage}
+            />
+          )}
+        />
 
         {/* Arcade banner */}
         <ArcadeBanner />
 
-        {/* Target card - expandable */}
-        <div data-walkthrough="target-card" className="rounded-xl bg-[#4A466A] ring-1 ring-white/5">
-          <button
-            type="button"
-            onClick={() => setMobileTargetExpanded((c) => !c)}
-            className="flex w-full items-center gap-3 px-3 py-2.5 text-left"
-          >
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#4A5C78]">
-              <svg viewBox="0 0 24 24" className="h-4 w-4 text-[#6CB4FF]" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10" /><circle cx="12" cy="12" r="6" /><circle cx="12" cy="12" r="2" /></svg>
-            </span>
-            <div className="min-w-0 flex-1">
-              <p className="text-sm font-bold text-[#F7F4FF]">Target {selectedTarget}%</p>
-              <p className="text-[10px] text-[#9F9AB5]">
-                {overallPercentage >= selectedTarget
-                  ? `Can miss ${Math.max(0, prediction.canMiss)} more classes`
-                  : `${Math.max(0, prediction.toAttend)} required attendances`}
-              </p>
-            </div>
-            <ChevronDown className={`h-4 w-4 text-[#9F9AB5] transition-transform duration-200 ${mobileTargetExpanded ? 'rotate-180' : ''}`} strokeWidth={2} />
-          </button>
-
-          {mobileTargetExpanded ? (
-            <div className="border-t border-white/10 px-3 pb-3 pt-2.5">
-              {selectedTarget > maxPossiblePercentage ? (
-                <p className="mb-2 rounded-lg border border-[#FF5B5B]/30 bg-[#FF5B5B]/10 px-2.5 py-1.5 text-[10px] font-medium text-[#FFD4D4]">
-                  Max attainable is {maxPossiblePercentage.toFixed(1)}% even if you attend all remaining classes.
-                </p>
-              ) : null}
-              <div className="flex flex-wrap gap-1.5">
-                {mobileTargetPresets.map((t) => {
-                  const isImpossible = t > maxPossiblePercentage
-                  return (
-                    <button
-                      key={t}
-                      type="button"
-                      onClick={() => { if (!isImpossible) actions.setSelectedTarget(t) }}
-                      disabled={isImpossible}
-                      className={[
-                        'rounded-full px-3 py-1 text-[11px] font-bold transition',
-                        selectedTarget === t && !isImpossible
-                          ? 'bg-[#FF916C] text-[#1D183E]'
-                          : isImpossible
-                            ? 'cursor-not-allowed text-[#6E6A88] line-through opacity-50 ring-1 ring-white/10'
-                            : 'bg-white/5 text-[#D8D4E7] ring-1 ring-white/15 active:bg-white/10',
-                      ].join(' ')}
-                    >
-                      {t}%
-                    </button>
-                  )
-                })}
-              </div>
-              <div className="mt-3 flex items-center gap-2">
-                <span className="text-[10px] text-[#9F9AB5]">Custom</span>
-                <input
-                  type="range"
-                  min={50}
-                  max={100}
-                  step={1}
-                  value={selectedTarget}
-                  onChange={(e) => actions.setSelectedTarget(Number(e.target.value))}
-                  className="h-1 flex-1 cursor-pointer appearance-none rounded-lg bg-[#302A52] accent-[#FF916C]"
-                />
-                <span className="w-8 text-right text-xs font-bold text-[#F7F4FF]">{selectedTarget}%</span>
-              </div>
-              {selectedTarget > maxPossiblePercentage && selectedTarget !== mobileTargetPresets.find((t) => t === selectedTarget) ? (
-                <p className="mt-2 text-[10px] text-[#FF5B5B]">
-                  This target exceeds your max possible ({maxPossiblePercentage.toFixed(1)}%).
-                </p>
-              ) : null}
-            </div>
-          ) : null}
-        </div>
-
         {/* Subjects - mobile compact */}
-        <div data-walkthrough="subjects-list" className="rounded-2xl bg-[#4A466A] p-3 ring-1 ring-white/5">
+        <div ref={subjectsListRef} data-walkthrough="subjects-list" className="a75-card scroll-mt-4 rounded-2xl p-3">
           <div className="flex items-center justify-between">
             <div>
               <h2 className="text-sm font-extrabold text-[#F7F4FF]">Subjects</h2>
-              <p className="text-[9px] text-[#9F9AB5]">Ranked by risk</p>
+              <p className="text-[9px] text-[#CFC5E8]">Ranked by risk</p>
             </div>
-            <span className="text-[11px] font-bold text-[#9F9AB5]">{subjects.length}</span>
+            <span className="text-[11px] font-bold text-[#CFC5E8]">{subjects.length}</span>
           </div>
           <div className="mt-2 space-y-1.5">
-            {subjects.map((subject) => (
-              <MobileSubjectRow key={subject.id} subject={subject} selectedTarget={selectedTarget} isDemo={isDemo} />
+            {subjectsByRisk.slice(0, SUBJECTS_PREVIEW).map((subject) => (
+              <SubjectRow key={subject.id} subject={subject} selectedTarget={selectedTarget} isDemo={isDemo} />
             ))}
           </div>
+          <AnimatePresence initial={false}>
+            {showAllSubjects && subjectsByRisk.length > SUBJECTS_PREVIEW ? (
+              <Motion.div
+                key="more-subjects"
+                id="more-subjects"
+                initial={{ height: 0, opacity: 0 }}
+                animate={{ height: 'auto', opacity: 1 }}
+                exit={{ height: 0, opacity: 0 }}
+                transition={{ type: 'spring', stiffness: 380, damping: 36 }}
+                className="overflow-hidden"
+              >
+                <div className="space-y-1.5 pt-1.5">
+                  {subjectsByRisk.slice(SUBJECTS_PREVIEW).map((subject) => (
+                    <SubjectRow key={subject.id} subject={subject} selectedTarget={selectedTarget} isDemo={isDemo} />
+                  ))}
+                </div>
+              </Motion.div>
+            ) : null}
+          </AnimatePresence>
+          {subjectsByRisk.length > SUBJECTS_PREVIEW ? (
+            <button
+              type="button"
+              onClick={() => setShowAllSubjects((open) => !open)}
+              aria-expanded={showAllSubjects}
+              aria-controls="more-subjects"
+              className="a75-btn mt-2 flex w-full items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.06] py-2 text-[11px] font-bold text-[#F7F4FF]"
+            >
+              {showAllSubjects ? 'Show less' : `Show all ${subjectsByRisk.length} subjects`}
+              <ChevronDown className={`h-3.5 w-3.5 transition-transform duration-200 ${showAllSubjects ? 'rotate-180' : ''}`} strokeWidth={2.4} />
+            </button>
+          ) : null}
+        </div>
         </div>
       </div>
+      </MotionConfig>
 
       {/* ===== DESKTOP LAYOUT (unchanged) ===== */}
       <div className="hidden space-y-3 md:block">
@@ -600,7 +410,7 @@ function Dashboard() {
               <select
                 id="program-select-desktop"
                 value={session.selectedProgram || ''}
-                onChange={handleProgramChange}
+                onChange={(event) => handleProgramChange(event.target.value)}
                 disabled={ui.isLoading}
                 className="min-w-[150px] rounded-lg border border-white/15 bg-[#565275] px-2.5 py-1 text-[11px] font-semibold text-[#F7F4FF] outline-none transition-colors focus:border-[#6CB4FF] disabled:opacity-60"
               >
@@ -615,7 +425,7 @@ function Dashboard() {
             <select
               id="semester-select-desktop"
               value={session.selectedSemester || ''}
-              onChange={handleSemesterChange}
+              onChange={(event) => handleSemesterChange(event.target.value)}
               disabled={ui.isLoading || !session.semesters.length}
               className="min-w-[130px] rounded-lg border border-white/15 bg-[#565275] px-2.5 py-1 text-[11px] font-semibold text-[#F7F4FF] outline-none transition-colors focus:border-[#FF916C] disabled:opacity-60"
             >

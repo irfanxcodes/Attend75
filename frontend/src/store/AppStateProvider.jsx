@@ -100,7 +100,9 @@ function appStateReducer(state, action) {
         ...state,
         session: {
           ...state.session,
-          semesters: action.payload.semesters || [],
+          // Keep the known list when a semester page comes back without one
+          // (e.g. a semester with no data yet); otherwise the picker disappears.
+          semesters: action.payload.semesters?.length > 0 ? action.payload.semesters : state.session.semesters,
           selectedSemester: action.payload.selectedSemester || null,
           programs: action.payload.programs?.length > 0 ? action.payload.programs : state.session.programs,
           selectedProgram: action.payload.selectedProgram !== undefined ? action.payload.selectedProgram : state.session.selectedProgram,
@@ -192,4 +194,7 @@ function useAppDispatch() {
   return context
 }
 
+// Context hooks intentionally live beside their provider so every consumer
+// shares these private contexts.
+// eslint-disable-next-line react-refresh/only-export-components
 export { AppStateProvider, useAppDispatch, useAppState }

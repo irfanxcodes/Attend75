@@ -121,7 +121,7 @@ function ProgressCard({ stats, onAction }) {
           }} />
         </div>
         <p className="text-[10px] text-[#6b5844] mb-2.5">
-          <strong className="text-[#2b1d12]">{count}</strong> students contributed · every rupee helps
+          every rupee helps
         </p>
         <CopyBtn onCopied={onAction}
           style={{ background: 'rgba(22,122,82,0.12)', color: '#167a52', border: '1px solid rgba(22,122,82,0.3)' }} />
@@ -214,14 +214,14 @@ function StickerCard({ onAction }) {
   return (
     <div className="relative rounded-2xl overflow-hidden"
       style={{ background: '#ffe14d', border: '3px solid #000', boxShadow: '8px 8px 0 #000', color: '#000' }}>
-      <div className="flex items-center gap-3 px-4 pt-3 pb-10">
+      <div className="flex items-center gap-3 px-4 pt-2.5 pb-9">
         <div className="flex-1 min-w-0 z-10">
           <span className="text-[9px] font-black uppercase tracking-[.16em] text-black/60">tiny scan, real impact</span>
           <h2 className="mt-0.5 mb-0.5 leading-[1.15]"
             style={{ fontFamily: 'Space Grotesk, system-ui, sans-serif', fontWeight: 700, fontSize: 'clamp(15px,3.8vw,20px)', letterSpacing: '-.02em' }}>
             your ₹49 keeps us online <mark className="inline-block bg-[#ff5ca8] text-black px-2 border-[3px] border-black rounded-lg animate-[wob_3s_ease-in-out_infinite]">scan and go</mark>
           </h2>
-          <p className="text-[10px] text-black/70 mt-1 mb-2">zero guilt. scan and go.</p>
+          <p className="text-[10px] text-black/70 mt-0.5 mb-1.5">zero guilt. scan and go.</p>
           <CopyBtn onCopied={onAction} style={{ background: 'rgba(0,0,0,0.1)', color: '#000', border: '2px solid #000' }} />
         </div>
         {/* QR — no badge on top of it */}
@@ -231,7 +231,7 @@ function StickerCard({ onAction }) {
       </div>
 
       {/* ticker tape */}
-      <div className="absolute bottom-0 left-0 right-0 h-8 bg-black overflow-hidden flex items-center">
+      <div className="absolute bottom-0 left-0 right-0 h-7 bg-black overflow-hidden flex items-center">
         <span className="whitespace-nowrap font-bold text-[11px] tracking-[.1em] text-[#ffe14d] animate-[marquee_14s_linear_infinite]">
           KEEP US ONLINE ★ SCAN THE QR ★ COPY UPI ID ★ KEEP US ONLINE ★ SCAN THE QR ★ COPY UPI ID ★&nbsp;
         </span>
@@ -243,30 +243,47 @@ function StickerCard({ onAction }) {
 // ══════════════════════════════════════════════════════════════════════════════
 // CARD 6 · GROUP CHAT
 // ══════════════════════════════════════════════════════════════════════════════
-function ChatCard({ stats, onAction }) {
+function ChatCard({ onAction }) {
+  // WhatsApp dark theme: incoming bubbles #202c33, outgoing #005c4b, chat bg #0b141a
+  const WA = { bg: '#0b141a', incoming: '#202c33', outgoing: '#005c4b', text: '#e9edef', meta: '#8696a0', green: '#00a884', tick: '#53bdeb' }
   const msgs = [
-    { text: 'we keep your attendance data safe 👀', big: false },
-    { text: 'help us keep the servers on 🙏', big: true },
-    { text: `${stats?.contributors_this_month || 0} students already gave · no pressure 🥺`, big: false },
+    { text: 'we keep your attendance data safe 👀', big: false, time: '9:41' },
+    { text: 'help us keep the servers on 🙏', big: true, time: '9:41' },
+    { text: 'Found it useful? Say thanks with ₹10, ₹20 or ₹49', big: false, time: '9:42' },
   ]
   return (
-    <div className="flex items-end gap-3 rounded-3xl px-4 py-3"
-      style={{ background: '#101114', border: '1px solid #26272c' }}>
-      <div className="flex-1 min-w-0 flex flex-col gap-1.5">
+    <div className="flex items-end gap-3 rounded-3xl px-3 py-3"
+      style={{ background: WA.bg, border: '1px solid #1f2c34', fontFamily: 'system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif' }}>
+      <div className="flex-1 min-w-0 flex flex-col gap-1">
         {msgs.map((m, i) => (
-          <div key={i} className={`inline-block rounded-[18px] rounded-bl-[5px] px-3 py-1.5 text-white ${m.big ? 'text-[13px] font-bold' : 'text-[11px] font-medium'}`}
-            style={{ background: '#26272c', maxWidth: '100%' }}>
-            {m.text}
+          <div key={i} className="relative inline-block self-start rounded-lg px-2.5 pt-1.5 pb-1"
+            style={{ background: WA.incoming, color: WA.text, maxWidth: '100%', borderTopLeftRadius: i === 0 ? 0 : undefined, boxShadow: '0 1px 0.5px rgba(0,0,0,.35)' }}>
+            {i === 0 && (
+              <span aria-hidden className="absolute top-0 -left-[7px] w-2 h-3"
+                style={{ background: WA.incoming, clipPath: 'polygon(100% 0, 0 0, 100% 100%)' }} />
+            )}
+            <span className={m.big ? 'text-[13px] font-semibold leading-snug' : 'text-[12px] leading-snug'}>{m.text}</span>
+            <span className="ml-2 float-right mt-1.5 text-[9px] leading-none" style={{ color: WA.meta }}>{m.time}</span>
           </div>
         ))}
       </div>
-      <div className="shrink-0 flex flex-col items-center gap-1">
-        <div className="rounded-[20px] rounded-br-[5px] p-2 text-center" style={{ background: '#0a84ff' }}>
-          <QRImage style={{ borderRadius: 10 }} />
-          <b className="block text-[10px] text-white mt-1">scan 2 donate 💸</b>
+      <div className="shrink-0 flex flex-col items-end gap-1.5">
+        <div className="relative rounded-lg p-1.5" style={{ background: WA.outgoing, borderTopRightRadius: 0, boxShadow: '0 1px 0.5px rgba(0,0,0,.35)' }}>
+          <span aria-hidden className="absolute top-0 -right-[7px] w-2 h-3"
+            style={{ background: WA.outgoing, clipPath: 'polygon(0 0, 100% 0, 0 100%)' }} />
+          <QRImage style={{ borderRadius: 6 }} />
+          <div className="flex items-center justify-between mt-1 px-0.5">
+            <b className="text-[10px] font-semibold" style={{ color: WA.text }}>scan to donate</b>
+            <span className="flex items-center gap-0.5 text-[9px]" style={{ color: WA.meta }}>
+              9:42
+              <svg width="14" height="9" viewBox="0 0 16 11" fill="none" stroke={WA.tick} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                <path d="M1 6l3 3 6-8" /><path d="M6 8l1 1 6-8" />
+              </svg>
+            </span>
+          </div>
         </div>
-        <CopyBtn onCopied={onAction} className="w-full mt-0.5"
-          style={{ background: 'rgba(10,132,255,0.2)', color: '#0a84ff', border: '1px solid rgba(10,132,255,0.4)' }} />
+        <CopyBtn onCopied={onAction} className="w-full"
+          style={{ background: WA.green, color: '#0b141a', border: 'none', borderRadius: 999 }} />
       </div>
     </div>
   )

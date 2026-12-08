@@ -295,7 +295,12 @@ export function isPortalCredentialError(error) {
   return (error?.code || '').toUpperCase() === 'PORTAL_CREDENTIALS_INVALID'
 }
 
-export async function login(credentials, { signal } = {}) {
+/**
+ * Portal login. `onAuthenticated` is called once, as soon as the backend reports
+ * that the portal accepted the credentials (attendance is still loading then).
+ * Older backends never report it; the login still completes normally.
+ */
+export async function login(credentials, { signal, onAuthenticated } = {}) {
   const username = credentials?.username?.trim()
   const password = credentials?.password ?? ''
 
@@ -358,7 +363,14 @@ export async function login(credentials, { signal } = {}) {
       }
 
       const pollData = await pollResp.json().catch(() => ({}))
-      if (pollData.status === 'pending') continue
+      if (pollData.status === 'pending') {
+        if (pollData.stage === 'authenticated' && onAuthenticated) {
+          const notify = onAuthenticated
+          onAuthenticated = null
+          notify()
+        }
+        continue
+      }
       terminalResultConsumed = true
       if (pollData.status === 'success') {
         return _buildLoginResult(pollData.data || {}, username)
@@ -642,6 +654,7 @@ export async function fetchMailsSentCount(token) {
   }
 }
 
+// Returns the streak in days, or null when the request fails (so a failure is never shown or cached as 0).
 export async function fetchAttendanceStreak({ token, semesterId, programId }) {
   if (!token) return 0
 
@@ -653,9 +666,10 @@ export async function fetchAttendanceStreak({ token, semesterId, programId }) {
     })
 
     const data = await parseApiResponse(response, 'attendance-streak')
-    return Number(data?.streak) || 0
+    const streak = Number(data?.streak)
+    return Number.isFinite(streak) ? streak : null
   } catch {
-    return 0
+    return null
   }
 }
 

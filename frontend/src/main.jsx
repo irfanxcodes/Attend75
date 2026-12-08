@@ -53,8 +53,10 @@ onForegroundMessage(async (payload) => {
         deepLink: getSafeAppPath(data.deepLink || data.link || '/app/dashboard'),
         category: data.category || 'broadcast',
       },
-      tag: data.notificationId || data.messageId || payload.messageId || `attend75-foreground-${data.category || 'broadcast'}-${Date.now()}`,
-      renotify: true,
+      tag: data.dedupeKey
+        ? `attend75-${data.dedupeKey}`
+        : (data.notificationId || data.messageId || payload.messageId || `attend75-foreground-${data.category || 'broadcast'}-${Date.now()}`),
+      renotify: false,
     })
   } catch (error) {
     console.warn('[FCM] Could not display foreground notification:', error?.message || error)

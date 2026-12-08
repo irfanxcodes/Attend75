@@ -1,21 +1,68 @@
 import { useEffect, useMemo, useState } from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
+import { MotionConfig } from 'framer-motion'
+import { Award, Bell, BookOpen, CalendarDays, House, User } from 'lucide-react'
+import '@fontsource/space-grotesk/700.css'
+import useAppStore from '../../hooks/useAppStore'
+import LiquidTabBar from './LiquidTabBar'
+import { fetchNoticeStats } from '../../services/noticesApi'
 
 const STUDYME_BETA_NOTICE_KEY = 'attend75.studyme.betaNotice.v2'
 
 const navItems = [
-  { label: 'Home',    to: '/app/dashboard', icon: '/dashboard-icon.png' },
-  { label: 'History', to: '/app/history',   icon: '/history-icon.svg' },
-  { label: 'Study',   to: '/app/study',     icon: null, useInlineSvg: 'study' },
-  { label: 'Notices', to: '/app/notices',   icon: '/notices-icon.svg' },
-  { label: 'Marks',   to: '/app/marks',     icon: '/marks.png' },
-  { label: 'Me',      to: '/app/profile',   icon: '/profile-icon.svg' },
+  { label: 'Home',    to: '/app/dashboard', icon: House },
+  { label: 'History', to: '/app/history',   icon: CalendarDays },
+  { label: 'Study',   to: '/app/study',     icon: BookOpen },
+  { label: 'Notices', to: '/app/notices',   icon: Bell },
+  { label: 'Marks',   to: '/app/marks',     icon: Award },
 ]
+const RING_C = 2 * Math.PI * 19.5
+
+function walkthroughId(to) {
+  if (to.endsWith('/history')) return 'nav-history'
+  if (to.endsWith('/study')) return 'nav-study'
+  if (to.endsWith('/notices')) return 'nav-notices'
+  if (to.endsWith('/marks')) return 'nav-marks'
+  return undefined
+}
+
+function initialsOf(name) {
+  const parts = String(name || '').trim().split(/\s+/).filter(Boolean)
+  if (!parts.length) return 'A'
+  if (parts.length === 1) return parts[0][0].toUpperCase()
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase()
+}
 
 function BottomNav() {
   const navigate = useNavigate()
   const location = useLocation()
   const [showStudyMeModal, setShowStudyMeModal] = useState(false)
+  const { state: { user, session, attendance, selectedTarget } } = useAppStore()
+  const [unreadNotices, setUnreadNotices] = useState(0)
+  const isProfileActive = location.pathname.startsWith('/app/profile')
+  const isOnNotices = location.pathname.startsWith('/app/notices')
+  // Only real names give initials; a roll number alone shows the person icon
+  const displayName = user?.portalName || user?.name || ''
+  const initials = /[A-Za-z]/.test(displayName) ? initialsOf(displayName) : null
+  const ringPct = Math.max(0, Math.min(100, Number(attendance?.overallPercentage) || 0))
+  const ringColor = ringPct >= (Number(selectedTarget) || 75) ? '#4EF0A0' : ringPct >= 60 ? '#FFB23E' : '#FF5B5B'
+
+  // Unread badge on Notices: refresh on open and whenever you leave the Notices page
+  useEffect(() => {
+    if (!session?.token || user?.authProvider === 'demo' || isOnNotices) return undefined
+    let cancelled = false
+    fetchNoticeStats({ token: session.token })
+      .then((stats) => { if (!cancelled) setUnreadNotices(Number(stats?.unread) || 0) })
+      .catch(() => {})
+    return () => { cancelled = true }
+  }, [session?.token, user?.authProvider, isOnNotices])
+
+  // Tapping the tab you're already on scrolls that page back to the top
+  const handleSameTab = (event, active) => {
+    if (!active) return
+    event.preventDefault()
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
 
   const isStudyRouteActive = useMemo(() => {
     return (
@@ -66,6 +113,14 @@ function BottomNav() {
     navigate(location.pathname.startsWith('/app') ? '/app/study' : '/study')
   }
 
+  const tabItems = navItems.map((item) => ({
+    ...item,
+    walkthrough: walkthroughId(item.to),
+    onActivate: item.to.endsWith('/study') ? () => handleStudyMeClick() : undefined,
+    badge: item.to.endsWith('/notices') && unreadNotices > 0 && !isOnNotices ? (unreadNotices > 9 ? '9+' : String(unreadNotices)) : null,
+  }))
+  const activeIndex = navItems.findIndex((item) => (item.to.endsWith('/study') ? isStudyRouteActive : location.pathname.startsWith(item.to)))
+
   const handleStudyMeClick = () => {
     if (hasSeenStudyMeNotice) {
       navigate(location.pathname.startsWith('/app') ? '/app/study' : '/study')
@@ -77,65 +132,44 @@ function BottomNav() {
 
   return (
     <>
-      {/* Floating nav bar */}
-      <nav className="fixed inset-x-0 bottom-0 z-20 px-4 pb-[calc(8px+env(safe-area-inset-bottom))] pt-1 md:hidden">
-        <div className="mx-auto max-w-md rounded-2xl border border-white/10 bg-[#2D2845]/95 px-2 py-1.5 shadow-[0_-4px_30px_rgba(0,0,0,0.4)] backdrop-blur-xl">
-          <ul className="grid grid-cols-6">
-            {navItems.map((item) => (
-              <li key={item.to} data-walkthrough={item.to.endsWith('/history') ? 'nav-history' : item.to.endsWith('/study') ? 'nav-study' : item.to.endsWith('/notices') ? 'nav-notices' : item.to.endsWith('/marks') ? 'nav-marks' : undefined}>
-                {item.to.endsWith('/study') ? (
-                  <button
-                    type="button"
-                    onClick={handleStudyMeClick}
-                    className={[
-                      'flex w-full flex-col items-center justify-center gap-0.5 rounded-xl py-2 text-[10px] font-semibold leading-none transition-colors',
-                      isStudyRouteActive
-                        ? 'text-[#FF916C]'
-                        : 'text-[#9F9AB5] active:text-[#FF916C]',
-                    ].join(' ')}
-                  >
-                    <span className={`flex h-9 w-9 items-center justify-center rounded-xl transition-colors ${isStudyRouteActive ? 'bg-[#FF916C]/20' : ''}`}>
-                      <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
-                        <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
-                      </svg>
-                    </span>
-                    <span>{item.label}</span>
-                  </button>
-                ) : (
-                  <NavLink
-                    to={item.to}
-                    className={({ isActive }) =>
-                      [
-                        'flex flex-col items-center justify-center gap-0.5 rounded-xl py-2 text-[10px] font-semibold leading-none transition-colors',
-                        isActive
-                          ? 'text-[#FF916C]'
-                          : 'text-[#9F9AB5] active:text-[#FF916C]',
-                      ].join(' ')
-                    }
-                  >
-                    {({ isActive }) => (
-                      <>
-                        <span className={`flex h-9 w-9 items-center justify-center rounded-xl transition-colors ${isActive ? 'bg-[#FF916C]/20' : ''}`}>
-                          <img
-                            src={item.icon}
-                            alt=""
-                            aria-hidden="true"
-                            className={[
-                              'h-5 w-5 rounded-sm object-cover transition-all',
-                              isActive ? 'brightness-125 saturate-150' : 'opacity-60',
-                            ].join(' ')}
-                          />
-                        </span>
-                        <span>{item.label}</span>
-                      </>
-                    )}
-                  </NavLink>
-                )}
-              </li>
-            ))}
-          </ul>
-        </div>
+      {/* Floating nav: coral-lens glass capsule + avatar button (G1 + G2) */}
+      <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-20 px-3 pb-[calc(12px+env(safe-area-inset-bottom))] pt-1 md:hidden">
+        {/* soft dark fade so the bar separates from cards scrolling underneath */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-28 bg-gradient-to-t from-[#16122C] via-[#16122C]/75 to-transparent" />
+        <MotionConfig reducedMotion="user">
+          <div className="mx-auto flex max-w-md items-center gap-2">
+            <LiquidTabBar
+              items={tabItems}
+              activeIndex={activeIndex}
+              onNavigate={(i) => {
+                const item = tabItems[i]
+                if (item.onActivate) item.onActivate()
+                else navigate(item.to)
+              }}
+              onSameTab={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+            />
+
+            <NavLink
+              to="/app/profile"
+              aria-label="Me"
+              aria-current={isProfileActive ? 'page' : undefined}
+              onClick={(e) => handleSameTab(e, isProfileActive)}
+              className={`a75-glass relative flex h-[60px] w-[60px] shrink-0 items-center justify-center rounded-full transition-shadow ${isProfileActive ? 'ring-2 ring-[#FF916C]' : ''}`}
+            >
+              <svg viewBox="0 0 44 44" className="absolute inset-1 -rotate-90" aria-hidden="true">
+                <circle cx="22" cy="22" r="19.5" fill="none" stroke="rgba(255,255,255,0.18)" strokeWidth="2.5" />
+                <circle
+                  cx="22" cy="22" r="19.5" fill="none" stroke={ringColor} strokeWidth="2.5" strokeLinecap="round"
+                  strokeDasharray={RING_C} strokeDashoffset={RING_C * (1 - ringPct / 100)}
+                  className="transition-[stroke-dashoffset] duration-700"
+                />
+              </svg>
+              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#E8A88C] font-['Space_Grotesk'] text-[13px] font-bold text-[#1D183E]">
+                {initials || <User className="h-5 w-5" strokeWidth={2.2} />}
+              </span>
+            </NavLink>
+          </div>
+        </MotionConfig>
       </nav>
 
       {showStudyMeModal ? (

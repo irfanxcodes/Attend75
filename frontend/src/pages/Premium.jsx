@@ -1,18 +1,16 @@
-import { useEffect, useState } from 'react'
-import { Bell, Check, ChevronLeft, Crown, LogIn, Shield, Zap } from 'lucide-react'
+import { createElement, useEffect, useState } from 'react'
+import { ChevronLeft, Crown, Shield } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import useAppStore from '../hooks/useAppStore'
 import { getPremiumStatus, joinPremiumWaitlist } from '../services/premiumApi'
 
 const FEATURES = [
-  { icon: Bell, label: 'Real-time notice alerts', desc: 'Get notified instantly when new notices are posted' },
-  { icon: Zap, label: 'Attendance warnings', desc: 'Alerts when you\'re near the 75% danger zone with recovery steps' },
-  { icon: Shield, label: 'Class reminders*', desc: 'Never miss a class with timely reminders + tomorrow preview' },
-  { icon: Crown, label: 'Daily & weekly digests', desc: 'Morning schedule + Monday attendance recap with trends' },
+  { icon: Shield, label: 'Class reminders*', desc: 'Never miss a class with timely reminders' },
+  { icon: Crown, label: 'Weekly summary', desc: 'Monday attendance recap with trends' },
 ]
 
 function Premium() {
-  const { state: { session, user } } = useAppStore()
+  const { state: { session } } = useAppStore()
   const token = session.token
   const navigate = useNavigate()
   const [status, setStatus] = useState(null)
@@ -21,7 +19,6 @@ function Premium() {
   const [waitlistSuccess, setWaitlistSuccess] = useState(false)
   const [isJoining, setIsJoining] = useState(false)
 
-  const isGuest = user.authProvider === 'guest' || !user.authProvider || user.authProvider === 'demo'
 
   useEffect(() => {
     if (!token) return
@@ -84,26 +81,6 @@ function Premium() {
         </div>
       )}
 
-      {/* Gmail linking prompt for guest premium users */}
-      {isPremium && isGuest && (
-        <div className="mb-4 rounded-xl bg-[#6CB4FF]/10 p-4 ring-1 ring-[#6CB4FF]/20">
-          <div className="flex items-center gap-2">
-            <LogIn className="h-5 w-5 text-[#6CB4FF]" />
-            <p className="text-[13px] font-bold text-[#6CB4FF]">Link your Google account</p>
-          </div>
-          <p className="mt-2 text-[11px] leading-relaxed text-[#D8D4E7]">
-            To get <span className="font-semibold text-[#F7F4FF]">background attendance alerts</span> (even without opening the app), link your Google account. This lets us securely check your attendance every 6 hours.
-          </p>
-          <button
-            type="button"
-            onClick={() => navigate('/app/profile')}
-            className="mt-3 w-full rounded-xl bg-[#6CB4FF] py-2.5 text-[12px] font-bold text-[#1D183E] transition active:scale-[0.97]"
-          >
-            Link Google Account →
-          </button>
-        </div>
-      )}
-
       {/* Upsell section (for non-premium) */}
       {!isPremium && (
         <>
@@ -113,7 +90,7 @@ function Premium() {
               <h2 className="text-lg font-bold text-[#F7F4FF]">Go Premium</h2>
             </div>
             <p className="mt-2 text-[13px] text-[#D8D4E7]">
-              Get real-time push notifications for notices, attendance warnings, class reminders, and more.
+              Get class reminders before your timetable sessions and a weekly attendance summary.
             </p>
 
 
@@ -150,7 +127,7 @@ function Premium() {
             {FEATURES.map(({ icon: Icon, label, desc }) => (
               <div key={label} className="flex items-start gap-3 rounded-xl bg-[#2E2A3A] p-3 ring-1 ring-white/5">
                 <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#FF916C]/15">
-                  <Icon className="h-4 w-4 text-[#FF916C]" />
+                  {createElement(Icon, { className: 'h-4 w-4 text-[#FF916C]' })}
                 </div>
                 <div>
                   <p className="text-[13px] font-semibold text-[#F7F4FF]">{label}</p>

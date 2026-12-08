@@ -206,8 +206,8 @@ function FailedJobsSection({ failedJobs }) {
     <div className="rounded-2xl border border-[#FF5B5B]/20 bg-[#2a2440] overflow-hidden">
       <div className="flex items-center justify-between px-5 py-4 border-b border-white/[0.06]">
         <div>
-          <p className="text-sm font-semibold text-[#f0ece4]">Failed Jobs</p>
-          <p className="text-[9px] text-[#7a6f94]">Last 48h · these students didn't receive their notification</p>
+          <p className="text-sm font-semibold text-[#f0ece4]">Failed or Partial Jobs</p>
+          <p className="text-[9px] text-[#7a6f94]">Last 48h · some or all registered devices could not be reached</p>
         </div>
         <span className="rounded-full bg-[#FF5B5B]/15 px-3 py-1 text-[9px] font-bold text-[#FF5B5B]">
           {failedJobs.length} failed
@@ -343,6 +343,7 @@ function PushNotificationHealthPage() {
 
   const { config, worker, queue, delivery, subscriptions, history: historyData } = data || {}
   const failureRate = delivery?.failure_rate_24h || 0
+  const deliveryIssuesToday = (delivery?.failed_last_24h || 0) + (delivery?.partial_failed_jobs_last_24h || 0)
 
   return (
     <div className="space-y-4">
@@ -380,11 +381,11 @@ function PushNotificationHealthPage() {
           color="#4EF0A0"
         />
         <MetricTile
-          label="Failed today"
-          value={formatNumber(delivery?.failed_last_24h || 0)}
-          sub={`${failureRate}% failure rate`}
-          color={delivery?.failed_last_24h > 0 ? '#FF5B5B' : '#f0ece4'}
-          alert={delivery?.failed_last_24h > 0}
+          label="Failed/partial today"
+          value={formatNumber(deliveryIssuesToday)}
+          sub={`${failureRate}% full-failure rate`}
+          color={deliveryIssuesToday > 0 ? '#FF5B5B' : '#f0ece4'}
+          alert={deliveryIssuesToday > 0}
         />
         <MetricTile
           label="Queue pending"

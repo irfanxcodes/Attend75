@@ -1,0 +1,265 @@
+/* Splash: "Digital Counter". Timeline lives in Splash.jsx.
+   Phases are classes on .a75-splash: --idle, --count, --lock, --logo, --exit. */
+
+.a75-splash {
+  --a75s-ink: #0a0a0a;
+  --a75s-track: #262626;
+  --a75s-white: #f2f2f2;
+  --a75s-grey: #7a7a7a;
+  --a75s-accent: #ff6b3d;
+
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background-color: var(--a75s-ink);
+  /* faint dot grid, like a dot-matrix display */
+  background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1.3px);
+  background-size: 16px 16px;
+  background-position: center;
+  transition: opacity 240ms cubic-bezier(0.4, 0, 1, 1);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.a75-splash--exit {
+  opacity: 0;
+}
+
+.a75s-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-bottom: 6vh; /* optical center sits slightly above the middle */
+  transition: transform 260ms cubic-bezier(0.4, 0, 1, 1), opacity 180ms ease-out;
+}
+
+/* Nothing shows until fonts are ready and the clock starts. */
+.a75-splash--idle .a75s-stage {
+  opacity: 0;
+}
+
+.a75-splash--exit .a75s-stage {
+  transform: scale(1.05);
+}
+
+/* ---- Counter / logo display ---- */
+
+.a75s-display {
+  position: relative;
+  display: flex;
+  font-family: 'Doto', monospace;
+  font-weight: 900;
+  font-size: 96px;
+  line-height: 1;
+  color: var(--a75s-white);
+  font-variant-numeric: tabular-nums;
+  /* Count: show "00%" centered (the hidden "A" cell sits on the left). */
+  transform: translateX(-0.5ch);
+  transition: transform 320ms cubic-bezier(0.2, 0.8, 0.2, 1), color 120ms linear, text-shadow 200ms ease-out;
+}
+
+.a75s-cell {
+  display: inline-block;
+  width: 1ch;
+  text-align: center;
+}
+
+.a75s-digits {
+  display: inline-block;
+  width: 2ch;
+  text-align: center;
+}
+
+.a75s-cell--a {
+  opacity: 0;
+  color: var(--a75s-white);
+}
+
+.a75s-cell--pct {
+  transition: opacity 160ms ease-out;
+}
+
+/* Lock at 75%: orange flash with glow. */
+.a75-splash--lock .a75s-display,
+.a75-splash--logo .a75s-display {
+  color: var(--a75s-accent);
+  text-shadow: 0 0 22px rgba(255, 107, 61, 0.55);
+}
+
+.a75-splash--lock .a75s-display {
+  animation: a75s-flash 260ms steps(2, jump-none) both;
+}
+
+/* Logo: "75%" slides right one cell, "%" goes, "A" flickers on. */
+.a75-splash--logo .a75s-display {
+  transform: translateX(0.5ch);
+}
+
+.a75-splash--logo .a75s-cell--pct {
+  opacity: 0;
+}
+
+.a75-splash--logo .a75s-cell--a {
+  text-shadow: none;
+  animation: a75s-flicker 220ms steps(1, end) 60ms both;
+}
+
+.a75s-glow {
+  position: absolute;
+  top: -40px;
+  width: 280px;
+  height: 200px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 107, 61, 0.32), transparent);
+  filter: blur(12px);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.a75-splash--lock .a75s-glow,
+.a75-splash--logo .a75s-glow {
+  animation: a75s-glow 700ms ease-out both;
+}
+
+/* ---- Progress bar with the 75 mark ---- */
+
+.a75s-bar {
+  position: relative;
+  width: 240px;
+  height: 6px;
+  margin-top: 30px;
+  border-radius: 3px;
+  background: var(--a75s-track);
+}
+
+.a75s-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 0;
+  border-radius: 3px;
+  background: var(--a75s-accent);
+  box-shadow: 0 0 12px rgba(255, 107, 61, 0.5);
+}
+
+/* Reduced motion skips the counter, so CSS sets the final width. */
+.a75-splash--logo .a75s-fill {
+  width: 75%;
+}
+
+.a75s-mark {
+  position: absolute;
+  left: 75%;
+  top: -5px;
+  width: 2px;
+  height: 16px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: var(--a75s-white);
+}
+
+.a75-splash--lock .a75s-mark {
+  animation: a75s-mark-hit 360ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+/* ---- Words ---- */
+
+.a75s-word {
+  margin: 30px 0 0;
+  margin-right: -0.34em; /* letter-spacing adds space after the last letter */
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 0.34em;
+  color: var(--a75s-white);
+  opacity: 0;
+}
+
+.a75-splash--logo .a75s-word {
+  animation: a75s-word-in 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.a75s-label {
+  margin: 10px 0 0;
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 500;
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  color: var(--a75s-grey);
+}
+
+.a75s-caret {
+  animation: a75s-blink 900ms steps(1, end) infinite;
+}
+
+/* Dev-only /?preview hint */
+.a75s-preview {
+  position: absolute;
+  bottom: max(28px, env(safe-area-inset-bottom));
+  margin: 0;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: var(--a75s-accent);
+}
+
+/* ---- Keyframes ---- */
+
+@keyframes a75s-flash {
+  0% { filter: brightness(1.6); }
+  100% { filter: brightness(1); }
+}
+
+@keyframes a75s-flicker {
+  0% { opacity: 1; }
+  25% { opacity: 0.2; }
+  50% { opacity: 1; }
+  75% { opacity: 0.5; }
+  100% { opacity: 1; }
+}
+
+@keyframes a75s-glow {
+  0% { opacity: 0; }
+  30% { opacity: 1; }
+  100% { opacity: 0.55; }
+}
+
+@keyframes a75s-mark-hit {
+  0% { transform: scaleY(1); background: var(--a75s-white); }
+  35% { transform: scaleY(1.5); background: var(--a75s-accent); }
+  100% { transform: scaleY(1); background: var(--a75s-white); }
+}
+
+@keyframes a75s-word-in {
+  from { opacity: 0; letter-spacing: 0.7em; margin-right: -0.7em; }
+  to { opacity: 1; letter-spacing: 0.34em; margin-right: -0.34em; }
+}
+
+@keyframes a75s-blink {
+  0% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .a75-splash,
+  .a75-splash * {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+  .a75-splash--exit {
+    transition-duration: 200ms !important;
+  }
+  .a75-splash--exit .a75s-stage {
+    transform: none;
+  }
+}

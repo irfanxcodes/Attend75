@@ -1,10 +1,16 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { Bell, RefreshCw } from 'lucide-react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { Bell, RefreshCw, Search, X } from 'lucide-react'
 import { useSearchParams } from 'react-router-dom'
 import useAppStore from '../hooks/useAppStore'
-import FilterBar from '../components/notices/FilterBar'
-import NoticeCard from '../components/notices/NoticeCard'
+import StickerNoticeCard from '../components/notices/StickerNoticeCard'
 import NoticeDetail from '../components/notices/NoticeDetail'
+import {
+  computeCounts,
+  filterNotices,
+  pickHeroNotice,
+  stickerColor,
+  tiltAt,
+} from '../components/notices/stickerUtils'
 import {
   bookmarkNotice,
   fetchNotices,
@@ -12,6 +18,26 @@ import {
   isSessionExpired,
   refreshNotices,
 } from '../services/noticesApi'
+
+const LIMIT = 8
+const GRAPH_PAPER = {
+  backgroundImage:
+    'linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px)',
+  backgroundSize: '16px 16px',
+}
+
+function StickerSkeleton() {
+  return (
+    <div className="mt-4" aria-hidden="true">
+      <div className="h-40 rounded-xl border-2 border-white/15 bg-white/[0.06] motion-safe:animate-pulse" />
+      <div className="mt-4 grid grid-cols-2 gap-4">
+        {[0, 1, 2, 3].map((i) => (
+          <div key={i} className="h-28 rounded-xl border-2 border-white/15 bg-white/[0.06] motion-safe:animate-pulse" />
+        ))}
+      </div>
+    </div>
+  )
+}
 
 function Notices() {
   const { state: { session } } = useAppStore()
@@ -23,125 +49,54 @@ function Notices() {
   const [offset, setOffset] = useState(0)
   const [isLoading, setIsLoading] = useState(false)
   const [isRefreshing, setIsRefreshing] = useState(false)
-  const [activeFilter, setActiveFilter] = useState(null)
+  const [activeFilter, setActiveFilter] = useState('all')
+  const [searchOpen, setSearchOpen] = useState(false)
+  const [query, setQuery] = useState('')
   const [expandedNotice, setExpandedNotice] = useState(null)
   const [stats, setStats] = useState(null)
-  const [activeIndex, setActiveIndex] = useState(0)
-  const [carouselKey, setCarouselKey] = useState(0)
-  const carouselRef = useRef(null)
-  const isScrollingProgrammatically = useRef(false)
-
-  const LIMIT = 5
+  const [syncedAt, setSyncedAt] = useState(null)
 
   const loadNotices = useCallback(async (resetOffset = false) => {
     if (!token) return
     setIsLoading(true)
     try {
       const newOffset = resetOffset ? 0 : offset
-      const data = await fetchNotices({
-        token,
-        limit: LIMIT,
-        offset: newOffset,
-        category: activeFilter,
-        includeDismissed: false,
-      })
+      const data = await fetchNotices({ token, limit: LIMIT, offset: newOffset, includeDismissed: false })
       if (resetOffset) {
         setNotices(data.notices || [])
         setOffset(LIMIT)
-        setActiveIndex(0)
       } else {
-        const prevLength = notices.length
         setNotices((prev) => [...prev, ...(data.notices || [])])
         setOffset(newOffset + LIMIT)
-        setActiveIndex(prevLength)
-        // Suppress scroll listener during programmatic scroll
-        isScrollingProgrammatically.current = true
-        setTimeout(() => {
-          const el = carouselRef.current
-          if (el && prevLength > 0) {
-            // Measure actual position of the target card
-            const targetCard = el.children[prevLength]
-            if (targetCard) {
-              const scrollTarget = targetCard.offsetLeft - (el.offsetWidth - targetCard.offsetWidth) / 2
-              el.scrollTo({ left: scrollTarget, behavior: 'smooth' })
-            }
-          }
-          setTimeout(() => { isScrollingProgrammatically.current = false }, 600)
-        }, 100)
       }
       setTotal(data.total || 0)
+      setSyncedAt(new Date())
     } catch (err) {
-      // If session expired, don't show spinner forever — just leave empty state
       if (isSessionExpired(err)) {
         setNotices([])
         setTotal(0)
       }
+    } finally {
+      setIsLoading(false)
     }
-    finally { setIsLoading(false) }
-  }, [token, offset, activeFilter, notices.length])
+  }, [token, offset])
 
   useEffect(() => {
     if (token) {
       loadNotices(true)
       fetchNoticeStats({ token }).then(setStats).catch(() => {})
     }
-  }, [token, activeFilter]) // eslint-disable-line react-hooks/exhaustive-deps
-
-  // Auto-scrape on first load if no notices exist for this student
-  const hasAutoScraped = useRef(false)
-  useEffect(() => {
-    if (hasAutoScraped.current || !token || isLoading || isRefreshing) return
-    if (notices.length === 0 && !isLoading && total === 0) {
-      hasAutoScraped.current = true
-      // Don't auto-refresh — it processes PDFs and is heavy.
-      // User can manually tap refresh.
-    }
-  }, [notices.length, isLoading, total, token]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [token]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Handle deep link: ?open=noticeId
   useEffect(() => {
     const openId = searchParams.get('open')
     if (openId && token && notices.length > 0) {
       const notice = notices.find((n) => String(n.noticeId) === openId)
-      if (notice) {
-        setExpandedNotice(notice)
-      } else {
-        // Notice not in current list — open modal with minimal data
-        setExpandedNotice({ noticeId: Number(openId), title: 'Loading...', category: 'General' })
-      }
-      // Clear the param so it doesn't re-trigger
+      setExpandedNotice(notice || { noticeId: Number(openId), title: 'Loading...', category: 'General' })
       setSearchParams({}, { replace: true })
     }
   }, [notices.length, searchParams, token]) // eslint-disable-line react-hooks/exhaustive-deps
-
-  // Scroll-based active index detection
-  useEffect(() => {
-    const el = carouselRef.current
-    if (!el) return
-
-    const handleScroll = () => {
-      if (isScrollingProgrammatically.current) return
-      // Measure actual card positions instead of guessing widths
-      const cards = el.children
-      if (!cards.length) return
-      const containerCenter = el.scrollLeft + el.offsetWidth / 2
-      let closestIndex = 0
-      let closestDistance = Infinity
-      for (let i = 0; i < cards.length; i++) {
-        const card = cards[i]
-        const cardCenter = card.offsetLeft + card.offsetWidth / 2
-        const distance = Math.abs(containerCenter - cardCenter)
-        if (distance < closestDistance) {
-          closestDistance = distance
-          closestIndex = i
-        }
-      }
-      setActiveIndex(Math.min(closestIndex, notices.length - 1))
-    }
-
-    el.addEventListener('scroll', handleScroll, { passive: true })
-    return () => el.removeEventListener('scroll', handleScroll)
-  }, [notices.length, carouselKey])
 
   const handleRefresh = async () => {
     if (!token || isRefreshing) return
@@ -151,142 +106,152 @@ function Notices() {
       await loadNotices(true)
       const s = await fetchNoticeStats({ token })
       setStats(s)
-    } catch { /* silent */ }
-    finally { setIsRefreshing(false) }
+    } catch { /* silent */ } finally {
+      setIsRefreshing(false)
+    }
   }
 
   const handleBookmark = async (noticeId) => {
     try {
       const result = await bookmarkNotice({ token, noticeId })
-      setNotices((prev) =>
-        prev.map((n) => n.noticeId === noticeId ? { ...n, bookmarked: result.bookmarked } : n)
-      )
+      setNotices((prev) => prev.map((n) => (n.noticeId === noticeId ? { ...n, bookmarked: result.bookmarked } : n)))
     } catch { /* silent */ }
   }
 
-  const handleFilterChange = (category) => {
-    setActiveFilter(category)
-    setOffset(0)
-    setActiveIndex(0)
-    setCarouselKey((k) => k + 1)
-  }
-
-  const handleReadMore = (notice) => {
-    setExpandedNotice(notice)
-  }
-
-  const handleCloseDetail = () => {
-    setExpandedNotice(null)
-  }
-
+  const counts = useMemo(() => computeCounts(notices), [notices])
+  const visible = useMemo(() => filterNotices(notices, activeFilter, query), [notices, activeFilter, query])
+  const hero = useMemo(() => pickHeroNotice(visible), [visible])
+  const gridNotices = useMemo(() => visible.filter((n) => n !== hero), [visible, hero])
+  const unreadCount = stats?.unread ?? counts.unread
   const hasMore = notices.length < total
 
+  const chips = useMemo(() => {
+    const list = [
+      { id: 'all', label: 'All', count: counts.all },
+      { id: 'due', label: 'Due soon', count: counts.dueSoon },
+      { id: 'saved', label: 'Saved', count: counts.saved },
+    ]
+    for (const [category, count] of Object.entries(counts.byCategory)) {
+      list.push({ id: category, label: category, count })
+    }
+    return list.filter((c) => c.id === 'all' || c.count > 0)
+  }, [counts])
+
   return (
-    <section className="flex min-h-[calc(100dvh-120px)] flex-col pb-4">
+    <section className="pb-4">
       {/* Header */}
-      <header className="flex items-center justify-between px-1">
+      <header className="flex items-end justify-between px-1">
         <div>
-          <h1 className="text-2xl font-extrabold text-[#F7F4FF]">Notices</h1>
-          <p className="mt-0.5 text-[11px] text-[#9F9AB5]">College notice board</p>
+          <h1 className="font-['Space_Grotesk'] text-[26px] font-bold leading-none tracking-[-0.02em] text-[#F7F4FF]">Notices</h1>
+          <p className="mt-1 text-[11px] text-[#CFC5E8]">
+            {unreadCount > 0 ? `${unreadCount} new · ` : ''}
+            {syncedAt ? `Synced ${syncedAt.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })}` : 'College notice board'}
+          </p>
         </div>
         <div className="flex items-center gap-2">
-          {stats && stats.unread > 0 && (
-            <span className="flex items-center gap-1 rounded-full bg-[#4EF0A0]/15 px-2.5 py-1 text-[10px] font-bold text-[#4EF0A0]">
-              {stats.unread} new
-            </span>
-          )}
+          <button
+            type="button"
+            onClick={() => { setSearchOpen((open) => !open); setQuery('') }}
+            aria-label={searchOpen ? 'Close search' : 'Search notices'}
+            className="flex h-8 w-8 items-center justify-center rounded-full border border-white/[0.16] bg-white/10 text-[#F7F4FF] transition hover:bg-white/15"
+          >
+            {searchOpen ? <X className="h-4 w-4" /> : <Search className="h-4 w-4" />}
+          </button>
           <button
             type="button"
             onClick={handleRefresh}
             disabled={isRefreshing}
-            className="flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-[#9F9AB5] transition hover:bg-white/15 disabled:opacity-50"
+            aria-label="Check for new notices"
+            className="flex h-8 w-8 items-center justify-center rounded-full border border-white/[0.16] bg-white/10 text-[#F7F4FF] transition hover:bg-white/15 disabled:opacity-50"
           >
             <RefreshCw className={`h-4 w-4 ${isRefreshing ? 'animate-spin' : ''}`} />
           </button>
         </div>
       </header>
 
-      {/* Filter bar */}
-      <div className="mt-3 px-1">
-        <FilterBar active={activeFilter} onChange={handleFilterChange} />
-      </div>
+      {/* Search */}
+      {searchOpen ? (
+        <input
+          autoFocus
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Search title or summary…"
+          className="mt-3 w-full rounded-xl border border-white/[0.16] bg-white/[0.08] px-3 py-2 text-[13px] text-[#F7F4FF] placeholder-[#9F9AB5] outline-none focus:border-[#FF916C]/60"
+        />
+      ) : null}
 
-      {/* Carousel */}
-      <div className="relative mt-4 flex-1">
-        {notices.length > 0 ? (
-          <>
-            <div
-              ref={carouselRef}
-              key={carouselKey}
-              className="flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth pb-4 scrollbar-none"
-              style={{ paddingLeft: '7.5%', paddingRight: '7.5%' }}
+      {/* Filter chips */}
+      <div className="mt-3 flex gap-2 overflow-x-auto px-1 pb-1 scrollbar-none">
+        {chips.map((chip) => {
+          const isActive = activeFilter === chip.id
+          const color = chip.id === 'all' || chip.id === 'due' || chip.id === 'saved' ? '#FFE14D' : stickerColor(chip.id)
+          return (
+            <button
+              key={chip.id}
+              type="button"
+              onClick={() => setActiveFilter(isActive && chip.id !== 'all' ? 'all' : chip.id)}
+              aria-pressed={isActive}
+              className={`flex shrink-0 items-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px] font-extrabold transition ${
+                isActive ? 'a75-sticker !shadow-[2px_2px_0_#16131F]' : 'border border-white/[0.14] bg-white/[0.07] text-[#F7F4FF]'
+              }`}
+              style={isActive ? { background: color, color: '#16131F' } : undefined}
             >
-              {notices.map((notice, index) => (
-                <div
-                  key={notice.noticeId}
-                  className="w-[85%] flex-shrink-0 snap-center"
-                  style={{ minHeight: '440px' }}
-                >
-                  <NoticeCard
-                    notice={notice}
-                    isActive={index === activeIndex}
-                    onReadMore={handleReadMore}
-                    onBookmark={handleBookmark}
-                  />
-                </div>
-              ))}
-
-              {/* Load more card */}
-              {hasMore && (
-                <div className="flex w-[85%] flex-shrink-0 snap-center items-center justify-center rounded-[24px] border border-dashed border-white/15 bg-[#2E2A3A]/50" style={{ minHeight: '440px' }}>
-                  <button
-                    type="button"
-                    onClick={() => loadNotices(false)}
-                    disabled={isLoading}
-                    className="rounded-2xl bg-white/10 px-6 py-3 text-sm font-semibold text-[#F7F4FF] transition hover:bg-white/15 disabled:opacity-50"
-                  >
-                    {isLoading ? 'Loading...' : `Load more (${notices.length}/${total})`}
-                  </button>
-                </div>
-              )}
-            </div>
-
-            {/* Dot indicators */}
-            <div className="mt-2 flex items-center justify-center gap-1.5">
-              {notices.map((_, i) => (
-                <div
-                  key={i}
-                  className={`rounded-full transition-all duration-300 ${
-                    i === activeIndex
-                      ? 'h-2.5 w-6 bg-[#F7F4FF]'
-                      : 'h-2.5 w-2.5 bg-white/20'
-                  }`}
-                />
-              ))}
-            </div>
-          </>
-        ) : isLoading ? (
-          <div className="flex flex-1 items-center justify-center py-20">
-            <div className="h-7 w-7 animate-spin rounded-full border-2 border-[#FF916C] border-t-transparent" />
-          </div>
-        ) : (
-          <div className="flex flex-1 flex-col items-center justify-center gap-3 py-20 text-center">
-            <Bell className="h-12 w-12 text-[#9F9AB5]" strokeWidth={1.5} />
-            <p className="text-sm font-semibold text-[#F7F4FF]">No notices yet</p>
-            <p className="text-xs text-[#9F9AB5]">Tap refresh to check for new notices</p>
-          </div>
-        )}
+              {chip.label}
+              <span className={`font-mono text-[9px] ${isActive ? 'opacity-70' : 'text-[#9F9AB5]'}`}>{chip.count}</span>
+            </button>
+          )
+        })}
       </div>
 
+      {/* Sticker board */}
+      {notices.length > 0 ? (
+        <div className="a75-rise -mx-2 mt-2 px-2 pb-2 pt-1" style={GRAPH_PAPER}>
+          {hero ? (
+            <StickerNoticeCard notice={hero} hero tilt={-1.2} onOpen={setExpandedNotice} onBookmark={handleBookmark} />
+          ) : null}
+          <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+            {gridNotices.map((notice, index) => (
+              <StickerNoticeCard
+                key={notice.noticeId}
+                notice={notice}
+                tilt={tiltAt(index)}
+                onOpen={setExpandedNotice}
+                onBookmark={handleBookmark}
+              />
+            ))}
+          </div>
+          {visible.length === 0 ? (
+            <p className="py-10 text-center text-[12px] text-[#CFC5E8]">Nothing matches this filter.</p>
+          ) : null}
+          {hasMore ? (
+            <div className="mt-5 flex justify-center">
+              <button
+                type="button"
+                onClick={() => loadNotices(false)}
+                disabled={isLoading}
+                className="a75-sticker rounded-xl bg-[#E2DCF2] px-5 py-2.5 text-[12px] font-extrabold text-[#16131F] disabled:opacity-60"
+              >
+                {isLoading ? 'Loading…' : `Load more (${notices.length}/${total})`}
+              </button>
+            </div>
+          ) : null}
+        </div>
+      ) : isLoading ? (
+        <StickerSkeleton />
+      ) : (
+        <div className="mt-6 flex flex-col items-center gap-3 py-16 text-center">
+          <div className="a75-sticker flex flex-col items-center gap-2 rounded-xl bg-[#E2DCF2] px-8 py-6 text-[#16131F]">
+            <Bell className="h-8 w-8" strokeWidth={2} />
+            <p className="text-[14px] font-extrabold">No notices yet</p>
+            <p className="text-[11px] font-medium opacity-70">Tap refresh to check the portal</p>
+          </div>
+        </div>
+      )}
 
       {/* Detail modal */}
-      {expandedNotice && (
-        <NoticeDetail
-          notice={expandedNotice}
-          token={token}
-          onClose={handleCloseDetail}
-        />
-      )}
+      {expandedNotice ? (
+        <NoticeDetail notice={expandedNotice} token={token} onClose={() => setExpandedNotice(null)} />
+      ) : null}
     </section>
   )
 }

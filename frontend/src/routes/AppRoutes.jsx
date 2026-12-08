@@ -1,6 +1,9 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom'
 import useAppStore from '../hooks/useAppStore'
+// Eager: the splash is the first screen, so it must not wait for a lazy chunk.
+import Splash from '../pages/Splash'
+import DashboardSkeleton from '../components/skeleton/DashboardSkeleton'
 import { parseAdminSession } from '../services/adminApi'
 import { fetchSessionStatus, loginWithFirebase } from '../services/attendanceApi'
 import { subscribeToFirebaseAuthState } from '../services/firebaseAuth'
@@ -18,7 +21,6 @@ const Login = lazy(() => import('../pages/Login'))
 const Marks = lazy(() => import('../pages/Marks'))
 const Notices = lazy(() => import('../pages/Notices'))
 const Profile = lazy(() => import('../pages/Profile'))
-const Splash = lazy(() => import('../pages/Splash'))
 const StudyMe = lazy(() => import('../pages/StudyMe'))
 const SubjectDetail = lazy(() => import('../pages/SubjectDetail'))
 const LessonPlayer = lazy(() => import('../pages/LessonPlayer'))
@@ -33,10 +35,16 @@ const ArcadeHome = lazy(() => import('../pages/ArcadeHome'))
 const ArcadeGamePage = lazy(() => import('../pages/ArcadeGamePage'))
 const Terms = lazy(() => import('../pages/Terms'))
 
+// Routes that open the dashboard show its skeleton instead of a text card,
+// so the dashboard fills in rather than switching from a loading screen.
+const DASHBOARD_PATHS = ['/loading', '/dashboard', '/app', '/app/dashboard']
+
 function RouteFallback({ message = 'Loading page...' }) {
+  const path = window.location.pathname.replace(/\/+$/, '') || '/'
+  if (DASHBOARD_PATHS.includes(path)) return <DashboardSkeleton />
   return (
-    <div className="flex min-h-dvh items-center justify-center bg-[#5B5878] px-4 sm:px-6">
-      <div className="w-full max-w-sm rounded-2xl border border-white/10 bg-[#4A466A] p-5 text-center shadow-md">
+    <div className="a75-page-bg flex min-h-dvh items-center justify-center px-4 sm:px-6">
+      <div className="w-full max-w-sm a75-card rounded-2xl p-5 text-center">
         <p className="text-sm font-medium text-[#F7F4FF]">{message}</p>
       </div>
     </div>
@@ -217,7 +225,7 @@ function AppRoutes() {
             })
 
             if (cachedAttendance) {
-              actions.setAttendanceData(cachedAttendance, persistedSession)
+              actions.setAttendanceData(cachedAttendance, persistedSession, { restoredFromSnapshot: true })
             }
 
             setAuthBootstrapComplete(true)
@@ -247,7 +255,7 @@ function AppRoutes() {
               programFull: persistedSession.programFull || null,
               programSn: persistedSession.programSn || null,
             })
-            actions.setAttendanceData(cachedAttendance, persistedSession)
+            actions.setAttendanceData(cachedAttendance, persistedSession, { restoredFromSnapshot: true })
             setAuthBootstrapComplete(true)
           } else {
             startFirebaseBootstrap()

@@ -4,6 +4,23 @@ import { getFCMToken } from '../../services/firebaseMessaging'
 const registeredWebPush = new Map()
 const registeredFCM = new Map()
 
+// Set when the student turns notifications off on this device, so automatic
+// re-registration on app load does not silently turn them back on.
+const OPT_OUT_KEY = 'attend75.push.optedOut'
+
+export function isPushOptedOut() {
+  try { return window.localStorage.getItem(OPT_OUT_KEY) === '1' } catch { return false }
+}
+
+export function setPushOptedOut(optedOut) {
+  try {
+    if (optedOut) window.localStorage.setItem(OPT_OUT_KEY, '1')
+    else window.localStorage.removeItem(OPT_OUT_KEY)
+  } catch { /* storage unavailable */ }
+  registeredWebPush.clear()
+  registeredFCM.clear()
+}
+
 function urlBase64ToUint8Array(value) {
   const padding = '='.repeat((4 - (value.length % 4)) % 4)
   const rawData = atob((value + padding).replace(/-/g, '+').replace(/_/g, '/'))
@@ -68,12 +85,14 @@ async function registerBrowserSubscription(token, subscription, deviceInfo) {
   return true
 }
 
-async function registerFCMForSession(token, deviceInfo) {
+async function registerFCMForSession(token, deviceInfo, endpoint) {
   try {
     const fcmToken = await getFCMToken()
     if (!fcmToken) return false
     if (registeredFCM.get(token) === fcmToken) return true
-    await registerFCMToken({ token, fcmToken, deviceInfo })
+    // The endpoint tells the server which device row this token belongs to.
+    const result = await registerFCMToken({ token, fcmToken, deviceInfo, endpoint })
+    if (!result?.updated) return false // no device row stored it; try again next load
     registeredFCM.set(token, fcmToken)
     return true
   } catch (error) {
@@ -99,6 +118,7 @@ export async function requestPushSubscription(token) {
   }
   if (isIOSDevice() && !isStandalonePWA()) throw { code: 'IOS_INSTALL_REQUIRED' }
   if (await Notification.requestPermission() !== 'granted') throw { code: 'PERMISSION_DENIED' }
+  setPushOptedOut(false) // the student explicitly turned notifications on
 
   const { publicKey } = await getVapidPublicKey()
   if (!publicKey) throw { code: 'UNSUPPORTED', detail: 'Server VAPID key not configured' }
@@ -119,7 +139,7 @@ export async function requestPushSubscription(token) {
 
   try {
     const result = await registerBrowserSubscription(token, subscription, getDeviceInfo())
-    await registerFCMForSession(token, getDeviceInfo())
+    await registerFCMForSession(token, getDeviceInfo(), subscription.endpoint)
     window.dispatchEvent(new CustomEvent('attend75:push-state-changed', { detail: { enabled: true } }))
     return result
   } catch (error) {
@@ -145,11 +165,13 @@ export async function isPushSubscribed() {
 
 export async function ensurePushRegistered(token) {
   if (!token || !('Notification' in window) || Notification.permission !== 'granted') return false
+  if (isPushOptedOut()) return false
   if (!('serviceWorker' in navigator) || !('PushManager' in window)) return false
   if (isIOSDevice() && !isStandalonePWA()) return false
 
   const deviceInfo = getDeviceInfo()
   let webPushRegistered = false
+  let endpoint = null
   try {
     const registration = await navigator.serviceWorker.ready
     const { publicKey } = await getVapidPublicKey()
@@ -165,6 +187,7 @@ export async function ensurePushRegistered(token) {
         subscription = await createSubscription(registration, applicationServerKey)
         created = true
       }
+      endpoint = subscription.endpoint
       try {
         webPushRegistered = await registerBrowserSubscription(token, subscription, deviceInfo)
       } catch (error) {
@@ -178,7 +201,7 @@ export async function ensurePushRegistered(token) {
     console.warn('[Push] Automatic registration failed:', error?.message || error)
   }
 
-  const fcmRegistered = await registerFCMForSession(token, deviceInfo)
+  const fcmRegistered = await registerFCMForSession(token, deviceInfo, endpoint)
   return webPushRegistered || fcmRegistered
 }
 

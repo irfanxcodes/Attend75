@@ -3,18 +3,8 @@ import { Bell, BellOff, ChevronLeft, Upload, FileText, CheckCircle, AlertCircle 
 import { useNavigate } from 'react-router-dom'
 import useAppStore from '../hooks/useAppStore'
 import { getPreferences, unsubscribePush, updatePreferences, uploadTimetable } from '../services/pushApi'
-import { getNotificationPermission, isIOSDevice, isPushSubscribed, isStandalonePWA, requestPushSubscription } from '../pwa/push/subscribe'
+import { getNotificationPermission, isIOSDevice, isPushSubscribed, isStandalonePWA, requestPushSubscription, setPushOptedOut } from '../pwa/push/subscribe'
 import { deleteFCMToken } from '../services/firebaseMessaging'
-
-const CATEGORY_LABELS = [
-  { key: 'noticeExam', label: 'Exam', color: '#FF5B5B' },
-  { key: 'noticeFee', label: 'Fee', color: '#FFB23E' },
-  { key: 'noticeAcademic', label: 'Academic', color: '#6CB4FF' },
-  { key: 'noticeInternship', label: 'Internship', color: '#A78BFA' },
-  { key: 'noticeEvent', label: 'Event', color: '#4EF0A0' },
-  { key: 'noticeGuestLecture', label: 'Guest Lecture', color: '#D97706' },
-  { key: 'noticeGeneral', label: 'General', color: '#7a6f94' },
-]
 
 const LEAD_TIME_OPTIONS = [10, 15, 30, 60]
 
@@ -348,6 +338,8 @@ function NotificationSettings() {
     if (!await deleteFCMToken()) failures.push('Firebase token cleanup failed')
 
     const stillSubscribed = await isPushSubscribed()
+    // Remember the choice so the app does not re-register on its next load.
+    if (!stillSubscribed) setPushOptedOut(true)
     setIsSubscribed(stillSubscribed)
     setPermissionState(getNotificationPermission())
     if (failures.length) {
@@ -384,7 +376,7 @@ function NotificationSettings() {
             {isSubscribed ? <Bell className="h-5 w-5 text-[#4EF0A0]" /> : <BellOff className="h-5 w-5 text-[#9F9AB5]" />}
             <div>
               <p className="text-sm font-semibold text-[#F7F4FF]">{isSubscribed ? 'Push Notifications Active' : 'Push Notifications Off'}</p>
-              <p className="text-[10px] text-[#9F9AB5]">{isSubscribed ? 'Receive alerts for notices, classes & more' : 'Enable to get real-time alerts'}</p>
+              <p className="text-[10px] text-[#9F9AB5]">{isSubscribed ? 'Class reminders and your weekly summary' : 'Enable to get class reminders'}</p>
             </div>
           </div>
           {!isSubscribed && permissionState !== 'denied' && (
@@ -405,7 +397,7 @@ function NotificationSettings() {
           <p className="mt-2 text-[10px] text-[#FF5B5B] whitespace-pre-line">{enableMessage}</p>
         )}
         {enableMessage === 'SUCCESS' && (
-          <p className="mt-2 text-[10px] text-[#4EF0A0] font-semibold">✓ Notifications enabled! You'll receive real-time alerts.</p>
+          <p className="mt-2 text-[10px] text-[#4EF0A0] font-semibold">✓ Notifications enabled! You'll get class reminders and your weekly summary.</p>
         )}
         {enableMessage === 'DISABLED' && (
           <p className="mt-2 text-[10px] text-[#4EF0A0] font-semibold">Notifications are disabled on this device.</p>
@@ -478,10 +470,7 @@ function NotificationSettings() {
           <div className="mt-4 space-y-2">
             <h2 className="px-1 text-[10px] font-bold uppercase tracking-[0.12em] text-[#9F9AB5]">Categories</h2>
             {[
-              { key: 'noticesEnabled', label: 'Notice Alerts', desc: 'New notices from your college' },
-              { key: 'attendanceEnabled', label: 'Attendance Alerts', desc: 'Warnings when attendance drops' },
               { key: 'timetableEnabled', label: 'Class Reminders', desc: 'Before your classes start' },
-              { key: 'dailyDigestEnabled', label: 'Daily Digest', desc: 'Morning summary of today\'s classes' },
               { key: 'weeklySummaryEnabled', label: 'Weekly Summary', desc: 'Monday attendance recap' },
             ].map(({ key, label, desc }) => (
               <div key={key} className="flex items-center justify-between rounded-xl bg-[#2E2A3A] px-4 py-3 ring-1 ring-white/5">
@@ -500,27 +489,6 @@ function NotificationSettings() {
               </div>
             ))}
           </div>
-
-          {/* Notice category filters */}
-          {prefs.noticesEnabled && (
-            <div className="mt-4 space-y-2">
-              <h2 className="px-1 text-[10px] font-bold uppercase tracking-[0.12em] text-[#9F9AB5]">Notice Categories</h2>
-              <div className="grid grid-cols-2 gap-2">
-                {CATEGORY_LABELS.map(({ key, label, color }) => (
-                  <button
-                    key={key}
-                    type="button"
-                    onClick={() => handleToggle(key, !prefs[key])}
-                    disabled={isSaving}
-                    className={`flex items-center gap-2 rounded-xl px-3 py-2.5 text-[11px] font-semibold transition ring-1 ${prefs[key] ? 'ring-white/10 bg-[#2E2A3A] text-[#F7F4FF]' : 'ring-white/5 bg-[#2E2A3A]/50 text-[#9F9AB5] opacity-60'}`}
-                  >
-                    <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: prefs[key] ? color : '#555' }} />
-                    {label}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
 
           {/* Reminder lead time */}
           {prefs.timetableEnabled && (

@@ -9,11 +9,27 @@
 
   body {
     font-family: 'Inter', sans-serif;
-    @apply m-0 min-h-dvh bg-[#5B5878] text-[#F7F4FF] antialiased overflow-x-hidden;
+    @apply m-0 min-h-dvh bg-[#2E2950] text-[#F7F4FF] antialiased overflow-x-hidden;
+  }
+
+  :root {
+    --a75-page-bg: radial-gradient(75% 34% at 50% 0%, rgba(255, 145, 108, 0.32), transparent 100%),
+      linear-gradient(180deg, #4A4470 0%, #3A345E 55%, #2E2950 100%);
+  }
+
+  /* Page background: darker toward the bottom, warm light from the top.
+     Fixed layer behind everything, so long pages don't stretch it. */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: var(--a75-page-bg);
   }
 
   #root {
-    @apply min-h-dvh bg-[#5B5878] overflow-x-clip;
+    @apply min-h-dvh overflow-x-clip;
     position: relative;
   }
 
@@ -23,7 +39,7 @@
     inset: 0;
     pointer-events: none;
     z-index: 0;
-    opacity: 0.1;
+    opacity: 0.06;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='800' fill='none'%3E%3Ccircle cx='55' cy='45' r='16' stroke='%239F9AB5' stroke-width='1.5'/%3E%3Ccircle cx='340' cy='130' r='12' stroke='%239F9AB5' stroke-width='1.5'/%3E%3Cpath d='M330 55h14M337 48v14' stroke='%23FFAA8D' stroke-width='1.5'/%3E%3Crect x='320' y='85' width='20' height='18' rx='3' stroke='%239F9AB5' stroke-width='1.5'/%3E%3Cpath d='M320 92h20M325 85v-4M335 85v-4' stroke='%239F9AB5' stroke-width='1.5'/%3E%3Ccircle cx='200' cy='100' r='4' fill='%23FFAA8D'/%3E%3Cpath d='M190 350l5-5M190 350l-5-5M190 350l5 5M190 350l-5 5' stroke='%239F9AB5' stroke-width='2'/%3E%3Cpath d='M80 480l6 6 14-14' stroke='%23FFAA8D' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M130 620l6 6-6 6-6-6z' stroke='%239F9AB5' stroke-width='1.5'/%3E%3Cpath d='M280 680l5-4 5 4 5-4 5 4' stroke='%239F9AB5' stroke-width='1.5' stroke-linecap='round'/%3E%3Cpath d='M280 730h5v14h-5zM290 736h5v8h-5zM300 726h5v18h-5zM310 732h5v12h-5z' stroke='%239F9AB5' stroke-width='1.5'/%3E%3Ccircle cx='55' cy='750' r='14' stroke='%239F9AB5' stroke-width='1.5'/%3E%3Cpath d='M55 740v10l5 3' stroke='%239F9AB5' stroke-width='1.5' stroke-linecap='round'/%3E%3Ccircle cx='310' cy='395' r='2.5' fill='%239F9AB5'/%3E%3Ccircle cx='320' cy='395' r='2.5' fill='%239F9AB5'/%3E%3Ccircle cx='330' cy='395' r='2.5' fill='%239F9AB5'/%3E%3Cpath d='M350 750l-10-7v14z' fill='%239F9AB5' opacity='0.4'/%3E%3Ctext x='15' y='260' font-family='sans-serif' font-size='22' font-weight='700' fill='%239F9AB5'%3E75%3C/text%3E%3C/svg%3E");
     background-repeat: repeat-y;
     background-size: 400px 800px;
@@ -109,6 +125,123 @@
   @media (max-width: 640px) {
     .study-formula-block .katex {
       font-size: 0.95rem;
+    }
+  }
+}
+
+/* Shared button feedback (dashboard): lift on hover with a mouse, press
+   shrink, and a coral ring for keyboard focus. */
+@layer components {
+  /* Same background as the page, for full-screen layers (skeleton, fallbacks). */
+  .a75-page-bg {
+    background: var(--a75-page-bg), #2E2950;
+  }
+  /* Cards sit lighter than the page, lit from the top, with a soft shadow. */
+  .a75-card {
+    background: linear-gradient(180deg, #615B89 0%, #59537F 100%);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: 0 14px 30px rgba(20, 14, 50, 0.35), 0 2px 6px rgba(20, 14, 50, 0.2),
+      inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  }
+  /* Rows inside a card: one step darker than the card. */
+  .a75-row {
+    background: #544E7A;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+  /* Pressed cards sink back toward the page. */
+  .a75-press {
+    transition: transform 160ms ease;
+  }
+  .a75-press:active {
+    transform: translateY(2px);
+  }
+  /* Children rise 4px and fade in one after another on open.
+     `backwards` leaves no transform behind, so fixed sheets inside still work. */
+  @keyframes a75Rise {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: none; }
+  }
+  .a75-rise > * {
+    animation: a75Rise 420ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+  .a75-rise > :nth-child(2) { animation-delay: 50ms; }
+  .a75-rise > :nth-child(3) { animation-delay: 100ms; }
+  .a75-rise > :nth-child(4) { animation-delay: 150ms; }
+  .a75-rise > :nth-child(5) { animation-delay: 200ms; }
+  .a75-rise > :nth-child(n + 6) { animation-delay: 250ms; }
+  @media (prefers-reduced-motion: reduce) {
+    .a75-rise > * { animation: none; }
+    .a75-press:active { transform: none; }
+  }
+  /* Sticker cards (notices S1): black outline and offset shadow, like the
+     donation card. Pressing pushes the sticker into its shadow. */
+  /* Liquid-glass surface for the bottom nav (G1 + G2, coral lens) */
+  .a75-glass {
+    background: rgba(22, 18, 42, 0.72);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    backdrop-filter: blur(18px) saturate(160%);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 0 0 1px rgba(0, 0, 0, 0.35), 0 14px 34px rgba(5, 3, 18, 0.6);
+  }
+  /* Liquid lens inside the glass tab bar */
+  .a75-lens {
+    transform-origin: center;
+    background: radial-gradient(120% 140% at 50% 0%, rgba(255, 200, 175, 0.42), rgba(255, 145, 108, 0.3) 55%, rgba(255, 120, 80, 0.26));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), inset 0 -1px 1px rgba(255, 255, 255, 0.12), inset 0 0 0 1px rgba(255, 160, 125, 0.7), 0 0 16px rgba(255, 145, 108, 0.38);
+    transition: background 180ms ease, box-shadow 180ms ease, opacity 150ms ease;
+  }
+  .a75-lens-lift {
+    transition: transform 260ms cubic-bezier(0.32, 1.4, 0.5, 1);
+  }
+  .a75-lens-lift.is-pressed {
+    transform: scale(1.12);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .a75-lens-lift { transition: none; }
+  }
+  .a75-lens[data-pressed='true'] {
+    background: radial-gradient(120% 140% at 50% 0%, rgba(255, 230, 215, 0.55), rgba(255, 160, 125, 0.34) 55%, rgba(255, 130, 90, 0.3));
+    -webkit-backdrop-filter: saturate(180%) brightness(1.15);
+    backdrop-filter: saturate(180%) brightness(1.15);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), inset 0 0 0 1px rgba(255, 190, 160, 0.85), 0 6px 20px rgba(255, 145, 108, 0.45), 0 0 0 4px rgba(255, 145, 108, 0.12);
+  }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .a75-glass { background: rgba(30, 26, 52, 0.94); }
+  }
+  .a75-sticker {
+    border: 2px solid #16131F;
+    box-shadow: 4px 4px 0 #16131F;
+    transition: transform 150ms ease, box-shadow 150ms ease;
+  }
+  .a75-sticker:active {
+    transform: translate(2px, 2px);
+    box-shadow: 2px 2px 0 #16131F;
+  }
+  .a75-btn {
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 150ms ease, filter 150ms ease, box-shadow 200ms ease, background-color 200ms ease, border-color 200ms ease;
+  }
+  .a75-btn:active:not(:disabled) {
+    transform: scale(0.96);
+    filter: brightness(0.92);
+  }
+  .a75-btn:focus-visible {
+    outline: 2px solid #FF916C;
+    outline-offset: 2px;
+  }
+  @media (hover: hover) {
+    .a75-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      filter: brightness(1.06);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .a75-btn {
+      transition: none;
+    }
+    .a75-btn:hover:not(:disabled),
+    .a75-btn:active:not(:disabled) {
+      transform: none;
     }
   }
 }

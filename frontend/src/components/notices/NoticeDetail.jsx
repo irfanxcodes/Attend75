@@ -1,8 +1,11 @@
-import { useEffect, useState } from 'react'
-import { X, FileText } from 'lucide-react'
+import { useEffect, useMemo, useState } from 'react'
+import { X, FileText, ChevronDown } from 'lucide-react'
 import { fetchNoticeDetail, getNoticePdfUrl } from '../../services/noticesApi'
 import useAppStore from '../../hooks/useAppStore'
 import PdfViewerModal from './PdfViewerModal'
+import MyRowCard from './MyRowCard'
+import { findPersonalRows, looksLikeStudentList } from './personalRows'
+import { stickerColor } from './stickerUtils'
 
 function highlightLine(line, terms) {
   if (!terms.length) return line.trim()
@@ -35,7 +38,7 @@ const CATEGORY_COLORS = {
  * Detect ASCII table blocks (lines starting with + or |) and render them
  * in a scrollable monospace <pre>, while rendering normal text as <p> lines.
  */
-function renderExtractedText(text, highlightTerms) {
+function renderExtractedText(text, highlightTerms, { hideTables = false } = {}) {
   const lines = text.split('\n')
   const blocks = []
   let currentBlock = { type: 'text', lines: [] }
@@ -61,6 +64,7 @@ function renderExtractedText(text, highlightTerms) {
   if (currentBlock.lines.length > 0) blocks.push(currentBlock)
 
   return blocks.map((block, blockIdx) => {
+    if (block.type === 'table' && hideTables) return null
     if (block.type === 'table') {
       const hasHighlight = highlightTerms.length > 0 && block.lines.some(l => {
         const upper = l.toUpperCase()
@@ -105,6 +109,7 @@ function NoticeDetail({ notice, token, onClose }) {
   const [isLoading, setIsLoading] = useState(true)
   const [loadError, setLoadError] = useState(false)
   const [showPdf, setShowPdf] = useState(false)
+  const [showFullList, setShowFullList] = useState(false)
 
   // Build highlight terms from the logged-in user
   const highlightTerms = []
@@ -112,6 +117,14 @@ function NoticeDetail({ notice, token, onClose }) {
   const userName = (user.portalName || user.name || '').trim().toUpperCase()
   if (rollNumber) highlightTerms.push(rollNumber)
   if (userName && userName.length > 3) highlightTerms.push(userName)
+
+  // The student's own row(s) in any table (seating arrangement, room allotment...)
+  const personal = useMemo(
+    () => findPersonalRows(detail?.cleanedText, { rollNumber: user.rollNumber, name: user.portalName || user.name }),
+    [detail?.cleanedText, user.rollNumber, user.portalName, user.name],
+  )
+  const hasMyRows = personal.matches.length > 0
+  const missingFromList = !hasMyRows && personal.tableCount > 0 && Boolean(rollNumber) && looksLikeStudentList(notice.title)
 
   useEffect(() => {
     document.body.style.overflow = 'hidden'
@@ -128,6 +141,8 @@ function NoticeDetail({ notice, token, onClose }) {
   }
 
   useEffect(() => {
+    // Loading a new notice intentionally resets this modal's request state.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     loadDetail()
   }, [notice.noticeId, token]) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -192,13 +207,46 @@ function NoticeDetail({ notice, token, onClose }) {
               </div>
             )}
 
+            {/* Your row(s) from the notice's tables */}
+            {!isLoading && !loadError && hasMyRows ? (
+              <div className="mt-5 space-y-3">
+                {personal.matches.map((match, i) => (
+                  <MyRowCard
+                    key={i}
+                    match={match}
+                    index={i}
+                    color={stickerColor(notice.category)}
+                    fallbackName={user.portalName || user.name}
+                    fallbackRoll={user.rollNumber}
+                  />
+                ))}
+              </div>
+            ) : null}
+
+            {!isLoading && !loadError && missingFromList ? (
+              <p className="mt-5 rounded-xl bg-[#FFB23E]/10 px-3 py-2 text-[12px] text-[#FFD9A0] ring-1 ring-[#FFB23E]/25">
+                We couldn't find {rollNumber} in this list. Check the full list below or the original PDF.
+              </p>
+            ) : null}
+
             {/* AI Overview — extracted text */}
             {!isLoading && !loadError && detail?.cleanedText && (
               <div className="mt-5 rounded-2xl bg-[#3D3660] p-5 ring-1 ring-white/5">
                 <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.12em] text-[#9F9AB5]">AI Overview</p>
                 <div className="space-y-3 text-[13px] leading-relaxed text-[#D8D4E7]">
-                  {renderExtractedText(detail.cleanedText, highlightTerms)}
+                  {renderExtractedText(detail.cleanedText, highlightTerms, { hideTables: hasMyRows && !showFullList })}
                 </div>
+                {hasMyRows ? (
+                  <button
+                    type="button"
+                    onClick={() => setShowFullList((v) => !v)}
+                    aria-expanded={showFullList}
+                    className="mt-4 flex w-full items-center justify-center gap-1.5 rounded-xl bg-white/[0.06] py-2.5 text-[12px] font-semibold text-[#D8D4E7] ring-1 ring-white/10 transition hover:bg-white/10"
+                  >
+                    {showFullList ? 'Hide full list' : `Show full list (${personal.rowCount} rows)`}
+                    <ChevronDown className={`h-4 w-4 transition-transform ${showFullList ? 'rotate-180' : ''}`} />
+                  </button>
+                ) : null}
               </div>
             )}
 

@@ -7,13 +7,15 @@ import { formatTimeAgo } from '../../services/sessionPersistence'
  * Renders nothing if no timestamp is provided.
  */
 function StaleDataBadge({ cachedAt, isRefreshing = false }) {
-  const [timeAgo, setTimeAgo] = useState(() => formatTimeAgo(cachedAt))
+  // Re-render every 30s; the text is derived from the current cachedAt so a fresh fetch shows at once
+  const [, setTick] = useState(0)
+  const timeAgo = formatTimeAgo(cachedAt)
 
   useEffect(() => {
     if (!cachedAt) return
 
     const interval = setInterval(() => {
-      setTimeAgo(formatTimeAgo(cachedAt))
+      setTick((tick) => tick + 1)
     }, 30000)
 
     return () => clearInterval(interval)

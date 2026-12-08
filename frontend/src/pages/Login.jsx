@@ -1,18 +1,51 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import LoginField from '../components/auth/LoginField'
+import RememberSwitch from '../components/auth/RememberSwitch'
+import WelcomeBackHeader from '../components/auth/WelcomeBackHeader'
+import BrandLockup from '../components/brand/BrandLockup'
+import DashboardSkeleton from '../components/skeleton/DashboardSkeleton'
 import InstagramButton from '../components/common/InstagramButton'
 import useAppStore from '../hooks/useAppStore'
 import { isFirebaseAuthError, isPortalCredentialError, linkFirebaseCredentials, login, loginWithFirebase } from '../services/attendanceApi'
 import { signInWithGoogleAndGetIdToken, signOutFirebaseUser } from '../services/firebaseAuth'
 import { buildDemoSession } from '../constants/demoData'
+import { calculateOverallAttendance, enrichSubjectsWithPercentage } from '../utils/calculations'
+import { clearRememberedProfile, loadRememberedProfile, saveRememberedProfile } from '../utils/rememberedProfile'
 
 const REMEMBERED_LOGIN_ID_KEY = 'attend75.rememberedLoginId'
 const DEPRECATED_PASSWORD_KEY = 'attend75.rememberedPassword'
 const LEGACY_REMEMBER_KEY = 'attend75_remember'
 
+const NO_FIELD_ERRORS = { username: '', password: '' }
+// Portal error codes that belong to one field; everything else is shown above the button.
+const FIELD_FOR_ERROR_CODE = {
+  INVALID_USERNAME: 'username',
+  INCORRECT_PASSWORD: 'password',
+}
+
+// Start loading the dashboard while the portal login runs, so it opens without a wait.
+function prefetchDashboard() {
+  import('./Loading').catch(() => {})
+  import('../components/layout/AppLayout').catch(() => {})
+  import('./Dashboard').catch(() => {})
+}
+
+function FormError({ message }) {
+  return (
+    <p role="alert" className="mt-4 flex items-start gap-2 rounded-xl border border-[#FF5B5B]/50 bg-[#FF5B5B]/10 px-3 py-2 text-xs font-medium text-[#FFA3A3]">
+      <svg viewBox="0 0 16 16" aria-hidden="true" className="mt-px h-3.5 w-3.5 shrink-0 text-[#FF5B5B]" fill="none" stroke="currentColor" strokeWidth="1.6">
+        <circle cx="8" cy="8" r="6.25" />
+        <path d="M8 4.75v3.75M8 10.9v.1" strokeLinecap="round" />
+      </svg>
+      <span>{message}</span>
+    </p>
+  )
+}
+
 function UserIcon() {
   return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className="h-[17px] w-[17px] text-slate-300">
+    <svg viewBox="0 0 24 24" aria-hidden="true" className="h-[17px] w-[17px]">
       <path
         fill="currentColor"
         d="M12 12a4.25 4.25 0 1 0 0-8.5 4.25 4.25 0 0 0 0 8.5Zm0 1.5c-3.18 0-9.5 1.6-9.5 4.75V20h19v-1.75c0-3.15-6.32-4.75-9.5-4.75Z"
@@ -23,7 +56,7 @@ function UserIcon() {
 
 function LockIcon() {
   return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className="h-[17px] w-[17px] text-slate-300">
+    <svg viewBox="0 0 24 24" aria-hidden="true" className="h-[17px] w-[17px]">
       <path
         fill="currentColor"
         d="M7.75 10V8a4.25 4.25 0 1 1 8.5 0v2h1A2.75 2.75 0 0 1 20 12.75v6.5A2.75 2.75 0 0 1 17.25 22h-10.5A2.75 2.75 0 0 1 4 19.25v-6.5A2.75 2.75 0 0 1 6.75 10h1Zm1.5 0h5V8a2.75 2.75 0 0 0-5.5 0v2Zm-2.5 1.5a1.25 1.25 0 0 0-1.25 1.25v6.5c0 .69.56 1.25 1.25 1.25h10.5c.69 0 1.25-.56 1.25-1.25v-6.5c0-.69-.56-1.25-1.25-1.25h-10.5Z"
@@ -71,29 +104,35 @@ function Login() {
   const navigate = useNavigate()
   const { actions } = useAppStore()
 
-  // Rotating messages shown while signing in — keeps the user engaged
-  const SIGNING_IN_MESSAGES = [
-    'Signing in...',
-    'Give us a sec...',
-    'Fetching your data...',
-    'Almost there...',
+  // Rotating messages. While the portal checks the roll number and password the
+  // form stays on screen (so a wrong password shows its error right there);
+  // the dashboard skeleton only appears once the details are accepted.
+  const CHECKING_MESSAGES = [
+    'Checking your details...',
     'Talking to the portal...',
-    'Hang tight...',
+    'Still checking, the portal is slow...',
+  ]
+  const LOADING_MESSAGES = [
     'Loading your attendance...',
+    'Fetching your subjects...',
+    'Almost there...',
     'Just a moment...',
   ]
-  const [signingInMessage, setSigningInMessage] = useState(SIGNING_IN_MESSAGES[0])
+  const [signingInMessage, setSigningInMessage] = useState(CHECKING_MESSAGES[0])
+  const [showLoadingSkeleton, setShowLoadingSkeleton] = useState(false)
   const messageIndexRef = useRef(0)
   const messageTimerRef = useRef(null)
   const loginAbortRef = useRef(null)
 
-  function startMessageCycle() {
+  function startMessageCycle(messages) {
+    if (messageTimerRef.current) window.clearInterval(messageTimerRef.current)
     messageIndexRef.current = 0
-    setSigningInMessage(SIGNING_IN_MESSAGES[0])
+    setSigningInMessage(messages[0])
     messageTimerRef.current = window.setInterval(() => {
-      messageIndexRef.current = (messageIndexRef.current + 1) % SIGNING_IN_MESSAGES.length
-      setSigningInMessage(SIGNING_IN_MESSAGES[messageIndexRef.current])
-    }, 2500)
+      // Stay on the last message instead of looping back to the first.
+      messageIndexRef.current = Math.min(messageIndexRef.current + 1, messages.length - 1)
+      setSigningInMessage(messages[messageIndexRef.current])
+    }, 3000)
   }
 
   function stopMessageCycle() {
@@ -101,26 +140,31 @@ function Login() {
       window.clearInterval(messageTimerRef.current)
       messageTimerRef.current = null
     }
-    setSigningInMessage(SIGNING_IN_MESSAGES[0])
+    setSigningInMessage(CHECKING_MESSAGES[0])
   }
-  const [form, setForm] = useState(() => {
+
+  function showDashboardSkeleton() {
+    setShowLoadingSkeleton(true)
+    startMessageCycle(LOADING_MESSAGES)
+  }
+  const [initialLoginId] = useState(() => {
     try {
       localStorage.removeItem(LEGACY_REMEMBER_KEY)
       localStorage.removeItem(DEPRECATED_PASSWORD_KEY)
-      const savedId = localStorage.getItem(REMEMBERED_LOGIN_ID_KEY) || ''
-      return { username: savedId, password: '' }
+      return localStorage.getItem(REMEMBERED_LOGIN_ID_KEY) || ''
     } catch {
-      // Ignore unavailable storage
-    }
-    return { username: '', password: '' }
-  })
-  const [rememberLoginId, setRememberLoginId] = useState(() => {
-    try {
-      return !!localStorage.getItem(REMEMBERED_LOGIN_ID_KEY)
-    } catch {
-      return false
+      return ''
     }
   })
+  const [form, setForm] = useState({ username: initialLoginId, password: '' })
+  const [rememberLoginId, setRememberLoginId] = useState(!!initialLoginId)
+  // Returning student with a remembered ID: show the welcome-back card (password only).
+  const [showWelcomeBack, setShowWelcomeBack] = useState(!!initialLoginId)
+  const [rememberedProfile] = useState(() => (initialLoginId ? loadRememberedProfile(initialLoginId) : null))
+  const [fieldErrors, setFieldErrors] = useState(NO_FIELD_ERRORS)
+  const [shakeField, setShakeField] = useState(null)
+  const usernameInputRef = useRef(null)
+  const passwordInputRef = useRef(null)
   const [error, setError] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
@@ -141,6 +185,44 @@ function Login() {
   }, [])
 
   const isAuthLoading = isGoogleSubmitting || isLinkingSubmitting
+
+  // Show an error under one field, shake that field once and move the cursor into it.
+  function showFieldError(field, message) {
+    setFieldErrors({ ...NO_FIELD_ERRORS, [field]: message })
+    setShakeField(field)
+    const input = field === 'username' ? usernameInputRef.current : passwordInputRef.current
+    window.requestAnimationFrame(() => {
+      input?.focus()
+      input?.select()
+    })
+  }
+
+  function updateField(field, value) {
+    setForm((current) => ({ ...current, [field]: value }))
+    if (fieldErrors[field]) setFieldErrors((current) => ({ ...current, [field]: '' }))
+  }
+
+  function handleRememberChange(next) {
+    setRememberLoginId(next)
+    if (!next) {
+      try {
+        localStorage.removeItem(REMEMBERED_LOGIN_ID_KEY)
+        localStorage.removeItem(DEPRECATED_PASSWORD_KEY)
+        localStorage.removeItem(LEGACY_REMEMBER_KEY)
+      } catch {
+        // Ignore unavailable storage
+      }
+      clearRememberedProfile()
+    }
+  }
+
+  function switchToAnotherAccount() {
+    setShowWelcomeBack(false)
+    setForm({ username: '', password: '' })
+    setFieldErrors(NO_FIELD_ERRORS)
+    setError('')
+    window.requestAnimationFrame(() => usernameInputRef.current?.focus())
+  }
 
   useEffect(() => {
     let closeTimer = null
@@ -166,24 +248,52 @@ function Login() {
 
   async function handleSubmit(event) {
     event.preventDefault()
+    setError('')
+    if (!form.username.trim()) {
+      showFieldError('username', 'Enter your roll number.')
+      return
+    }
+    if (!form.password) {
+      showFieldError('password', 'Enter your password.')
+      return
+    }
+    setFieldErrors(NO_FIELD_ERRORS)
+    prefetchDashboard()
     loginAbortRef.current?.abort()
     const controller = new AbortController()
     loginAbortRef.current = controller
+    let signedIn = false
 
     try {
       setError('')
       setIsSubmitting(true)
-      startMessageCycle()
-
-      const session = await login(form, { signal: controller.signal })
+      setShowLoadingSkeleton(false)
+      startMessageCycle(CHECKING_MESSAGES)
+      let skeletonShown = false
+      const session = await login(form, {
+        signal: controller.signal,
+        // The portal accepted the details: switch to the skeleton while attendance loads.
+        onAuthenticated: () => {
+          if (controller.signal.aborted) return
+          skeletonShown = true
+          showDashboardSkeleton()
+        },
+      })
 
       try {
         localStorage.removeItem(LEGACY_REMEMBER_KEY)
         localStorage.removeItem(DEPRECATED_PASSWORD_KEY)
         if (rememberLoginId) {
           localStorage.setItem(REMEMBERED_LOGIN_ID_KEY, form.username.trim())
+          const subjects = enrichSubjectsWithPercentage(session.attendanceData?.subjects || [])
+          saveRememberedProfile({
+            rollNumber: session.rollNumber || form.username,
+            name: session.name,
+            overallPercentage: subjects.length ? calculateOverallAttendance(subjects).percentage : null,
+          })
         } else {
           localStorage.removeItem(REMEMBERED_LOGIN_ID_KEY)
+          clearRememberedProfile()
         }
       } catch {
         // Login should not fail just because browser storage is unavailable.
@@ -191,17 +301,30 @@ function Login() {
 
       actions.setAuthSession(session)
       actions.setAttendanceData(session.attendanceData, session)
+      signedIn = true
+      if (!skeletonShown) showDashboardSkeleton()
       navigate('/loading')
     } catch (requestError) {
       if (requestError?.name !== 'AbortError') {
-        setError(requestError.message)
+        const field = FIELD_FOR_ERROR_CODE[(requestError?.code || '').toUpperCase()]
+        // The welcome-back card has no roll number box, so roll number errors go above the button.
+        if (field && !(field === 'username' && showWelcomeBack)) {
+          showFieldError(field, requestError.message)
+        } else {
+          setError(requestError.message)
+        }
       }
     } finally {
       if (loginAbortRef.current === controller) {
         loginAbortRef.current = null
       }
-      setIsSubmitting(false)
-      stopMessageCycle()
+      // After a successful sign-in the skeleton stays up until the dashboard
+      // replaces it, so the login form never flashes back in between.
+      if (!signedIn) {
+        setIsSubmitting(false)
+        setShowLoadingSkeleton(false)
+        stopMessageCycle()
+      }
     }
   }
 
@@ -210,6 +333,7 @@ function Login() {
       setError('')
       setLinkError('')
       setIsGoogleSubmitting(true)
+      prefetchDashboard()
 
       const googleResult = await signInWithGoogleAndGetIdToken()
       if (!googleResult) {
@@ -290,166 +414,183 @@ function Login() {
   return (
     <section className="login-doodle relative min-h-dvh px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-6 sm:px-6">
       <div
-        className={`mx-auto flex min-h-[calc(100dvh-2rem)] w-full max-w-5xl flex-col items-center justify-center gap-6 sm:min-h-[calc(100dvh-3rem)] ${
+        className={`mx-auto flex min-h-[calc(100dvh-2rem)] w-full max-w-5xl flex-col sm:min-h-[calc(100dvh-3rem)] ${
           isAuthLoading ? 'pointer-events-none select-none blur-[2px] brightness-75' : ''
         }`}
       >
-        <header className="text-center">
-          <h1 className="text-3xl font-semibold text-[#F5F5F5] sm:text-4xl">
-            Attend<span className="text-[#F2A07A]">75</span>
+        <header className="w-full shrink-0">
+          <h1>
+            <BrandLockup />
           </h1>
-          <p className="mt-1 text-xs tracking-wide text-[#CFC5E8]">
-            Your attendance & study companion for IBS
-          </p>
         </header>
+
+        <div className="flex flex-1 flex-col items-center justify-center gap-6 py-6">
 
         <form
           onSubmit={handleSubmit}
-          className="w-full max-w-md rounded-3xl border border-white/10 bg-[#4E4670]/90 p-6 shadow-[0_24px_60px_rgba(20,16,44,0.45)] backdrop-blur sm:p-7"
+          noValidate
+          className="relative w-full max-w-md overflow-hidden rounded-3xl border border-white/[0.14] bg-[#4E4670] bg-[radial-gradient(120%_70%_at_0%_0%,#7A5C9E_0%,#4E4670_55%)] p-6 shadow-[0_24px_60px_rgba(20,16,44,0.45),inset_0_1px_0_rgba(255,255,255,0.1)] sm:p-7"
         >
-          <div className="space-y-1">
-            <h2 className="text-xl font-semibold text-[#F5F5F5]">Sign in</h2>
-            <p className="text-xs text-[#CFC5E8]">We use your portal login only to read your attendance.</p>
-          </div>
+          {/* Soft coral glow behind the glass fields */}
+          <div aria-hidden="true" className="pointer-events-none absolute -right-16 top-28 h-48 w-48 rounded-full bg-[#F59B74] opacity-40 blur-[60px]" />
+          <div className="relative">
+          {showWelcomeBack ? (
+            <WelcomeBackHeader loginId={form.username} profile={rememberedProfile} onNotYou={switchToAnotherAccount} />
+          ) : (
+            <div className="space-y-1">
+              <h2 className="text-xl font-semibold text-[#F5F5F5]">Sign in</h2>
+              <p className="text-xs text-[#CFC5E8]">We use your portal login only to read your attendance.</p>
+            </div>
+          )}
 
-          <div className="mt-5 space-y-4">
-            <label className="block">
-              <span className="text-[11px] uppercase tracking-[0.1em] text-[#B7AECF]">Login ID</span>
-              <div className="mt-2 flex items-center gap-2 rounded-xl border border-white/10 bg-[#463E65] px-3 py-2.5 focus-within:border-[#A8D8FF]/60">
-                <UserIcon />
-                <input
-                  type="text"
-                  value={form.username}
-                  onChange={(event) => setForm((current) => ({ ...current, username: event.target.value }))}
-                  placeholder="Roll number"
-                  className="w-full bg-transparent text-sm text-white placeholder:text-[#A49CBC] outline-none"
-                />
-              </div>
-            </label>
+          <div className={`${showWelcomeBack ? 'mt-4' : 'mt-5'} space-y-2.5`}>
+            {showWelcomeBack ? null : (
+              <LoginField
+                id="login-username"
+                label="Login ID"
+                icon={<UserIcon />}
+                inputRef={usernameInputRef}
+                type="text"
+                autoComplete="username"
+                autoCapitalize="characters"
+                spellCheck={false}
+                value={form.username}
+                onChange={(event) => updateField('username', event.target.value)}
+                placeholder="Roll number"
+                readOnly={isSubmitting}
+                error={fieldErrors.username}
+                shake={shakeField === 'username'}
+                onShakeEnd={() => setShakeField(null)}
+              />
+            )}
 
-            <label className="block">
-              <span className="text-[11px] uppercase tracking-[0.1em] text-[#B7AECF]">Password</span>
-              <div className="mt-2 flex items-center gap-2 rounded-xl border border-white/10 bg-[#463E65] px-3 py-2.5 focus-within:border-[#A8D8FF]/60">
-                <LockIcon />
-                <input
-                  type={showPassword ? 'text' : 'password'}
-                  value={form.password}
-                  onChange={(event) => setForm((current) => ({ ...current, password: event.target.value }))}
-                  placeholder="Enter your password"
-                  className="w-full bg-transparent text-sm text-white placeholder:text-[#A49CBC] outline-none"
-                />
+            <LoginField
+              id="login-password"
+              label="Password"
+              icon={<LockIcon />}
+              inputRef={passwordInputRef}
+              type={showPassword ? 'text' : 'password'}
+              autoComplete="current-password"
+              value={form.password}
+              onChange={(event) => updateField('password', event.target.value)}
+              placeholder="Enter your password"
+              readOnly={isSubmitting}
+              error={fieldErrors.password}
+              shake={shakeField === 'password'}
+              onShakeEnd={() => setShakeField(null)}
+              trailing={(
                 <button
                   type="button"
                   onClick={() => setShowPassword((current) => !current)}
-                  className="rounded p-0.5"
+                  className="flex rounded-lg p-1 text-[#B7AECF] transition hover:bg-white/10 hover:text-white"
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
                 >
                   <EyeIcon open={showPassword} />
                 </button>
-              </div>
-            </label>
-          </div>
-
-          {/* Remember login ID */}
-          <div className="mt-4 flex items-center gap-2">
-            <button
-              type="button"
-              role="checkbox"
-              aria-checked={rememberLoginId}
-              onClick={() => {
-                setRememberLoginId((prev) => {
-                  if (prev) {
-                    try {
-                      localStorage.removeItem(REMEMBERED_LOGIN_ID_KEY)
-                      localStorage.removeItem(DEPRECATED_PASSWORD_KEY)
-                      localStorage.removeItem(LEGACY_REMEMBER_KEY)
-                    } catch {
-                      // Ignore unavailable storage
-                    }
-                  }
-                  return !prev
-                })
-              }}
-              className={`flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded border transition ${
-                rememberLoginId
-                  ? 'border-[#F59B74] bg-[#F59B74]'
-                  : 'border-white/30 bg-transparent'
-              }`}
-            >
-              {rememberLoginId && (
-                <svg viewBox="0 0 12 12" className="h-3 w-3 text-[#1D183E]" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path d="M2 6l3 3 5-5" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
               )}
-            </button>
-            <span className="text-xs text-[#CFC5E8]">Remember login ID</span>
+            />
           </div>
 
-          {error ? (
-            <p className="mt-4 rounded-md border border-rose-300/50 bg-rose-500/15 px-3 py-2 text-xs text-rose-100">{error}</p>
-          ) : null}
+          {showWelcomeBack ? null : (
+            <div className="mt-3">
+              <RememberSwitch checked={rememberLoginId} onChange={handleRememberChange} label="Remember login ID" />
+            </div>
+          )}
 
-          <div className="mt-6 space-y-3">
+          {error ? <FormError message={error} /> : null}
+
+          <div className={`${showWelcomeBack ? 'mt-5' : 'mt-5'} space-y-3`}>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="h-[46px] w-full rounded-full bg-[#F59B74] text-sm font-semibold text-[#1D183E] transition hover:brightness-105 active:scale-[0.99] disabled:opacity-60"
+              className="h-12 w-full rounded-full bg-[#F59B74]/[0.92] text-sm font-extrabold text-[#1D183E] shadow-[inset_0_1px_0_rgba(255,255,255,0.5),0_8px_22px_rgba(245,155,116,0.35)] transition hover:bg-[#F59B74] active:scale-[0.98] disabled:opacity-60"
             >
-              <span key={signingInMessage} className="animate-fade-in">
-                {isSubmitting ? signingInMessage : 'Sign in'}
-              </span>
+              {isSubmitting ? (
+                <span key={signingInMessage} className="inline-flex animate-fade-in items-center justify-center gap-2">
+                  <svg className="h-4 w-4 motion-safe:animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9" stroke="currentColor" strokeOpacity="0.25" strokeWidth="3" />
+                    <path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+                  </svg>
+                  {signingInMessage}
+                </span>
+              ) : (
+                <span>{showWelcomeBack ? 'Unlock dashboard' : 'Sign in'}</span>
+              )}
             </button>
-            <p className="text-center text-[10px] text-[#7A6F94]">
+
+            {isSubmitting && !showLoadingSkeleton ? (
+              <button
+                type="button"
+                onClick={() => loginAbortRef.current?.abort()}
+                className="mx-auto block rounded-full px-3 py-1 text-xs font-semibold text-[#CFC5E8] transition hover:bg-white/10 hover:text-white"
+              >
+                Cancel
+              </button>
+            ) : null}
+
+            {showWelcomeBack ? (
+              <div className="flex items-center justify-center gap-2 text-xs text-[#B7AECF]">
+                <button type="button" onClick={switchToAnotherAccount} className="font-medium transition hover:text-[#F2A07A]">
+                  Use another account
+                </button>
+                <span aria-hidden="true">·</span>
+                <button
+                  type="button"
+                  onClick={handleGoogleSignIn}
+                  disabled={isGoogleSubmitting || isSubmitting || isLinkingSubmitting}
+                  className="font-medium transition hover:text-[#F2A07A] disabled:opacity-60"
+                >
+                  Continue with Google
+                </button>
+              </div>
+            ) : null}
+
+            {showWelcomeBack ? null : (
+              <div className="flex gap-2.5">
+                <button
+                  type="button"
+                  onClick={handleGoogleSignIn}
+                  disabled={isGoogleSubmitting || isSubmitting || isLinkingSubmitting}
+                  aria-label="Continue with Google"
+                  className="flex h-11 flex-1 items-center justify-center gap-2 rounded-full border border-white/[0.18] bg-white/10 text-[13px] font-semibold text-[#F5F5F5] shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] backdrop-blur-md transition hover:bg-white/[0.15] active:scale-[0.98] disabled:opacity-60"
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4">
+                      <path fill="#EA4335" d="M12.25 10.2v3.92h5.54c-.24 1.27-.96 2.34-2.04 3.06l3.31 2.57c1.93-1.78 3.04-4.4 3.04-7.5 0-.72-.06-1.41-.18-2.05h-9.67Z" />
+                      <path fill="#34A853" d="M6.5 14.28l-.75.58-2.64 2.05A9.93 9.93 0 0 0 12 22c2.7 0 4.97-.89 6.63-2.43l-3.31-2.57c-.91.61-2.07.98-3.32.98-2.6 0-4.81-1.76-5.6-4.13Z" />
+                      <path fill="#FBBC05" d="M3.11 7.09A9.88 9.88 0 0 0 2.5 10c0 1.06.17 2.08.61 2.91 0 .01 3.39-2.63 3.39-2.63A5.9 5.9 0 0 1 6.4 10c0-.43.07-.86.2-1.25Z" />
+                      <path fill="#4285F4" d="M12 5.98c1.47 0 2.78.5 3.82 1.49l2.86-2.86C16.97 3.03 14.7 2 12 2a9.93 9.93 0 0 0-8.89 5.09L6.4 9.75C7.19 7.74 9.4 5.98 12 5.98Z" />
+                    </svg>
+                  <span>{isGoogleSubmitting ? 'Signing in…' : 'Google'}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const demoSession = buildDemoSession()
+                    actions.setAuthSession(demoSession)
+                    actions.setAttendanceData(demoSession.attendanceData, demoSession)
+                    navigate('/app/dashboard')
+                  }}
+                  aria-label="Explore as Guest"
+                  disabled={isSubmitting || isGoogleSubmitting}
+                  className="h-11 flex-1 rounded-full border border-white/[0.18] bg-white/10 text-[13px] font-semibold text-[#F5F5F5] shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] backdrop-blur-md transition hover:bg-white/[0.15] active:scale-[0.98] disabled:opacity-60"
+                >
+                  Guest
+                </button>
+              </div>
+            )}
+
+            <p className="pt-1 text-center text-[10px] text-[#B7AECF]/80">
               By signing in you agree to our{' '}
-              <a href="/terms" className="text-[#B7AECF] underline underline-offset-2 hover:text-[#F2A07A] transition">
+              <a href="/terms" className="text-[#CFC5E8] underline underline-offset-2 hover:text-[#F2A07A] transition">
                 Terms &amp; Conditions
               </a>
             </p>
-
-            <div className="flex items-center gap-2 text-[11px] text-[#B7AECF]">
-              <span className="h-px flex-1 bg-white/20" />
-              <span>OR</span>
-              <span className="h-px flex-1 bg-white/20" />
-            </div>
-
-            <button
-              type="button"
-              onClick={handleGoogleSignIn}
-              disabled={isGoogleSubmitting || isSubmitting || isLinkingSubmitting}
-              className="h-[46px] w-full rounded-full border border-white/30 bg-white text-sm font-semibold text-[#1D183E] transition hover:brightness-105 active:scale-[0.99] disabled:opacity-60"
-            >
-              <span className="inline-flex items-center justify-center gap-2">
-                <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4">
-                  <path fill="#EA4335" d="M12.25 10.2v3.92h5.54c-.24 1.27-.96 2.34-2.04 3.06l3.31 2.57c1.93-1.78 3.04-4.4 3.04-7.5 0-.72-.06-1.41-.18-2.05h-9.67Z" />
-                  <path fill="#34A853" d="M6.5 14.28l-.75.58-2.64 2.05A9.93 9.93 0 0 0 12 22c2.7 0 4.97-.89 6.63-2.43l-3.31-2.57c-.91.61-2.07.98-3.32.98-2.6 0-4.81-1.76-5.6-4.13Z" />
-                  <path fill="#FBBC05" d="M3.11 7.09A9.88 9.88 0 0 0 2.5 10c0 1.06.17 2.08.61 2.91 0 .01 3.39-2.63 3.39-2.63A5.9 5.9 0 0 1 6.4 10c0-.43.07-.86.2-1.25Z" />
-                  <path fill="#4285F4" d="M12 5.98c1.47 0 2.78.5 3.82 1.49l2.86-2.86C16.97 3.03 14.7 2 12 2a9.93 9.93 0 0 0-8.89 5.09L6.4 9.75C7.19 7.74 9.4 5.98 12 5.98Z" />
-                </svg>
-                <span>{isGoogleSubmitting ? 'Signing in with Google...' : 'Continue with Google'}</span>
-              </span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                const demoSession = buildDemoSession()
-                actions.setAuthSession(demoSession)
-                actions.setAttendanceData(demoSession.attendanceData, demoSession)
-                navigate('/app/dashboard')
-              }}
-              className="h-[42px] w-full rounded-full border border-white/20 bg-transparent text-xs font-semibold text-[#E7DEDE] transition hover:bg-white/10"
-            >
-              Explore as Guest
-            </button>
+          </div>
           </div>
         </form>
 
         <div className="text-center">
-          <p className="text-[11px] text-[#CFC5E8]">
-            Credentials are used only to retrieve your attendance.
-          </p>
-          <p className="mt-1 text-[11px] text-[#B7AECF]">Made for ICFAI / IBS students.</p>
-          <div className="mt-3 flex items-center justify-center gap-2">
+          <div className="flex items-center justify-center gap-2">
             <span className="text-[11px] text-[#B7AECF]">Follow us on</span>
             <InstagramButton className="h-7 w-7 bg-[#5B5485]" iconClassName="h-3.5 w-3.5" />
           </div>
@@ -459,7 +600,35 @@ function Login() {
             </a>
           </div>
         </div>
+        </div>
       </div>
+
+      {/* Once the portal has accepted the details, show the dashboard's skeleton
+          while attendance loads, so the dashboard fills in instead of waiting on
+          the form. Wrong details never get here: their error shows on the form. */}
+      {isSubmitting && showLoadingSkeleton ? (
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-[#5B5878] animate-fade-in">
+          <DashboardSkeleton />
+          <div className="fixed inset-x-0 bottom-[calc(88px+env(safe-area-inset-bottom))] z-30 flex justify-center px-4 md:bottom-8">
+            <div className="flex items-center gap-2.5 rounded-full border border-white/10 bg-[#2D2845]/95 py-2 pl-3.5 pr-2 shadow-[0_8px_30px_rgba(0,0,0,0.35)] backdrop-blur">
+              <span className="relative flex h-2 w-2" aria-hidden="true">
+                <span className="absolute inline-flex h-full w-full rounded-full bg-[#F59B74] opacity-75 motion-safe:animate-ping" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-[#F59B74]" />
+              </span>
+              <span key={signingInMessage} aria-live="polite" className="animate-fade-in text-xs font-medium text-[#F5F5F5]">
+                {signingInMessage}
+              </span>
+              <button
+                type="button"
+                onClick={() => loginAbortRef.current?.abort()}
+                className="rounded-full px-2.5 py-1 text-xs font-semibold text-[#B7AECF] transition hover:bg-white/10 hover:text-white"
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
 
       {showLinkingForm ? (
         <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/45 px-3 py-4 backdrop-blur-sm sm:px-6">

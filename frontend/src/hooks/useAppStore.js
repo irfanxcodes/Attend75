@@ -38,6 +38,7 @@ function useAppStore() {
         // Re-persist so programs list survives page reload
         // Only update programs in persistence if we actually got some back
         const persistedPrograms = programs?.length > 0 ? programs : state.session.programs
+        const persistedSemesters = semesters?.length > 0 ? semesters : state.session.semesters
         persistSession({
           token: state.session.token,
           rollNumber: state.user.rollNumber,
@@ -45,7 +46,7 @@ function useAppStore() {
           portalName: state.user.portalName,
           authProvider: state.user.authProvider,
           expiresAt: state.session.expiresAt,
-          semesters: semesters || [],
+          semesters: persistedSemesters || [],
           selectedSemester: selectedSemester || null,
           programs: persistedPrograms || [],
           selectedProgram: selectedProgram !== undefined ? selectedProgram : (state.session.selectedProgram || null),
@@ -124,8 +125,11 @@ function useAppStore() {
       // `owner` is the session the data was fetched for ({ rollNumber, selectedSemester, selectedProgram }).
       // Pass it whenever the session changes in the same tick (login, semester/program switch):
       // `state` here is still the previous render's session.
-      setAttendanceData: (attendanceData, owner) => {
+      // Pass `{ restoredFromSnapshot: true }` when the data came from the saved snapshot:
+      // re-saving it would reset its cachedAt and the "Updated X ago" badge would call old data fresh.
+      setAttendanceData: (attendanceData, owner, { restoredFromSnapshot = false } = {}) => {
         dispatch({ type: 'SET_ATTENDANCE_DATA', payload: attendanceData })
+        if (restoredFromSnapshot) return
 
         // Cache attendance snapshot for instant display on next PWA open
         persistAttendanceSnapshot(attendanceData, owner || {

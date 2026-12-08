@@ -6,7 +6,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ArrowLeft, ChevronDown, Loader } from 'lucide-react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { motion as Motion, AnimatePresence } from 'framer-motion'
 import QuestionCard from './QuestionCard'
 import SolutionStep from './SolutionStep'
 import useAppStore from '../../../hooks/useAppStore'
@@ -46,7 +46,10 @@ export default function ProblemSolverCanvas({ problemId, onBack }) {
   // Scroll to bottom when new step revealed
   useEffect(() => {
     if (lastRevealed && bottomRef.current) {
-      setTimeout(() => bottomRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 100)
+      setTimeout(() => {
+        const el = bottomRef.current
+        if (typeof el?.scrollIntoView === 'function') el.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+      }, 100)
       setLastRevealed(false)
     }
   }, [revealedCount, lastRevealed])
@@ -203,7 +206,7 @@ export default function ProblemSolverCanvas({ problemId, onBack }) {
                   if (step.step_type === 'calculation') calcCounter++
                   const isNew = i === revealedCount - 1
                   return (
-                    <motion.div
+                    <Motion.div
                       key={step.id}
                       initial={{ opacity: 0, x: -6 }}
                       animate={{ opacity: 1, x: 0 }}
@@ -214,7 +217,7 @@ export default function ProblemSolverCanvas({ problemId, onBack }) {
                         stepNumber={step.step_type === 'calculation' ? calcCounter : null}
                         autoPlay={isNew}
                       />
-                    </motion.div>
+                    </Motion.div>
                   )
                 })}
               </AnimatePresence>
@@ -225,7 +228,7 @@ export default function ProblemSolverCanvas({ problemId, onBack }) {
         {/* Final answer — highlighted box like a circled answer */}
         <AnimatePresence>
           {isFinished && problem.answer && (
-            <motion.div
+            <Motion.div
               initial={{ opacity: 0, scale: 0.97 }}
               animate={{ opacity: 1, scale: 1 }}
               className="relative rounded overflow-hidden"
@@ -254,14 +257,14 @@ export default function ProblemSolverCanvas({ problemId, onBack }) {
                   {problem.answer}
                 </p>
               </div>
-            </motion.div>
+            </Motion.div>
           )}
         </AnimatePresence>
 
         {/* Coming soon placeholder */}
         <AnimatePresence>
           {isFinished && (
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center pb-2">
+            <Motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center pb-2">
               <button
                 disabled
                 className="text-[11px] px-4 py-2 rounded-full opacity-40 cursor-not-allowed"
@@ -275,7 +278,7 @@ export default function ProblemSolverCanvas({ problemId, onBack }) {
               >
                 Practice a similar question · Soon
               </button>
-            </motion.div>
+            </Motion.div>
           )}
         </AnimatePresence>
 

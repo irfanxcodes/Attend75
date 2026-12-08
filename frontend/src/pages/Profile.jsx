@@ -1,17 +1,29 @@
-import { useEffect, useState } from 'react'
-import { LogOut, Share2, Star, MessageSquare, Settings, Bell, BellOff, X, ChevronRight } from 'lucide-react'
+import { useEffect, useMemo, useState } from 'react'
+import { BellRing, CalendarClock, Download, Music2, User } from 'lucide-react'
+import { MotionConfig, motion as Motion } from 'framer-motion'
 import { useNavigate } from 'react-router-dom'
 import { FollowCreatorSection } from '../components/common/FollowCreatorBanner'
+import { StatSticker } from '../components/marks/MarksPodium'
+import { ConfirmLogoutSheet, FlipSticker, INK, IdSticker, LogoutSticker, SavedPill, SectionTitle } from '../components/profile/ProfileStickers'
 import useAppStore from '../hooks/useAppStore'
-import { fetchSessionStatus, fetchUserRating, submitFeedback, submitRating } from '../services/attendanceApi'
+import { fetchUserRating, submitFeedback, submitRating } from '../services/attendanceApi'
 import { useInstallPrompt } from '../pwa/useInstallPrompt'
 import { getPreferences, updatePreferences } from '../services/pushApi'
 import { requestPushSubscription, isPushSubscribed, getNotificationPermission, ensurePushRegistered } from '../pwa/push/subscribe'
-import { formatPercentage } from '../utils/calculations'
+import { calculatePrediction } from '../utils/calculations'
+import { isSplashSoundEnabled } from '../utils/splashSound'
+
+const GRAPH_PAPER = {
+  backgroundImage:
+    'linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px)',
+  backgroundSize: '18px 18px',
+}
+const LEAD_TIME_OPTIONS = [10, 15, 30, 60]
+const SOUND_PREF_KEY = 'attend75.sound'
 
 function getInitials(name) {
-  if (!name) return 'A'
-  const parts = name.trim().split(/\s+/)
+  const parts = String(name || '').trim().split(/\s+/).filter(Boolean)
+  if (!parts.length || !/[A-Za-z]/.test(name)) return null
   if (parts.length === 1) return parts[0].charAt(0).toUpperCase()
   return `${parts[0].charAt(0)}${parts[parts.length - 1].charAt(0)}`.toUpperCase()
 }
@@ -22,129 +34,131 @@ function Profile() {
     state: { user, session, attendance, selectedTarget },
     actions,
   } = useAppStore()
+  const isDemo = user.authProvider === 'demo'
 
   const isFirebaseUser = user.authProvider === 'firebase'
   const userName = isFirebaseUser
     ? (user.name || user.portalName || user.rollNumber || user.id || 'Student')
     : (user.portalName || user.name || user.rollNumber || user.id || 'Student')
   const rollNumber = user.rollNumber || user.id || '--'
-  const overallPercentage = attendance?.overallPercentage || 0
-  const initials = getInitials(userName)
-
-  // Derive program label from portal data (program_full cookie, e.g. "Bachelor of Commerce")
   const programLabel = session.programFull || session.programSn || null
+  const semesterLabel = (session.semesters || []).find((s) => s.id === session.selectedSemester)?.label?.split('—')[0]?.trim() || null
 
+  const subjects = useMemo(() => attendance?.subjects || [], [attendance?.subjects])
+  const overallPercentage = Number(attendance?.overallPercentage) || 0
+  const prediction = useMemo(() => calculatePrediction(subjects, selectedTarget), [subjects, selectedTarget])
+  const aboveTarget = overallPercentage >= selectedTarget
+
+  // ── Rating, feedback, share ──────────────────────────────────────────────
   const [rating, setRating] = useState(0)
-  const [hoverRating, setHoverRating] = useState(0)
   const [feedbackMessage, setFeedbackMessage] = useState('')
   const [isSubmittingFeedback, setIsSubmittingFeedback] = useState(false)
   const [feedbackStatus, setFeedbackStatus] = useState('')
   const [feedbackError, setFeedbackError] = useState('')
-
+  const [shareStatus, setShareStatus] = useState('')
   const { canInstall, isInstalled, promptInstall, isIOS } = useInstallPrompt()
 
-  // ── Settings sheet state ──────────────────────────────────────────────────
-  const [showSettings, setShowSettings] = useState(false)
+  // ── Notifications ────────────────────────────────────────────────────────
   const [isSubscribed, setIsSubscribed] = useState(false)
   const [permissionState, setPermissionState] = useState('default')
   const [prefs, setPrefs] = useState(null)
   const [isSaving, setIsSaving] = useState(false)
   const [isEnabling, setIsEnabling] = useState(false)
-  const [iosMessage, setIosMessage] = useState(null)
+  const [pushMessage, setPushMessage] = useState(null)
+  const [savedTick, setSavedTick] = useState(0)
+  const [saveError, setSaveError] = useState(false)
 
-  // Load notification state when settings sheet opens
+  // ── Splash sound (local only) ────────────────────────────────────────────
+  const [soundOn, setSoundOn] = useState(() => isSplashSoundEnabled())
+
+  // ── Log out ──────────────────────────────────────────────────────────────
+  const [confirmLogout, setConfirmLogout] = useState(false)
+  const [isLoggingOut, setIsLoggingOut] = useState(false)
+
   useEffect(() => {
-    if (!showSettings || !session.token) return
-    getPreferences({ token: session.token })
-      .then((prefsData) => setPrefs(prefsData))
-      .catch(() => {})
+    if (!session.token || isDemo) return
+    getPreferences({ token: session.token }).then(setPrefs).catch(() => {})
     isPushSubscribed().then((subscribed) => {
       setIsSubscribed(subscribed)
-      // Sync with backend if browser is subscribed but server might not know
       if (subscribed) ensurePushRegistered(session.token)
     }).catch(() => setIsSubscribed(false))
     setPermissionState(getNotificationPermission())
-    setIosMessage(null)
-  }, [showSettings, session.token])
+  }, [session.token, isDemo])
 
-  const handleNotificationToggle = async (key, value) => {
-    if (!session.token) return
+  useEffect(() => {
+    if (!session.token || isDemo) return
+    void (async () => {
+      const r = await fetchUserRating(session.token)
+      if (r) setRating(r)
+    })()
+  }, [session.token, isDemo])
+
+  const savePref = async (key, value) => {
+    if (!session.token || !prefs) return
+    const previous = prefs
+    setPrefs({ ...prefs, [key]: value }) // show the change right away
     setIsSaving(true)
     try {
       const updated = await updatePreferences({ token: session.token, [key]: value })
       setPrefs(updated)
-    } catch { /* silent */ }
-    finally { setIsSaving(false) }
+      setSaveError(false)
+    } catch {
+      setPrefs(previous)
+      setSaveError(true)
+    } finally {
+      setIsSaving(false)
+      setSavedTick((n) => n + 1)
+    }
   }
 
   const handleEnablePush = async () => {
     if (!session.token || isEnabling) return
     setIsEnabling(true)
-    setIosMessage(null)
+    setPushMessage(null)
     try {
       await requestPushSubscription(session.token)
       setIsSubscribed(true)
       setPermissionState(getNotificationPermission())
-      // Show success feedback
-      setIosMessage('SUCCESS')
+      getPreferences({ token: session.token }).then(setPrefs).catch(() => {})
+      setPushMessage({ ok: true, text: 'Notifications are on for this phone.' })
     } catch (err) {
       const code = err?.code || ''
-      if (code === 'SESSION_EXPIRED') {
-        setIosMessage('Your session has expired. Please close this, go back, and log in again.')
-      } else if (code === 'IOS_INSTALL_REQUIRED') {
-        setIosMessage('To get notifications on iPhone, install the app first:\n\nIn Safari → tap Share (⬆) → "Add to Home Screen"\n\nThen open from your home screen and enable here.')
-      } else if (code === 'PERMISSION_DENIED') {
-        setIosMessage('Notifications are blocked. Go to your device Settings → find this browser/app → enable Notifications.')
-      } else if (code === 'SUBSCRIBE_FAILED') {
-        setIosMessage('Notifications aren\'t available in this browser right now. Try using Chrome or installing the app from the browser menu.')
-      } else {
-        setIosMessage('Something went wrong. Please try again later.')
-      }
+      const text = {
+        SESSION_EXPIRED: 'Your session has expired. Log in again, then turn notifications on.',
+        IOS_INSTALL_REQUIRED: 'On iPhone, install the app first: Safari → Share → “Add to Home Screen”, then open it from your home screen.',
+        PERMISSION_DENIED: 'Notifications are blocked. Allow them in your phone’s settings for this browser or app.',
+        SUBSCRIBE_FAILED: 'Notifications aren’t available in this browser. Try Chrome, or install the app.',
+      }[code] || 'Something went wrong. Please try again later.'
+      setPushMessage({ ok: false, text })
     } finally {
       setIsEnabling(false)
     }
   }
 
-  // Fetch existing rating
-  useEffect(() => {
-    if (!session.token) return
-    void (async () => {
-      const r = await fetchUserRating(session.token)
-      if (r) setRating(r)
-    })()
-  }, [session.token])
+  const handleSound = (on) => {
+    setSoundOn(on)
+    try { window.localStorage.setItem(SOUND_PREF_KEY, on ? 'on' : 'off') } catch { /* ignore */ }
+    setSaveError(false)
+    setSavedTick((n) => n + 1)
+  }
 
   const handleRating = async (value) => {
     setRating(value)
-    if (session.token) {
-      await submitRating(session.token, value)
-    }
+    if (session.token && !isDemo) await submitRating(session.token, value)
   }
 
   const handleFeedbackSubmit = async (event) => {
     event.preventDefault()
     setFeedbackStatus('')
     setFeedbackError('')
-    if (!feedbackMessage.trim()) { setFeedbackError('Feedback cannot be empty.'); return }
-
+    if (!feedbackMessage.trim()) { setFeedbackError('Write something first.'); return }
     try {
       setIsSubmittingFeedback(true)
       await submitFeedback(feedbackMessage, userName)
-      setFeedbackStatus('Sent!')
+      setFeedbackStatus('Sent! Thank you.')
       setFeedbackMessage('')
-
-      // After successful feedback, prompt for notifications if not already enabled
-      if ('Notification' in window && Notification.permission === 'default') {
-        // Small delay so user sees the "Sent!" confirmation first
-        setTimeout(async () => {
-          const permission = await Notification.requestPermission()
-          if (permission === 'granted' && session.token) {
-            ensurePushRegistered(session.token)
-          }
-        }, 1500)
-      }
     } catch (error) {
-      setFeedbackError(error.message || 'Unable to submit.')
+      setFeedbackError(error.message || 'Unable to send.')
     } finally {
       setIsSubmittingFeedback(false)
     }
@@ -153,362 +167,208 @@ function Profile() {
   const handleShare = async (platform) => {
     const url = window.location.origin
     const text = 'Track your attendance with Attend75'
-
     if (platform === 'whatsapp') {
       window.open(`https://wa.me/?text=${encodeURIComponent(`${text} ${url}`)}`, '_blank')
-    } else if (platform === 'instagram') {
-      try { await navigator.clipboard.writeText(url) } catch { /* */ }
-      window.open('https://instagram.com', '_blank')
-    } else {
-      try {
-        await navigator.clipboard.writeText(url)
-      } catch { /* */ }
+      return
     }
+    try { await navigator.clipboard.writeText(url) } catch { /* ignore */ }
+    if (platform === 'instagram') window.open('https://instagram.com', '_blank')
+    else { setShareStatus('Link copied'); setTimeout(() => setShareStatus(''), 1800) }
   }
 
   const handleLogout = async () => {
+    setIsLoggingOut(true)
     await actions.logout()
     navigate('/login', { replace: true })
   }
 
-  return (
-    <section className="space-y-3 pb-4">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-extrabold text-[#F7F4FF]">Profile</h1>
-        <button
-          type="button"
-          onClick={() => setShowSettings(true)}
-          className="flex h-9 w-9 items-center justify-center rounded-full bg-white/8 text-[#9F9AB5] transition hover:bg-white/15 active:scale-95"
-          aria-label="Settings"
-        >
-          <Settings className="h-4.5 w-4.5" strokeWidth={1.8} />
-        </button>
-      </div>
+  const canUseAlerts = isSubscribed && prefs && !isDemo
+  const pushBlocked = permissionState === 'denied'
 
-      {/* User card */}
-      <div
-        className="flex flex-col items-center rounded-2xl px-4 py-6 ring-1 ring-white/5"
-        style={{ background: 'linear-gradient(180deg, #5B5878 0%, #4A466A 40%)' }}
-      >
-        {/* Avatar with attendance ring */}
-        <div className="relative h-[100px] w-[100px]">
-          <svg viewBox="0 0 100 100" className="h-full w-full -rotate-90">
-            <circle cx="50" cy="50" r="44" stroke="#302A52" strokeWidth="6" fill="none" />
-            <circle
-              cx="50" cy="50" r="44"
-              stroke="#4EF0A0"
-              strokeWidth="6"
-              strokeLinecap="round"
-              fill="none"
-              strokeDasharray={2 * Math.PI * 44}
-              strokeDashoffset={2 * Math.PI * 44 - (Math.min(100, overallPercentage) / 100) * 2 * Math.PI * 44}
-              className="transition-all duration-700"
-            />
-          </svg>
-          <div className="absolute inset-0 flex items-center justify-center">
-            <div className="flex h-[72px] w-[72px] items-center justify-center rounded-full bg-[#E8A88C] text-xl font-bold text-[#1D183E]">
-              {initials}
+  return (
+    <MotionConfig reducedMotion="user">
+      <section className="a75-rise relative space-y-4 pb-4">
+        <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-[1]" style={GRAPH_PAPER} />
+
+        <header className="px-1">
+          <h1 className="font-['Space_Grotesk'] text-2xl font-bold text-[#F7F4FF]">Profile</h1>
+          <p className="mt-0.5 text-[11px] text-[#CFC5E8]">Your sticker sheet</p>
+        </header>
+
+        <IdSticker initials={getInitials(userName)} icon={User} name={userName} roll={rollNumber} program={programLabel} semester={semesterLabel} />
+
+        <div className="flex gap-2.5 px-0.5">
+          <StatSticker label="OVERALL" value={`${overallPercentage.toFixed(1)}%`} tone={aboveTarget ? '#4EF0A0' : overallPercentage >= 60 ? '#FFB23E' : '#FF8A8A'} tilt={-1.5} />
+          <StatSticker label="TARGET" value={`${selectedTarget}%`} tone="#FFFFFF" tilt={1} />
+          {aboveTarget
+            ? <StatSticker label="CAN MISS" value={Math.max(0, prediction.canMiss)} tone="#8EC5FF" tilt={-0.5} />
+            : <StatSticker label="TO ATTEND" value={Math.max(0, prediction.toAttend)} tone="#FFB45E" tilt={-0.5} />}
+        </div>
+
+        {/* Alerts */}
+        <SectionTitle right={<SavedPill tick={savedTick} error={saveError} />}>ALERTS · TAP TO FLIP</SectionTitle>
+
+        {!isDemo && !isSubscribed ? (
+          <div className="a75-sticker rounded-xl bg-white px-3.5 py-3" style={{ color: INK }}>
+            <div className="flex items-center gap-3">
+              <BellRing className="h-5 w-5 shrink-0" strokeWidth={2.2} />
+              <div className="min-w-0 flex-1">
+                <p className="font-['Space_Grotesk'] text-[14px] font-bold leading-tight">{pushBlocked ? 'Notifications are blocked' : 'Turn on notifications'}</p>
+                <p className="text-[11px] opacity-70">{pushBlocked ? 'Allow them in your phone settings for this site.' : 'Needed for class reminders and the weekly summary.'}</p>
+              </div>
+              {!pushBlocked ? (
+                <button type="button" onClick={handleEnablePush} disabled={isEnabling} className="a75-sticker shrink-0 rounded-lg px-3 py-1.5 text-[12px] font-bold text-[#FFB45E] disabled:opacity-60" style={{ background: INK }}>
+                  {isEnabling ? 'Turning on…' : 'Turn on'}
+                </button>
+              ) : null}
             </div>
           </div>
+        ) : null}
+        {pushMessage ? (
+          <p className={`rounded-xl px-3 py-2 text-[12px] ring-1 ${pushMessage.ok ? 'bg-[#4EF0A0]/10 text-[#9DF7C9] ring-[#4EF0A0]/25' : 'bg-[#6CB4FF]/10 text-[#B8DAFF] ring-[#6CB4FF]/25'}`}>{pushMessage.text}</p>
+        ) : null}
+
+        <div className="space-y-2.5">
+          <FlipSticker
+            label="Class reminders"
+            desc={canUseAlerts ? `${prefs.reminderLeadMinutes || 10} min before each class` : 'Before each class starts'}
+            icon={CalendarClock}
+            color="#8EC5FF"
+            on={Boolean(canUseAlerts && prefs.timetableEnabled)}
+            disabled={!canUseAlerts || isSaving}
+            onToggle={(v) => savePref('timetableEnabled', v)}
+            tilt={-0.6}
+          >
+            {canUseAlerts && prefs.timetableEnabled ? (
+              <Motion.div initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} className="mt-2 flex gap-2 pl-1">
+                {LEAD_TIME_OPTIONS.map((mins) => {
+                  const picked = prefs.reminderLeadMinutes === mins
+                  return (
+                    <button
+                      key={mins}
+                      type="button"
+                      onClick={() => savePref('reminderLeadMinutes', mins)}
+                      disabled={isSaving}
+                      aria-pressed={picked}
+                      className={`rounded-lg border-2 px-2.5 py-1 font-mono text-[11px] font-bold transition ${picked ? 'bg-[#8EC5FF] text-[#16131F]' : 'bg-transparent text-[#CFC5E8]'}`}
+                      style={{ borderColor: picked ? INK : 'rgba(255,255,255,0.18)' }}
+                    >
+                      {mins} min
+                    </button>
+                  )
+                })}
+              </Motion.div>
+            ) : null}
+          </FlipSticker>
+          <FlipSticker
+            label="Weekly summary"
+            desc="Monday attendance recap"
+            icon={BellRing}
+            color="#C4B0FF"
+            on={Boolean(canUseAlerts && prefs.weeklySummaryEnabled)}
+            disabled={!canUseAlerts || isSaving}
+            onToggle={(v) => savePref('weeklySummaryEnabled', v)}
+            tilt={0.5}
+          />
+          <FlipSticker
+            label="Splash sound"
+            desc="Plays when the installed app opens"
+            icon={Music2}
+            color="#FFE14D"
+            on={soundOn}
+            onToggle={handleSound}
+            tilt={-0.4}
+          />
         </div>
 
-        {/* Name + details */}
-        <p className="mt-4 text-xl font-bold text-[#F7F4FF]">{userName}</p>
-        <p className="mt-0.5 text-xs text-[#9F9AB5]">{rollNumber}</p>
-        {programLabel && (
-          <p className="mt-0.5 text-xs text-[#9F9AB5]">{programLabel}</p>
-        )}
-
-        {/* Status badge */}
-        <div className="mt-3 flex items-center gap-1.5 rounded-full border border-[#4EF0A0]/30 px-3 py-1">
-          <span className="h-2 w-2 rounded-full bg-[#4EF0A0]" />
-          <span className="text-xs font-semibold text-[#4EF0A0]">{formatPercentage(overallPercentage)} · {overallPercentage >= selectedTarget ? 'Safe' : overallPercentage >= 60 ? 'Tight' : 'At Risk'}</span>
+        {/* Rate */}
+        <SectionTitle>RATE US</SectionTitle>
+        <div className="a75-sticker flex items-center justify-between gap-3 rounded-xl bg-[#FFF6E0] px-3.5 py-3" style={{ color: INK }}>
+          <span className="font-['Space_Grotesk'] text-[14px] font-bold">How’s Attend75?</span>
+          <span className="flex gap-1.5">
+            {[1, 2, 3, 4, 5].map((n) => (
+              <Motion.button
+                key={n}
+                type="button"
+                whileTap={{ scale: 0.8, rotate: -14 }}
+                onClick={() => handleRating(n)}
+                aria-label={`Rate ${n} star${n > 1 ? 's' : ''}`}
+                aria-pressed={n <= rating}
+                className="flex h-7 w-7 items-center justify-center rounded-full border-2 text-[13px]"
+                style={{ borderColor: INK, background: n <= rating ? '#FFE14D' : '#fff', rotate: [-8, 6, -4, 9, -6][n - 1] }}
+              >
+                ★
+              </Motion.button>
+            ))}
+          </span>
         </div>
-      </div>
 
-      {/* Rate */}
-      <div className="rounded-2xl bg-[#4A466A] px-4 py-4 ring-1 ring-white/5">
-        <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FFB23E]/15">
-            <Star className="h-5 w-5 text-[#FFB23E]" strokeWidth={1.8} />
-          </div>
-          <div>
-            <p className="text-sm font-bold text-[#F7F4FF]">Rate Attend75</p>
-            <p className="text-[10px] text-[#9F9AB5]">Tap a star to send a quick review</p>
-          </div>
-        </div>
-        <div className="mt-3 flex gap-2">
-          {[1, 2, 3, 4, 5].map((star) => (
+        {/* Share */}
+        <SectionTitle right={shareStatus ? <span className="rounded-full bg-[#16131F] px-2 py-0.5 text-[10px] font-bold text-[#4EF0A0]">✓ {shareStatus}</span> : null}>SHARE WITH CLASSMATES</SectionTitle>
+        <div className="grid grid-cols-3 gap-2.5">
+          {[['WhatsApp', '#7CF0B8', 'whatsapp'], ['Instagram', '#FF9FD0', 'instagram'], ['Copy link', '#FFFFFF', 'copy']].map(([t, c, key], i) => (
             <button
-              key={star}
+              key={key}
               type="button"
-              onClick={() => handleRating(star)}
-              onMouseEnter={() => setHoverRating(star)}
-              onMouseLeave={() => setHoverRating(0)}
-              className="transition-transform duration-150 active:scale-90"
-              aria-label={`Rate ${star} star${star > 1 ? 's' : ''}`}
+              onClick={() => handleShare(key)}
+              className="a75-sticker rounded-xl py-2.5 text-[12px] font-bold"
+              style={{ background: c, color: INK, transform: `rotate(${[-1, 0.8, -0.6][i]}deg)` }}
             >
-              <Star
-                className="h-7 w-7"
-                strokeWidth={1.5}
-                fill={(hoverRating || rating) >= star ? '#FFB23E' : 'none'}
-                stroke={(hoverRating || rating) >= star ? '#FFB23E' : '#6E6A88'}
-              />
+              {t}
             </button>
           ))}
         </div>
-      </div>
 
-      {/* Share */}
-      <div className="rounded-2xl bg-[#4A466A] px-4 py-4 ring-1 ring-white/5">
-        <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#6CB4FF]/15">
-            <Share2 className="h-5 w-5 text-[#6CB4FF]" strokeWidth={1.8} />
-          </div>
-          <div>
-            <p className="text-sm font-bold text-[#F7F4FF]">Share with classmates</p>
-            <p className="text-[10px] text-[#9F9AB5]">They get the streak. You get the karma.</p>
-          </div>
-        </div>
-        <div className="mt-3 flex gap-2">
-          {['WhatsApp', 'Instagram', 'Copy link'].map((label) => (
-            <button
-              key={label}
-              type="button"
-              onClick={() => handleShare(label.toLowerCase().replace(' ', ''))}
-              className="rounded-full border border-white/15 px-3.5 py-1.5 text-[11px] font-semibold text-[#D8D4E7] transition active:scale-95 hover:bg-white/5"
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Feedback */}
-      <div className="rounded-2xl bg-[#4A466A] px-4 py-4 ring-1 ring-white/5">
-        <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#C77DFF]/15">
-            <MessageSquare className="h-5 w-5 text-[#C77DFF]" strokeWidth={1.8} />
-          </div>
-          <div>
-            <p className="text-sm font-bold text-[#F7F4FF]">Send feedback</p>
-            <p className="text-[10px] text-[#9F9AB5]">What should we build next?</p>
-          </div>
-        </div>
-        <form onSubmit={handleFeedbackSubmit} className="mt-3">
+        {/* Feedback */}
+        <SectionTitle>SEND FEEDBACK</SectionTitle>
+        <form onSubmit={handleFeedbackSubmit} className="a75-sticker rounded-xl bg-[#C4B0FF] p-3" style={{ color: INK }}>
           <textarea
             value={feedbackMessage}
             onChange={(e) => { setFeedbackMessage(e.target.value); setFeedbackStatus(''); setFeedbackError('') }}
-            placeholder="What's missing?"
+            placeholder="What should we build next?"
             rows={3}
-            className="w-full rounded-xl border border-white/10 bg-[#3D3660] px-3 py-2.5 text-sm text-[#F7F4FF] placeholder:text-[#6E6A88] outline-none focus:border-[#FF916C]/40"
+            aria-label="Feedback"
+            className="w-full resize-none rounded-lg border-2 bg-white px-3 py-2 text-[13px] text-[#16131F] outline-none placeholder:text-[#16131F]/45"
+            style={{ borderColor: INK }}
           />
-          {feedbackError ? <p className="mt-1 text-[10px] text-[#FF5B5B]">{feedbackError}</p> : null}
-          {feedbackStatus ? <p className="mt-1 text-[10px] text-[#4EF0A0]">{feedbackStatus}</p> : null}
-          <button
-            type="submit"
-            disabled={isSubmittingFeedback}
-            className="mt-2 rounded-full bg-[#FF916C] px-4 py-1.5 text-[11px] font-bold text-[#1D183E] transition active:scale-95 disabled:opacity-60"
-          >
-            {isSubmittingFeedback ? 'Sending...' : 'Send'}
-          </button>
+          <div className="mt-2 flex items-center justify-between gap-3">
+            <span className="text-[11px] font-semibold">
+              {feedbackError ? <span className="text-[#8A1C1C]">{feedbackError}</span> : feedbackStatus || ' '}
+            </span>
+            <button type="submit" disabled={isSubmittingFeedback} className="a75-sticker rounded-lg px-4 py-1.5 text-[12px] font-bold text-[#C4B0FF] disabled:opacity-60" style={{ background: INK }}>
+              {isSubmittingFeedback ? 'Sending…' : 'Send'}
+            </button>
+          </div>
         </form>
-      </div>
 
-      {/* Install / App Status */}
-      {isInstalled ? (
-        <div className="flex items-center gap-3 rounded-2xl bg-[#4EF0A0]/10 px-4 py-3 ring-1 ring-[#4EF0A0]/20">
-          <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0 text-[#4EF0A0]" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-            <polyline points="20 6 9 17 4 12" />
-          </svg>
-          <p className="text-xs font-semibold text-[#4EF0A0]">Running as installed app</p>
-        </div>
-      ) : canInstall ? (
-        <button
-          type="button"
-          onClick={promptInstall}
-          className="flex w-full items-center gap-3 rounded-2xl bg-[#4A466A] px-4 py-4 ring-1 ring-white/5 transition active:scale-[0.99] hover:bg-[#565275]"
-        >
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FF916C]/15">
-            <svg viewBox="0 0 24 24" className="h-5 w-5 text-[#FF916C]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-              <polyline points="7 10 12 15 17 10" />
-              <line x1="12" y1="15" x2="12" y2="3" />
-            </svg>
+        {/* Install */}
+        {isInstalled ? (
+          <p className="text-center font-mono text-[11px] font-bold text-[#4EF0A0]">✓ RUNNING AS INSTALLED APP</p>
+        ) : canInstall ? (
+          <button type="button" onClick={promptInstall} className="a75-sticker flex w-full items-center gap-3 rounded-xl bg-[#8EC5FF] px-3.5 py-3 text-left" style={{ color: INK, transform: 'rotate(0.4deg)' }}>
+            <Download className="h-5 w-5 shrink-0" strokeWidth={2.2} />
+            <span className="min-w-0 flex-1">
+              <span className="block font-['Space_Grotesk'] text-[14px] font-bold">Install Attend75</span>
+              <span className="block text-[11px] opacity-70">Add it to your home screen</span>
+            </span>
+            <span className="rounded-md px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#8EC5FF]" style={{ background: INK }}>ADD</span>
+          </button>
+        ) : isIOS ? (
+          <div className="a75-sticker rounded-xl bg-[#8EC5FF] px-3.5 py-3" style={{ color: INK }}>
+            <p className="font-['Space_Grotesk'] text-[14px] font-bold">Install Attend75</p>
+            <p className="text-[11px] opacity-75">In Safari, tap Share → “Add to Home Screen”.</p>
           </div>
-          <div className="min-w-0 flex-1 text-left">
-            <p className="text-sm font-bold text-[#F7F4FF]">Install Attend75</p>
-            <p className="text-[10px] text-[#9F9AB5]">Add to home screen for quick access</p>
-          </div>
-          <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0 text-[#9F9AB5]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <polyline points="9 18 15 12 9 6" />
-          </svg>
-        </button>
-      ) : isIOS ? (
-        <div className="rounded-2xl bg-[#4A466A] px-4 py-3 ring-1 ring-white/5">
-          <p className="text-xs font-semibold text-[#F7F4FF]">Install Attend75</p>
-          <p className="mt-1 text-[10px] leading-relaxed text-[#9F9AB5]">
-            Tap <span className="font-semibold text-[#6CB4FF]">Share</span> → <span className="font-semibold text-[#4EF0A0]">Add to Home Screen</span> in Safari to install.
-          </p>
+        ) : null}
+
+        <div className="pt-2"><LogoutSticker onClick={() => setConfirmLogout(true)} /></div>
+
+        <div className="md:hidden">
+          <FollowCreatorSection />
         </div>
-      ) : null}
 
-      {/* Logout */}
-      <button
-        type="button"
-        onClick={handleLogout}
-        className="flex w-full items-center gap-3 rounded-2xl bg-[#4A466A]/60 px-4 py-4 text-sm font-semibold text-[#FF5B5B] ring-1 ring-[#FF5B5B]/20 transition active:scale-[0.99] hover:bg-[#FF5B5B]/5"
-      >
-        <LogOut className="h-4 w-4" strokeWidth={2} />
-        Log out
-      </button>
-
-      {/* Follow the creator - mobile only (desktop has it in sidebar) */}
-      <div className="md:hidden">
-        <FollowCreatorSection />
-      </div>
-
-      {/* Footer */}
-      <p className="text-center text-[10px] text-[#6E6A88]">
-        Attend<span className="text-[#FF916C]">75</span> · Made for ICFAI / IBS students
-      </p>
-
-      {/* Settings sheet */}
-      {showSettings && (
-        <div
-          className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 backdrop-blur-sm"
-          onClick={(e) => { if (e.target === e.currentTarget) setShowSettings(false) }}
-        >
-          <div className="w-full max-w-md overflow-hidden rounded-t-[28px] bg-[#1E1B2E] shadow-2xl">
-            {/* Drag handle */}
-            <div className="flex justify-center pt-3 pb-1">
-              <div className="h-1 w-10 rounded-full bg-white/20" />
-            </div>
-
-            {/* Header */}
-            <div className="flex items-center justify-between px-5 pt-3 pb-4">
-              <div className="flex items-center gap-2.5">
-                <Settings className="h-4 w-4 text-[#9F9AB5]" strokeWidth={1.8} />
-                <h2 className="text-[15px] font-bold text-[#F7F4FF]">Settings</h2>
-              </div>
-              <button
-                type="button"
-                onClick={() => setShowSettings(false)}
-                className="flex h-7 w-7 items-center justify-center rounded-full bg-white/8 text-[#9F9AB5] transition hover:bg-white/15"
-              >
-                <X className="h-3.5 w-3.5" />
-              </button>
-            </div>
-
-            <div className="px-4 pb-8 space-y-3">
-              {/* Notification enable/disable */}
-              <div>
-                <p className="mb-2 px-1 text-[10px] font-bold uppercase tracking-wider text-[#9F9AB5]/70">
-                  Push Notifications
-                </p>
-
-                {/* Subscription status row */}
-                <div className="rounded-2xl bg-white/[0.05] ring-1 ring-white/[0.07] px-4 py-3.5">
-                  <div className="flex items-center gap-3">
-                    <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${isSubscribed ? 'bg-[#4EF0A0]/15' : 'bg-white/8'}`}>
-                      {isSubscribed
-                        ? <Bell className="h-4 w-4 text-[#4EF0A0]" strokeWidth={1.8} />
-                        : <BellOff className="h-4 w-4 text-[#9F9AB5]" strokeWidth={1.8} />
-                      }
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-[13px] font-semibold text-[#F7F4FF]">
-                        {isSubscribed ? 'Notifications active' : 'Notifications off'}
-                      </p>
-                      <p className="text-[10px] text-[#9F9AB5] leading-snug">
-                        {isSubscribed
-                          ? 'You\'ll get alerts even when the app is closed'
-                          : permissionState === 'denied'
-                            ? 'Blocked in browser — go to Site Settings to allow'
-                            : 'Enable to get notice & attendance alerts'
-                        }
-                      </p>
-                    </div>
-                    {!isSubscribed && permissionState !== 'denied' && (
-                      <button
-                        type="button"
-                        onClick={handleEnablePush}
-                        disabled={isEnabling}
-                        className="shrink-0 rounded-full bg-[#FF916C] px-3.5 py-1.5 text-[11px] font-bold text-[#1D183E] transition active:scale-95 disabled:opacity-60"
-                      >
-                        {isEnabling ? 'Enabling…' : 'Enable'}
-                      </button>
-                    )}
-                  </div>
-                </div>
-
-                {/* iOS/Mac/platform guidance message */}
-                {iosMessage && iosMessage !== 'SUCCESS' && (
-                  <div className="mt-3 rounded-xl bg-[#6CB4FF]/10 px-3.5 py-3 ring-1 ring-[#6CB4FF]/20">
-                    <p className="text-[11px] leading-relaxed text-[#6CB4FF] whitespace-pre-line">{iosMessage}</p>
-                  </div>
-                )}
-
-                {/* Success state */}
-                {iosMessage === 'SUCCESS' && (
-                  <div className="mt-3 rounded-xl bg-[#4EF0A0]/10 px-3.5 py-3 ring-1 ring-[#4EF0A0]/20">
-                    <p className="text-[11px] font-semibold text-[#4EF0A0]">
-                      ✓ Notifications enabled! You'll receive alerts for new notices, attendance drops, and class reminders.
-                    </p>
-                  </div>
-                )}
-
-                {/* Per-category toggles (only when subscribed + prefs loaded) */}
-                {isSubscribed && prefs && (
-                  <div className="mt-2 space-y-1.5">
-                    {[
-                      { key: 'noticesEnabled', label: 'Notice alerts', desc: 'New college notices' },
-                      { key: 'attendanceEnabled', label: 'Attendance warnings', desc: 'When you drop below 75%' },
-                      { key: 'timetableEnabled', label: 'Class reminders', desc: 'Before your classes start' },
-                      { key: 'dailyDigestEnabled', label: 'Daily digest', desc: 'Morning class summary' },
-                      { key: 'weeklySummaryEnabled', label: 'Weekly summary', desc: 'Monday attendance recap' },
-                    ].map(({ key, label, desc }) => (
-                      <div
-                        key={key}
-                        className="flex items-center justify-between rounded-xl bg-white/[0.04] px-4 py-3 ring-1 ring-white/[0.06]"
-                      >
-                        <div className="min-w-0 flex-1 pr-3">
-                          <p className="text-[12px] font-semibold text-[#F7F4FF]">{label}</p>
-                          <p className="text-[10px] text-[#9F9AB5]">{desc}</p>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => handleNotificationToggle(key, !prefs[key])}
-                          disabled={isSaving}
-                          aria-label={`Toggle ${label}`}
-                          className={`relative h-6 w-11 shrink-0 rounded-full transition-colors duration-200 ${prefs[key] ? 'bg-[#4EF0A0]' : 'bg-white/10'}`}
-                        >
-                          <div className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all duration-200 ${prefs[key] ? 'left-[22px]' : 'left-0.5'}`} />
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              {/* Divider */}
-              <div className="h-px bg-white/[0.07]" />
-
-              {/* Full settings link */}
-              <button
-                type="button"
-                onClick={() => { setShowSettings(false); navigate('/app/notification-settings') }}
-                className="flex w-full items-center justify-between rounded-xl bg-white/[0.04] px-4 py-3 ring-1 ring-white/[0.06] transition hover:bg-white/[0.07] active:scale-[0.98]"
-              >
-                <p className="text-[12px] font-semibold text-[#F7F4FF]">All notification settings</p>
-                <ChevronRight className="h-4 w-4 text-[#9F9AB5]" />
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-    </section>
+        <ConfirmLogoutSheet open={confirmLogout} busy={isLoggingOut} onCancel={() => setConfirmLogout(false)} onConfirm={handleLogout} />
+      </section>
+    </MotionConfig>
   )
 }
 

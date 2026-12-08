@@ -10,7 +10,7 @@ import NotificationPromptBanner from './components/common/NotificationPromptBann
 function App() {
   return (
     <BrowserRouter>
-      <div className="min-h-dvh bg-[#5B5878] text-[#F7F4FF]">
+      <div className="min-h-dvh text-[#F7F4FF]">
         <OfflineIndicator />
         <AppRoutes />
         <CollegeInterestWidget />

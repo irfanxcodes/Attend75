@@ -87,6 +87,7 @@ self.addEventListener('push', (event) => {
     icon,
     badge,
     actions = [],
+    dedupeKey,
   } = payload
 
   // Category-specific action buttons
@@ -110,8 +111,10 @@ self.addEventListener('push', (event) => {
     requireInteraction: priority === 'high',
     vibrate,
     actions: actions.length > 0 ? actions : (categoryActions[category] || [{ action: 'open', title: 'View' }]),
-    tag: `attend75-${category}-${Date.now()}`,
-    renotify: true,
+    tag: dedupeKey ? `attend75-${dedupeKey}` : `attend75-${category}-${Date.now()}`,
+    // Re-delivery after worker crash replaces the same logical notification
+    // without vibrating or alerting the student a second time.
+    renotify: false,
   }
 
   event.waitUntil(self.registration.showNotification(title, options))

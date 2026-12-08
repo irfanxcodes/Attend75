@@ -33,7 +33,23 @@
 
     <!-- PWA / App -->
     <link rel="manifest" href="/manifest.json" />
-    <meta name="theme-color" content="#5B5878" />
+    <meta name="theme-color" content="#4A4470" />
+    <!-- Splash boot: paint the splash background before React loads (only on "/").
+         Splash.jsx removes the class when it exits. -->
+    <style>
+      .a75-splash-boot, .a75-splash-boot body, .a75-splash-boot #root { background: #0A0A0A !important; }
+      .a75-splash-boot #root::before, .a75-splash-boot body::before { display: none; }
+    </style>
+    <script>
+      if (location.pathname === '/') {
+        document.documentElement.classList.add('a75-splash-boot');
+        var a75Theme = document.querySelector('meta[name="theme-color"]');
+        if (a75Theme) {
+          a75Theme.setAttribute('data-a75-original', a75Theme.getAttribute('content'));
+          a75Theme.setAttribute('content', '#0A0A0A');
+        }
+      }
+    </script>
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />

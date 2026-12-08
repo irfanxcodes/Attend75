@@ -72,7 +72,7 @@ function NotificationPromptBanner() {
           </div>
           <div className="min-w-0 flex-1">
             <p className="text-[13px] font-bold text-[#F7F4FF]">Stay in the loop</p>
-            <p className="mt-0.5 text-[11px] leading-relaxed text-[#9F9AB5]">Get notified about new notices, attendance alerts, and replies to your feedback.</p>
+            <p className="mt-0.5 text-[11px] leading-relaxed text-[#9F9AB5]">Get reminders before your classes and a weekly attendance summary.</p>
             {errorMessage && <p className="mt-2 text-[10px] text-[#FF5B5B]">{errorMessage}</p>}
           </div>
           <button type="button" onClick={() => setShow(false)} aria-label="Close notification prompt" className="shrink-0 p-1 text-[#9F9AB5] hover:text-[#F7F4FF]">

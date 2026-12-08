@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import CalendarGrid from '../components/history/CalendarGrid'
 import CalendarHeader from '../components/history/CalendarHeader'
+import CalendarHint from '../components/history/CalendarHint'
 import DayDetailCard from '../components/history/DayDetailCard'
 import HistorySidebar from '../components/history/HistorySidebar'
 import TimetableView from '../components/history/TimetableView'
@@ -35,6 +36,23 @@ function formatDisplayDate(year, monthIndex, day) {
     month: 'long',
     day: 'numeric',
   })
+}
+
+// Latest streak cached under `prefix` (attend75.streak.<roll>.<program>.<semester>.) on any day, or null.
+// Date suffixes are YYYY-MM-DD, so the largest key is the most recent.
+function readLastCachedStreak(prefix) {
+  try {
+    let latestKey = null
+    for (let index = 0; index < window.localStorage.length; index += 1) {
+      const key = window.localStorage.key(index)
+      if (key && key.startsWith(prefix) && (latestKey === null || key > latestKey)) latestKey = key
+    }
+    if (latestKey === null) return null
+    const value = Number(window.localStorage.getItem(latestKey))
+    return Number.isFinite(value) ? value : null
+  } catch {
+    return null
+  }
 }
 
 function getDaysInMonth(year, monthIndex) {
@@ -230,6 +248,8 @@ function HistoryPage() {
     setCurrentDate((previous) => new Date(previous.getFullYear(), previous.getMonth() + 1, 1))
   }
 
+  const hintSubjectCodes = (attendance?.subjects || []).slice(0, 2).map((subject) => subject?.shortName || subject?.id)
+
   const handleResetToToday = async () => {
     const today = new Date()
     const todayDay = today.getDate()
@@ -401,7 +421,8 @@ function HistoryPage() {
     }
 
     // Check localStorage cache (valid for today, local date) for this student, program and semester
-    const cacheKey = `attend75.streak.${rollNumber || 'unknown'}.${programKey}.${semesterKey}.${getLocalDateKey()}`
+    const cachePrefix = `attend75.streak.${rollNumber || 'unknown'}.${programKey}.${semesterKey}.`
+    const cacheKey = `${cachePrefix}${getLocalDateKey()}`
     const cached = window.localStorage.getItem(cacheKey)
     if (cached !== null) {
       setCurrentStreak(Number(cached) || 0)
@@ -420,12 +441,17 @@ function HistoryPage() {
           programId: session.selectedProgram,
         })
         if (isCancelled) return
+        if (streak === null) {
+          // Request failed: cache nothing; show the last cached streak, or a placeholder
+          setCurrentStreak(readLastCachedStreak(cachePrefix))
+          return
+        }
         setCurrentStreak(streak)
         streakFetchedRef.current = streakKey
         // Cache for today
         try { window.localStorage.setItem(cacheKey, String(streak)) } catch { /* ignore */ }
       } catch {
-        if (!isCancelled) setCurrentStreak(0)
+        if (!isCancelled) setCurrentStreak(readLastCachedStreak(cachePrefix))
       } finally {
         if (!isCancelled) setIsStreakLoading(false)
       }
@@ -772,7 +798,7 @@ function HistoryPage() {
         <div className="flex items-end justify-between">
           <div>
             <h1 className="text-2xl font-extrabold text-[#F7F4FF]">History</h1>
-            <p className="text-[10px] text-[#9F9AB5]">Synced 8:42 AM</p>
+            <p className="text-[10px] text-[#9F9AB5]">Attendance records by date</p>
           </div>
           {/* Month pill */}
           <span className="rounded-full border border-white/15 bg-[#3D3660] px-2.5 py-1 text-[10px] font-bold text-[#D8D4E7]">
@@ -796,7 +822,7 @@ function HistoryPage() {
             {isStreakLoading ? (
               <p className="text-2xl font-extrabold text-[#FFB23E]"><span className="inline-block h-7 w-10 animate-pulse rounded bg-[#FFB23E]/20" /></p>
             ) : (
-              <p className="text-2xl font-extrabold text-[#FFB23E]">{currentStreak ?? 0} <span className="text-base">days</span></p>
+              <p className="text-2xl font-extrabold text-[#FFB23E]">{currentStreak === null ? '—' : <>{currentStreak} <span className="text-base">days</span></>}</p>
             )}
             <p className="mt-0.5 text-[9px] font-bold uppercase tracking-widest text-[#9F9AB5]">Streak</p>
           </div>
@@ -873,6 +899,8 @@ function HistoryPage() {
               <div className="rounded-xl bg-[#3D3660] px-3 py-3 text-xs text-[#9F9AB5]">Loading...</div>
             ) : null}
 
+            {!selectedDateKey && !historyError ? <CalendarHint subjectCodes={hintSubjectCodes} onTryToday={handleResetToToday} /> : null}
+
             {selectedDateKey && !isLoadingHistory ? (
               <DayDetailCard
                 displayDate={selectedDisplayDate}
@@ -897,7 +925,7 @@ function HistoryPage() {
         <header className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <h1 className="text-2xl font-extrabold text-[#F7F4FF] sm:text-3xl">History</h1>
-            <p className="mt-0.5 text-[11px] text-[#9F9AB5]">Synced today, 8:42 AM</p>
+            <p className="mt-0.5 text-[11px] text-[#9F9AB5]">Attendance records by date</p>
           </div>
           {session.semesters.length > 0 ? (
             <div className="flex items-center gap-2 rounded-full border border-white/15 bg-[#4A466A] px-3 py-1.5">
@@ -925,7 +953,7 @@ function HistoryPage() {
             <HistorySidebar
               subjects={attendance?.subjects || []}
               overallPercentage={attendance?.overallPercentage || 0}
-              currentStreak={currentStreak ?? 0}
+              currentStreak={currentStreak ?? '—'}
               target={selectedTarget}
             />
           </div>
@@ -971,6 +999,8 @@ function HistoryPage() {
             {isLoadingHistory && selectedDateKey ? (
               <div className="rounded-xl bg-[#565275] px-4 py-3 text-sm text-[#D8D4E7]">Loading attendance history...</div>
             ) : null}
+
+            {!selectedDateKey && !historyError ? <CalendarHint subjectCodes={hintSubjectCodes} onTryToday={handleResetToToday} /> : null}
 
             {selectedDateKey && !isLoadingHistory ? (
               <DayDetailCard
