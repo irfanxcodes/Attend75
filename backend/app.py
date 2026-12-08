@@ -87,22 +87,27 @@ def _prepare_notification_dispatch_marker() -> None:
                 )
                 .all()
             )
+            # Only class reminders and the weekly summary are delivered
+            # (services/notification_policy.py). Cancel anything else still
+            # queued from before this deploy so the queue reflects that.
+            from services.notification_policy import is_enabled
             cancelled_preview = 0
             for job in pending_jobs:
                 try:
                     payload = json.loads(job.payload)
                     notification = payload.get("notification") or {}
-                    if notification.get("category") == "timetable" and "Tomorrow" in notification.get("title", ""):
-                        job.status = "cancelled"
-                        job.completed_at = now_utc
-                        cancelled_preview += 1
                 except (json.JSONDecodeError, TypeError, AttributeError):
                     continue
+                if not is_enabled(notification):
+                    job.status = "cancelled"
+                    job.completed_at = now_utc
+                    job.last_error = "Notification kind turned off"
+                    cancelled_preview += 1
             session.commit()
 
         if legacy_notices or stamped_legacy or cancelled_preview:
             logging.getLogger(__name__).info(
-                "Startup notification migration: legacy_notices=%d stamped=%d cancelled_previews=%d",
+                "Startup notification migration: legacy_notices=%d stamped=%d cancelled_turned_off=%d",
                 len(legacy_notices),
                 stamped_legacy,
                 cancelled_preview,
@@ -161,9 +166,9 @@ async def startup_event() -> None:
     # Start the push notification delivery worker
     from services.push_worker import push_worker
     push_worker.start()
-    # Start the deadline reminder scheduler (daily 7:00 AM IST)
-    from services.deadline_service import deadline_scheduler
-    deadline_scheduler.start()
+    # Push notifications are limited to class reminders and the weekly summary
+    # (services/notification_policy.py). The background attendance fetch is not
+    # started; notice, deadline, attendance, nudge and marks alerts were removed.
     # Start the timetable reminder scheduler (daily 5:30 AM IST)
     from services.timetable_reminder_engine import timetable_reminder_scheduler
     timetable_reminder_scheduler.start()
@@ -173,12 +178,6 @@ async def startup_event() -> None:
     # Start the storage health check scheduler (Monday 9:30 AM IST)
     from services.storage_health_scheduler import storage_health_scheduler
     storage_health_scheduler.start()
-    # Start the nudge scheduler (daily 10:00 AM IST)
-    from services.nudge_service import nudge_scheduler
-    nudge_scheduler.start()
-    # Start the background attendance fetcher (every 6 hours)
-    from services.background_fetcher import background_fetch_scheduler
-    background_fetch_scheduler.start()
 
 
 @app.on_event("shutdown")
@@ -191,16 +190,10 @@ async def shutdown_event() -> None:
     storage_health_scheduler.stop()
     from services.push_worker import push_worker
     push_worker.stop()
-    from services.deadline_service import deadline_scheduler
-    deadline_scheduler.stop()
     from services.timetable_reminder_engine import timetable_reminder_scheduler
     timetable_reminder_scheduler.stop()
     from services.weekly_summary_service import weekly_summary_scheduler
     weekly_summary_scheduler.stop()
-    from services.nudge_service import nudge_scheduler
-    nudge_scheduler.stop()
-    from services.background_fetcher import background_fetch_scheduler
-    background_fetch_scheduler.stop()
     from services.async_login_jobs import async_login_jobs
     async_login_jobs.shutdown()
 

@@ -462,91 +462,90 @@ _SEMESTER_LABELS = {
 }
 
 
+# Pattern: "SEM-1", "SEMESTER-5", "SEM 3", "Semester-1, Semester-3" (digit after SEM)
+_SEM_DIGIT_AFTER_RE = re.compile(
+    r"\bSEM(?:ESTER)?\s*[-–:]?\s*(\d{1,2})\b",
+    re.IGNORECASE,
+)
+# Pattern: "BBA S1(2030)", "S5 (2028)" — portal shorthand: semester + batch year
+_SEM_SHORT_BATCH_RE = re.compile(
+    r"\bS([1-9])\s*\(\s*20\d{2}\s*\)",
+    re.IGNORECASE,
+)
+
+
+def _scan_semesters(text_upper: str) -> set[int]:
+    """All semester numbers referenced in an upper-cased string."""
+    found: set[int] = set()
+    for match in _SEM_ROMAN_RE.finditer(text_upper):
+        num = _ROMAN_MAP.get(match.group(1).upper())
+        if num:
+            found.add(num)
+    # "SEMESTER V AND VI" style — the second numeral after AND/&/,
+    for match in _SEM_ROMAN_CONJ_RE.finditer(text_upper):
+        num = _ROMAN_MAP.get(match.group(1).upper())
+        if num:
+            found.add(num)
+    for pattern in (_SEM_ORDINAL_RE, _SEM_DIGIT_AFTER_RE, _SEM_SHORT_BATCH_RE):
+        for match in pattern.finditer(text_upper):
+            try:
+                num = int(match.group(1))
+            except ValueError:
+                continue
+            if 1 <= num <= 10:
+                found.add(num)
+    # "2ND AND 4TH SEM" style conjunctions
+    for match in _SEM_ORDINAL_CONJ_RE.finditer(text_upper):
+        for grp in (match.group(1), match.group(2)):
+            try:
+                num = int(grp)
+            except ValueError:
+                continue
+            if 1 <= num <= 10:
+                found.add(num)
+    return found
+
+
+def title_semester_numbers(title: str) -> set[int]:
+    """
+    Semester numbers named in a notice title, e.g. "BBA S1(2030) ET Exam ..." -> {1}.
+    Returns an empty set when the title names none, or names more than 5
+    (which means the notice is for everyone).
+    """
+    found = _scan_semesters((title or "").upper())
+    return found if len(found) <= 5 else set()
+
+
+def semester_label_numbers(labels: str | None) -> set[int]:
+    """Parse stored target_semesters ("Semester I,Semester III") into {1, 3}."""
+    numbers: set[int] = set()
+    for label in (labels or "").split(","):
+        roman = label.strip().upper().replace("SEMESTER", "").strip(" -")
+        num = _ROMAN_MAP.get(roman)
+        if num:
+            numbers.add(num)
+    return numbers
+
+
 def detect_target_semesters(title: str, text: str) -> str | None:
     """
     Detect which semesters a notice targets.
 
     Scans the notice title (weighted more) and first 3000 chars of cleaned text
-    for semester references. Returns a comma-separated string of standard
-    semester labels (e.g. "Semester I,Semester III") or None if the notice
-    appears to target all semesters.
+    for semester references, including the portal's shorthand "S1(2030)" and
+    "Sem-1". Returns a comma-separated string of standard semester labels
+    (e.g. "Semester I,Semester III") or None if the notice appears to target
+    all semesters.
 
-    Title matches are given priority: if only the title mentions specific
+    Title matches are given priority: if the title mentions specific
     semesters, those are returned. If neither title nor text mentions any
     semester, returns None (broadcast to all).
 
     This result is stored in notices.target_semesters and used by the
     notification dispatcher to skip students not in the matching semester.
     """
-    title_upper = (title or "").upper()
-    text_upper = (text or "").upper()[:3000]
-
-    title_semesters: set[int] = set()
-    text_semesters: set[int] = set()
-
-    # Scan title for roman numeral semester references
-    for match in _SEM_ROMAN_RE.finditer(title_upper):
-        roman = match.group(1).upper()
-        num = _ROMAN_MAP.get(roman)
-        if num:
-            title_semesters.add(num)
-
-    # Catch "SEMESTER V AND VI" style — the second numeral after AND/&/,
-    for match in _SEM_ROMAN_CONJ_RE.finditer(title_upper):
-        roman = match.group(1).upper()
-        num = _ROMAN_MAP.get(roman)
-        if num:
-            title_semesters.add(num)
-
-    # Scan title for ordinal semester references
-    for match in _SEM_ORDINAL_RE.finditer(title_upper):
-        try:
-            num = int(match.group(1))
-            if 1 <= num <= 10:
-                title_semesters.add(num)
-        except ValueError:
-            pass
-
-    # Catch "2ND AND 4TH SEM" style conjunctions in title
-    for match in _SEM_ORDINAL_CONJ_RE.finditer(title_upper):
-        for grp in (match.group(1), match.group(2)):
-            try:
-                num = int(grp)
-                if 1 <= num <= 10:
-                    title_semesters.add(num)
-            except ValueError:
-                pass
-
-    # Scan text body (first 3000 chars)
-    for match in _SEM_ROMAN_RE.finditer(text_upper):
-        roman = match.group(1).upper()
-        num = _ROMAN_MAP.get(roman)
-        if num:
-            text_semesters.add(num)
-
-    for match in _SEM_ROMAN_CONJ_RE.finditer(text_upper):
-        roman = match.group(1).upper()
-        num = _ROMAN_MAP.get(roman)
-        if num:
-            text_semesters.add(num)
-
-    for match in _SEM_ORDINAL_RE.finditer(text_upper):
-        try:
-            num = int(match.group(1))
-            if 1 <= num <= 10:
-                text_semesters.add(num)
-        except ValueError:
-            pass
-
-    # Catch "2ND AND 4TH SEM" style conjunctions in text body
-    for match in _SEM_ORDINAL_CONJ_RE.finditer(text_upper):
-        for grp in (match.group(1), match.group(2)):
-            try:
-                num = int(grp)
-                if 1 <= num <= 10:
-                    text_semesters.add(num)
-            except ValueError:
-                pass
+    title_semesters = _scan_semesters((title or "").upper())
+    text_semesters = _scan_semesters((text or "").upper()[:3000])
 
     # Decision logic:
     # - If title explicitly names specific semesters, trust that (most reliable signal)
@@ -554,14 +553,12 @@ def detect_target_semesters(title: str, text: str) -> str | None:
     # - If >5 different semesters mentioned → likely a general/all-semesters notice
     # - If nothing found → None (all semesters)
     if title_semesters:
-        # Title is the most reliable signal
         combined = title_semesters
     elif text_semesters:
         combined = text_semesters
     else:
         return None  # No semester found → broadcast to everyone
 
-    # If more than 5 distinct semesters are referenced, treat as all-semesters
     if len(combined) > 5:
         return None
 

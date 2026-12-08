@@ -30,13 +30,32 @@ def _utcnow() -> datetime:
     return datetime.now(timezone.utc)
 
 
+def _ist_day_bounds_utc(now_utc: datetime) -> tuple[datetime, datetime]:
+    """Return the current IST day's [start, end) boundaries in UTC."""
+    now_ist = now_utc.astimezone(_IST)
+    start_ist = now_ist.replace(hour=0, minute=0, second=0, microsecond=0)
+    return start_ist.astimezone(timezone.utc), (start_ist + timedelta(days=1)).astimezone(timezone.utc)
+
+
 def _next_ist_midnight_utc(now_utc: datetime) -> datetime:
     """Return the next IST day boundary converted to UTC."""
-    now_ist = now_utc.astimezone(_IST)
-    next_midnight_ist = now_ist.replace(
-        hour=0, minute=0, second=0, microsecond=0
-    ) + timedelta(days=1)
-    return next_midnight_ist.astimezone(timezone.utc)
+    return _ist_day_bounds_utc(now_utc)[1]
+
+
+def _refused(job_type: str, payload: dict) -> bool:
+    """True for push jobs whose notification kind is turned off."""
+    if job_type != "push_send":
+        return False
+    from services.notification_policy import is_enabled, notification_kind
+    notification = (payload or {}).get("notification")
+    if is_enabled(notification):
+        return False
+    logger.info(
+        "Notification not queued: kind=%r category=%r is turned off",
+        notification_kind(notification),
+        (notification or {}).get("category") if isinstance(notification, dict) else None,
+    )
+    return True
 
 
 def enqueue(
@@ -53,7 +72,12 @@ def enqueue(
     scheduled_at should be a UTC datetime (naive or timezone-aware).
     Naive datetimes are assumed to be UTC. When ``session`` is supplied, the
     caller owns the transaction and this function flushes without committing.
+
+    Returns None (and queues nothing) for push notifications whose kind is
+    turned off in services.notification_policy.
     """
+    if _refused(job_type, payload):
+        return None
     now = _utcnow()
     if scheduled_at is not None and scheduled_at.tzinfo is None:
         scheduled_at = scheduled_at.replace(tzinfo=timezone.utc)
@@ -93,6 +117,7 @@ def enqueue_batch(jobs: list[dict], session=None) -> int:
     When ``session`` is supplied, the caller owns the transaction and this
     function flushes without committing.
     """
+    jobs = [job for job in jobs if not _refused(job.get("job_type", ""), job.get("payload", {}))]
     if not jobs:
         return 0
     now = _utcnow()
@@ -196,6 +221,17 @@ def mark_done(job_id: int) -> None:
             session.commit()
 
 
+def mark_cancelled(job_id: int, reason: str) -> None:
+    """Cancel a claimed job that must not be delivered."""
+    with SessionLocal() as session:
+        job = session.query(NotificationJob).filter(NotificationJob.id == job_id).one_or_none()
+        if job:
+            job.status = "cancelled"
+            job.last_error = reason[:1000]
+            job.completed_at = _utcnow()
+            session.commit()
+
+
 def mark_failed(job_id: int, error: str, can_retry: bool = True) -> None:
     """Mark a job as failed. If retries remain and can_retry, requeue with exponential backoff."""
     with SessionLocal() as session:
@@ -210,6 +246,38 @@ def mark_failed(job_id: int, error: str, can_retry: bool = True) -> None:
             else:
                 job.status = "failed"
                 job.completed_at = _utcnow()
+            session.commit()
+
+
+def requeue_with_payload(job_id: int, payload: dict, error: str) -> bool:
+    """Atomically narrow a processing job's payload and retry it.
+
+    This is used after some devices succeeded: the saved payload contains only
+    the subscription IDs that still need delivery, preventing retries from
+    notifying successful devices again. Returns False when attempts are spent.
+    """
+    with SessionLocal() as session:
+        job = session.query(NotificationJob).filter(NotificationJob.id == job_id).one_or_none()
+        if not job or job.attempts >= job.max_attempts:
+            return False
+        delay_seconds = 30 * (4 ** max(job.attempts - 1, 0))
+        job.payload = json.dumps(payload)
+        job.last_error = error[:1000]
+        job.status = "pending"
+        job.started_at = None
+        job.scheduled_at = _utcnow() + timedelta(seconds=delay_seconds)
+        session.commit()
+        return True
+
+
+def mark_partial_failed(job_id: int, error: str) -> None:
+    """Record that at least one device succeeded but others exhausted retries."""
+    with SessionLocal() as session:
+        job = session.query(NotificationJob).filter(NotificationJob.id == job_id).one_or_none()
+        if job:
+            job.status = "partial_failed"
+            job.last_error = error[:1000]
+            job.completed_at = _utcnow()
             session.commit()
 
 
@@ -228,6 +296,7 @@ def get_queue_stats() -> dict:
             "processing": result.get("processing", 0),
             "done": result.get("done", 0),
             "failed": result.get("failed", 0),
+            "partial_failed": result.get("partial_failed", 0),
             "cancelled": result.get("cancelled", 0),
             "total": sum(result.values()),
         }
@@ -236,8 +305,9 @@ def get_queue_stats() -> dict:
 def cancel_pending_timetable_jobs_for_today() -> int:
     """
     Cancel all pending push_send jobs for today that were scheduled by the
-    timetable reminder engine (category 'timetable' or 'digest') and have not
-    yet been claimed by the worker (status='pending', scheduled_at > now).
+    timetable reminder engine and have not yet been claimed by the worker.
+    The whole current IST day is included, not just future times: a reminder
+    that became overdue while the worker was stopped must also be cancelled.
 
     Called when a new timetable notice is scraped mid-day so stale reminders
     built from the old schedule are replaced with fresh ones.
@@ -245,17 +315,17 @@ def cancel_pending_timetable_jobs_for_today() -> int:
     Returns the number of jobs cancelled.
     """
     now = _utcnow()
-    next_ist_midnight_utc = _next_ist_midnight_utc(now)
+    start_ist_day_utc, next_ist_midnight_utc = _ist_day_bounds_utc(now)
 
     with SessionLocal() as session:
-        # Identify timetable/digest jobs by payload and constrain future jobs
-        # to the current IST calendar day, expressed as UTC DB boundaries.
+        # Identify timetable/digest jobs by payload and constrain them to the
+        # current IST calendar day, expressed as UTC DB boundaries.
         jobs = (
             session.query(NotificationJob)
             .filter(
                 NotificationJob.job_type == "push_send",
                 NotificationJob.status == "pending",
-                NotificationJob.scheduled_at > now,
+                NotificationJob.scheduled_at >= start_ist_day_utc,
                 NotificationJob.scheduled_at < next_ist_midnight_utc,
             )
             .all()
@@ -292,7 +362,7 @@ def cancel_pending_timetable_jobs_for_roll_today(roll_number: str) -> int:
     Returns the number of jobs cancelled.
     """
     now = _utcnow()
-    next_ist_midnight_utc = _next_ist_midnight_utc(now)
+    start_ist_day_utc, next_ist_midnight_utc = _ist_day_bounds_utc(now)
 
     with SessionLocal() as session:
         jobs = (
@@ -301,7 +371,7 @@ def cancel_pending_timetable_jobs_for_roll_today(roll_number: str) -> int:
                 NotificationJob.job_type == "push_send",
                 NotificationJob.status == "pending",
                 NotificationJob.target_roll == roll_number,
-                NotificationJob.scheduled_at > now,
+                NotificationJob.scheduled_at >= start_ist_day_utc,
                 NotificationJob.scheduled_at < next_ist_midnight_utc,
             )
             .all()
@@ -335,7 +405,7 @@ def cleanup_old_jobs(days: int = 7) -> int:
     with SessionLocal() as session:
         deleted = (
             session.query(NotificationJob)
-            .filter(NotificationJob.status.in_(["done", "failed", "cancelled"]))
+            .filter(NotificationJob.status.in_(["done", "failed", "partial_failed", "cancelled"]))
             .filter(NotificationJob.created_at < cutoff)
             .delete(synchronize_session=False)
         )

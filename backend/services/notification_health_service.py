@@ -112,6 +112,15 @@ def get_push_notification_health() -> dict:
             )
             .scalar() or 0
         )
+        partial_failed_jobs_last_24h = int(
+            session.query(func.count(NotificationJob.id))
+            .filter(
+                NotificationJob.job_type == "push_send",
+                NotificationJob.status == "partial_failed",
+                NotificationJob.completed_at >= one_day_ago,
+            )
+            .scalar() or 0
+        )
         due_pending_count = int(
             session.query(func.count(NotificationJob.id))
             .filter(
@@ -125,7 +134,7 @@ def get_push_notification_health() -> dict:
         recent_failures = (
             session.query(NotificationJob)
             .filter(
-                NotificationJob.status == "failed",
+                NotificationJob.status.in_(("failed", "partial_failed")),
                 NotificationJob.job_type == "push_send",
                 func.coalesce(NotificationJob.completed_at, NotificationJob.created_at) >= two_days_ago,
             )
@@ -136,6 +145,7 @@ def get_push_notification_health() -> dict:
         failed_jobs = [
             {
                 "id": job.id,
+                "status": job.status,
                 "target_roll": job.target_roll,
                 "last_error": job.last_error,
                 "attempts": job.attempts,
@@ -285,6 +295,7 @@ def get_push_notification_health() -> dict:
             "processing": queue_stats.get("processing", 0),
             "done": queue_stats.get("done", 0),
             "failed": queue_stats.get("failed", 0),
+            "partial_failed": queue_stats.get("partial_failed", 0),
             "cancelled": queue_stats.get("cancelled", 0),
             "total": queue_stats.get("total", 0),
         },
@@ -292,6 +303,7 @@ def get_push_notification_health() -> dict:
             "done_last_24h": sent_last_24h,
             "failed_last_24h": failed_last_24h,
             "completed_jobs_last_24h": completed_jobs_last_24h,
+            "partial_failed_jobs_last_24h": partial_failed_jobs_last_24h,
             "failure_rate_24h": round((failed_last_24h / failure_denominator) * 100, 2),
             "recent_failures_48h": failed_jobs,
             "upcoming_pending_jobs": pending_jobs,

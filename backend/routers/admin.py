@@ -380,23 +380,6 @@ async def admin_trigger_timetable_reminders(_: dict = Depends(require_admin_user
 		return JSONResponse(status_code=500, content={"status": "error", "message": "Unable to trigger timetable reminders"})
 
 
-@router.post("/notifications/trigger-tomorrow-preview", response_model=ApiResponse)
-async def admin_trigger_tomorrow_preview(_: dict = Depends(require_admin_user)):
-	"""Manually trigger the 9 PM tomorrow preview notifications."""
-	from services.timetable_reminder_engine import send_tomorrow_preview
-
-	try:
-		count = await run_in_threadpool(send_tomorrow_preview)
-		return ApiResponse(
-			status="success",
-			message="Tomorrow preview notifications queued",
-			data={"jobs_enqueued": count},
-		)
-	except Exception:
-		logger.exception("Failed to trigger tomorrow preview")
-		return JSONResponse(status_code=500, content={"status": "error", "message": "Unable to trigger tomorrow preview"})
-
-
 @router.get("/notifications/queue-stats", response_model=ApiResponse)
 async def admin_notification_queue_stats(_: dict = Depends(require_admin_user)):
 	"""Get current notification job queue statistics and recent failed jobs."""

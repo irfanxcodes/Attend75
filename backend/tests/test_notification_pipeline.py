@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import sys
 import types
 from datetime import date, datetime, timedelta, timezone
@@ -93,17 +94,17 @@ def test_notice_filter_retries_failed_and_version_2_undispatched_notices():
     assert [notice["notice_id"] for notice in selected] == [3, 4]
 
 
-def test_atomic_dispatch_rolls_back_stamp_and_jobs_on_failure(monkeypatch):
+def test_atomic_dispatch_rolls_back_stamp_on_failure(monkeypatch):
     with SessionLocal() as session:
         session.add(_notice(10, status="done", sent_at=None, version=2))
         session.commit()
 
     monkeypatch.setattr(
         notice_dispatcher,
-        "_subscribed_students_for_program",
-        lambda *_args, **_kwargs: (_ for _ in ()).throw(RuntimeError("recipient lookup failed")),
+        "is_timetable_change_title",
+        lambda *_args, **_kwargs: (_ for _ in ()).throw(RuntimeError("classification failed")),
     )
-    with pytest.raises(RuntimeError, match="recipient lookup failed"):
+    with pytest.raises(RuntimeError, match="classification failed"):
         notice_dispatcher.dispatch_for_new_notices([10])
 
     with SessionLocal() as session:
@@ -112,7 +113,7 @@ def test_atomic_dispatch_rolls_back_stamp_and_jobs_on_failure(monkeypatch):
         assert session.query(NotificationJob).count() == 0
 
 
-def test_atomic_dispatch_creates_notice_and_job_together():
+def test_dispatch_stamps_notice_without_queuing_a_push():
     with SessionLocal() as session:
         session.add(_subscription("ROLL1"))
         session.add(_notice(11, status="done", sent_at=None, version=2))
@@ -122,58 +123,14 @@ def test_atomic_dispatch_creates_notice_and_job_together():
     with SessionLocal() as session:
         notice = session.query(Notice).filter(Notice.notice_id == 11).one()
         assert notice.notification_sent_at is not None
-        job = session.query(NotificationJob).one()
-        assert job.status == "pending"
-        assert job.target_roll == "ROLL1"
+        assert session.query(NotificationJob).count() == 0
 
 
-def test_semester_targeting_matches_portal_labels_and_keeps_unknowns():
-    with SessionLocal() as session:
-        session.add_all([
-            _subscription("SEM5"),
-            _subscription("SEM3"),
-            _subscription("UNKNOWN"),
-            StudentRegistry(
-                roll_number="SEM5",
-                program="BCA",
-                current_semester="Semester - V",
-                last_login_method="guest",
-                created_via="guest",
-            ),
-            StudentRegistry(
-                roll_number="SEM3",
-                program="BCA",
-                current_semester="Semester - III",
-                last_login_method="guest",
-                created_via="guest",
-            ),
-            StudentRegistry(
-                roll_number="UNKNOWN",
-                program="BCA",
-                current_semester=None,
-                last_login_method="guest",
-                created_via="guest",
-            ),
-        ])
-        session.commit()
-
-    assert notice_dispatcher._subscribed_students_for_program(
-        "BCA",
-        "Semester V",
-    ) == ["SEM5", "UNKNOWN"]
-
-
-def test_broadcast_fails_closed_and_requires_reachable_individual():
+def test_broadcast_validates_input_then_reports_it_is_turned_off():
     with pytest.raises(ValueError, match="audience"):
         broadcast_service.send_broadcast("T", "B", audience="everyone")
     with pytest.raises(ValueError, match="target_roll"):
         broadcast_service.send_broadcast("T", "B", audience="individual", target_roll="")
-
-    missing = broadcast_service.send_broadcast(
-        "T", "B", audience="individual", target_roll="missing"
-    )
-    assert missing["queued_count"] == 0
-    assert "no reachable" in missing["reason"]
 
     with SessionLocal() as session:
         session.add(_subscription("VALID"))
@@ -181,10 +138,10 @@ def test_broadcast_fails_closed_and_requires_reachable_individual():
     result = broadcast_service.send_broadcast(
         "T", "B", audience="individual", target_roll=" valid "
     )
-    assert result["queued_count"] == 1
+    assert result["queued_count"] == 0
+    assert "turned off" in result["reason"]
     with SessionLocal() as session:
-        job = session.query(NotificationJob).one()
-        assert job.target_roll == "VALID"
+        assert session.query(NotificationJob).count() == 0
 
 
 def test_internal_history_checkpoints_are_hidden_from_users():
@@ -281,7 +238,7 @@ def test_webpush_falls_back_from_stale_endpoint_to_next_valid_device(monkeypatch
     removed = []
     monkeypatch.setattr(
         worker_module.subscription_manager,
-        "remove_subscription_by_id",
+        "drop_webpush_endpoint",
         lambda subscription_id: removed.append(subscription_id) or True,
     )
     monkeypatch.setattr(
@@ -304,7 +261,8 @@ def test_webpush_falls_back_from_stale_endpoint_to_next_valid_device(monkeypatch
         "payload": {
             "roll_number": "ROLL1",
             "notification": {
-                "category": "notice",
+                "category": "timetable",
+                "kind": "class_reminder",
                 "title": "Hello",
                 "body": "Body",
                 "priority": "standard",
@@ -377,7 +335,7 @@ def test_permanent_webpush_failure_is_terminal_without_worker_exception(monkeypa
     job = NotificationJob(
         job_type="push_send",
         status="processing",
-        payload='{"roll_number":"ROLL1","notification":{"category":"notice","title":"Bad","priority":"standard"}}',
+        payload='{"roll_number":"ROLL1","notification":{"category":"timetable","kind":"class_reminder","title":"Bad","priority":"standard"}}',
         target_roll="ROLL1",
         attempts=1,
         max_attempts=3,
@@ -413,7 +371,8 @@ def test_permanent_webpush_failure_is_terminal_without_worker_exception(monkeypa
         "payload": {
             "roll_number": "ROLL1",
             "notification": {
-                "category": "notice",
+                "category": "timetable",
+                "kind": "class_reminder",
                 "title": "Bad",
                 "priority": "standard",
             },
@@ -423,7 +382,7 @@ def test_permanent_webpush_failure_is_terminal_without_worker_exception(monkeypa
     with SessionLocal() as session:
         stored_job = session.query(NotificationJob).filter(NotificationJob.id == job_id).one()
         assert stored_job.status == "failed"
-        assert stored_job.last_error == "Permanent push delivery failure"
+        assert stored_job.last_error == "Push delivery failed on every device"
         history = session.query(NotificationHistory).one()
         assert history.delivery_status == "failed"
 
@@ -463,7 +422,8 @@ def test_worker_delivery_matches_mixed_case_subscription_rolls(monkeypatch):
         "payload": {
             "roll_number": "MIXEDROLL",
             "notification": {
-                "category": "notice",
+                "category": "timetable",
+                "kind": "class_reminder",
                 "title": "Mixed case",
                 "priority": "standard",
             },
@@ -577,7 +537,8 @@ def test_fcm_success_still_delivers_webpush_to_non_fcm_devices(monkeypatch):
         "payload": {
             "roll_number": "ROLL1",
             "notification": {
-                "category": "notice",
+                "category": "timetable",
+                "kind": "class_reminder",
                 "title": "Multi-device",
                 "priority": "standard",
             },
@@ -588,3 +549,217 @@ def test_fcm_success_still_delivers_webpush_to_non_fcm_devices(monkeypatch):
     with SessionLocal() as session:
         assert session.query(NotificationHistory).count() == 1
         assert session.query(NotificationHistory).one().delivery_status == "sent"
+
+
+def test_fcm_registration_rejects_supplied_unmatched_endpoint(monkeypatch):
+    with SessionLocal() as session:
+        first = _subscription("ROLL1", "encrypted-one")
+        first.device_info = "Android"
+        second = _subscription("ROLL1", "encrypted-two")
+        second.device_info = "Android"
+        session.add_all([first, second])
+        session.commit()
+
+    from services import fcm_service
+    monkeypatch.setattr(fcm_service, "_row_for_endpoint", lambda _rows, _endpoint: None)
+
+    result = fcm_service.register_fcm_token(
+        "ROLL1", "new-token", device_info="Android", endpoint="https://push.example/new"
+    )
+    assert result == {"id": None, "updated": False}
+    with SessionLocal() as session:
+        assert session.query(PushSubscription).filter(PushSubscription.fcm_token == "new-token").count() == 0
+
+
+def test_partial_device_failure_retries_only_failed_device(monkeypatch):
+    first = _subscription("ROLL1", "https://push.example/first")
+    second = _subscription("ROLL1", "https://push.example/second")
+    first.created_at = datetime(2026, 1, 2, tzinfo=timezone.utc)
+    second.created_at = datetime(2026, 1, 1, tzinfo=timezone.utc)
+    notification = {
+        "category": "timetable",
+        "kind": "class_reminder",
+        "title": "Class soon",
+        "body": "Your class starts soon",
+    }
+    with SessionLocal() as session:
+        session.add_all([first, second])
+        session.flush()
+        first_id, second_id = first.id, second.id
+        job = NotificationJob(
+            job_type="push_send",
+            status="processing",
+            payload=json.dumps({"roll_number": "ROLL1", "notification": notification}),
+            target_roll="ROLL1",
+            attempts=1,
+            max_attempts=3,
+            scheduled_at=datetime.now(timezone.utc),
+            created_at=datetime.now(timezone.utc),
+        )
+        session.add(job)
+        session.commit()
+        job_id = job.id
+
+    from services import push_worker as worker_module
+    monkeypatch.setattr(
+        worker_module.subscription_manager,
+        "get_decrypted_subscription_info",
+        lambda subscription_id: {
+            "id": subscription_id,
+            "roll_number": "ROLL1",
+            "endpoint": f"https://push.example/{'first' if subscription_id == first_id else 'second'}",
+            "keys": {"p256dh": "key", "auth": "auth"},
+        },
+    )
+    monkeypatch.setattr(worker_module.subscription_manager, "touch_last_used", lambda _id: None)
+    calls = []
+    outcomes = {
+        "https://push.example/first": [201],
+        "https://push.example/second": [503, 201],
+    }
+
+    def send(target, _payload, _ttl):
+        endpoint = target["endpoint"]
+        calls.append(endpoint)
+        return outcomes[endpoint].pop(0)
+
+    monkeypatch.setattr(worker_module, "_send_webpush", send)
+    worker_module._process_job({
+        "id": job_id,
+        "target_roll": "ROLL1",
+        "attempts": 1,
+        "max_attempts": 3,
+        "payload": {"roll_number": "ROLL1", "notification": notification},
+    })
+
+    with SessionLocal() as session:
+        row = session.query(NotificationJob).filter(NotificationJob.id == job_id).one()
+        retry_payload = json.loads(row.payload)
+        assert row.status == "pending"
+        assert retry_payload["remaining_subscription_ids"] == [second_id]
+        assert retry_payload["delivery_history_recorded"] is True
+        row.status = "processing"
+        row.attempts = 2
+        session.commit()
+
+    worker_module._process_job({
+        "id": job_id,
+        "target_roll": "ROLL1",
+        "attempts": 2,
+        "max_attempts": 3,
+        "payload": retry_payload,
+    })
+
+    assert calls == ["https://push.example/first", "https://push.example/second", "https://push.example/second"]
+    with SessionLocal() as session:
+        assert session.query(NotificationJob).filter(NotificationJob.id == job_id).one().status == "done"
+        assert session.query(NotificationHistory).filter(NotificationHistory.delivery_status == "sent").count() == 1
+
+
+def test_timetable_reschedule_cancels_overdue_pending_reminder():
+    from services.notification_queue import cancel_pending_timetable_jobs_for_roll_today
+    import json
+
+    now = datetime.now(timezone.utc)
+    with SessionLocal() as session:
+        session.add(NotificationJob(
+            job_type="push_send",
+            status="pending",
+            payload=json.dumps({
+                "roll_number": "ROLL1",
+                "notification": {"category": "timetable", "kind": "class_reminder", "title": "Old class"},
+            }),
+            target_roll="ROLL1",
+            attempts=0,
+            max_attempts=3,
+            scheduled_at=now - timedelta(minutes=5),
+            created_at=now - timedelta(minutes=10),
+        ))
+        session.commit()
+
+    assert cancel_pending_timetable_jobs_for_roll_today("ROLL1") == 1
+    with SessionLocal() as session:
+        assert session.query(NotificationJob).one().status == "cancelled"
+
+
+def test_fcm_stale_classifier_does_not_delete_on_generic_not_found():
+    from services.fcm_service import _is_stale_token_error
+
+    NotFoundError = type("NotFoundError", (Exception,), {})
+    generic = NotFoundError("Requested entity was not found")
+    generic.code = "not-found"
+    assert _is_stale_token_error(generic) is False
+
+    UnregisteredError = type("UnregisteredError", (Exception,), {})
+    assert _is_stale_token_error(UnregisteredError("registration token is not registered")) is True
+
+
+def test_fcm_registration_requires_endpoint_even_with_existing_rows():
+    from services.fcm_service import register_fcm_token
+
+    with SessionLocal() as session:
+        session.add(_subscription("ROLL1", "encrypted-endpoint"))
+        session.commit()
+
+    assert register_fcm_token("ROLL1", "device-token", "Android", endpoint=None) == {
+        "id": None,
+        "updated": False,
+    }
+    with SessionLocal() as session:
+        assert session.query(PushSubscription).filter(PushSubscription.fcm_token == "device-token").count() == 0
+
+
+def test_exhausted_partial_delivery_is_reported_separately(monkeypatch):
+    first = _subscription("ROLL1", "https://push.example/first")
+    second = _subscription("ROLL1", "https://push.example/second")
+    first.created_at = datetime(2026, 1, 2, tzinfo=timezone.utc)
+    second.created_at = datetime(2026, 1, 1, tzinfo=timezone.utc)
+    notification = {
+        "category": "weekly_summary",
+        "kind": "weekly_summary",
+        "title": "Weekly summary",
+        "body": "Summary",
+        "dedupeKey": "weekly:2026-12-08",
+    }
+    with SessionLocal() as session:
+        session.add_all([first, second])
+        session.flush()
+        first_id, second_id = first.id, second.id
+        job = NotificationJob(
+            job_type="push_send", status="processing",
+            payload=json.dumps({"roll_number": "ROLL1", "notification": notification}),
+            target_roll="ROLL1", attempts=1, max_attempts=1,
+            scheduled_at=datetime.now(timezone.utc), created_at=datetime.now(timezone.utc),
+        )
+        session.add(job)
+        session.commit()
+        job_id = job.id
+
+    from services import push_worker as worker_module
+    monkeypatch.setattr(
+        worker_module.subscription_manager,
+        "get_decrypted_subscription_info",
+        lambda subscription_id: {
+            "id": subscription_id,
+            "roll_number": "ROLL1",
+            "endpoint": f"https://push.example/{'first' if subscription_id == first_id else 'second'}",
+            "keys": {"p256dh": "key", "auth": "auth"},
+        },
+    )
+    monkeypatch.setattr(worker_module.subscription_manager, "touch_last_used", lambda _id: None)
+    monkeypatch.setattr(
+        worker_module,
+        "_send_webpush",
+        lambda target, *_args: 201 if target["endpoint"].endswith("first") else 503,
+    )
+
+    worker_module._process_job({
+        "id": job_id, "target_roll": "ROLL1", "attempts": 1, "max_attempts": 1,
+        "payload": {"roll_number": "ROLL1", "notification": notification},
+    })
+
+    with SessionLocal() as session:
+        row = session.query(NotificationJob).filter(NotificationJob.id == job_id).one()
+        assert row.status == "partial_failed"
+        assert "1 device" in row.last_error
+        assert session.query(NotificationHistory).filter(NotificationHistory.delivery_status == "sent").count() == 1

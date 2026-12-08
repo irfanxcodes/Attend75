@@ -42,6 +42,21 @@ def _as_utc(value: datetime | None) -> datetime | None:
     return value.astimezone(timezone.utc)
 
 
+# background_fetch_state.last_fetch_status is VARCHAR(16). "transient_failure"
+# (17 chars) and "invalid_credentials" (19) do not fit, so on PostgreSQL the
+# first failed fetch raised StringDataRightTruncation and ended the whole cycle.
+# Results keep their long names in code; these short forms are what is stored.
+_STORED_STATUS = {
+    "success": "success",
+    "transient_failure": "transient",
+    "invalid_credentials": "invalid_creds",
+}
+
+
+def _stored_status(status: str) -> str:
+    return _STORED_STATUS.get(status, status)[:16]
+
+
 def get_eligible_students() -> list[dict]:
     """
     Get students with valid portal credentials eligible for background fetch.
@@ -98,8 +113,13 @@ def process_single_fetch(roll_number: str, encrypted_password: str) -> dict:
         password = credential_crypto_service.decrypt(encrypted_password)
         logger.debug("Background fetch: decrypted credentials for %s", roll_number)
     except Exception as exc:
-        logger.error("Background fetch: failed to decrypt for %s: %s", roll_number, exc)
-        return {"status": "transient_failure", "error": str(exc)}
+        # Retrying cannot help: the password was encrypted with a key the
+        # server no longer has. Mark it invalid so the student is asked to
+        # link their account again (Google login asks for the password).
+        logger.warning("Background fetch: stored password for %s cannot be decrypted (%s); marking for re-link",
+                       roll_number, exc)
+        _mark_credential_invalid(roll_number)
+        return {"status": "invalid_credentials", "error": "undecryptable stored password"}
 
     base_url, stage_prefix = get_scraper_config()
     session = StagePreservingSession(stage_prefix=stage_prefix)
@@ -197,7 +217,7 @@ def _update_fetch_state(roll_number: str, status: str, now: datetime) -> None:
             session.add(state)
 
         state.last_fetch_at = now
-        state.last_fetch_status = status
+        state.last_fetch_status = _stored_status(status)
 
         if status == "success":
             state.consecutive_failures = 0
@@ -276,8 +296,10 @@ def get_fetcher_health() -> dict:
     with SessionLocal() as session:
         total_states = session.query(BackgroundFetchState).count()
         success_count = session.query(BackgroundFetchState).filter(BackgroundFetchState.last_fetch_status == "success").count()
-        failed_count = session.query(BackgroundFetchState).filter(BackgroundFetchState.last_fetch_status == "transient_failure").count()
-        invalid_count = session.query(BackgroundFetchState).filter(BackgroundFetchState.last_fetch_status == "invalid_credentials").count()
+        failed_count = session.query(BackgroundFetchState).filter(
+            BackgroundFetchState.last_fetch_status.in_(["transient", "transient_failure"])).count()
+        invalid_count = session.query(BackgroundFetchState).filter(
+            BackgroundFetchState.last_fetch_status.in_(["invalid_creds", "invalid_credentials"])).count()
         paused_count = session.query(BackgroundFetchState).filter(BackgroundFetchState.next_eligible_at > now).count()
 
     eligible = get_eligible_students()

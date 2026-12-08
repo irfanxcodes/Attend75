@@ -31,6 +31,12 @@ class SessionRecord:
     # Raw attendance rows kept so the timetable service can re-resolve abbrs
     # using the timetable notice's subject lookup table (course code/name → abbr)
     cached_attendance_rows: list[dict] = field(default_factory=list)
+    # Notice IDs listed on this student's own portal notice board (Notice.aspx).
+    # The portal already filters that list by program, semester and batch, so the
+    # app shows only these. None = not read yet (the feed falls back to filtering).
+    portal_notice_ids: set[int] | None = None
+    portal_notices_checked_at: float = 0.0
+    portal_notices_retry_after: float = 0.0
 
 
 class SessionStore:

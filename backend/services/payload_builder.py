@@ -107,9 +107,18 @@ def build_payload(
     icon: str = DEFAULT_ICON,
     badge: str = DEFAULT_BADGE,
     actions: list[dict] | None = None,
+    kind: str | None = None,
+    ttl_seconds: int | None = None,
+    dedupe_key: str | None = None,
 ) -> dict:
     """
     Build a Notification_Payload dict, guaranteed to serialize to <= 4096 bytes.
+
+    kind: notification kind checked by services.notification_policy; payloads
+      without an enabled kind are never delivered.
+    ttl_seconds: how long the push service may hold an undelivered message
+      (defaults to the priority TTL). Class reminders expire at class start.
+    dedupe_key: identifies one logical notification so it is queued once.
 
     Required fields are always present: category, title, body, priority, icon, badge.
     deepLink and actions are optional (None / [] when not applicable).
@@ -124,4 +133,22 @@ def build_payload(
         "badge": badge,
         "actions": actions or [],
     }
+    if kind:
+        payload["kind"] = kind
+    if ttl_seconds:
+        payload["ttl"] = int(ttl_seconds)
+    if dedupe_key:
+        payload["dedupeKey"] = dedupe_key
     return _truncate_to_fit(payload)
+
+
+def ttl_for(notification: dict) -> int:
+    """Delivery TTL in seconds for a built payload."""
+    try:
+        ttl = int(notification.get("ttl") or 0)
+    except (TypeError, ValueError):
+        ttl = 0
+    if ttl > 0:
+        return ttl
+    priority = notification.get("priority", "standard")
+    return CATEGORY_TTL_SECONDS.get(priority, CATEGORY_TTL_SECONDS["standard"])

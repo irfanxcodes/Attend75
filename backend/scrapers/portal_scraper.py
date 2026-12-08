@@ -5,7 +5,7 @@ import base64
 import copy
 import logging
 from datetime import datetime
-from urllib.parse import urljoin
+from urllib.parse import unquote_plus, urljoin
 
 import requests
 from bs4 import BeautifulSoup
@@ -36,8 +36,26 @@ class PortalNetworkError(Exception):
         self.http_status = http_status
 
 
+
+def _student_name_from_cookie(raw_value: str, roll_number: str) -> str | None:
+    """Decode the portal's URL-encoded "Name" cookie (e.g. "IBRAN+ANSARI").
+
+    Returns None when the cookie is empty or only repeats the roll number.
+    """
+    name = " ".join(unquote_plus(raw_value or "").split())
+    if not name or name.upper() == (roll_number or "").strip().upper():
+        return None
+    return name
+
 class PortalScraper:
     def __init__(self, session: requests.Session | None = None, base_url: str | None = None, db_session = None):
+        # Called once the portal has accepted the credentials, before the slower
+        # post-login navigation. The async login job uses it to report progress.
+        self.on_authenticated = None
+        # Last non-empty semester list seen on the attendance page. A semester
+        # with no data yet renders without the semester dropdown, so without this
+        # the app would lose the list (and the way back to other semesters).
+        self._known_semesters: list[dict[str, str]] = []
         self._logger = logging.getLogger(__name__)
         self.session = session or requests.Session()
         
@@ -371,6 +389,7 @@ class PortalScraper:
                 # Cookies set — Lambda authenticated the session.
                 # Lambda proxy can handle all subsequent requests with the session cookies.
                 # Stay on Lambda tier for faster navigation (1-2s per request vs 3-5s API Gateway).
+                self._notify_authenticated()
                 navigation_payload = self._run_post_login_navigation(login_url)
                 return self._build_login_result(
                     navigation_payload=navigation_payload,
@@ -568,6 +587,7 @@ class PortalScraper:
 
         # Follow the same navigation chain observed in browser logs:
         # login POST -> Index.aspx -> SDB.aspx -> CommonS.aspx?qs=ap
+        self._notify_authenticated()
         navigation_payload = self._run_post_login_navigation(login_url)
         return self._build_login_result(
             navigation_payload=navigation_payload,
@@ -576,6 +596,16 @@ class PortalScraper:
             normalized_roll=normalized_roll,
             login_url=login_url,
         )
+
+    def _notify_authenticated(self) -> None:
+        callback = self.on_authenticated
+        if callback is None:
+            return
+        try:
+            callback()
+        except Exception:
+            # Progress reporting must never break a login.
+            self._logger.warning("[PortalScraper] on_authenticated callback failed", exc_info=True)
 
     def _build_login_result(
         self,
@@ -627,6 +657,7 @@ class PortalScraper:
                 regular_sems or login_semesters,
                 key=lambda s: int(s["id"]),
             )["id"]
+            current_html = attendance_response.text
             if latest_sem_id != login_selected:
                 switched_html = self._switch_semester(
                     attendance_response.text,
@@ -634,9 +665,17 @@ class PortalScraper:
                     latest_sem_id,
                 )
                 if switched_html:
+                    current_html = switched_html
                     payload = self._build_attendance_payload(switched_html)
                     if payload.get("attendance") is None:
                         payload["attendance"] = []
+            # The portal adds the next semester weeks before its first class.
+            # If the newest one has no attendance yet, show the previous one, so
+            # the dashboard, timetable and notice targeting are not left empty.
+            if not payload.get("attendance"):
+                payload = self._prefer_previous_semester_with_attendance(
+                    payload, current_html, regular_sems or login_semesters, latest_sem_id,
+                )
 
         # If student has multiple programs, switch to the earliest (default) and re-fetch
         if nav_programs and nav_selected_program:
@@ -692,7 +731,6 @@ class PortalScraper:
         payload["feasibility"] = {
             "overall": self._build_overall_feasibility(payload.get("attendance", []))
         }
-        payload["student_name"] = student_name or normalized_roll
         payload["student_photo_url"] = student_photo_url
 
         # Extract program and semester from portal cookies set at login
@@ -710,6 +748,14 @@ class PortalScraper:
         
         payload["program_sn"] = get_cookie_value("ProgramSN").strip() or None
         payload["program_full"] = get_cookie_value("Program").strip() or None
+        # Name: Index.aspx #lblName first. If it is missing (portal layout change or a
+        # timed-out navigation), use the "Name" cookie the portal sets at login, and
+        # only then fall back to the roll number.
+        payload["student_name"] = (
+            student_name
+            or _student_name_from_cookie(get_cookie_value("Name"), normalized_roll)
+            or normalized_roll
+        )
 
         # Use programs extracted from Index.aspx during navigation (ddlClassof only lives there)
         if nav_programs:
@@ -780,6 +826,13 @@ class PortalScraper:
             switched_html = self._switch_semester(html, attendance_url, semester_id)
             if switched_html is not None:
                 html = switched_html
+            else:
+                # No semester dropdown on this page (e.g. the current semester has
+                # no data yet), so the form switch is impossible. The portal also
+                # reads the SemesterID cookie, so switch through that instead.
+                reloaded_html = self._reload_attendance_for_semester_cookie(attendance_url, semester_id)
+                if reloaded_html is not None:
+                    html = reloaded_html
 
         if self._looks_like_login_page(html) and not self._contains_attendance_table(html) and not self._contains_attendance_cards(html):
             raise PortalAuthenticationError(
@@ -1251,7 +1304,8 @@ class PortalScraper:
                 )
 
             final_url_lower = final_url.lower()
-            if "login.aspx" in final_url or self._looks_like_login_page(html):
+            if ("login.aspx" in final_url or self._looks_like_login_page(html)
+                    or self._is_unfollowed_login_redirect(response, html)):
                 first_login_html = html
                 _append_probe_log(
                     normalized_path,
@@ -1303,6 +1357,16 @@ class PortalScraper:
 
         if first_login_html is not None:
             self._logger.warning("Marks path probes ended at login redirect: %s", "; ".join(probe_logs[-12:]))
+            if self._portal_session_still_valid():
+                # Only the marks page bounced; the session itself is fine. Report it
+                # as temporarily unavailable rather than logging the student out.
+                raise PortalNetworkError(
+                    "Consolidated marks page redirected to login while the portal session is still valid",
+                    code="MARKS_TABLE_NOT_FOUND",
+                    stage="MARKS_PAGE_FETCH",
+                    retriable=False,
+                    http_status=502,
+                )
             raise PortalAuthenticationError(
                 "Portal returned login page while loading consolidated marks",
                 code="SESSION_EXPIRED_REDIRECTED_TO_LOGIN",
@@ -1787,6 +1851,37 @@ class PortalScraper:
             )
         
         return has_auth
+
+    def _portal_session_still_valid(self) -> bool:
+        """True if the attendance dashboard still loads without a login redirect."""
+        try:
+            response = self.session.get(
+                self._build_url("AttendanceDashboard.aspx"),
+                timeout=self.request_timeout,
+                headers={"Referer": self._build_url("Index.aspx")},
+            )
+        except requests.RequestException:
+            return False
+        html = self._decode_response_if_needed(response.text)
+        return not (
+            "login.aspx" in str(getattr(response, "url", "") or "").lower()
+            or self._looks_like_login_page(html)
+            or self._is_unfollowed_login_redirect(response, html)
+        )
+
+    def _is_unfollowed_login_redirect(self, response, html: str) -> bool:
+        """
+        True for a 3xx pointing at login.aspx that was not followed. Through the
+        API Gateway/Lambda proxy the portal's "Object moved to %2fsz%2flogin.aspx"
+        reply arrives as-is, so an expired session looked like "no marks table"
+        and the student saw empty marks instead of a re-login.
+        """
+        from urllib.parse import unquote
+        status = int(getattr(response, "status_code", 0) or 0)
+        if not 300 <= status < 400:
+            return False
+        location = str(getattr(response, "headers", {}).get("Location") or "")
+        return "login.aspx" in unquote(f"{location} {(html or '')[:2000]}").lower()
 
     def _looks_like_login_page(self, html: str) -> bool:
         soup = BeautifulSoup(html, "html.parser")
@@ -2314,6 +2409,39 @@ class PortalScraper:
                 message_prefix="Unable to switch semester",
             ) from exc
 
+    def _prefer_previous_semester_with_attendance(
+        self, payload: dict, current_html: str, semesters: list[dict], newest_id: str,
+    ) -> dict:
+        """
+        Switch to the semester before newest_id and return its payload if it has
+        attendance rows; otherwise keep the given payload. A label containing
+        "semester" is preferred, so "SIP" or "Summer Term" is not picked over
+        the previous regular semester.
+        """
+        older = sorted(
+            (sem for sem in semesters if str(sem.get("id")) != str(newest_id)),
+            key=lambda sem: int(sem["id"]),
+            reverse=True,
+        )
+        previous = next((sem for sem in older if "semester" in sem["label"].lower()), older[0] if older else None)
+        if previous is None:
+            return payload
+        try:
+            html = self._switch_semester(current_html, self._build_url("AttendanceDashboard.aspx"), previous["id"])
+        except (PortalNetworkError, PortalAuthenticationError) as exc:
+            self._logger.info("Login: could not switch to previous semester %s: %s", previous["id"], exc)
+            return payload
+        if not html:
+            return payload
+        previous_payload = self._build_attendance_payload(html)
+        if previous_payload.get("attendance"):
+            self._logger.info(
+                "Login: newest semester %s has no attendance yet; showing %s",
+                newest_id, previous["label"],
+            )
+            return previous_payload
+        return payload
+
     def _extract_programs(self, html: str) -> tuple[list[dict[str, str]], str | None]:
         """Extract programs/courses dropdown (if exists) for students enrolled in multiple programs."""
         soup = BeautifulSoup(html, "html.parser")
@@ -2396,10 +2524,42 @@ class PortalScraper:
 
         return semesters, selected_semester
 
+    def _reload_attendance_for_semester_cookie(self, attendance_url: str, semester_id: str) -> str | None:
+        """Switch semester via the SemesterID cookie when the page has no dropdown."""
+        requested = str(semester_id or "").strip()
+        if not requested.isdigit():
+            return None
+        known_ids = {str(item.get("id") or "").strip() for item in getattr(self, "_known_semesters", [])}
+        if known_ids and requested not in known_ids:
+            return None
+        self._set_portal_cookie("SemesterID", requested)
+        try:
+            response = self.session.get(
+                attendance_url,
+                timeout=self.request_timeout,
+                headers={"Referer": self._build_url("Index.aspx")},
+            )
+            response.raise_for_status()
+        except requests.RequestException:
+            return None
+        return self._decode_response_if_needed(response.text)
+
     def _build_attendance_payload(self, html: str, is_dual_program: bool = False) -> dict:
         semesters, selected_semester = self._extract_semesters(html, is_dual_program=is_dual_program)
         programs, selected_program = self._extract_programs(html)
         parsed = self._parse_attendance(html)
+        if semesters:
+            self._known_semesters = list(semesters)
+        elif getattr(self, "_known_semesters", None):
+            # Page without the dropdown: keep the list we saw before and take the
+            # selected semester from the portal's SemesterID cookie.
+            semesters = list(self._known_semesters)
+            cookie_semester = next(
+                (str(c.value or "").strip() for c in self.session.cookies if c.name == "SemesterID"),
+                "",
+            )
+            if any(str(item.get("id")) == cookie_semester for item in semesters):
+                selected_semester = cookie_semester
         parsed["semesters"] = semesters
         parsed["selected_semester"] = selected_semester
         parsed["programs"] = programs

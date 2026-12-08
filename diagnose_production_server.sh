@@ -154,11 +154,13 @@ load_dotenv('/opt/attend75/backend/.env')
 
 from scrapers.portal_scraper import PortalScraper, PortalAuthenticationError, PortalNetworkError
 import logging
+import os
 
 logging.basicConfig(level=logging.INFO)
 
-roll = "24FMUCHH014059"
-password = "Hulk@112233"
+# Credentials come from the environment; never commit them.
+roll = os.environ["ATTEND75_TEST_ROLL"]
+password = os.environ["ATTEND75_TEST_PASSWORD"]
 
 print(f"Testing login for: {roll}")
 

@@ -13,11 +13,13 @@ from db.models.push_subscription import PushSubscription
 from db.session import SessionLocal
 from services import notification_queue, subscription_manager
 from services.notification_history_service import log_notification
-from services.payload_builder import CATEGORY_TTL_SECONDS
 
 logger = logging.getLogger(__name__)
 _POLL_INTERVAL_SECONDS = 2
 _DEFAULT_CONCURRENCY = 10
+# A hung push request is otherwise reclaimed after 10 minutes and sent again.
+_WEBPUSH_TIMEOUT_SECONDS = 10
+_STOP_JOIN_TIMEOUT_SECONDS = 15
 
 
 def _get_vapid_claims() -> dict:
@@ -39,6 +41,7 @@ def _send_webpush(subscription_info: dict, payload_json: str, ttl: int) -> int:
             vapid_private_key=_get_vapid_private_key(),
             vapid_claims=_get_vapid_claims(),
             ttl=ttl,
+            timeout=_WEBPUSH_TIMEOUT_SECONDS,
         )
         return response.status_code
     except WebPushException as exc:
@@ -87,145 +90,225 @@ def _release_unprocessed_jobs(jobs: list[dict]) -> int:
         return len(rows)
 
 
+def _delivery_devices(
+    roll_number: str,
+    subscription_id: int | None,
+    subscription_ids: list[int] | None = None,
+) -> list[dict]:
+    """
+    One entry per subscription row (one row per browser/device), most recently
+    used first. Each has the row id, its FCM token (or None) and its decrypted
+    Web Push target (or None when it has no readable endpoint).
+    """
+    with SessionLocal() as session:
+        query = session.query(
+            PushSubscription.id,
+            PushSubscription.roll_number,
+            PushSubscription.fcm_token,
+            PushSubscription.created_at,
+            PushSubscription.last_used_at,
+        )
+        if subscription_ids is not None:
+            if not subscription_ids:
+                return []
+            query = query.filter(PushSubscription.id.in_(subscription_ids))
+        elif subscription_id is not None:
+            query = query.filter(PushSubscription.id == subscription_id)
+        else:
+            query = query.filter(func.upper(func.trim(PushSubscription.roll_number)) == roll_number)
+        rows = query.all()
+
+    def _recency(row) -> float:
+        moment = row.last_used_at or row.created_at
+        if moment is None:
+            return 0.0
+        if moment.tzinfo is None:
+            moment = moment.replace(tzinfo=timezone.utc)
+        return moment.timestamp()
+
+    devices = []
+    for row in sorted(rows, key=_recency, reverse=True):
+        devices.append({
+            "id": row.id,
+            "roll_number": str(row.roll_number or "").strip().upper(),
+            "fcm_token": (row.fcm_token or "").strip() or None,
+            "webpush": subscription_manager.get_decrypted_subscription_info(row.id),
+        })
+    return devices
+
+
 def _process_job(job: dict) -> None:
+    """Deliver one notification once to every registered device.
+
+    Successful subscription IDs are removed from later attempts. When only
+    some devices fail transiently, the same job is narrowed to those devices
+    before it is requeued, so successful phones are never notified twice.
+    """
+    from services.notification_policy import is_enabled, notification_kind
+    from services.payload_builder import ttl_for
+
     payload = job["payload"]
     roll_number = str(payload.get("roll_number") or job.get("target_roll", "")).strip().upper()
     notification = payload.get("notification", {})
     subscription_id = payload.get("subscription_id")
+    remaining_ids = payload.get("remaining_subscription_ids")
+    if remaining_ids is not None:
+        try:
+            remaining_ids = [int(value) for value in remaining_ids]
+        except (TypeError, ValueError):
+            notification_queue.mark_failed(job["id"], "Invalid remaining subscription IDs", can_retry=False)
+            return
     if not notification or not roll_number:
         notification_queue.mark_failed(
             job["id"], "Missing notification or roll_number in payload", can_retry=False
         )
         return
 
-    priority = notification.get("priority", "standard")
-    ttl = CATEGORY_TTL_SECONDS.get(priority, CATEGORY_TTL_SECONDS["standard"])
+    # Only class reminders and the weekly summary are delivered. This also
+    # cancels jobs of removed kinds that were queued before a deploy.
+    if not is_enabled(notification):
+        notification_queue.mark_cancelled(
+            job["id"], f"Notification kind {notification_kind(notification)!r} is turned off"
+        )
+        return
+
+    ttl = ttl_for(notification)
     payload_json = json.dumps(notification)
-
-    if subscription_id is not None:
-        target = subscription_manager.get_decrypted_subscription_info(subscription_id)
-        if target is not None and str(target.get("roll_number") or "").strip().upper() != roll_number:
-            _terminal_failure(
-                job,
-                roll_number,
-                notification,
-                "Target subscription does not belong to roll_number",
-            )
-            return
-        targets = [target] if target else []
-    else:
-        with SessionLocal() as session:
-            rows = (
-                session.query(
-                    PushSubscription.id,
-                    PushSubscription.created_at,
-                    PushSubscription.last_used_at,
-                )
-                .filter(func.upper(func.trim(PushSubscription.roll_number)) == roll_number)
-                .all()
-            )
-        ordered_rows = sorted(
-            rows,
-            key=lambda row: (
-                (row.last_used_at or row.created_at or datetime.min).timestamp()
-            ),
-            reverse=True,
-        )
-        targets = []
-        seen_endpoints: set[str] = set()
-        for row in ordered_rows:
-            target = subscription_manager.get_decrypted_subscription_info(row.id)
-            if not target or target["endpoint"] in seen_endpoints:
-                continue
-            seen_endpoints.add(target["endpoint"])
-            targets.append(target)
-
-    fcm_delivered = False
-    try:
-        from services.fcm_service import get_fcm_tokens_for_roll, send_fcm_notification
-
-        token_rows = get_fcm_tokens_for_roll(
-            roll_number,
-            subscription_id=subscription_id if subscription_id is not None else None,
-        )
-        seen_tokens: set[str] = set()
-        for token_row in token_rows:
-            token = token_row["fcm_token"]
-            if token in seen_tokens:
-                continue
-            seen_tokens.add(token)
-            if send_fcm_notification(token, notification, subscription_id=token_row["id"]):
-                fcm_delivered = True
-                subscription_manager.touch_last_used(token_row["id"])
-    except Exception as exc:
-        logger.debug("FCM delivery attempt failed for %s: %s", roll_number, exc)
-
-    if fcm_delivered:
-        # The row carrying an FCM token is already handled by FCM. Rows without
-        # FCM (desktop/other browsers) still need Web Push.
-        targets = [target for target in targets if not target.get("fcm_token")]
-        if not targets:
-            _log_outcome(roll_number, notification, "sent")
-            notification_queue.mark_done(job["id"])
-            return
-    if not targets:
+    devices = _delivery_devices(roll_number, subscription_id, remaining_ids)
+    if any(device["roll_number"] != roll_number for device in devices):
+        _terminal_failure(job, roll_number, notification, "Target subscription does not belong to roll_number")
+        return
+    if not devices:
         notification_queue.mark_done(job["id"])
-        logger.info("Push job %d: no active target for %s", job["id"], roll_number)
+        logger.info("Push job %d: no device registered for %s", job["id"], roll_number)
         return
 
-    transient_failure = False
-    permanent_failure = False
-    stale_count = 0
-    for target in targets:
-        subscription = {"endpoint": target["endpoint"], "keys": target["keys"]}
+    from services.fcm_service import send_fcm_notification
+
+    delivered_ids: list[int] = []
+    retry_ids: list[int] = []
+    failed_ids: list[int] = []
+    token_results: dict[str, str] = {}
+    endpoint_results: dict[str, int | None] = {}
+
+    for device in devices:
+        sent = False
+        device_transient = False
+        token = device["fcm_token"]
+        if token:
+            token_result = token_results.get(token)
+            if token_result is None:
+                try:
+                    token_result = "sent" if send_fcm_notification(
+                        token,
+                        notification,
+                        subscription_id=device["id"],
+                        ttl_seconds=ttl,
+                    ) else "stale"
+                except Exception as exc:
+                    logger.warning("FCM delivery to sub %d raised: %s", device["id"], exc)
+                    token_result = "transient"
+                token_results[token] = token_result
+            if token_result == "sent":
+                sent = True
+            elif token_result == "transient":
+                device_transient = True
+
+        target = device["webpush"]
+        if not sent and target:
+            endpoint = target["endpoint"]
+            if endpoint not in endpoint_results:
+                try:
+                    endpoint_results[endpoint] = _send_webpush(
+                        {"endpoint": endpoint, "keys": target["keys"]}, payload_json, ttl
+                    )
+                except Exception as exc:
+                    logger.warning("Web Push delivery to sub %d raised: %s", device["id"], exc)
+                    endpoint_results[endpoint] = None
+            status = endpoint_results[endpoint]
+            if status is None:
+                device_transient = True
+            elif 200 <= status < 300:
+                sent = True
+                # A working fallback means an FCM outage does not require retry.
+                device_transient = False
+            elif status in (404, 410):
+                # The endpoint is gone; keep the row if FCM still reaches the device.
+                subscription_manager.drop_webpush_endpoint(device["id"])
+                logger.warning("Dropped stale Web Push endpoint of sub %d (status %d)", device["id"], status)
+            elif status == 429 or status >= 500:
+                device_transient = True
+            else:
+                logger.warning("Web Push delivery to sub %d failed with status %d", device["id"], status)
+
+        if sent:
+            delivered_ids.append(device["id"])
+        elif device_transient:
+            retry_ids.append(device["id"])
+        else:
+            failed_ids.append(device["id"])
+
+    history_recorded = bool(payload.get("delivery_history_recorded"))
+    prior_permanent_failures = int(payload.get("permanent_device_failures") or 0)
+    if retry_ids and job.get("attempts", 0) < job.get("max_attempts", 0):
+        retry_payload = dict(payload)
+        retry_payload.pop("subscription_id", None)
+        retry_payload["remaining_subscription_ids"] = retry_ids
+        retry_payload["permanent_device_failures"] = prior_permanent_failures + len(failed_ids)
+        if delivered_ids:
+            retry_payload["delivery_history_recorded"] = True
+        if notification_queue.requeue_with_payload(
+            job["id"], retry_payload, "Transient push delivery failure"
+        ):
+            # The retry payload is safely persisted before bookkeeping. A crash
+            # here cannot resend the devices that already succeeded.
+            try:
+                for device_id in delivered_ids:
+                    subscription_manager.touch_last_used(device_id)
+                if delivered_ids and not history_recorded:
+                    _log_outcome(roll_number, notification, "sent")
+            except Exception:
+                logger.exception("Push job %d delivered, but bookkeeping failed", job["id"])
+            return
+
+    incomplete_count = prior_permanent_failures + len(failed_ids) + len(retry_ids)
+    if delivered_ids:
+        # Persist the terminal outcome before bookkeeping. Partial delivery is
+        # kept distinct from full success in queue health.
+        if incomplete_count:
+            notification_queue.mark_partial_failed(
+                job["id"], f"Delivery failed on {incomplete_count} device(s) after retries"
+            )
+        else:
+            notification_queue.mark_done(job["id"])
         try:
-            status = _send_webpush(subscription, payload_json, ttl)
-        except Exception as exc:
-            logger.warning("Push delivery to sub %d raised: %s", target["id"], exc)
-            transient_failure = True
-            break
+            for device_id in delivered_ids:
+                subscription_manager.touch_last_used(device_id)
+            if not history_recorded:
+                _log_outcome(roll_number, notification, "sent")
+        except Exception:
+            logger.exception("Push job %d delivered, but bookkeeping failed", job["id"])
+        return
 
-        if 200 <= status < 300:
-            subscription_manager.touch_last_used(target["id"])
-            _log_outcome(roll_number, notification, "sent")
-            notification_queue.mark_done(job["id"])
-            return
-        if status in (404, 410):
-            subscription_manager.remove_subscription_by_id(target["id"])
-            stale_count += 1
-            logger.warning(
-                "Removed stale subscription %d after push status %d",
-                target["id"],
-                status,
-            )
-            continue
-        if status == 429 or status >= 500:
-            transient_failure = True
-            break
-        permanent_failure = True
-        logger.warning("Push delivery to sub %d failed with status %d", target["id"], status)
+    if history_recorded:
+        # Earlier attempts reached at least one device; the remaining devices
+        # exhausted retries or were permanently unreachable.
+        notification_queue.mark_partial_failed(
+            job["id"], f"Delivery failed on {max(incomplete_count, 1)} device(s) after retries"
+        )
+        return
 
-    if fcm_delivered:
-        # At least one device received the notification. Desktop Web Push is a
-        # best-effort secondary channel, so do not duplicate FCM with a retry.
-        _log_outcome(roll_number, notification, "sent")
+    if not retry_ids and not any(d["fcm_token"] or d["webpush"] for d in devices):
+        # Nothing reachable is left. A future registration creates a fresh row.
         notification_queue.mark_done(job["id"])
         return
-    if stale_count and not transient_failure and not permanent_failure and stale_count == len(targets):
-        # Every target was already dead at the provider. Nothing useful can be
-        # retried now, and future registrations create a new endpoint.
-        notification_queue.mark_done(job["id"])
-        return
-    if transient_failure and job.get("attempts", 0) < job.get("max_attempts", 0):
-        notification_queue.mark_failed(job["id"], "Transient push delivery failure", can_retry=True)
-        return
 
-    error = (
-        "Transient push delivery failure"
-        if transient_failure
-        else "Permanent push delivery failure"
+    _terminal_failure(
+        job,
+        roll_number,
+        notification,
+        "Transient push delivery failure" if retry_ids else "Push delivery failed on every device",
     )
-    _terminal_failure(job, roll_number, notification, error)
 
 
 class PushWorker:
@@ -281,7 +364,7 @@ class PushWorker:
         current = threading.current_thread()
         for thread in threads:
             if thread is not current and thread.is_alive():
-                thread.join()
+                thread.join(timeout=_STOP_JOIN_TIMEOUT_SECONDS)
         with self._lifecycle_lock:
             self._threads = [thread for thread in self._threads if thread.is_alive()]
             if self._reaper_thread and not self._reaper_thread.is_alive():

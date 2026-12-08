@@ -268,9 +268,10 @@ def get_personalized_timetable(token: str, semester_id: str | None = None) -> di
         from db.models.push_subscription import PushSubscription
         subjects_json = json.dumps(student_subjects)
         with SessionLocal() as db_sess:
+            from sqlalchemy import func as _func
             db_sess.query(PushSubscription).filter(
-                PushSubscription.roll_number == record.roll_number
-            ).update({"cached_subjects_json": subjects_json, "has_timetable": True})
+                _func.upper(_func.trim(PushSubscription.roll_number)) == record.roll_number.strip().upper()
+            ).update({"cached_subjects_json": subjects_json, "has_timetable": True}, synchronize_session=False)
             db_sess.commit()
     except Exception:
         pass  # Non-critical — don't fail timetable response

@@ -12,6 +12,8 @@ import time
 from collections import defaultdict, deque
 from datetime import datetime, timezone
 
+from sqlalchemy import func
+
 from db.models.push_subscription import PushSubscription
 from db.session import SessionLocal
 from services.crypto_service import credential_crypto_service
@@ -248,6 +250,26 @@ def remove_subscription_by_id(subscription_id: int) -> bool:
         return True
 
 
+def drop_webpush_endpoint(subscription_id: int) -> bool:
+    """
+    Called when the push service reports a Web Push endpoint as gone (404/410).
+    A row that still has an FCM token keeps reaching the device through FCM,
+    so only its Web Push fields are cleared; a row with nothing left is deleted.
+    """
+    with SessionLocal() as session:
+        row = session.query(PushSubscription).filter(PushSubscription.id == subscription_id).one_or_none()
+        if row is None:
+            return False
+        if (row.fcm_token or "").strip():
+            row.endpoint = ""
+            row.p256dh_key = ""
+            row.auth_key = ""
+        else:
+            session.delete(row)
+        session.commit()
+        return True
+
+
 def list_subscriptions(roll_number: str) -> list[dict]:
     """
     Return subscription metadata for the settings UI. Never exposes the raw
@@ -332,12 +354,39 @@ def get_best_subscription_id_for_roll(roll_number: str) -> int | None:
         return row[0] if row else None
 
 
+def get_best_subscription_info_for_roll(roll_number: str) -> dict | None:
+    """
+    Decrypted delivery info for the student's best usable subscription: the
+    most recently used (then created) row that can be decrypted.
+
+    Rows saved with an encryption key the server no longer has (July and
+    August 2026) cannot be decrypted. Picking only the newest row meant a
+    student with one such row got no pushes at all, even with a working
+    subscription from another visit.
+    """
+    with SessionLocal() as session:
+        ids = [
+            row[0] for row in session.query(PushSubscription.id)
+            .filter(PushSubscription.roll_number == roll_number)
+            .order_by(
+                PushSubscription.last_used_at.desc().nullslast(),
+                PushSubscription.created_at.desc(),
+            )
+            .all()
+        ]
+    for subscription_id in ids:
+        info = get_decrypted_subscription_info(subscription_id)
+        if info:
+            return info
+    return None
+
+
 def set_has_timetable(roll_number: str, has_timetable: bool) -> None:
     """Update the has_timetable flag on all of a student's subscription rows."""
     with SessionLocal() as session:
         session.query(PushSubscription).filter(
-            PushSubscription.roll_number == roll_number
-        ).update({"has_timetable": has_timetable})
+            func.upper(func.trim(PushSubscription.roll_number)) == (roll_number or "").strip().upper()
+        ).update({"has_timetable": has_timetable}, synchronize_session=False)
         session.commit()
 
 

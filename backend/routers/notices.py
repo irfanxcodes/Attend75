@@ -70,8 +70,9 @@ def _persist_uploaded_timetable_notice(roll_number: str, classes: list, fname: s
 
         # Mark has_timetable=True so the reminder engine picks this student up
         with SessionLocal() as session:
+            from sqlalchemy import func as _func
             session.query(PushSubscription).filter(
-                PushSubscription.roll_number == roll_number,
+                _func.upper(_func.trim(PushSubscription.roll_number)) == roll_number.strip().upper(),
             ).update({"has_timetable": True}, synchronize_session=False)
             session.commit()
     except Exception:
@@ -709,10 +710,15 @@ async def notice_pdf_proxy(notice_id: int, token: str = Query(..., description="
 
     from db.models.notice import Notice
     from db.session import SessionLocal
+    from services.notice_service import _ensure_portal_notice_list, can_view_notice
+
+    # The PDF endpoint applies the same authoritative portal-list scope as the
+    # feed and detail endpoints. Failure to refresh leaves access closed.
+    await run_in_threadpool(_ensure_portal_notice_list, record)
 
     with SessionLocal() as session:
         notice = session.query(Notice).filter(Notice.notice_id == notice_id).one_or_none()
-        if not notice:
+        if not notice or not can_view_notice(record, notice):
             return JSONResponse(status_code=404, content={"status": "error", "message": "Notice not found"})
         pdf_url_path = notice.pdf_url_path
 
@@ -750,6 +756,8 @@ async def bookmark_notice(notice_id: int, payload: NoticeTokenRequest):
         return ApiResponse(status="success", message="Bookmark toggled", data=data)
     except PermissionError:
         return JSONResponse(status_code=401, content={"status": "error", "message": "Session expired"})
+    except LookupError:
+        return JSONResponse(status_code=404, content={"status": "error", "message": "Notice not found"})
     except Exception:
         logger.exception("Failed to toggle bookmark")
         return JSONResponse(status_code=500, content={"status": "error", "message": "Unable to update bookmark"})
@@ -763,6 +771,8 @@ async def dismiss_notice_endpoint(notice_id: int, payload: NoticeTokenRequest):
         return ApiResponse(status="success", message="Notice dismissed", data=data)
     except PermissionError:
         return JSONResponse(status_code=401, content={"status": "error", "message": "Session expired"})
+    except LookupError:
+        return JSONResponse(status_code=404, content={"status": "error", "message": "Notice not found"})
     except Exception:
         logger.exception("Failed to dismiss notice")
         return JSONResponse(status_code=500, content={"status": "error", "message": "Unable to dismiss notice"})
@@ -779,7 +789,7 @@ async def refresh_notices(payload: NoticeTokenRequest):
         source_program = record.program_full or record.program_sn
         with record.scraper_lock:
             data = await run_in_threadpool(
-                notice_scheduler.trigger_immediate, record.scraper, source_program
+                notice_scheduler.trigger_immediate, record.scraper, source_program, record
             )
         return ApiResponse(status="success", message="Notice refresh complete", data=data)
     except Exception:

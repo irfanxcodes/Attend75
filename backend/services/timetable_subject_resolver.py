@@ -27,6 +27,8 @@ import json
 import logging
 from typing import TYPE_CHECKING
 
+from sqlalchemy import func
+
 from db.models.push_subscription import PushSubscription
 from db.session import SessionLocal
 
@@ -39,6 +41,15 @@ logger = logging.getLogger(__name__)
 # ---------------------------------------------------------------------------
 # Public API
 # ---------------------------------------------------------------------------
+
+def _set_for_roll(session, roll_number: str, values: dict) -> int:
+    """Update every subscription row of a student, ignoring letter case."""
+    return (
+        session.query(PushSubscription)
+        .filter(func.upper(func.trim(PushSubscription.roll_number)) == roll_number.strip().upper())
+        .update(values, synchronize_session=False)
+    )
+
 
 def resolve_and_cache_subjects_for_student(
     roll_number: str,
@@ -61,212 +72,94 @@ def resolve_and_cache_subjects_for_student(
         return False
 
     from services.timetable_service import (
-        _find_latest_timetable_notice,
         _build_abbr_lookup,
-        _build_student_classes,
         _extract_subjects,
-        _parse_timetable_from_text,
+        _find_latest_timetable_notice,
         _registry_semester,
     )
-
-    # Step 1: find any timetable notice to build the abbr lookup
+    from services.timetable_reminder_engine import student_has_timetable
     from services.notice_service import get_student_program as _gsp
-    student_program = _gsp(roll_number)
-    student_sem = _registry_semester(roll_number)
-    bootstrap_notice = _find_latest_timetable_notice(
-        student_subjects=None, roll_number=roll_number,
+
+    roll = roll_number.strip().upper()
+    student_program = _gsp(roll)
+    student_sem = _registry_semester(roll)
+
+    # Build the abbreviation lookup from the student's best timetable notice
+    # (e.g. course code "SHIS460" -> timetable abbr "CSCL").
+    subjects = _extract_subjects(attendance_rows, {})
+    notice = _find_latest_timetable_notice(
+        student_subjects=subjects or None, roll_number=roll,
         student_program=student_program, student_sem=student_sem,
     )
-    if not bootstrap_notice or not bootstrap_notice.cleaned_text:
-        logger.debug("resolve_and_cache: no timetable notice in DB for %s", roll_number)
-        return False
-
-    abbr_lookup = _build_abbr_lookup(bootstrap_notice.cleaned_text)
-    subjects = _extract_subjects(attendance_rows, abbr_lookup)
-    if not subjects:
-        subjects = _extract_subjects(attendance_rows, {})
-
+    if notice and notice.cleaned_text:
+        resolved = _extract_subjects(attendance_rows, _build_abbr_lookup(notice.cleaned_text))
+        if resolved:
+            subjects = resolved
     if not subjects:
         logger.debug(
             "resolve_and_cache: could not extract subjects from %d rows for %s",
-            len(attendance_rows), roll_number,
+            len(attendance_rows), roll,
         )
         return False
 
-    # Step 2: find the timetable notice that MATCHES this student's subjects
-    # This is critical — using student_subjects ensures we pick the right notice
-    # (e.g. semester 3/5/7 notice, not an induction/deeksharambh notice)
-    best_notice = _find_latest_timetable_notice(
-        student_subjects=subjects, roll_number=roll_number,
-        student_program=student_program, student_sem=student_sem,
-    ) or bootstrap_notice
-
-    # Re-build lookup from the best notice (may differ from bootstrap_notice)
-    if best_notice.notice_id != bootstrap_notice.notice_id:
-        abbr_lookup = _build_abbr_lookup(best_notice.cleaned_text or "")
-        resolved = _extract_subjects(attendance_rows, abbr_lookup)
-        if resolved:
-            subjects = resolved
-
-    schedule = _parse_timetable_from_text(best_notice.cleaned_text or "")
-    has_matches = False
-    if schedule:
-        matched_classes, subjects = _build_student_classes(schedule, subjects, student_sem)
-        has_matches = bool(matched_classes)
-
-    subjects_json = json.dumps(subjects)
     with SessionLocal() as session:
-        if has_matches:
-            # Only update has_timetable when we have a confirmed match
-            updated = (
-                session.query(PushSubscription)
-                .filter(PushSubscription.roll_number == roll_number)
-                .update(
-                    {"cached_subjects_json": subjects_json, "has_timetable": True},
-                    synchronize_session=False,
-                )
-            )
-        else:
-            # No match found — update subjects but DO NOT flip has_timetable to False
-            # if it was already True (a previous run may have matched a different notice)
-            updated = (
-                session.query(PushSubscription)
-                .filter(PushSubscription.roll_number == roll_number)
-                .update(
-                    {"cached_subjects_json": subjects_json},
-                    synchronize_session=False,
-                )
-            )
+        updated = _set_for_roll(session, roll, {"cached_subjects_json": json.dumps(subjects)})
         session.commit()
 
+    # Same rule the reminder engine uses (all timetable formats and uploads).
+    # A failed match never turns has_timetable off at login; the nightly
+    # refresh after a new timetable notice does that.
+    has_matches = student_has_timetable(roll)
+    if has_matches:
+        with SessionLocal() as session:
+            _set_for_roll(session, roll, {"has_timetable": True})
+            session.commit()
+
     logger.info(
-        "resolve_and_cache: %d subjects cached for %s "
-        "(has_timetable=%s, rows_updated=%d)",
-        len(subjects), roll_number, has_matches, updated,
+        "resolve_and_cache: roll=%s subjects=%d has_matches=%s rows_updated=%d",
+        roll, len(subjects), has_matches, updated,
     )
-    return has_matches
+    return updated > 0
 
 
 def refresh_all_subscribers_from_timetable(notice_id: int | None = None) -> dict:
     """
-    Re-validate every push subscriber's has_timetable flag against timetable notices.
-    Zero portal requests — operates entirely on data already in the DB.
-
-    When notice_id is given, validates against that specific notice first, then
-    falls back to per-student best-match notice for those who don't match.
-    When no notice_id given, uses per-student best-match notice for everyone.
+    Re-validate every push subscriber's has_timetable flag, e.g. after a new
+    timetable notice. Uses the reminder engine's rule, so every timetable
+    format and students' own uploaded timetables count. Zero portal requests.
 
     Returns:
         Stats dict: {total, updated_has_match, updated_no_match, skipped_no_subjects}.
     """
-    from services.timetable_service import (
-        _find_latest_timetable_notice,
-        _parse_timetable_from_text,
-        _match_student_classes,
-        _registry_semester,
-    )
-    from db.models.notice import Notice
+    from services.timetable_reminder_engine import student_has_timetable
 
-    # Pre-load specific notice if given
-    specific_notice = None
-    specific_schedule = None
-    if notice_id is not None:
-        with SessionLocal() as session:
-            specific_notice = session.query(Notice).filter(Notice.notice_id == notice_id).one_or_none()
-        if specific_notice and specific_notice.cleaned_text:
-            specific_schedule = _parse_timetable_from_text(specific_notice.cleaned_text)
-            if specific_schedule:
-                logger.info(
-                    "refresh_all_subscribers: parsed %d entries from notice %d",
-                    len(specific_schedule), specific_notice.notice_id,
-                )
-
-    # Load all distinct push subscribers and their cached subjects
     with SessionLocal() as session:
-        rows = (
-            session.query(
-                PushSubscription.roll_number,
-                PushSubscription.cached_subjects_json,
-            )
-            .distinct(PushSubscription.roll_number)
-            .all()
-        )
+        rolls = sorted({
+            row[0] for row in
+            session.query(func.upper(func.trim(PushSubscription.roll_number))).distinct().all()
+            if row[0]
+        })
 
-    stats = {
-        "total": len(rows),
-        "updated_has_match": 0,
-        "updated_no_match": 0,
-        "skipped_no_subjects": 0,
-    }
-
-    rolls_with_match: list[str] = []
-    rolls_without_match: list[str] = []
-
-    for roll_number, cached_json in rows:
-        if not cached_json:
-            stats["skipped_no_subjects"] += 1
-            continue
-
+    stats = {"total": len(rolls), "updated_has_match": 0, "updated_no_match": 0, "skipped_no_subjects": 0}
+    with_match: list[str] = []
+    without_match: list[str] = []
+    for roll in rolls:
         try:
-            subjects = json.loads(cached_json)
-        except (json.JSONDecodeError, TypeError):
-            stats["skipped_no_subjects"] += 1
-            continue
+            (with_match if student_has_timetable(roll) else without_match).append(roll)
+        except Exception:
+            logger.exception("refresh_all_subscribers: could not evaluate %s; left unchanged", roll)
 
-        if not subjects:
-            stats["skipped_no_subjects"] += 1
-            continue
-
-        # Try the specific notice first (fast path for timetable-change dispatch)
-        matched = False
-        if specific_schedule:
-            matched = bool(_match_student_classes(specific_schedule, subjects))
-
-        # If specific notice didn't match, find the best notice for this student
-        if not matched:
-            from services.notice_service import get_student_program as _gsp
-            student_program = _gsp(roll_number)
-            best_notice = _find_latest_timetable_notice(
-                student_subjects=subjects, roll_number=roll_number,
-                student_program=student_program,
-                student_sem=_registry_semester(roll_number),
-            )
-            if best_notice and best_notice.cleaned_text:
-                best_schedule = _parse_timetable_from_text(best_notice.cleaned_text)
-                if best_schedule:
-                    matched = bool(_match_student_classes(best_schedule, subjects))
-
-        if matched:
-            rolls_with_match.append(roll_number)
-        else:
-            rolls_without_match.append(roll_number)
-
-    # 4. Bulk-update has_timetable in two queries (not N queries)
-    _CHUNK = 500  # keep IN clauses manageable
     with SessionLocal() as session:
-        for i in range(0, len(rolls_with_match), _CHUNK):
-            chunk = rolls_with_match[i : i + _CHUNK]
-            session.query(PushSubscription).filter(
-                PushSubscription.roll_number.in_(chunk)
-            ).update({"has_timetable": True}, synchronize_session=False)
-
-        for i in range(0, len(rolls_without_match), _CHUNK):
-            chunk = rolls_without_match[i : i + _CHUNK]
-            session.query(PushSubscription).filter(
-                PushSubscription.roll_number.in_(chunk)
-            ).update({"has_timetable": False}, synchronize_session=False)
-
+        for roll in with_match:
+            _set_for_roll(session, roll, {"has_timetable": True})
+        for roll in without_match:
+            _set_for_roll(session, roll, {"has_timetable": False})
         session.commit()
 
-    stats["updated_has_match"] = len(rolls_with_match)
-    stats["updated_no_match"] = len(rolls_without_match)
-
+    stats["updated_has_match"] = len(with_match)
+    stats["updated_no_match"] = len(without_match)
     logger.info(
-        "refresh_all_subscribers: notice_id=%s total=%d matched=%d no_match=%d skipped=%d",
-        notice_id,
-        stats["total"],
-        stats["updated_has_match"],
-        stats["updated_no_match"],
-        stats["skipped_no_subjects"],
+        "refresh_all_subscribers: notice_id=%s total=%d matched=%d no_match=%d",
+        notice_id, stats["total"], stats["updated_has_match"], stats["updated_no_match"],
     )
     return stats

@@ -12,7 +12,7 @@ class NotificationJob(Base):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     job_type: Mapped[str] = mapped_column(String(32), nullable=False, index=True)  # push_send, attendance_fetch, deadline_check, digest, nudge
-    status: Mapped[str] = mapped_column(String(16), nullable=False, default="pending", index=True)  # pending, processing, done, failed, cancelled
+    status: Mapped[str] = mapped_column(String(16), nullable=False, default="pending", index=True)  # pending, processing, done, failed, partial_failed, cancelled
     payload: Mapped[str] = mapped_column(Text, nullable=False)  # JSON blob with job-specific data
     target_roll: Mapped[str | None] = mapped_column(String(32), nullable=True, index=True)
     priority: Mapped[int] = mapped_column(Integer, default=0, nullable=False)  # Higher = process first

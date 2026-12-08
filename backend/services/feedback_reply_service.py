@@ -21,6 +21,14 @@ def reply_to_feedback(feedback_id: str, reply_message: str) -> dict | None:
         entry = session.query(FeedbackEntry).filter(FeedbackEntry.id == feedback_id).one_or_none()
         if entry is None:
             return None
+    from services.notification_policy import is_kind_enabled
+    if not is_kind_enabled("feedback_reply"):
+        return {
+            "queued": False,
+            "roll_number": None,
+            "message": "Feedback replies by notification are turned off. "
+                       "Only class reminders and the weekly summary are sent.",
+        }
         user_name = entry.user_name or ""
 
     roll_number = _resolve_roll_number(user_name)

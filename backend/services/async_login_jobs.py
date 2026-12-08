@@ -27,6 +27,8 @@ class LoginJob:
     updated_at: float
     cancel_event: threading.Event = field(default_factory=threading.Event)
     status: str = "pending"
+    # "authenticated" once the portal accepted the credentials (attendance still loading)
+    stage: str | None = None
     code: str | None = None
     data: dict | None = None
     future: Future | None = None
@@ -115,7 +117,13 @@ class AsyncLoginJobManager:
         try:
             if job.cancel_event.is_set():
                 raise CancelledError()
-            data = login_user(roll_number, password, user_agent, cancel_event=job.cancel_event)
+            data = login_user(
+                roll_number,
+                password,
+                user_agent,
+                cancel_event=job.cancel_event,
+                on_authenticated=lambda: self._set_stage(job, "authenticated"),
+            )
             if job.cancel_event.is_set():
                 token = str((data or {}).get("token") or "")
                 if token:
@@ -132,6 +140,12 @@ class AsyncLoginJobManager:
             self._complete(job, "internal_error", code="INTERNAL_ERROR")
         finally:
             self._capacity.release()
+
+    def _set_stage(self, job: LoginJob, stage: str) -> None:
+        with self._lock:
+            if self._jobs.get(job.job_id) is job and job.status == "pending":
+                job.stage = stage
+                job.updated_at = time.time()
 
     def _complete(self, job: LoginJob, status: str, *, code: str | None = None, data: dict | None = None) -> None:
         with self._lock:
@@ -155,7 +169,10 @@ class AsyncLoginJobManager:
                 return None
             if job.status != "pending" and job.delivered_at is None:
                 job.delivered_at = time.time()
-            return {"status": job.status, "code": job.code, "data": job.data}
+            result = {"status": job.status, "code": job.code, "data": job.data}
+            if job.stage is not None:
+                result["stage"] = job.stage
+            return result
 
     def cancel(self, job_id: str) -> bool:
         with self._lock:

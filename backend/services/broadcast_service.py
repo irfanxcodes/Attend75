@@ -49,9 +49,18 @@ def send_broadcast(
     if normalized_priority not in {"standard", "high"}:
         raise ValueError("priority must be standard or high")
 
+    if normalized_audience == "individual" and not normalized_roll:
+        raise ValueError("target_roll is required for individual broadcasts")
+
+    from services.notification_policy import is_kind_enabled
+    if not is_kind_enabled("broadcast"):
+        return {
+            "queued_count": 0,
+            "target_count": 0,
+            "reason": "Broadcast notifications are turned off. Only class reminders and the weekly summary are sent.",
+        }
+
     if normalized_audience == "individual":
-        if not normalized_roll:
-            raise ValueError("target_roll is required for individual broadcasts")
         if not _student_has_reachable_subscription(normalized_roll):
             return {
                 "queued_count": 0,

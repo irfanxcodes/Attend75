@@ -16,6 +16,8 @@ from db.models.push_subscription import PushSubscription
 from db.models.student_registry import StudentRegistry
 from db.session import SessionLocal
 from services import notification_queue
+from sqlalchemy import func
+from services.notification_policy import WEEKLY_SUMMARY
 from services.attendance_monitor import classes_to_recover
 from services.payload_builder import build_payload
 from services.preference_filter import get_or_create_preferences, should_send
@@ -100,14 +102,16 @@ def run_weekly_summary() -> int:
     enqueued = 0
     now_ist = datetime.now(IST)
 
+    # One summary per student, even when their rows differ only by letter case.
     with SessionLocal() as session:
-        students = (
-            session.query(PushSubscription.roll_number)
+        rows = (
+            session.query(func.upper(func.trim(PushSubscription.roll_number)))
             .distinct()
             .all()
         )
+    students = sorted({row[0] for row in rows if row[0]})
 
-    for (roll_number,) in students:
+    for roll_number in students:
         prefs = get_or_create_preferences(roll_number)
         if not should_send(prefs, "weekly_summary_enabled"):
             continue
@@ -143,6 +147,8 @@ def run_weekly_summary() -> int:
             body=body,
             deep_link="/app/dashboard",
             priority=priority,
+            kind=WEEKLY_SUMMARY,
+            dedupe_key=f"weekly:{now_ist.date().isoformat()}",
         )
 
         # Jitter over 30-minute window (Req 12.1)

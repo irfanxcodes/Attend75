@@ -47,9 +47,12 @@ def _attendance_payload(selected_semester):
 
 @pytest.fixture
 def env(monkeypatch):
+    import services.attendance_monitor as attendance_monitor
+
     evaluations = []
     monkeypatch.setattr(auth_service, "threading", SimpleNamespace(Thread=_InlineThread))
-    monkeypatch.setattr(auth_service, "_evaluate_attendance_from_login", lambda *args: evaluations.append(args))
+    # Attendance alerts were removed (Dec 2026): a fetch must never evaluate them.
+    monkeypatch.setattr(attendance_monitor, "evaluate_attendance", lambda *args, **kwargs: evaluations.append(args))
     monkeypatch.setattr(auth_service, "observe_scrape", lambda **_kwargs: None)
     monkeypatch.setattr(auth_service, "observe_sync_attendance", lambda **_kwargs: None)
     monkeypatch.setattr(auth_service, "observe_history_open", lambda **_kwargs: None)
@@ -61,7 +64,7 @@ def env(monkeypatch):
     return SimpleNamespace(evaluations=evaluations, use=use)
 
 
-def test_past_semester_fetch_keeps_current_semester_cache_and_alerts(env):
+def test_past_semester_fetch_keeps_current_semester_cache(env):
     scraper = SimpleNamespace(fetch_attendance_for_semester=lambda **_kwargs: _attendance_payload("8"))
     record = env.use(_record(scraper))
 
@@ -73,7 +76,7 @@ def test_past_semester_fetch_keeps_current_semester_cache_and_alerts(env):
     assert env.evaluations == []
 
 
-def test_current_semester_fetch_updates_cache_and_evaluates_alerts(env):
+def test_current_semester_fetch_updates_cache_without_alerts(env):
     scraper = SimpleNamespace(fetch_attendance_for_semester=lambda **_kwargs: _attendance_payload("10"))
     record = env.use(_record(scraper))
 
@@ -81,7 +84,7 @@ def test_current_semester_fetch_updates_cache_and_evaluates_alerts(env):
 
     assert record.cached_subjects == [{"abbr": "FM", "section": "L"}]
     assert [row["course_abbr"] for row in record.cached_attendance_rows] == ["FM"]
-    assert env.evaluations == [("ROLL1", 90.0, record.cached_attendance_rows)]
+    assert env.evaluations == []
 
 
 def test_missing_login_semester_label_keeps_previous_behaviour(env):
@@ -91,7 +94,7 @@ def test_missing_login_semester_label_keeps_previous_behaviour(env):
     auth_service.fetch_attendance_for_semester("tok", "8")
 
     assert record.cached_subjects == [{"abbr": "FM", "section": "L"}]
-    assert len(env.evaluations) == 1
+    assert env.evaluations == []
 
 
 @pytest.mark.parametrize(
@@ -134,9 +137,6 @@ def test_expired_portal_session_is_refreshed_and_retried(env, monkeypatch, servi
 
 
 def test_history_and_marks_pass_program_id_to_scraper(env, monkeypatch):
-    import services.marks_notification_service as marks_notifications
-
-    monkeypatch.setattr(marks_notifications, "check_and_notify_marks_update", lambda *_args: False)
     monkeypatch.setattr(auth_service, "observe_marks_open", lambda **_kwargs: None)
     calls = {}
 

@@ -75,8 +75,18 @@ def _try_refresh_portal_session(record):
                 )
                 return False
             
-            # Decrypt stored password
-            password = credential_crypto_service.decrypt(credential.encrypted_password)
+            # Decrypt stored password. If it was saved with a key the server no
+            # longer has, mark it invalid so the student is asked to link again.
+            try:
+                password = credential_crypto_service.decrypt(credential.encrypted_password)
+            except Exception:
+                credential.status = "invalid"
+                db_session.commit()
+                _logger.warning(
+                    "[auth_service] Stored password for %s cannot be decrypted; marked for re-link",
+                    record.roll_number,
+                )
+                return False
             
             # Re-authenticate with portal to get fresh cookies
             _logger.info(
@@ -248,24 +258,6 @@ def _persist_subjects_from_login(roll_number: str, attendance_rows: list[dict]) 
         pass
 
 
-def _evaluate_attendance_from_login(roll_number: str, overall_percent: float | None, attendance_rows: list[dict]) -> None:
-    try:
-        from services.attendance_monitor import evaluate_attendance
-        subject_data = [
-            {
-                "abbr": r.get("course_abbr", ""),
-                "attended": r.get("attended", 0),
-                "sessions": r.get("sessions", 0),
-                "percentage": r.get("attendance", 0),
-            }
-            for r in attendance_rows
-            if r.get("course_abbr")
-        ]
-        evaluate_attendance(roll_number, overall_percent, subject_data)
-    except Exception:
-        pass
-
-
 def _raise_if_cancelled(cancel_event: threading.Event | None) -> None:
     if cancel_event is not None and cancel_event.is_set():
         raise CancelledError("Login was cancelled")
@@ -280,8 +272,12 @@ def login_user(
     password: str,
     user_agent: str | None = None,
     cancel_event: threading.Event | None = None,
+    on_authenticated=None,
 ) -> dict:
-    """Run one portal login within the process-wide concurrency bound."""
+    """Run one portal login within the process-wide concurrency bound.
+
+    on_authenticated, if given, is called once the portal accepts the credentials.
+    """
     if not _login_concurrency.acquire(blocking=False):
         raise PortalNetworkError(
             "Login capacity is currently full",
@@ -291,7 +287,7 @@ def login_user(
             http_status=503,
         )
     try:
-        return _login_user_impl(roll_number, password, user_agent, cancel_event)
+        return _login_user_impl(roll_number, password, user_agent, cancel_event, on_authenticated)
     finally:
         _login_concurrency.release()
 
@@ -301,6 +297,7 @@ def _login_user_impl(
     password: str,
     user_agent: str | None = None,
     cancel_event: threading.Event | None = None,
+    on_authenticated=None,
 ) -> dict:
     started = time.perf_counter()
     data = None
@@ -321,6 +318,8 @@ def _login_user_impl(
         db = SessionLocal()
         try:
             candidate = PortalScraper(session=session, base_url=base_url, db_session=db)
+            if on_authenticated is not None:
+                candidate.on_authenticated = on_authenticated
             data = candidate.login(roll_number=roll_number, password=password)
             _raise_if_cancelled(cancel_event)
             scraper = candidate
@@ -423,12 +422,6 @@ def _login_user_impl(
                 name=f"subj-cache-{roll_number}",
             ).start()
 
-            threading.Thread(
-                target=_evaluate_attendance_from_login,
-                args=(roll_number.strip().upper(), overall_percent, list(attendance_rows)),
-                daemon=True,
-                name=f"att-eval-{roll_number}",
-            ).start()
 
         if _prefetch_marks_after_login_enabled():
             threading.Thread(
@@ -495,8 +488,8 @@ def fetch_attendance_for_semester(token: str, semester_id: str | None, program_i
         observe_sync_attendance(semester_id=resolved_id, semester_label=resolved_label)
 
         attendance_items = payload.get("attendance", [])
-        # Timetable subjects and attendance alerts always follow the login (current)
-        # semester; viewing a past semester must not overwrite them.
+        # Timetable subjects always follow the login (current) semester;
+        # viewing a past semester must not overwrite them.
         is_current_semester = (
             not record.selected_semester_label
             or _resolve_semester_label(payload) == record.selected_semester_label
@@ -511,16 +504,6 @@ def fetch_attendance_for_semester(token: str, semester_id: str | None, program_i
             if subjects:
                 record.cached_subjects = subjects
             record.cached_attendance_rows = list(attendance_items)
-
-            total_attended = sum(int(r.get("attended") or 0) for r in attendance_items)
-            total_sessions = sum(int(r.get("sessions") or 0) for r in attendance_items)
-            refreshed_overall = round((total_attended / total_sessions) * 100, 1) if total_sessions > 0 else None
-            threading.Thread(
-                target=_evaluate_attendance_from_login,
-                args=(record.roll_number, refreshed_overall, list(attendance_items)),
-                daemon=True,
-                name=f"att-eval-refresh-{record.roll_number}",
-            ).start()
 
         return payload
     except PortalNetworkError as exc:
@@ -603,11 +586,6 @@ def fetch_consolidated_marks(token: str, semester_id: str | None, force_refresh:
         resolved_id, resolved_label = _resolve_semester_usage_context(payload, semester_id)
         observe_marks_open(semester_id=resolved_id, semester_label=resolved_label)
 
-        try:
-            from services.marks_notification_service import check_and_notify_marks_update
-            check_and_notify_marks_update(record.roll_number, payload)
-        except Exception:
-            pass
 
         return payload
     except PortalNetworkError as exc:

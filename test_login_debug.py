@@ -17,8 +17,9 @@ import logging
 
 logging.basicConfig(level=logging.INFO, format='%(levelname)s: %(message)s')
 
-roll_number = "24FMUCHH014059"
-password = "Hulk@112233"
+# Credentials come from the environment; never commit them.
+roll_number = os.environ["ATTEND75_TEST_ROLL"]
+password = os.environ["ATTEND75_TEST_PASSWORD"]
 
 print(f"=" * 80)
 print(f"Testing login for: {roll_number}")

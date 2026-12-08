@@ -7,6 +7,8 @@ weekly summary) to decide whether a given notification should be sent.
 
 from datetime import datetime, timezone
 
+from sqlalchemy import func
+
 from db.models.notification_preference import NotificationPreference
 from db.session import SessionLocal
 
@@ -65,6 +67,20 @@ _UPDATABLE_FIELDS = {
 VALID_LEAD_MINUTES = {10, 15, 30, 60}
 
 
+def _find_preferences(session, roll_number: str) -> NotificationPreference | None:
+    """
+    The student's preferences row, ignoring letter case. 480 rows were saved
+    under a lowercase roll number and 439 students have both a lowercase and an
+    uppercase row; the most recently updated one is the student's latest choice.
+    """
+    return (
+        session.query(NotificationPreference)
+        .filter(func.upper(func.trim(NotificationPreference.roll_number)) == (roll_number or "").strip().upper())
+        .order_by(NotificationPreference.updated_at.desc())
+        .first()
+    )
+
+
 def update_preferences(roll_number: str, updates: dict) -> NotificationPreference:
     """
     Apply a partial update to a student's NotificationPreference row (creating
@@ -75,11 +91,7 @@ def update_preferences(roll_number: str, updates: dict) -> NotificationPreferenc
     get_or_create_preferences(roll_number)  # ensure a row exists
 
     with SessionLocal() as session:
-        prefs = (
-            session.query(NotificationPreference)
-            .filter(NotificationPreference.roll_number == roll_number)
-            .one()
-        )
+        prefs = _find_preferences(session, roll_number)
         for field, value in updates.items():
             if field not in _UPDATABLE_FIELDS or value is None:
                 continue
@@ -103,11 +115,7 @@ def get_or_create_preferences(roll_number: str) -> NotificationPreference:
     """
     now = datetime.now(timezone.utc)
     with SessionLocal() as session:
-        prefs = (
-            session.query(NotificationPreference)
-            .filter(NotificationPreference.roll_number == roll_number)
-            .one_or_none()
-        )
+        prefs = _find_preferences(session, roll_number)
         if prefs is None:
             prefs = NotificationPreference(
                 roll_number=roll_number,

@@ -8,21 +8,38 @@ from sqlalchemy import func
 
 from db.models.push_subscription import PushSubscription
 from db.session import SessionLocal
-from services.payload_builder import CATEGORY_TTL_SECONDS
 
 logger = logging.getLogger(__name__)
 _firebase_init_lock = threading.Lock()
 
 
-def _normalize_device_info(value: str | None) -> str:
-    return (value or "").strip().casefold()
+class FCMTransientError(RuntimeError):
+    """A provider/configuration failure that may succeed on a later attempt."""
 
 
-def register_fcm_token(roll_number: str, fcm_token: str, device_info: str = "") -> dict:
-    """Attach an FCM token to the matching Web Push device row."""
+def _row_for_endpoint(rows, endpoint: str):
+    """The row whose (encrypted) Web Push endpoint equals endpoint, if any."""
+    from services.crypto_service import credential_crypto_service
+    for row in rows:
+        try:
+            if row.endpoint and credential_crypto_service.decrypt(row.endpoint) == endpoint:
+                return row
+        except Exception:
+            continue
+    return None
+
+
+def register_fcm_token(roll_number: str, fcm_token: str, device_info: str = "", endpoint: str | None = None) -> dict:
+    """
+    Attach an FCM token to the device's Web Push row.
+
+    The browser sends its Web Push endpoint, which identifies the exact row.
+    Matching only on the device label ("Android") put the token on another
+    device's row when a student used two Android browsers.
+    """
     now = datetime.now(timezone.utc)
     normalized_roll = roll_number.strip().upper()
-    requested_device = _normalize_device_info(device_info)
+    endpoint = (endpoint or "").strip()
     with SessionLocal() as session:
         # Ownership transfer happens even when the new account has not yet
         # created a Web Push row, so a device can never keep receiving the
@@ -42,23 +59,26 @@ def register_fcm_token(roll_number: str, fcm_token: str, device_info: str = "") 
             .order_by(PushSubscription.created_at.desc())
             .all()
         )
-        existing = None
-        if requested_device:
-            existing = next(
-                (row for row in rows if _normalize_device_info(row.device_info) == requested_device),
-                None,
-            )
-        if existing is None and rows:
-            existing = rows[0]
+        existing = _row_for_endpoint(rows, endpoint) if endpoint else None
+        # The Web Push endpoint is the browser/device identity. Never fall back
+        # to a generic label or newest row: that can combine two devices.
         if existing is None:
             session.commit()
-            logger.warning("FCM token received but no Web Push subscription for %s", roll_number)
+            reason = "missing" if not endpoint else "did not match"
+            logger.warning("FCM endpoint %s a Web Push row for %s", reason, roll_number)
             return {"id": None, "updated": False}
 
         session.query(PushSubscription).filter(
             PushSubscription.fcm_token == fcm_token,
             PushSubscription.id != existing.id,
         ).update({"fcm_token": None}, synchronize_session=False)
+        # Rows left with neither a Web Push endpoint nor an FCM token reach nobody.
+        session.query(PushSubscription).filter(
+            func.upper(func.trim(PushSubscription.roll_number)) == normalized_roll,
+            PushSubscription.id != existing.id,
+            PushSubscription.endpoint == "",
+            (PushSubscription.fcm_token.is_(None)) | (PushSubscription.fcm_token == ""),
+        ).delete(synchronize_session=False)
         existing.fcm_token = fcm_token
         existing.last_used_at = now
         session.commit()
@@ -66,26 +86,23 @@ def register_fcm_token(roll_number: str, fcm_token: str, device_info: str = "") 
 
 
 def _is_stale_token_error(exc: Exception) -> bool:
-    """Classify provider errors that identify an unusable registration token."""
+    """True only when FCM explicitly says the registration is unregistered."""
     name = type(exc).__name__.casefold()
     code = str(getattr(exc, "code", "")).casefold().replace("_", "-")
     message = str(exc).casefold()
-    if name in {"unregisterederror", "notfounderror"}:
+    if name == "unregisterederror":
         return True
-    if code in {"unregistered", "not-found", "registration-token-not-registered"}:
+    if code in {"unregistered", "registration-token-not-registered"}:
         return True
-    return any(
-        marker in message
-        for marker in (
-            "registration token is not valid",
-            "not a valid fcm registration token",
-            "requested entity was not found",
-            "registration-token-not-registered",
-        )
+    return (
+        "registration-token-not-registered" in message
+        or "registration token is not registered" in message
     )
 
 
-def send_fcm_notification(fcm_token: str, data: dict, subscription_id: int | None = None) -> bool:
+def send_fcm_notification(
+    fcm_token: str, data: dict, subscription_id: int | None = None, ttl_seconds: int | None = None
+) -> bool:
     """Send through Firebase and clear tokens the provider reports as stale."""
     try:
         import firebase_admin
@@ -93,18 +110,15 @@ def send_fcm_notification(fcm_token: str, data: dict, subscription_id: int | Non
 
         if not firebase_admin._apps:
             with _firebase_init_lock:
+                # Double-check after acquiring lock. Shares the credential lookup
+                # with Google login (env vars, then backend/firebase-service-account.json).
                 if not firebase_admin._apps:
-                    import os
-                    from firebase_admin import credentials
+                    from services.firebase_auth_service import initialize_firebase
+                    initialize_firebase()
 
-                    cred_file = os.getenv("FIREBASE_SERVICE_ACCOUNT_FILE", "")
-                    if cred_file:
-                        firebase_admin.initialize_app(credentials.Certificate(cred_file))
-                    else:
-                        firebase_admin.initialize_app()
-
-        priority = data.get("priority", "standard")
-        ttl_seconds = CATEGORY_TTL_SECONDS.get(priority, CATEGORY_TTL_SECONDS["standard"])
+        if not ttl_seconds:
+            from services.payload_builder import ttl_for
+            ttl_seconds = ttl_for(data)
         message = messaging.Message(
             token=fcm_token,
             data={key: str(value) if value is not None else "" for key, value in data.items()},
@@ -124,9 +138,9 @@ def send_fcm_notification(fcm_token: str, data: dict, subscription_id: int | Non
         if _is_stale_token_error(exc):
             logger.warning("FCM token invalid/expired — clearing from DB: %s", error_text[:100])
             _clear_fcm_token(fcm_token, subscription_id)
-        else:
-            logger.warning("FCM send failed: %s", error_text[:200])
-        return False
+            return False
+        logger.warning("Transient FCM send failure: %s", error_text[:200])
+        raise FCMTransientError(error_text) from exc
 
 
 def _clear_fcm_token(fcm_token: str, subscription_id: int | None = None) -> None:

@@ -5,7 +5,7 @@ Notice Scheduler — Periodic background notice scraping every 30 minutes.
 import logging
 import threading
 import time
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 
 from db.models.notice import Notice
 from db.session import SessionLocal
@@ -17,6 +17,7 @@ logger = logging.getLogger(__name__)
 
 _INTERVAL_SECONDS = 1800  # 30 minutes
 _FAILED_NOTICE_RETRY_COOLDOWN_SECONDS = 6 * 3600
+_FAILED_NOTICE_MAX_AGE_DAYS = 30
 
 
 class NoticeScheduler:
@@ -108,9 +109,12 @@ class NoticeScheduler:
                     scraper = record.scraper
                     source_program = record.program_full or record.program_sn
 
-                    notices = scrape_notice_list(scraper)
+                    with record.scraper_lock:
+                        notices = scrape_notice_list(scraper)
                     if not notices:
                         continue
+                    from services.notice_service import remember_portal_notice_list
+                    remember_portal_notice_list(record, notices)
 
                     new_notices = _filter_new_notices(notices)
                     if not new_notices:
@@ -132,7 +136,7 @@ class NoticeScheduler:
         finally:
             self._scrape_in_progress = False
 
-    def trigger_immediate(self, scraper, source_program: str | None = None) -> dict:
+    def trigger_immediate(self, scraper, source_program: str | None = None, record=None) -> dict:
         """Trigger an immediate scrape (called from API endpoint)."""
         with self._lock:
             if self._scrape_in_progress:
@@ -143,6 +147,9 @@ class NoticeScheduler:
             notices = scrape_notice_list(scraper)
             if not notices:
                 return {"status": "done", "new_count": 0, "message": "No notices found"}
+            if record is not None:
+                from services.notice_service import remember_portal_notice_list
+                remember_portal_notice_list(record, notices)
 
             new_notices = _filter_new_notices(notices)
             if not new_notices:
@@ -161,14 +168,53 @@ class NoticeScheduler:
             self._scrape_in_progress = False
 
 
+    def process_discovered(self, notices: list[dict], record, source_program: str | None = None) -> int:
+        """
+        Process notices found on one student's portal list that the app has
+        never stored, then dispatch pushes for them. The scheduler only reads
+        one student's list per program, so notices aimed at other semesters
+        were otherwise never picked up. Skipped if a scrape is already running;
+        they are found again on the student's next list refresh.
+        """
+        with self._lock:
+            if self._scrape_in_progress:
+                return 0
+            self._scrape_in_progress = True
+        try:
+            new_notices = _filter_new_notices(notices)
+            if not new_notices:
+                return 0
+            logger.info("Found %d new notices on %s's portal list", len(new_notices), record.roll_number)
+            with record.scraper_lock:
+                count = process_batch(new_notices, record.scraper, source_program=source_program)
+            try:
+                from services.notice_dispatcher import dispatch_for_new_notices
+                dispatch_for_new_notices([n["notice_id"] for n in new_notices])
+            except Exception as dispatch_exc:
+                logger.warning("Notice dispatch failed for discovered notices: %s", dispatch_exc)
+            return count
+        except Exception:
+            logger.exception("Processing discovered notices failed for %s", record.roll_number)
+            return 0
+        finally:
+            self._scrape_in_progress = False
+
+
 def _filter_new_notices(notices: list[dict]) -> list[dict]:
     """Return unseen, failed, or undispatched notices.
 
     ``processing_version`` marks notices introduced before the atomic dispatch
     gate. The startup migration stamps those once so legacy notices cannot spam
     users, while newer dispatch failures remain retryable.
+
+    A failed notice (its PDF could not be read) is retried at most every
+    _FAILED_NOTICE_RETRY_COOLDOWN_SECONDS, and only while it is less than
+    _FAILED_NOTICE_MAX_AGE_DAYS old, so a PDF that never loads is not
+    downloaded forever.
     """
     notice_ids = [n["notice_id"] for n in notices]
+    if not notice_ids:
+        return []
     with SessionLocal() as session:
         rows = session.query(
             Notice.notice_id,
@@ -176,18 +222,23 @@ def _filter_new_notices(notices: list[dict]) -> list[dict]:
             Notice.notification_sent_at,
             Notice.processing_version,
             Notice.updated_at,
+            Notice.portal_date,
         ).filter(Notice.notice_id.in_(notice_ids)).all()
 
     failed_retry_cutoff = datetime.now(timezone.utc) - timedelta(
         seconds=_FAILED_NOTICE_RETRY_COOLDOWN_SECONDS
     )
+    oldest_retry_date = date.today() - timedelta(days=_FAILED_NOTICE_MAX_AGE_DAYS)
+    by_id = {row.notice_id: row for row in rows}
     selected = []
     for n in notices:
-        row = next((row for row in rows if row.notice_id == n["notice_id"]), None)
+        row = by_id.get(n["notice_id"])
         if row is None:
             selected.append(n)
             continue
         if row.processing_status == "failed":
+            if row.portal_date is not None and row.portal_date < oldest_retry_date:
+                continue
             updated_at = row.updated_at
             if updated_at is not None and updated_at.tzinfo is None:
                 updated_at = updated_at.replace(tzinfo=timezone.utc)

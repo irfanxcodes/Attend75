@@ -253,12 +253,17 @@ async def login_start(payload: LoginRequest, request: Request):
 
 @router.get("/login/result")
 async def login_result(job_id: str):
-    """Poll once for a login result. Terminal results are consumed once."""
+    """Poll for a replayable result; terminal envelopes remain available briefly."""
     job = async_login_jobs.result(job_id)
     if job is None:
         return JSONResponse({"status": "not_found"}, status_code=404)
     if job["status"] == "pending":
-        return JSONResponse({"status": "pending"})
+        # "stage": "authenticated" tells the app the credentials were accepted,
+        # so it can show the dashboard skeleton while attendance loads.
+        pending = {"status": "pending"}
+        if job.get("stage"):
+            pending["stage"] = job["stage"]
+        return JSONResponse(pending)
     if job["status"] == "success":
         return JSONResponse({
             "status": "success",
@@ -389,12 +394,16 @@ async def marks_consolidated(payload: AttendanceRequest):
     except PortalNetworkError as exc:
         error_code = getattr(exc, "code", "DATA_FETCH_FAILED")
         mapped_code = _map_network_error_code(error_code)
-        logger.exception("Consolidated marks portal/network failure [code=%s, mapped=%s, detail=%s]", error_code, mapped_code, str(exc))
         transient_codes = {
             "MARKS_TABLE_NOT_FOUND",
             "MARKS_ROWS_NOT_FOUND",
             "MARKS_PAGE_PATHS_NOT_FOUND",
         }
+        if str(error_code).strip().upper() in transient_codes:
+            # Handled below with a controlled empty result; no traceback needed.
+            logger.warning("Consolidated marks temporarily unavailable [code=%s]: %s", error_code, str(exc))
+        else:
+            logger.exception("Consolidated marks portal/network failure [code=%s, mapped=%s, detail=%s]", error_code, mapped_code, str(exc))
         if str(error_code).strip().upper() in transient_codes:
             return ApiResponse(
                 status="success",

@@ -203,7 +203,7 @@ def test_async_login_manager_bounds_work_and_supports_cancellation(monkeypatch):
     monkeypatch.setenv("LOGIN_ROLL_RATE_LIMIT", "20")
     entered = threading.Event()
 
-    def blocking_login(_roll, _password, _ua, cancel_event=None):
+    def blocking_login(_roll, _password, _ua, cancel_event=None, **_kwargs):
         entered.set()
         while not cancel_event.is_set():
             time.sleep(0.005)

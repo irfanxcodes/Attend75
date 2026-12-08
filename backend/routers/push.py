@@ -189,9 +189,13 @@ async def register_fcm_token(payload: dict):
     token = (payload.get("token") or "").strip()
     fcm_token = (payload.get("fcm_token") or "").strip()
     device_info = (payload.get("device_info") or "").strip()
+    endpoint = (payload.get("endpoint") or "").strip() or None
 
-    if not token or not fcm_token:
-        return JSONResponse(status_code=422, content={"status": "error", "message": "token and fcm_token are required"})
+    if not token or not fcm_token or not endpoint:
+        return JSONResponse(
+            status_code=422,
+            content={"status": "error", "message": "token, fcm_token and endpoint are required"},
+        )
 
     roll_number = _require_roll_number(token)
     if roll_number is None:
@@ -199,7 +203,7 @@ async def register_fcm_token(payload: dict):
 
     try:
         from services.fcm_service import register_fcm_token as _register
-        result = await run_in_threadpool(_register, roll_number, fcm_token, device_info)
+        result = await run_in_threadpool(_register, roll_number, fcm_token, device_info, endpoint)
         return ApiResponse(status="success", message="FCM token registered", data=result)
     except Exception:
         logger.exception("Failed to register FCM token for %s", roll_number)
@@ -339,165 +343,25 @@ async def timetable_debug(token: str = Query(..., description="Session token")):
 @router.post("/schedule-my-reminders", response_model=ApiResponse)
 async def schedule_my_reminders(payload: dict):
     """
-    Immediately schedule today's class reminders for the authenticated student.
-    Useful after subscribing or updating preferences — no need to wait until 5:30 AM.
+    Immediately schedule today's remaining class reminders for the authenticated
+    student. Uses the same engine as the daily 05:30 run, so it never sends
+    anything else and never queues a reminder twice.
     """
-    import json
-    import hashlib
-    from datetime import datetime, timezone, timedelta
-    from db.models.push_subscription import PushSubscription
-    from db.session import SessionLocal
-    from services.timetable_service import (
-        _find_latest_timetable_notice,
-        _parse_timetable_from_text,
-        _match_student_classes,
-        _registry_semester,
-    )
-    from services.timetable_reminder_engine import (
-        VALID_LEAD_MINUTES,
-        PAGE_TIME_SLOTS_HOURS,
-        _time_sort_to_hour_minute,
-    )
-    from services import notification_queue
-    from services.payload_builder import build_payload
-    from services.preference_filter import get_or_create_preferences, should_send
+    from services.timetable_reminder_engine import schedule_reminders_for_student
 
     token = (payload.get("token") or "").strip()
-    roll_number = _require_roll_number(token)
+    roll_number = _require_roll_number(token) if token else None
     if roll_number is None:
         return JSONResponse(status_code=401, content={"status": "error", "message": "Session expired"})
-
-    IST = timezone(timedelta(hours=5, minutes=30))
-    now_ist = datetime.now(IST)
-    today_name = now_ist.strftime("%A")
-
-    # Load cached subjects
-    with SessionLocal() as session:
-        row = (
-            session.query(PushSubscription.cached_subjects_json)
-            .filter(
-                PushSubscription.roll_number == roll_number,
-                PushSubscription.cached_subjects_json.isnot(None),
-            )
-            .first()
-        )
-
-    if not row or not row[0]:
-        return JSONResponse(
-            status_code=400,
-            content={
-                "status": "error",
-                "message": "No cached subjects found. Open the Timetable page first so your subjects can be resolved.",
-            },
-        )
-
-    student_subjects = json.loads(row[0])
-    from services.notice_service import get_student_program as _gsp
-    notice = _find_latest_timetable_notice(student_subjects, roll_number=roll_number, student_program=_gsp(roll_number), student_sem=_registry_semester(roll_number))
-    if not notice or not notice.cleaned_text:
-        return JSONResponse(status_code=400, content={"status": "error", "message": "No timetable notice found in database."})
-
-    schedule = _parse_timetable_from_text(notice.cleaned_text)
-    if not schedule:
-        return JSONResponse(status_code=400, content={"status": "error", "message": "Could not parse timetable from notice."})
-
-    all_classes = _match_student_classes(schedule, student_subjects)
-    today_classes = [c for c in all_classes if c.get("day") == today_name]
-
-    if not today_classes:
-        return ApiResponse(
-            status="success",
-            message=f"No classes found for {today_name}. Nothing to schedule.",
-            data={"enqueued": 0, "today": today_name},
-        )
-
-    prefs = await run_in_threadpool(preference_filter.get_or_create_preferences, roll_number)
-
-    # Cancel any already-pending timetable/digest jobs for today so we never
-    # double-up with the 5:30 AM scheduler or a previous call to this endpoint.
-    from services.notification_queue import cancel_pending_timetable_jobs_for_today, cancel_pending_timetable_jobs_for_roll_today
-    await run_in_threadpool(cancel_pending_timetable_jobs_for_roll_today, roll_number)
-
-    enqueued = 0
-
-    # Daily digest
-    if should_send(prefs, "daily_digest_enabled"):
-        jitter_seconds = int(hashlib.md5(roll_number.encode()).hexdigest()[:4], 16) % 900
-        digest_time = now_ist.replace(
-            hour=prefs.daily_digest_hour, minute=prefs.daily_digest_minute, second=0, microsecond=0
-        ) + timedelta(seconds=jitter_seconds)
-
-        if digest_time > now_ist:
-            class_count = len(today_classes)
-            subjects_str = ", ".join(sorted(set(c.get("course", "") for c in today_classes))[:5])
-            first_time = today_classes[0].get("time", "")
-            payload_data = build_payload(
-                category="digest",
-                title=f"Good morning! {class_count} class{'es' if class_count != 1 else ''} today",
-                body=f"⏰ First class at {first_time}\n📚 Subjects: {subjects_str}",
-                deep_link="/app/notices",
-                priority="standard",
-            )
-            notification_queue.enqueue(
-                "push_send",
-                {"roll_number": roll_number, "notification": payload_data},
-                target_roll=roll_number,
-                scheduled_at=digest_time.astimezone(timezone.utc),
-            )
-            enqueued += 1
-
-    # Class reminders
-    if should_send(prefs, "timetable_enabled"):
-        lead_minutes = prefs.reminder_lead_minutes
-        if lead_minutes not in VALID_LEAD_MINUTES:
-            lead_minutes = 15
-
-        for cls in today_classes:
-            hm = _time_sort_to_hour_minute(cls.get("time_sort", ""))
-            if not hm:
-                continue
-            class_start = now_ist.replace(hour=hm[0], minute=hm[1], second=0, microsecond=0)
-            reminder_time = class_start - timedelta(minutes=lead_minutes)
-            if reminder_time <= now_ist:
-                continue
-
-            course = cls.get("course", "?")
-            section = cls.get("section", "")
-            room = cls.get("room", "")
-            faculty = cls.get("faculty", "")
-            body_parts = [f"{course}-{section}" if section else course]
-            if room:
-                body_parts.append(f"Room: {room}")
-            if faculty:
-                body_parts.append(faculty)
-            body_parts.append(f"Starts in {lead_minutes} min")
-
-            payload_data = build_payload(
-                category="timetable",
-                title=f"🔔 {course} in {lead_minutes} min",
-                body=" · ".join(body_parts),
-                deep_link="/app/notices",
-                priority="standard",
-            )
-            notification_queue.enqueue(
-                "push_send",
-                {"roll_number": roll_number, "notification": payload_data},
-                target_roll=roll_number,
-                scheduled_at=reminder_time.astimezone(timezone.utc),
-            )
-            enqueued += 1
-
+    try:
+        enqueued = await run_in_threadpool(schedule_reminders_for_student, roll_number)
+    except Exception:
+        logger.exception("Failed to schedule reminders for %s", roll_number)
+        return JSONResponse(status_code=500, content={"status": "error", "message": "Unable to schedule reminders"})
     return ApiResponse(
         status="success",
-        message=f"Scheduled {enqueued} reminder(s) for today ({today_name})",
-        data={
-            "enqueued": enqueued,
-            "today": today_name,
-            "classes_today": [
-                {"time": c["time"], "course": c["course"], "section": c["section"]}
-                for c in today_classes
-            ],
-        },
+        message=f"Scheduled {enqueued} class reminder(s) for today",
+        data={"enqueued": enqueued},
     )
 
 

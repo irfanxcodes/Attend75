@@ -8,7 +8,7 @@ from db.models.user import User
 from db.session import SessionLocal
 from scrapers.portal_scraper import PortalAuthenticationError
 from services.auth_service import login_user
-from services.crypto_service import credential_crypto_service
+from services.crypto_service import CredentialCryptoError, credential_crypto_service
 from services.firebase_auth_service import FirebaseAuthError, verify_firebase_id_token
 from services.student_registry_service import register_student_login, mark_google_linked
 
@@ -61,7 +61,21 @@ def firebase_login(id_token: str) -> dict:
                 "display_name": user.display_name,
             }
 
-        portal_password = credential_crypto_service.decrypt(credential.encrypted_password)
+        try:
+            portal_password = credential_crypto_service.decrypt(credential.encrypted_password)
+        except CredentialCryptoError:
+            # Saved with an encryption key the server no longer has. The student
+            # re-enters their portal password once and it is saved again.
+            credential.status = "invalid"
+            session.commit()
+            return {
+                "linked": False,
+                "relink_required": True,
+                "relink_reason": "PORTAL_CREDENTIALS_INVALID",
+                "firebase_uid": user.firebase_uid,
+                "email": user.email,
+                "display_name": user.display_name,
+            }
         try:
             guest_session = login_user(roll_number=credential.roll_number, password=portal_password)
         except PortalAuthenticationError as exc:

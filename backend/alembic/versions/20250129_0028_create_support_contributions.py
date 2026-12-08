@@ -17,6 +17,9 @@ depends_on = None
 
 
 def upgrade() -> None:
+    # Production already has this table (created before this migration ran).
+    if sa.inspect(op.get_bind()).has_table('support_contributions'):
+        return
     op.create_table(
         'support_contributions',
         sa.Column('id', sa.Integer(), nullable=False),

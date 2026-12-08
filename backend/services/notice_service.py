@@ -3,9 +3,13 @@ Notice Service — Orchestrator for notice API operations.
 """
 
 import logging
+import os
+import threading
+import time
 from datetime import datetime
 
-from sqlalchemy import and_, func, or_
+from sqlalchemy import func
+from sqlalchemy.exc import IntegrityError
 
 from db.models.notice import Notice
 from db.models.student_registry import StudentRegistry
@@ -15,12 +19,153 @@ from services.session_store import session_store
 
 logger = logging.getLogger(__name__)
 
+# How long a student's portal notice list stays fresh, and how long to wait
+# before retrying after the portal could not be read.
+_PORTAL_LIST_TTL_SECONDS = float(os.getenv("NOTICE_PORTAL_LIST_TTL_SECONDS", "900"))
+_PORTAL_LIST_RETRY_SECONDS = 120.0
+# "failed" = the PDF could not be read; the notice is still on the portal list,
+# so it is shown with its title. The fallback feed only ever returns "done" IDs.
+_LISTABLE_STATUSES = ("done", "failed")
+
+
+def _is_student_upload(title: str | None) -> bool:
+    upper = (title or "").upper()
+    return upper.startswith("[STUDENT_TIMETABLE]") or upper.startswith("[STUDENT_UPLOAD]")
+
+
+def remember_portal_notice_list(record, notices: list[dict]) -> None:
+    """Store the notice IDs listed on this student's own portal notice board."""
+    if not notices:
+        return  # an empty list means the page could not be read, not "no notices"
+    record.portal_notice_ids = {int(n["notice_id"]) for n in notices}
+    record.portal_notices_checked_at = time.time()
+
+
+def refresh_portal_notice_list(record, force: bool = False) -> bool:
+    """
+    Read the student's own Notice.aspx list so the feed shows exactly what the
+    portal shows them. The portal filters that list by program, semester and
+    batch; the app cannot reliably work that out from notice titles.
+
+    Returns True when a list (fresh or older) is available for this student.
+    """
+    def _fresh() -> bool:
+        return (record.portal_notice_ids is not None
+                and time.time() - record.portal_notices_checked_at < _PORTAL_LIST_TTL_SECONDS)
+
+    if not force:
+        if _fresh():
+            return True
+        if time.time() < record.portal_notices_retry_after:
+            return record.portal_notice_ids is not None
+
+    from services.notice_scraper import scrape_notice_list
+
+    with record.scraper_lock:
+        # Another request (e.g. the stats call) may have refreshed while we waited.
+        if not force and _fresh():
+            return True
+        notices = scrape_notice_list(record.scraper)
+        if not notices:
+            # Usually an expired portal session: re-login when credentials are stored.
+            from services.auth_service import _try_refresh_portal_session
+            if _try_refresh_portal_session(record):
+                notices = scrape_notice_list(record.scraper)
+
+    if not notices:
+        record.portal_notices_retry_after = time.time() + _PORTAL_LIST_RETRY_SECONDS
+        logger.warning("Notices: could not read portal notice list for %s", record.roll_number)
+        return record.portal_notice_ids is not None
+
+    remember_portal_notice_list(record, notices)
+    _queue_discovered_notices(record, notices)
+    return True
+
+
+def _queue_discovered_notices(record, notices: list[dict]) -> None:
+    """Process notices on this student's list that the app has never stored."""
+    from services.notice_scheduler import _filter_new_notices, notice_scheduler
+
+    try:
+        new_notices = _filter_new_notices(notices)
+    except Exception:
+        logger.warning("Notices: could not check for new notices", exc_info=True)
+        return
+    if not new_notices:
+        return
+    source_program = record.program_full or record.program_sn
+    threading.Thread(
+        target=notice_scheduler.process_discovered,
+        args=(new_notices, record, source_program),
+        daemon=True,
+        name=f"notice-discover-{record.roll_number}",
+    ).start()
+
+
+def _ensure_portal_notice_list(record) -> None:
+    try:
+        refresh_portal_notice_list(record)
+    except Exception:
+        logger.warning("Notices: portal notice list refresh failed for %s", record.roll_number, exc_info=True)
+
+
+def _visible_notice_ids(session, record, program: str | None) -> set[int]:
+    """
+    IDs of notices this student may see in their feed.
+
+    The student's portal notice board is authoritative for program, semester,
+    and batch visibility. If it cannot be read and there is no cached list, the
+    service returns no notices rather than guessing and exposing another term.
+    Bookmarks are state, not an authorization source.
+    """
+    _ = session, program  # kept in the signature for existing callers
+    if record.portal_notice_ids is None:
+        return set()
+    return set(record.portal_notice_ids)
+
+
+def can_view_notice(record, notice: Notice) -> bool:
+    """Whether this student may open, bookmark, dismiss, or download a notice."""
+    if _is_student_upload(notice.title):
+        return (notice.source_program or "").strip().upper() == record.roll_number.strip().upper()
+    if record.portal_notice_ids is None:
+        return False
+    return notice.notice_id in record.portal_notice_ids
+
+
+def _get_or_create_user_notice(session, roll_number: str, notice_id: int, now: datetime) -> tuple[UserNotice, bool]:
+    """
+    Return (row, created). Two requests for the same notice (e.g. the detail
+    page and the PDF opening together) used to both insert and hit the
+    uq_user_notice constraint; the loser now reuses the winner's row.
+    """
+    def _find():
+        return (
+            session.query(UserNotice)
+            .filter(UserNotice.user_id == roll_number, UserNotice.notice_id == notice_id)
+            .one_or_none()
+        )
+
+    row = _find()
+    if row is not None:
+        return row, False
+    row = UserNotice(user_id=roll_number, notice_id=notice_id, created_at=now)
+    try:
+        with session.begin_nested():
+            session.add(row)
+    except IntegrityError:
+        existing = _find()
+        if existing is None:
+            raise
+        return existing, False
+    return row, True
+
 
 def get_student_program(roll_number: str) -> str | None:
     """Look up the student's program from student_registry."""
     with SessionLocal() as session:
         record = session.query(StudentRegistry.program).filter(
-            StudentRegistry.roll_number == roll_number
+            func.upper(StudentRegistry.roll_number) == roll_number.strip().upper()
         ).one_or_none()
         return record.program if record else None
 
@@ -32,22 +177,21 @@ def fetch_notices_for_user(
     category: str | None = None,
     include_dismissed: bool = False,
 ) -> dict:
-    """Fetch paginated notices filtered by student's program."""
+    """Fetch paginated notices: the ones on this student's own portal notice board."""
     record = session_store.get(token)
     if record is None:
         raise PermissionError("Session expired")
 
     roll_number = record.roll_number
     program = get_student_program(roll_number) or record.program_full or record.program_sn
+    _ensure_portal_notice_list(record)
 
     with SessionLocal() as session:
-        query = session.query(Notice).filter(Notice.processing_status == "done")
-
-        # Filter by source_program — each student sees notices scraped from their own program's portal
-        if program:
-            query = query.filter(
-                or_(Notice.source_program == program, Notice.source_program == None)
-            )
+        visible_ids = _visible_notice_ids(session, record, program)
+        query = session.query(Notice).filter(
+            Notice.processing_status.in_(_LISTABLE_STATUSES),
+            Notice.notice_id.in_(visible_ids),
+        )
 
         # Category filter
         if category and category != "All":
@@ -117,34 +261,21 @@ def get_notice_detail(token: str, notice_id: int) -> dict | None:
 
     roll_number = record.roll_number
     now = datetime.utcnow()
+    _ensure_portal_notice_list(record)
 
     with SessionLocal() as session:
         notice = session.query(Notice).filter(Notice.notice_id == notice_id).one_or_none()
-        if not notice:
+        if not notice or not can_view_notice(record, notice):
             return None
 
         # Update viewed count
         notice.viewed_count += 1
 
         # Update user_notices
-        user_notice = (
-            session.query(UserNotice)
-            .filter(UserNotice.user_id == roll_number, UserNotice.notice_id == notice_id)
-            .one_or_none()
-        )
-        if user_notice:
-            user_notice.last_viewed = now
-            if not user_notice.opened_at:
-                user_notice.opened_at = now
-        else:
-            user_notice = UserNotice(
-                user_id=roll_number,
-                notice_id=notice_id,
-                opened_at=now,
-                last_viewed=now,
-                created_at=now,
-            )
-            session.add(user_notice)
+        user_notice, _ = _get_or_create_user_notice(session, roll_number, notice_id, now)
+        user_notice.last_viewed = now
+        if not user_notice.opened_at:
+            user_notice.opened_at = now
 
         session.commit()
 
@@ -177,16 +308,13 @@ def get_notice_stats(token: str) -> dict:
 
     roll_number = record.roll_number
     program = get_student_program(roll_number) or record.program_full or record.program_sn
+    _ensure_portal_notice_list(record)
 
     with SessionLocal() as session:
-        base_query = session.query(Notice).filter(Notice.processing_status == "done")
-        # Filter by source_program
-        if program:
-            base_query = base_query.filter(
-                or_(Notice.source_program == program, Notice.source_program == None)
-            )
-
-        total_all = base_query.count()
+        base_query = session.query(Notice).filter(
+            Notice.processing_status.in_(_LISTABLE_STATUSES),
+            Notice.notice_id.in_(_visible_notice_ids(session, record, program)),
+        )
 
         # Get user interactions
         user_notices = (
@@ -199,7 +327,7 @@ def get_notice_stats(token: str) -> dict:
         dismissed_ids = {un.notice_id for un in user_notices if un.dismissed}
 
         # All visible notice IDs
-        visible_ids = {n.notice_id for n in base_query.all()}
+        visible_ids = {row[0] for row in base_query.with_entities(Notice.notice_id).all()}
         total = len(visible_ids - dismissed_ids)
         unread = len(visible_ids - read_ids - dismissed_ids)
 
@@ -216,62 +344,43 @@ def get_notice_stats(token: str) -> dict:
 
 
 def toggle_bookmark(token: str, notice_id: int) -> dict:
-    """Toggle bookmark for a notice."""
+    """Toggle a bookmark only for a notice visible to this student."""
     record = session_store.get(token)
     if record is None:
         raise PermissionError("Session expired")
 
     roll_number = record.roll_number
     now = datetime.utcnow()
+    _ensure_portal_notice_list(record)
 
     with SessionLocal() as session:
-        user_notice = (
-            session.query(UserNotice)
-            .filter(UserNotice.user_id == roll_number, UserNotice.notice_id == notice_id)
-            .one_or_none()
-        )
-        if user_notice:
-            user_notice.bookmarked = not user_notice.bookmarked
-            new_state = user_notice.bookmarked
-        else:
-            user_notice = UserNotice(
-                user_id=roll_number,
-                notice_id=notice_id,
-                bookmarked=True,
-                created_at=now,
-            )
-            session.add(user_notice)
-            new_state = True
+        notice = session.query(Notice).filter(Notice.notice_id == notice_id).one_or_none()
+        if not notice or not can_view_notice(record, notice):
+            raise LookupError("Notice not found")
+        user_notice, created = _get_or_create_user_notice(session, roll_number, notice_id, now)
+        user_notice.bookmarked = True if created else not user_notice.bookmarked
+        new_state = user_notice.bookmarked
         session.commit()
 
     return {"bookmarked": new_state}
 
 
 def dismiss_notice(token: str, notice_id: int) -> dict:
-    """Dismiss a notice for a user."""
+    """Dismiss a notice only if it is visible to this student."""
     record = session_store.get(token)
     if record is None:
         raise PermissionError("Session expired")
 
     roll_number = record.roll_number
     now = datetime.utcnow()
+    _ensure_portal_notice_list(record)
 
     with SessionLocal() as session:
-        user_notice = (
-            session.query(UserNotice)
-            .filter(UserNotice.user_id == roll_number, UserNotice.notice_id == notice_id)
-            .one_or_none()
-        )
-        if user_notice:
-            user_notice.dismissed = True
-        else:
-            user_notice = UserNotice(
-                user_id=roll_number,
-                notice_id=notice_id,
-                dismissed=True,
-                created_at=now,
-            )
-            session.add(user_notice)
+        notice = session.query(Notice).filter(Notice.notice_id == notice_id).one_or_none()
+        if not notice or not can_view_notice(record, notice):
+            raise LookupError("Notice not found")
+        user_notice, _ = _get_or_create_user_notice(session, roll_number, notice_id, now)
+        user_notice.dismissed = True
         session.commit()
 
     return {"dismissed": True}
