@@ -2,8 +2,9 @@ import { useEffect, useState, useRef } from 'react'
 import { Bell, BellOff, ChevronLeft, Upload, FileText, CheckCircle, AlertCircle } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import useAppStore from '../hooks/useAppStore'
-import { getPreferences, updatePreferences, uploadTimetable } from '../services/pushApi'
-import { requestPushSubscription, isPushSubscribed, getNotificationPermission, ensurePushRegistered } from '../pwa/push/subscribe'
+import { getPreferences, unsubscribePush, updatePreferences, uploadTimetable } from '../services/pushApi'
+import { getNotificationPermission, isIOSDevice, isPushSubscribed, isStandalonePWA, requestPushSubscription } from '../pwa/push/subscribe'
+import { deleteFCMToken } from '../services/firebaseMessaging'
 
 const CATEGORY_LABELS = [
   { key: 'noticeExam', label: 'Exam', color: '#FF5B5B' },
@@ -93,7 +94,6 @@ function TimetableUploadCard({ token, onSuccess }) {
   const fileInputRef = useRef(null)
   const [state, setState] = useState('idle') // idle | uploading | success | error
   const [message, setMessage] = useState('')
-  const [result, setResult] = useState(null)
   const [dragging, setDragging] = useState(false)
 
   const ACCEPTED_TYPES = '.pdf,.jpg,.jpeg,.png,.webp,.bmp,.tiff,.xlsx,.xls'
@@ -119,11 +119,9 @@ function TimetableUploadCard({ token, onSuccess }) {
     }
     setState('uploading')
     setMessage('')
-    setResult(null)
     try {
       const data = await uploadTimetable({ token, file })
       setState('success')
-      setResult(data)
       setMessage(`Found ${data.matchedClasses} classes across ${data.daysWithClasses?.length || 0} days. You'll now get class reminders!`)
       if (onSuccess) onSuccess()
     } catch (err) {
@@ -245,35 +243,49 @@ function NotificationSettings() {
   const [isSubscribed, setIsSubscribed] = useState(false)
   const [permissionState, setPermissionState] = useState('default')
   const [isEnabling, setIsEnabling] = useState(false)
+  const [isDisabling, setIsDisabling] = useState(false)
   const [enableMessage, setEnableMessage] = useState(null) // null | 'SUCCESS' | error string
   const [hasTimetable, setHasTimetable] = useState(true) // assume true until we know otherwise
 
   useEffect(() => {
-    if (!token) return
+    if (!token) {
+      setIsLoading(false)
+      return () => {}
+    }
+    let isActive = true
     setIsLoading(true)
-    Promise.all([
-      getPreferences({ token }),
-      isPushSubscribed(),
-    ]).then(async ([prefsData, subscribed]) => {
-      setPrefs(prefsData)
-      setIsSubscribed(subscribed)
-      setPermissionState(getNotificationPermission())
-      if (subscribed) {
-        await ensurePushRegistered(token)
-        // Check if timetable is matched — to decide whether to show upload card
-        try {
-          const configuredApiBaseUrl = String(import.meta.env.VITE_API_BASE_URL || '').trim()
-          const apiBase = import.meta.env.DEV ? 'http://127.0.0.1:8000' : (configuredApiBaseUrl || '/api')
-          const res = await fetch(`${apiBase}/push/timetable-debug?token=${encodeURIComponent(token)}`)
-          const json = await res.json()
-          const match = json?.data?.timetable_match
-          setHasTimetable(match?.status === 'ok' || match?.status === 'no_subscription')
-        } catch {
-          setHasTimetable(true) // don't show card on error
+    setEnableMessage(null)
+    Promise.allSettled([getPreferences({ token }), isPushSubscribed()])
+      .then(async ([preferencesResult, subscriptionResult]) => {
+        if (!isActive) return
+        if (preferencesResult.status === 'fulfilled') setPrefs(preferencesResult.value)
+        else setEnableMessage('Could not load notification preferences. Please refresh and try again.')
+
+        const subscribed = subscriptionResult.status === 'fulfilled' && subscriptionResult.value
+        setIsSubscribed(subscribed)
+        setPermissionState(getNotificationPermission())
+        if (subscriptionResult.status === 'rejected') {
+          setEnableMessage('Could not read this browser’s notification status. Please refresh and try again.')
         }
-      }
-    }).catch(() => {})
-    .finally(() => setIsLoading(false))
+        if (subscribed) {
+          try {
+            const configuredApiBaseUrl = String(import.meta.env.VITE_API_BASE_URL || '').trim()
+            const apiBase = import.meta.env.DEV ? 'http://127.0.0.1:8000' : (configuredApiBaseUrl || 'https://api.attend75.xyz')
+            const res = await fetch(`${apiBase}/push/timetable-debug?token=${encodeURIComponent(token)}`)
+            const json = await res.json()
+            const match = json?.data?.timetable_match
+            if (isActive) setHasTimetable(match?.status === 'ok' || match?.status === 'no_subscription')
+          } catch {
+            if (isActive) setHasTimetable(true)
+          }
+        }
+      })
+      .finally(() => {
+        if (isActive) setIsLoading(false)
+      })
+    return () => {
+      isActive = false
+    }
   }, [token])
 
   const handleToggle = async (key, value) => {
@@ -282,8 +294,11 @@ function NotificationSettings() {
     try {
       const updated = await updatePreferences({ token, [key]: value })
       setPrefs(updated)
-    } catch { /* silent */ }
-    finally { setIsSaving(false) }
+    } catch (error) {
+      setEnableMessage(error?.message || 'Could not save this notification preference. Please try again.')
+    } finally {
+      setIsSaving(false)
+    }
   }
 
   const handleEnablePush = async () => {
@@ -292,47 +307,57 @@ function NotificationSettings() {
     setEnableMessage(null)
     try {
       await requestPushSubscription(token)
-      setIsSubscribed(true)
+      setIsSubscribed(await isPushSubscribed())
       setPermissionState(getNotificationPermission())
       setEnableMessage('SUCCESS')
     } catch (err) {
       const code = err?.code || ''
-      if (code === 'SESSION_EXPIRED') {
-        setEnableMessage('Your session has expired. Please go back and log in again.')
-      } else if (code === 'IOS_INSTALL_REQUIRED') {
-        setEnableMessage('To get notifications on iPhone, install the app first:\n\nIn Safari → tap Share (⬆) → "Add to Home Screen"\n\nThen open from your home screen and enable here.')
-      } else if (code === 'PERMISSION_DENIED') {
-        setEnableMessage('Notifications are blocked. Go to your device Settings → find this browser/app → enable Notifications.')
-      } else if (code === 'SUBSCRIBE_FAILED') {
-        setEnableMessage('Could not subscribe in this browser. Try refreshing the page, or use Chrome for the best experience.')
-      } else {
-        setEnableMessage('Something went wrong. Please try again later.')
-      }
+      if (code === 'SESSION_EXPIRED') setEnableMessage('Your session has expired. Please go back and log in again.')
+      else if (code === 'IOS_INSTALL_REQUIRED') setEnableMessage('To get notifications on iPhone, install the app first:\n\nIn Safari → tap Share (⬆) → "Add to Home Screen"\n\nThen open from your home screen and enable here.')
+      else if (code === 'PERMISSION_DENIED') setEnableMessage('Notifications are blocked. Go to your device Settings → find this browser/app → enable Notifications.')
+      else if (code === 'SUBSCRIBE_FAILED') setEnableMessage('Could not subscribe in this browser. Refresh the page and try again.')
+      else if (code === 'BACKEND_ERROR') setEnableMessage(err?.detail || 'The server could not register this device. Please try again later.')
+      else setEnableMessage('Something went wrong. Please try again later.')
+      setIsSubscribed(await isPushSubscribed())
+      setPermissionState(getNotificationPermission())
     } finally {
       setIsEnabling(false)
     }
   }
 
   const handleDisablePush = async () => {
-    if (!token) return
+    if (!token || isDisabling) return
+    setIsDisabling(true)
+    setEnableMessage(null)
+    const failures = []
+    let subscription = null
     try {
-      // Unsubscribe from browser push
       if ('serviceWorker' in navigator && 'PushManager' in window) {
         const registration = await navigator.serviceWorker.ready
-        const subscription = await registration.pushManager.getSubscription()
-        if (subscription) {
-          const endpoint = subscription.endpoint
-          await subscription.unsubscribe()
-          // Also remove from backend
-          const { unsubscribePush } = await import('../services/pushApi')
-          await unsubscribePush({ token, endpoint })
-        }
+        subscription = await registration.pushManager.getSubscription()
       }
-      setIsSubscribed(false)
-      setEnableMessage(null)
     } catch {
-      // Silent
+      failures.push('could not read the browser subscription')
     }
+    if (subscription) {
+      try { await unsubscribePush({ token, endpoint: subscription.endpoint }) }
+      catch { failures.push('server registration cleanup failed') }
+      try { await subscription.unsubscribe() }
+      catch { failures.push('browser unsubscription failed') }
+    }
+    if (!await deleteFCMToken()) failures.push('Firebase token cleanup failed')
+
+    const stillSubscribed = await isPushSubscribed()
+    setIsSubscribed(stillSubscribed)
+    setPermissionState(getNotificationPermission())
+    if (failures.length) {
+      setEnableMessage(stillSubscribed
+        ? `Notifications are still active: ${failures.join('; ')}. Please try again.`
+        : `Notifications are off on this device, but ${failures.join('; ')}.`)
+    } else {
+      setEnableMessage('DISABLED')
+    }
+    setIsDisabling(false)
   }
 
   if (isLoading) {
@@ -368,19 +393,22 @@ function NotificationSettings() {
             </button>
           )}
           {isSubscribed && (
-            <button type="button" onClick={handleDisablePush} className="rounded-full bg-white/10 px-3 py-1.5 text-[11px] font-semibold text-[#9F9AB5]">
-              Disable
+            <button type="button" onClick={handleDisablePush} disabled={isDisabling} className="rounded-full bg-white/10 px-3 py-1.5 text-[11px] font-semibold text-[#9F9AB5]">
+              {isDisabling ? 'Disabling…' : 'Disable'}
             </button>
           )}
         </div>
         {permissionState === 'denied' && (
           <p className="mt-2 text-[10px] text-[#FF5B5B]">Notifications are blocked. Enable them in your browser settings → Site Settings → Notifications.</p>
         )}
-        {enableMessage && enableMessage !== 'SUCCESS' && (
+        {enableMessage && !['SUCCESS', 'DISABLED'].includes(enableMessage) && (
           <p className="mt-2 text-[10px] text-[#FF5B5B] whitespace-pre-line">{enableMessage}</p>
         )}
         {enableMessage === 'SUCCESS' && (
           <p className="mt-2 text-[10px] text-[#4EF0A0] font-semibold">✓ Notifications enabled! You'll receive real-time alerts.</p>
+        )}
+        {enableMessage === 'DISABLED' && (
+          <p className="mt-2 text-[10px] text-[#4EF0A0] font-semibold">Notifications are disabled on this device.</p>
         )}
       </div>
 
@@ -406,7 +434,7 @@ function NotificationSettings() {
       )}
 
       {/* iOS: must install PWA for push to work */}
-      {!isSubscribed && /iPhone|iPad|iPod/.test(navigator.userAgent) && !window.matchMedia('(display-mode: standalone)').matches && (
+      {!isSubscribed && isIOSDevice() && !isStandalonePWA() && (
         <div className="mt-3 rounded-2xl bg-gradient-to-br from-[#6CB4FF]/10 to-[#6CB4FF]/5 p-4 ring-1 ring-[#6CB4FF]/20">
           <div className="flex items-start gap-3">
             <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#6CB4FF]/15">

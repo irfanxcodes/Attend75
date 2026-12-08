@@ -264,6 +264,7 @@ def _store_notice(*, notice_id, title, portal_date, category, category_confidenc
     with SessionLocal() as session:
         existing = session.query(Notice).filter(Notice.notice_id == notice_id).one_or_none()
         if existing:
+            was_failed = existing.processing_status == "failed"
             existing.title = title
             existing.category = category
             existing.category_confidence = category_confidence
@@ -280,13 +281,12 @@ def _store_notice(*, notice_id, title, portal_date, category, category_confidenc
             existing.confidence_score = confidence_score
             existing.processing_status = "done"
             existing.source_program = source_program
+            existing.processing_version = 2
             existing.updated_at = now
-            # Preserve notification_sent_at — if it was already stamped, keep it.
-            # If it's still NULL on an existing notice, stamp it now to prevent
-            # re-dispatching a notice that was processed before the notification
-            # system existed (or was previously failed and retried).
-            if existing.notification_sent_at is None:
-                existing.notification_sent_at = now
+            # A successful retry is a newly dispatchable notice. Preserve stamps
+            # for any other update, but clear legacy failed-notice stamps.
+            if was_failed:
+                existing.notification_sent_at = None
         else:
             notice = Notice(
                 notice_id=notice_id,
@@ -308,7 +308,7 @@ def _store_notice(*, notice_id, title, portal_date, category, category_confidenc
                 viewed_count=0,
                 pdf_url_path=pdf_url_path,
                 processing_status="done",
-                processing_version=1,
+                processing_version=2,
                 source_program=source_program,
                 created_at=now,
                 updated_at=now,
@@ -325,10 +325,6 @@ def _mark_failed(notice_id, title, portal_date, pdf_url_path, source_program):
         if existing:
             existing.processing_status = "failed"
             existing.updated_at = now
-            # Stamp notification_sent_at so the dispatcher never sends a
-            # notification for a failed (unparseable) notice.
-            if existing.notification_sent_at is None:
-                existing.notification_sent_at = now
         else:
             notice = Notice(
                 notice_id=notice_id,

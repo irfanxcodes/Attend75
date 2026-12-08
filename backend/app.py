@@ -46,66 +46,71 @@ app = FastAPI(title="Attend75 Backend", version="0.1.0")
 logger = logging.getLogger("attend75.request")
 
 
-def _backfill_notification_sent_at() -> None:
-    """
-    One-time startup fix: stamp notification_sent_at = now on every notice row
-    that still has it NULL. These are notices that were scraped/processed before
-    the push notification system existed, or were previously in a failed state.
-    Without this, the dispatcher would see them as unsent and fire notifications
-    for all of them on the next scrape cycle.
-    Also cancels any pending 'timetable' category jobs scheduled for late evening
-    (the old 9 PM tomorrow-preview feature that was removed to reduce spam).
+def _prepare_notification_dispatch_marker() -> None:
+    """Migrate legacy notices once without turning dispatch failures into spam.
+
+    Notices with ``processing_version < 2`` predate the atomic dispatch gate.
+    Completed legacy notices are stamped once so they are never broadcast.
+    Failed legacy notices get the new version marker but no stamp, allowing a
+    safe retry. Version 2+ dispatch failures keep a NULL stamp and are retried.
     """
     try:
-        from datetime import datetime, timezone, timedelta
-        from db.session import SessionLocal
+        import json
+        from datetime import datetime, timezone
         from db.models.notice import Notice
         from db.models.notification_job import NotificationJob
-        import json
-        now = datetime.utcnow()
+        from db.session import SessionLocal
+
         now_utc = datetime.now(timezone.utc)
         with SessionLocal() as session:
-            # Backfill notification_sent_at
-            updated = (
+            legacy_notices = (
                 session.query(Notice)
-                .filter(Notice.notification_sent_at.is_(None))
-                .update({"notification_sent_at": now}, synchronize_session=False)
+                .filter(Notice.processing_version < 2)
+                .all()
             )
-            # Cancel any pending tomorrow-preview jobs (scheduled between 3 PM and midnight UTC,
-            # which is 8:30 PM to 5:30 AM IST — the old evening slot).
-            evening_start = now_utc.replace(hour=15, minute=0, second=0, microsecond=0)
-            evening_end = now_utc.replace(hour=23, minute=59, second=59, microsecond=0)
-            pending_evening = (
+            stamped_legacy = 0
+            for notice in legacy_notices:
+                if (
+                    notice.processing_status == "done"
+                    and notice.notification_sent_at is None
+                ):
+                    notice.notification_sent_at = now_utc
+                    stamped_legacy += 1
+                notice.processing_version = 2
+                notice.updated_at = now_utc
+
+            pending_jobs = (
                 session.query(NotificationJob)
                 .filter(
                     NotificationJob.job_type == "push_send",
                     NotificationJob.status == "pending",
-                    NotificationJob.scheduled_at >= evening_start,
-                    NotificationJob.scheduled_at <= evening_end,
                 )
                 .all()
             )
             cancelled_preview = 0
-            for job in pending_evening:
+            for job in pending_jobs:
                 try:
                     payload = json.loads(job.payload)
-                    category = (payload.get("notification") or {}).get("category", "")
-                    title = (payload.get("notification") or {}).get("title", "")
-                    # Cancel only the "tomorrow preview" jobs (title starts with "📅 Tomorrow:")
-                    if category == "timetable" and "Tomorrow" in title:
+                    notification = payload.get("notification") or {}
+                    if notification.get("category") == "timetable" and "Tomorrow" in notification.get("title", ""):
                         job.status = "cancelled"
                         job.completed_at = now_utc
                         cancelled_preview += 1
-                except Exception:
+                except (json.JSONDecodeError, TypeError, AttributeError):
                     continue
             session.commit()
-        log = logging.getLogger(__name__)
-        if updated:
-            log.info("Startup: stamped notification_sent_at on %d existing notices (one-time backfill)", updated)
-        if cancelled_preview:
-            log.info("Startup: cancelled %d stale tomorrow-preview timetable jobs", cancelled_preview)
+
+        if legacy_notices or stamped_legacy or cancelled_preview:
+            logging.getLogger(__name__).info(
+                "Startup notification migration: legacy_notices=%d stamped=%d cancelled_previews=%d",
+                len(legacy_notices),
+                stamped_legacy,
+                cancelled_preview,
+            )
     except Exception as exc:
-        logging.getLogger(__name__).warning("Startup backfill failed (non-fatal): %s", exc)
+        logging.getLogger(__name__).warning(
+            "Startup notification migration failed (non-fatal): %s", exc
+        )
 
 
 def _cors_origins() -> list[str]:
@@ -132,20 +137,27 @@ def _cors_origin_regex() -> str:
 async def startup_event() -> None:
     init_database()
     configured_workers = int(os.getenv("WEB_CONCURRENCY", "1") or "1")
+    # Migrate legacy notices once and remove obsolete preview jobs.
+    _prepare_notification_dispatch_marker()
     if configured_workers != 1:
-        logging.getLogger(__name__).warning(
-            "Guest portal sessions are process-local; run exactly one Uvicorn worker (WEB_CONCURRENCY=1)."
+        logging.getLogger(__name__).error(
+            "Notification schedulers disabled because WEB_CONCURRENCY=%s. Run one backend worker to enable them safely.",
+            configured_workers,
         )
-    # One-time cleanup: stamp notification_sent_at on all existing notices that
-    # have it NULL. These are notices that existed before the notification system
-    # or were previously failed/retried — they should never trigger new alerts.
-    _backfill_notification_sent_at()
-    # Start the notice scheduler (30-min background refresh)
+        return
+
+    # Run retention once safely at startup, then continue daily.
+    from services.retention_service import retention_scheduler, run_retention_cleanup
+    history_deleted, queue_deleted = run_retention_cleanup()
+    logging.getLogger(__name__).info(
+        "Startup retention: deleted %d notification_history rows and %d queue jobs",
+        history_deleted,
+        queue_deleted,
+    )
+    retention_scheduler.start()
+    # Start the notice scheduler (immediate cycle, then every 30 minutes).
     from services.notice_scheduler import notice_scheduler
     notice_scheduler.start()
-    # Start the retention cleanup scheduler (daily)
-    from services.retention_service import retention_scheduler
-    retention_scheduler.start()
     # Start the push notification delivery worker
     from services.push_worker import push_worker
     push_worker.start()

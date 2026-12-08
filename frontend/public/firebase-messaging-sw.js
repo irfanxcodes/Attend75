@@ -1,3 +1,4 @@
+/* global firebase, importScripts */
 /**
  * Firebase Cloud Messaging Service Worker
  * 
@@ -52,11 +53,23 @@ messaging.onBackgroundMessage((payload) => {
   return self.registration.showNotification(title, options)
 })
 
+function getSafeAppUrl(rawUrl) {
+  try {
+    const url = new URL(rawUrl || '/app/dashboard', self.location.origin)
+    const isAppPath = url.pathname === '/app' || url.pathname.startsWith('/app/')
+    if (url.origin !== self.location.origin || !isAppPath) {
+      return new URL('/app/dashboard', self.location.origin).href
+    }
+    return url.href
+  } catch {
+    return new URL('/app/dashboard', self.location.origin).href
+  }
+}
+
 // Handle notification click
 self.addEventListener('notificationclick', (event) => {
   event.notification.close()
-  const deepLink = event.notification.data?.deepLink || '/app/dashboard'
-  const urlToOpen = new URL(deepLink, self.location.origin).href
+  const urlToOpen = getSafeAppUrl(event.notification.data?.deepLink)
 
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {

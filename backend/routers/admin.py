@@ -1,9 +1,12 @@
 import logging
 from datetime import date
+from typing import Literal
+from urllib.parse import urlsplit
 
 from fastapi import APIRouter, Depends, Query
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from models.schemas import AdminFeedbackStatusUpdateRequest, AdminPasswordLoginRequest, ApiResponse
 from services.admin_service import (
@@ -18,6 +21,82 @@ from services.admin_analytics_service import get_full_admin_analytics
 
 router = APIRouter(prefix="/admin", tags=["admin"])
 logger = logging.getLogger(__name__)
+
+
+class AdminBroadcastRequest(BaseModel):
+	model_config = ConfigDict(extra="forbid")
+	title: str = Field(..., min_length=1, max_length=120)
+	body: str = Field(..., min_length=1, max_length=500)
+	audience: Literal["all", "program", "individual"]
+	program: str | None = Field(default=None, max_length=255)
+	target_roll: str | None = Field(default=None, max_length=32)
+	priority: Literal["standard", "high"] = "standard"
+	deep_link: str | None = Field(default=None, max_length=512)
+
+	@field_validator("title", "body")
+	@classmethod
+	def normalize_required_text(cls, value: str) -> str:
+		cleaned = value.strip()
+		if not cleaned:
+			raise ValueError("must not be empty")
+		return cleaned
+
+	@field_validator("audience", "priority", mode="before")
+	@classmethod
+	def normalize_choice(cls, value: object) -> object:
+		return value.strip().lower() if isinstance(value, str) else value
+
+	@field_validator("program")
+	@classmethod
+	def normalize_program(cls, value: str | None) -> str | None:
+		if value is None:
+			return None
+		cleaned = " ".join(value.split())
+		return cleaned or None
+
+	@field_validator("target_roll")
+	@classmethod
+	def normalize_target_roll(cls, value: str | None) -> str | None:
+		if value is None:
+			return None
+		cleaned = value.strip().upper()
+		return cleaned or None
+
+	@field_validator("deep_link")
+	@classmethod
+	def validate_deep_link(cls, value: str | None) -> str | None:
+		if value is None:
+			return None
+		cleaned = value.strip()
+		if not cleaned:
+			return None
+		parsed = urlsplit(cleaned)
+		if parsed.scheme or parsed.netloc or "\\" in cleaned or not (
+			parsed.path == "/app" or parsed.path.startswith("/app/")
+		):
+			raise ValueError("deep_link must be an internal /app path")
+		return cleaned
+
+	@model_validator(mode="after")
+	def validate_audience_target(self):
+		if self.audience == "program" and not self.program:
+			raise ValueError("program is required for program audience")
+		if self.audience == "individual" and not self.target_roll:
+			raise ValueError("target_roll is required for individual audience")
+		return self
+
+
+class AdminFeedbackReplyRequest(BaseModel):
+	model_config = ConfigDict(extra="forbid")
+	message: str = Field(..., min_length=1, max_length=500)
+
+	@field_validator("message")
+	@classmethod
+	def normalize_message(cls, value: str) -> str:
+		cleaned = value.strip()
+		if not cleaned:
+			raise ValueError("message must not be empty")
+		return cleaned
 
 
 @router.post("/auth/login", response_model=ApiResponse)
@@ -190,52 +269,54 @@ async def admin_delete_user(user_id: int, _: dict = Depends(require_admin_user))
 
 @router.post("/broadcast", response_model=ApiResponse)
 async def admin_broadcast(
-	payload: dict,
+	payload: AdminBroadcastRequest,
 	_: dict = Depends(require_admin_user),
 ):
-	"""Send a broadcast push notification to premium students."""
+	# Queue a validated push notification for eligible subscribers.
 	from services.broadcast_service import send_broadcast
 
-	title = (payload.get("title") or "").strip()
-	body = (payload.get("body") or "").strip()
-	if not title or not body:
-		return JSONResponse(status_code=422, content={"status": "error", "message": "title and body are required"})
-
-	audience = payload.get("audience", "all")
-	program = payload.get("program")
-	target_roll = payload.get("target_roll")
-	priority = payload.get("priority", "standard")
-	deep_link = payload.get("deep_link")
-
 	try:
-		result = await run_in_threadpool(send_broadcast, title, body, audience, program, target_roll, priority, deep_link)
-		return ApiResponse(status="success", message="Broadcast queued", data=result)
+		result = await run_in_threadpool(
+			send_broadcast,
+			payload.title,
+			payload.body,
+			payload.audience,
+			payload.program,
+			payload.target_roll,
+			payload.priority,
+			payload.deep_link,
+		)
+		message = "Broadcast queued" if result["queued_count"] else result.get("reason", "No notification queued")
+		return ApiResponse(status="success", message=message, data=result)
+	except ValueError as exc:
+		return JSONResponse(status_code=422, content={"status": "error", "message": str(exc)})
 	except Exception:
-		logger.exception("Failed to send broadcast")
-		return JSONResponse(status_code=500, content={"status": "error", "message": "Unable to send broadcast"})
+		logger.exception("Failed to queue broadcast")
+		return JSONResponse(status_code=500, content={"status": "error", "message": "Unable to queue broadcast"})
 
 
 @router.post("/feedback/{feedback_id}/reply", response_model=ApiResponse)
 async def admin_feedback_reply(
 	feedback_id: str,
-	payload: dict,
+	payload: AdminFeedbackReplyRequest,
 	_: dict = Depends(require_admin_user),
 ):
-	"""Reply to a feedback entry via push notification to the student."""
+	# Queue a feedback reply only when its recipient is reachable.
 	from services.feedback_reply_service import reply_to_feedback
 
-	message = (payload.get("message") or "").strip()
-	if not message:
-		return JSONResponse(status_code=422, content={"status": "error", "message": "message is required"})
-
 	try:
-		result = await run_in_threadpool(reply_to_feedback, feedback_id, message)
+		result = await run_in_threadpool(reply_to_feedback, feedback_id, payload.message)
 		if result is None:
 			return JSONResponse(status_code=404, content={"status": "error", "message": "Feedback entry not found"})
-		return ApiResponse(status="success", message="Reply sent", data=result)
+		if not result.get("queued"):
+			return JSONResponse(
+				status_code=409,
+				content={"status": "error", "message": result["message"], "data": result},
+			)
+		return ApiResponse(status="success", message="Reply queued", data=result)
 	except Exception:
 		logger.exception("Failed to reply to feedback %s", feedback_id)
-		return JSONResponse(status_code=500, content={"status": "error", "message": "Unable to send reply"})
+		return JSONResponse(status_code=500, content={"status": "error", "message": "Unable to queue reply"})
 
 
 @router.get("/premium/analytics", response_model=ApiResponse)

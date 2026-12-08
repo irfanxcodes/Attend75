@@ -186,3 +186,34 @@ export async function updateContributionStatus(id, payload) {
     body: JSON.stringify(payload),
   })
 }
+
+export async function fetchPremiumAnalytics(sessionToken) {
+  return requestAdminJson(`${API_BASE_URL}/admin/premium/analytics`, {
+    method: 'GET',
+    headers: authHeaders(sessionToken),
+  })
+}
+
+export async function queueAdminBroadcast(sessionToken, {
+  title,
+  body,
+  audience,
+  program,
+  targetRoll,
+  priority = 'standard',
+  deepLink,
+}) {
+  return requestAdminJson(`${API_BASE_URL}/admin/broadcast`, {
+    method: 'POST',
+    headers: authHeaders(sessionToken),
+    body: JSON.stringify({
+      title,
+      body,
+      audience,
+      program: audience === 'program' ? program : undefined,
+      target_roll: audience === 'individual' ? targetRoll : undefined,
+      priority,
+      deep_link: deepLink || undefined,
+    }),
+  })
+}

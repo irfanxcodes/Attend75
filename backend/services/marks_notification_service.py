@@ -114,4 +114,5 @@ def _store_marks_hash(roll_number: str, hash_value: str) -> None:
         title="[internal] marks hash checkpoint",
         body=f"hash:{hash_value}",
         delivery_status="internal",
+        priority="internal",
     )

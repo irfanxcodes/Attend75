@@ -1,54 +1,63 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Bell } from 'lucide-react'
-import { ensurePushRegistered, getNotificationPermission } from '../../pwa/push/subscribe'
+import { isIOSDevice, isStandalonePWA, requestPushSubscription } from '../../pwa/push/subscribe'
 import useAppStore from '../../hooks/useAppStore'
 
 const DISMISS_KEY = 'attend75.notifBanner.dismissed'
-const SHOWN_KEY = 'attend75.notifBanner.shown'
 
-/**
- * One-time notification permission banner.
- * Shows once after the user has used the app for a bit (2nd session or after 30s).
- * Dismissed permanently after user interacts (allow or dismiss).
- */
 function NotificationPromptBanner() {
-  const { state: { session } } = useAppStore()
+  const { state: { session, user } } = useAppStore()
   const [show, setShow] = useState(false)
+  const [isEnabling, setIsEnabling] = useState(false)
+  const [errorMessage, setErrorMessage] = useState('')
+  const accountKey = user.rollNumber || user.id || session.token
+  const dismissKey = useMemo(() => accountKey ? `${DISMISS_KEY}:${accountKey}` : DISMISS_KEY, [accountKey])
 
   useEffect(() => {
-    // Don't show if: no session, already dismissed, already granted, not supported
-    if (!session.token) return
-    if (localStorage.getItem(DISMISS_KEY)) return
-    if (!('Notification' in window) || !('serviceWorker' in navigator)) return
-    if (Notification.permission === 'granted') return
-    if (Notification.permission === 'denied') return
+    setShow(false)
+    setErrorMessage('')
+    if (!session.token || !accountKey || localStorage.getItem(dismissKey)) return () => {}
+    if (!('Notification' in window) || !('serviceWorker' in navigator) || !('PushManager' in window)) return () => {}
+    if (Notification.permission !== 'default') return () => {}
+    if (isIOSDevice() && !isStandalonePWA()) return () => {}
 
-    // Show after 15 seconds (don't overwhelm on first load)
-    const timer = setTimeout(() => {
-      // Double-check permission hasn't changed
-      if (Notification.permission !== 'default') return
-      if (localStorage.getItem(DISMISS_KEY)) return
-      setShow(true)
-      localStorage.setItem(SHOWN_KEY, '1')
+    const handlePushStateChanged = (event) => {
+      if (event.detail?.enabled) {
+        localStorage.setItem(dismissKey, '1')
+        setShow(false)
+      }
+    }
+    window.addEventListener('attend75:push-state-changed', handlePushStateChanged)
+    const timer = window.setTimeout(() => {
+      if (Notification.permission === 'default' && !localStorage.getItem(dismissKey)) setShow(true)
     }, 15000)
 
-    return () => clearTimeout(timer)
-  }, [session.token])
+    return () => {
+      window.clearTimeout(timer)
+      window.removeEventListener('attend75:push-state-changed', handlePushStateChanged)
+    }
+  }, [accountKey, dismissKey, session.token])
 
   const handleAllow = async () => {
-    localStorage.setItem(DISMISS_KEY, '1')
-    setShow(false)
+    if (!session.token || isEnabling) return
+    setIsEnabling(true)
+    setErrorMessage('')
     try {
-      const permission = await Notification.requestPermission()
-      if (permission === 'granted' && session.token) {
-        // Register push subscription
-        await ensurePushRegistered(session.token)
-      }
-    } catch { /* silent */ }
+      await requestPushSubscription(session.token)
+      localStorage.setItem(dismissKey, '1')
+      setShow(false)
+    } catch (error) {
+      if (error?.code === 'PERMISSION_DENIED') setErrorMessage('Notifications are blocked. Enable them in your browser or device settings.')
+      else if (error?.code === 'IOS_INSTALL_REQUIRED') setErrorMessage('Install Attend75 to your Home Screen before enabling notifications.')
+      else if (error?.code === 'SESSION_EXPIRED') setErrorMessage('Your session expired. Log in again before enabling notifications.')
+      else setErrorMessage('Notifications could not be enabled. Please try again.')
+    } finally {
+      setIsEnabling(false)
+    }
   }
 
-  const handleDismiss = () => {
-    localStorage.setItem(DISMISS_KEY, '1')
+  const handleNotNow = () => {
+    localStorage.setItem(dismissKey, '1')
     setShow(false)
   }
 
@@ -61,36 +70,19 @@ function NotificationPromptBanner() {
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#FF916C]/15">
             <Bell className="h-5 w-5 text-[#FF916C]" />
           </div>
-          <div className="flex-1 min-w-0">
+          <div className="min-w-0 flex-1">
             <p className="text-[13px] font-bold text-[#F7F4FF]">Stay in the loop</p>
-            <p className="mt-0.5 text-[11px] leading-relaxed text-[#9F9AB5]">
-              Get notified about new notices, attendance alerts, and replies to your feedback.
-            </p>
+            <p className="mt-0.5 text-[11px] leading-relaxed text-[#9F9AB5]">Get notified about new notices, attendance alerts, and replies to your feedback.</p>
+            {errorMessage && <p className="mt-2 text-[10px] text-[#FF5B5B]">{errorMessage}</p>}
           </div>
-          <button
-            type="button"
-            onClick={handleDismiss}
-            className="shrink-0 p-1 text-[#9F9AB5] hover:text-[#F7F4FF]"
-          >
-            <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2">
-              <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
-            </svg>
+          <button type="button" onClick={() => setShow(false)} aria-label="Close notification prompt" className="shrink-0 p-1 text-[#9F9AB5] hover:text-[#F7F4FF]">
+            <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
           </button>
         </div>
         <div className="flex items-center justify-end gap-2 border-t border-white/[0.06] px-4 py-2.5">
-          <button
-            type="button"
-            onClick={handleDismiss}
-            className="rounded-lg px-3 py-1.5 text-[11px] font-semibold text-[#9F9AB5] transition hover:bg-white/5"
-          >
-            Not now
-          </button>
-          <button
-            type="button"
-            onClick={handleAllow}
-            className="rounded-lg bg-[#FF916C] px-4 py-1.5 text-[11px] font-bold text-[#1D183E] transition active:scale-95"
-          >
-            Allow notifications
+          <button type="button" onClick={handleNotNow} className="rounded-lg px-3 py-1.5 text-[11px] font-semibold text-[#9F9AB5] transition hover:bg-white/5">Not now</button>
+          <button type="button" onClick={handleAllow} disabled={isEnabling} className="rounded-lg bg-[#FF916C] px-4 py-1.5 text-[11px] font-bold text-[#1D183E] transition active:scale-95 disabled:opacity-60">
+            {isEnabling ? 'Enabling…' : 'Allow notifications'}
           </button>
         </div>
       </div>

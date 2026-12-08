@@ -9,7 +9,9 @@ function formatNumber(n) {
 
 function timeAgo(iso) {
   if (!iso) return 'Never'
-  const diff = Date.now() - new Date(iso).getTime()
+  const timestamp = Date.parse(iso)
+  if (Number.isNaN(timestamp)) return 'Unknown time'
+  const diff = Date.now() - timestamp
   const mins = Math.floor(diff / 60000)
   if (mins < 1) return 'just now'
   if (mins < 60) return `${mins}m ago`
@@ -150,9 +152,14 @@ function StatusRow({ worker, config, subscriptions }) {
             </span>
           </div>
         </div>
-        {(!vapidOk || !fcmOk) && (
+        {!vapidOk && (
           <div className="mt-4 rounded-xl border border-[#FF5B5B]/20 bg-[#FF5B5B]/8 p-3 text-[10px] text-[#FF5B5B]">
-            ✗ Fix missing keys — push will not work
+            ✗ Web Push keys are missing — Web Push cannot work
+          </div>
+        )}
+        {vapidOk && !fcmOk && (
+          <div className="mt-4 rounded-xl border border-[#FFB23E]/20 bg-[#FFB23E]/8 p-3 text-[10px] text-[#FFB23E]">
+            ⚠ FCM is unavailable for Android; Web Push fallback remains active
           </div>
         )}
       </div>
@@ -223,7 +230,7 @@ function FailedJobsSection({ failedJobs }) {
                 <span className="truncate block text-[#FF5B5B]">{j.last_error || 'Unknown error'}</span>
               </td>
               <td className="px-5 py-3 text-[#9F9AB5]">{j.attempts}/{j.max_attempts}</td>
-              <td className="px-5 py-3 text-right text-[#7a6f94]">{timeAgo(j.created_at)}</td>
+              <td className="px-5 py-3 text-right text-[#7a6f94]">{timeAgo(j.failed_at || j.created_at)}</td>
             </tr>
           ))}
         </tbody>
@@ -246,7 +253,7 @@ function CategoryBreakdown({ history }) {
   const cats = history?.by_category || []
   if (!cats.length) return null
 
-  const maxSent = Math.max(...cats.map((c) => c.sent || 0), 1)
+  const maxAttempts = Math.max(...cats.map((c) => c.attempts || c.sent || 0), 1)
 
   return (
     <div className="rounded-2xl border border-white/[0.06] bg-[#2a2440] p-5">
@@ -258,7 +265,8 @@ function CategoryBreakdown({ history }) {
       </div>
       <div className="space-y-3.5">
         {cats.map((cat) => {
-          const successRate = cat.sent > 0 ? Math.round(((cat.sent - cat.failed) / cat.sent) * 100) : 0
+          const attempts = cat.attempts ?? cat.sent ?? 0
+          const successRate = attempts > 0 ? Math.round(((cat.sent || 0) / attempts) * 100) : 0
           const isUnhealthy = cat.failed > 0 && successRate < 90
           return (
             <div key={cat.category} className="flex items-center gap-4">
@@ -267,7 +275,7 @@ function CategoryBreakdown({ history }) {
                 <div
                   className="h-full rounded-full transition-all"
                   style={{
-                    width: `${Math.min((cat.sent / maxSent) * 100, 100)}%`,
+                    width: `${Math.min((attempts / maxAttempts) * 100, 100)}%`,
                     background: isUnhealthy
                       ? 'linear-gradient(90deg, #FF5B5B, #FFB23E)'
                       : 'linear-gradient(90deg, #4EF0A0, #6CB4FF)',
@@ -275,7 +283,7 @@ function CategoryBreakdown({ history }) {
                 />
               </div>
               <div className="flex items-center gap-3 text-[10px] shrink-0">
-                <span className="w-10 text-right font-semibold text-[#f0ece4]">{formatNumber(cat.sent)}</span>
+                <span className="w-10 text-right font-semibold text-[#f0ece4]">{formatNumber(attempts)}</span>
                 {cat.failed > 0 ? (
                   <span className="rounded bg-[#FF5B5B]/15 px-1.5 py-0.5 text-[#FF5B5B] font-bold">{cat.failed} fail</span>
                 ) : (
@@ -356,7 +364,7 @@ function PushNotificationHealthPage() {
             ? <div className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-[#d8d4e7]/30 border-t-[#d8d4e7]" />
             : <span>↻</span>
           }
-          {isLoading ? 'Refreshing...' : 'Refresh'}
+          {isLoading ? 'Reloading diagnostics...' : 'Reload diagnostics'}
         </button>
       </div>
 

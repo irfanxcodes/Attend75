@@ -2,40 +2,6 @@ import { precacheAndRoute } from 'workbox-precaching'
 import { registerRoute, NavigationRoute } from 'workbox-routing'
 import { StaleWhileRevalidate, CacheFirst, NetworkFirst } from 'workbox-strategies'
 import { ExpirationPlugin } from 'workbox-expiration'
-import { initializeApp } from 'firebase/app'
-import { getMessaging, onBackgroundMessage } from 'firebase/messaging/sw'
-
-// Initialize Firebase in the service worker for FCM background message handling
-const firebaseApp = initializeApp({
-  apiKey: 'AIzaSyC1DU3v_ftnC0ZvW2cR8MQSue7ns5KxNvo',
-  authDomain: 'attend75-534c2.firebaseapp.com',
-  projectId: 'attend75-534c2',
-  messagingSenderId: '222443696612',
-  appId: '1:222443696612:web:0c969f294953e107aa17f1',
-})
-const messaging = getMessaging(firebaseApp)
-
-// Handle FCM background messages (delivered via Google Play Services)
-onBackgroundMessage(messaging, (payload) => {
-  // FCM data messages — display notification using our standard format
-  const data = payload.data || {}
-  const { title, body, category, priority, deepLink, icon, badge } = data
-  if (!title) return
-
-  const vibrate = priority === 'high' ? [200, 100, 200, 100, 200] : [100, 50, 100]
-  const options = {
-    body: body || '',
-    icon: icon || '/icons/icon-192.png',
-    badge: badge || '/icons/badge-72.png',
-    data: { deepLink: deepLink || '/app/dashboard', category: category || 'broadcast' },
-    vibrate,
-    requireInteraction: priority === 'high',
-    tag: `attend75-${category || 'fcm'}-${Date.now()}`,
-    renotify: true,
-  }
-  return self.registration.showNotification(title, options)
-})
-
 // Force the new service worker to activate immediately (don't wait for old tabs to close)
 self.addEventListener('install', () => self.skipWaiting())
 self.addEventListener('activate', (event) => event.waitUntil(self.clients.claim()))
@@ -151,26 +117,32 @@ self.addEventListener('push', (event) => {
   event.waitUntil(self.registration.showNotification(title, options))
 })
 
+function getSafeAppUrl(rawUrl) {
+  try {
+    const url = new URL(rawUrl, self.location.origin)
+    const isAppPath = url.pathname === '/app' || url.pathname.startsWith('/app/')
+    if (url.origin !== self.location.origin || !isAppPath) {
+      return new URL('/app/dashboard', self.location.origin).href
+    }
+    return url.href
+  } catch {
+    return new URL('/app/dashboard', self.location.origin).href
+  }
+}
+
 self.addEventListener('notificationclick', (event) => {
   event.notification.close()
-
-  // Get deep link from notification data, action click, or default to dashboard
-  const deepLink = event.notification.data?.deepLink || '/app/dashboard'
-  const urlToOpen = new URL(deepLink, self.location.origin).href
-
+  const urlToOpen = getSafeAppUrl(event.notification.data?.deepLink)
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
-      // Try to find an existing app window and navigate it
       for (const client of clients) {
-        if (client.url.startsWith(self.location.origin)) {
+        if (new URL(client.url).origin === self.location.origin) {
           return client.focus().then(() => {
-            // Post message to navigate — more reliable than client.navigate()
             client.postMessage({ type: 'NOTIFICATION_CLICK', url: urlToOpen })
             return client
           })
         }
       }
-      // No existing window — open a new one
       return self.clients.openWindow(urlToOpen)
     })
   )

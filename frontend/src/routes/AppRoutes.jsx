@@ -129,7 +129,7 @@ function StudyRedirectOrPublic() {
 
 function AppRoutes() {
   const {
-    state: { user },
+    state: { user, session },
     actions,
   } = useAppStore()
   const [isAuthBootstrapComplete, setAuthBootstrapComplete] = useState(false)
@@ -156,6 +156,22 @@ function AppRoutes() {
       window.removeEventListener('storage', handleStorage)
     }
   }, [actions])
+
+  useEffect(() => {
+    if (!user.isAuthenticated || !session.token) return () => {}
+    if (!('Notification' in window) || Notification.permission !== 'granted') return () => {}
+
+    let isActive = true
+    import('../pwa/push/subscribe')
+      .then(({ ensurePushRegistered }) => {
+        if (isActive) ensurePushRegistered(session.token)
+      })
+      .catch(() => {})
+
+    return () => {
+      isActive = false
+    }
+  }, [session.token, user.isAuthenticated])
 
   useEffect(() => {
     if (isAuthBootstrapComplete) {
@@ -205,26 +221,6 @@ function AppRoutes() {
             }
 
             setAuthBootstrapComplete(true)
-
-            // Register push subscription in background for ALL users (needed for feedback replies)
-            import('../pwa/push/subscribe').then(({ ensurePushRegistered }) => {
-              ensurePushRegistered(persistedSession.token)
-            }).catch(() => {})
-
-            // Register FCM token independently (for reliable Android background delivery)
-            import('../services/firebaseMessaging').then(({ getFCMToken }) => {
-              getFCMToken().then((fcmToken) => {
-                if (fcmToken) {
-                  import('../services/pushApi').then(({ registerFCMToken }) => {
-                    registerFCMToken({ token: persistedSession.token, fcmToken, deviceInfo: /Android/i.test(navigator.userAgent) ? 'Android' : 'Other' })
-                      .then(() => console.log('[FCM] Token registered!'))
-                      .catch((e) => console.warn('[FCM] Register failed:', e.message))
-                  })
-                } else {
-                  console.warn('[FCM] getToken returned null')
-                }
-              }).catch((e) => console.warn('[FCM] getToken error:', e.message || e))
-            }).catch(() => {})
           } else {
             // Token expired — clear and fall through to Firebase check
             clearPersistedSession()

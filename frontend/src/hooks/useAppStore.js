@@ -22,6 +22,10 @@ function useAppStore() {
         // This prevents stale semester overrides when the college advances to a new semester
         window.localStorage.removeItem('attend75.selectedSemester')
         window.localStorage.removeItem('attend75.selectedProgram')
+        window.localStorage.removeItem('attend75.notifBanner.dismissed')
+        if (state.user.rollNumber) {
+          window.localStorage.removeItem(`attend75.notifBanner.dismissed:${state.user.rollNumber}`)
+        }
 
         // Persist guest session token for PWA session recovery
         persistSession(session)
@@ -54,25 +58,40 @@ function useAppStore() {
       logout: async () => {
         const token = state.session?.token
 
-        // Unsubscribe push notifications for this device before revoking the token.
+        let pushSubscription = null
         try {
-          if (token && 'serviceWorker' in navigator && 'PushManager' in window) {
-            // Use a timeout so a missing/unregistered service worker doesn't
-            // block logout indefinitely (serviceWorker.ready never resolves in dev).
+          if ('serviceWorker' in navigator && 'PushManager' in window) {
             const swReady = await Promise.race([
               navigator.serviceWorker.ready,
               new Promise((resolve) => setTimeout(resolve, 2000)),
             ])
-            if (swReady) {
-              const subscription = await swReady.pushManager.getSubscription()
-              if (subscription) {
-                const { unsubscribePush } = await import('../services/pushApi')
-                await unsubscribePush({ token, endpoint: subscription.endpoint })
-              }
-            }
+            pushSubscription = await swReady?.pushManager.getSubscription()
           }
         } catch {
-          // Non-critical — local logout still proceeds even if push unsubscribe fails.
+          // Notification cleanup is best effort and must not block local logout.
+        }
+
+        // Delete the authenticated backend registration before local subscriptions.
+        try {
+          if (token && pushSubscription) {
+            const { unsubscribePush } = await import('../services/pushApi')
+            await unsubscribePush({ token, endpoint: pushSubscription.endpoint })
+          }
+        } catch {
+          // Continue with local cleanup even when backend deletion fails.
+        }
+
+        try {
+          await pushSubscription?.unsubscribe()
+        } catch {
+          // Continue logout when browser unsubscription fails.
+        }
+
+        try {
+          const { deleteFCMToken } = await import('../services/firebaseMessaging')
+          await deleteFCMToken()
+        } catch {
+          // Continue logout when Firebase token deletion fails.
         }
 
         try {

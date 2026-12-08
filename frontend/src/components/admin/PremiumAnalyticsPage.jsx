@@ -1,32 +1,5 @@
-import { useEffect, useState } from 'react'
-import { parseAdminSession } from '../../services/adminApi'
-
-const configuredApiBaseUrl = String(import.meta.env.VITE_API_BASE_URL || '').trim()
-function resolveApiBaseUrl() {
-  if (import.meta.env.DEV) return 'http://127.0.0.1:8000'
-  if (configuredApiBaseUrl) return configuredApiBaseUrl
-  if (typeof window !== 'undefined' && window.location.hostname !== 'localhost') return '/api'
-  return 'http://127.0.0.1:8000'
-}
-const API_BASE = resolveApiBaseUrl()
-
-async function fetchAnalytics(token) {
-  const res = await fetch(`${API_BASE}/admin/premium/analytics`, { headers: { Authorization: `Bearer ${token}` } })
-  const data = await res.json()
-  if (!res.ok) throw new Error(data.message || `HTTP ${res.status}`)
-  return data.data
-}
-
-async function sendBroadcast(token, { title, body, audience, targetRoll, priority, deep_link }) {
-  const res = await fetch(`${API_BASE}/admin/broadcast`, {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ title, body, audience, target_roll: targetRoll, priority, deep_link }),
-  })
-  const data = await res.json()
-  if (!res.ok) throw new Error(data.message || 'Failed')
-  return data.data
-}
+import { useEffect, useMemo, useState } from 'react'
+import { fetchPremiumAnalytics, parseAdminSession, queueAdminBroadcast } from '../../services/adminApi'
 
 function getInitials(name) {
   if (!name) return '?'
@@ -67,6 +40,7 @@ function PremiumAnalyticsPage() {
   const [bcTitle, setBcTitle] = useState('')
   const [bcBody, setBcBody] = useState('')
   const [bcAudience, setBcAudience] = useState('all')
+  const [bcProgram, setBcProgram] = useState('')
   const [bcTargetRoll, setBcTargetRoll] = useState('')
   const [bcPriority, setBcPriority] = useState('standard')
   const [bcDeepLink, setBcDeepLink] = useState('')
@@ -76,22 +50,48 @@ function PremiumAnalyticsPage() {
   useEffect(() => {
     if (!token) return
     setIsLoading(true)
-    fetchAnalytics(token).then(setData).catch((e) => setError(e.message)).finally(() => setIsLoading(false))
+    fetchPremiumAnalytics(token).then(setData).catch((e) => setError(e.message)).finally(() => setIsLoading(false))
   }, [token])
+
+  const audienceSummary = useMemo(() => {
+    if (bcAudience === 'individual') return `student ${bcTargetRoll.trim() || '(missing roll number)'}`
+    if (bcAudience === 'program') return `all reachable subscribers in ${bcProgram.trim() || '(missing program)'}`
+    return 'all reachable subscribers'
+  }, [bcAudience, bcProgram, bcTargetRoll])
+
+  const canSend = Boolean(
+    token &&
+    bcTitle.trim() &&
+    bcBody.trim() &&
+    (bcAudience === 'all' ||
+      (bcAudience === 'program' && bcProgram.trim()) ||
+      (bcAudience === 'individual' && bcTargetRoll.trim()))
+  )
 
   const handleBroadcast = async (e) => {
     e.preventDefault()
-    if (!bcTitle.trim() || !bcBody.trim()) return
+    if (!canSend || bcSending) return
+    const confirmed = window.confirm(
+      `Queue this ${bcPriority} priority notification for ${audienceSummary}?`
+    )
+    if (!confirmed) return
     setBcSending(true)
     setBcResult(null)
     try {
-      const result = await sendBroadcast(token, {
-        title: bcTitle.trim(), body: bcBody.trim(), audience: bcAudience,
+      const result = await queueAdminBroadcast(token, {
+        title: bcTitle.trim(),
+        body: bcBody.trim(),
+        audience: bcAudience,
+        program: bcAudience === 'program' ? bcProgram.trim() : undefined,
         targetRoll: bcAudience === 'individual' ? bcTargetRoll.trim() : undefined,
-        priority: bcPriority, deep_link: bcDeepLink || undefined,
+        priority: bcPriority,
+        deepLink: bcDeepLink.trim() || undefined,
       })
-      setBcResult({ success: true, count: result.queued_count })
-      setBcTitle(''); setBcBody('')
+      setBcResult({ success: result.queued_count > 0, count: result.queued_count, reason: result.reason })
+      if (result.queued_count > 0) {
+        setBcTitle('')
+        setBcBody('')
+      }
     } catch (err) { setBcResult({ success: false, message: err.message }) }
     finally { setBcSending(false) }
   }
@@ -103,7 +103,7 @@ function PremiumAnalyticsPage() {
   )
   if (error) return <div className="rounded-lg border border-[#FF5B5B]/30 bg-[#FF5B5B]/10 p-4 text-xs text-[#FF5B5B]">{error}</div>
 
-  const { pushSubscriptions, queue, history, students } = data || {}
+  const { pushSubscriptions, queue, history, students, recentBroadcasts } = data || {}
   const tabs = [
     { id: 'overview', label: 'Overview' },
     { id: 'broadcast', label: 'Broadcast' },
@@ -142,6 +142,20 @@ function PremiumAnalyticsPage() {
             <StatCard label="Opened" value={history?.totalRead || 0} icon="👁" color="#4EF0A0" />
             <StatCard label="Failed" value={queue?.failed || 0} icon="⚠️" color="#FF5B5B" />
           </div>
+          {recentBroadcasts?.length > 0 && (
+            <div className="rounded-2xl border border-white/[0.06] bg-[#2a2440] p-5">
+              <p className="mb-3 text-[10px] font-bold uppercase tracking-wider text-[#7a6f94]">Recent Broadcasts</p>
+              <div className="space-y-2">
+                {recentBroadcasts.map((broadcast, index) => (
+                  <div key={`${broadcast.title}-${index}`} className="flex items-center justify-between gap-3 text-[11px]">
+                    <span className="min-w-0 truncate text-[#d8d4e7]">{broadcast.title}</span>
+                    <span className="shrink-0 text-[#9F9AB5]">{broadcast.sentCount} delivered · {broadcast.openRate || 0}% opened</span>
+                  </div>
+                ))}
+              </div>
+              <p className="mt-3 text-[9px] text-[#5a5570]">Broadcasts with the same title are grouped together.</p>
+            </div>
+          )}
           {history?.byCategory?.length > 0 && (
             <div className="rounded-2xl border border-white/[0.06] bg-[#2a2440] p-5">
               <p className="mb-3 text-[10px] font-bold uppercase tracking-wider text-[#7a6f94]">By Category</p>
@@ -166,7 +180,7 @@ function PremiumAnalyticsPage() {
               <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#FF916C]/10"><span className="text-base">📣</span></div>
               <div>
                 <p className="text-sm font-bold text-[#f0ece4]">Send Notification</p>
-                <p className="text-[10px] text-[#7a6f94]">Send to all subscribers or a specific student</p>
+                <p className="text-[10px] text-[#7a6f94]">Send to all subscribers, one program, or a specific student</p>
               </div>
             </div>
             <form onSubmit={handleBroadcast} className="p-6 space-y-4">
@@ -185,8 +199,13 @@ function PremiumAnalyticsPage() {
                 <select value={bcAudience} onChange={(e) => setBcAudience(e.target.value)}
                   className="rounded-xl border border-white/[0.08] bg-[#1e1932] px-4 py-3 text-[11px] text-[#d8d4e7] outline-none w-44">
                   <option value="all">👥 All Subscribers</option>
+                  <option value="program">🏫 One Program</option>
                   <option value="individual">👤 Specific Student</option>
                 </select>
+                {bcAudience === 'program' && (
+                  <input type="text" value={bcProgram} onChange={(e) => setBcProgram(e.target.value)}
+                    placeholder="Program name" className="flex-1 rounded-xl border border-white/[0.08] bg-[#1e1932] px-4 py-3 text-[11px] text-[#d8d4e7] placeholder:text-[#5a5570] outline-none" />
+                )}
                 {bcAudience === 'individual' && (
                   <input type="text" value={bcTargetRoll} onChange={(e) => setBcTargetRoll(e.target.value)}
                     placeholder="Roll number (e.g. 24FMUCHH014059)" className="flex-1 rounded-xl border border-white/[0.08] bg-[#1e1932] px-4 py-3 text-[11px] text-[#d8d4e7] placeholder:text-[#5a5570] outline-none" />
@@ -195,13 +214,15 @@ function PremiumAnalyticsPage() {
                   placeholder="Deep link (optional)" className="flex-1 rounded-xl border border-white/[0.08] bg-[#1e1932] px-4 py-3 text-[11px] text-[#d8d4e7] placeholder:text-[#5a5570] outline-none" />
               </div>
               <div className="flex items-center justify-between pt-1">
-                {bcResult && (
-                  <span className={`text-[11px] font-semibold ${bcResult.success ? 'text-[#4EF0A0]' : 'text-[#FF5B5B]'}`}>
-                    {bcResult.success ? `✓ Queued for ${bcResult.count} student${bcResult.count !== 1 ? 's' : ''}` : bcResult.message}
-                  </span>
-                )}
-                {!bcResult && <span />}
-                <button type="submit" disabled={bcSending || !bcTitle.trim() || !bcBody.trim()}
+                <div className="text-[10px] text-[#7a6f94]">
+                  Target: <span className="font-semibold text-[#d8d4e7]">{audienceSummary}</span>
+                  {bcResult && (
+                    <span className={`block pt-1 text-[11px] font-semibold ${bcResult.success ? 'text-[#4EF0A0]' : 'text-[#FF5B5B]'}`}>
+                      {bcResult.success ? `✓ Queued for ${bcResult.count} student${bcResult.count !== 1 ? 's' : ''}` : (bcResult.message || bcResult.reason || 'No notification queued')}
+                    </span>
+                  )}
+                </div>
+                <button type="submit" disabled={bcSending || !canSend}
                   className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#FF916C] to-[#FF6B3D] px-6 py-2.5 text-[12px] font-bold text-white shadow-lg shadow-[#FF916C]/20 transition active:scale-[0.97] disabled:opacity-40">
                   {bcSending ? <div className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-white border-t-transparent" /> : '📨'}
                   {bcSending ? 'Sending...' : 'Send'}

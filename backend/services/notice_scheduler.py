@@ -5,6 +5,7 @@ Notice Scheduler — Periodic background notice scraping every 30 minutes.
 import logging
 import threading
 import time
+from datetime import datetime, timedelta, timezone
 
 from db.models.notice import Notice
 from db.session import SessionLocal
@@ -15,41 +16,60 @@ from services.session_store import session_store
 logger = logging.getLogger(__name__)
 
 _INTERVAL_SECONDS = 1800  # 30 minutes
+_FAILED_NOTICE_RETRY_COOLDOWN_SECONDS = 6 * 3600
 
 
 class NoticeScheduler:
     def __init__(self):
         self._running = False
         self._lock = threading.Lock()
+        self._state_lock = threading.Lock()
         self._timer: threading.Timer | None = None
         self._scrape_in_progress = False
 
     def start(self):
-        """Start the periodic scrape loop."""
-        self._running = True
-        self._schedule_next()
+        """Start one timer chain and schedule its first cycle immediately."""
+        with self._state_lock:
+            if self._running:
+                logger.debug("NoticeScheduler already running")
+                return
+            self._running = True
+        self._schedule_next(delay_seconds=0)
         logger.info("NoticeScheduler started (interval=%ds)", _INTERVAL_SECONDS)
 
     def stop(self):
         """Stop the scheduler gracefully."""
-        self._running = False
-        if self._timer:
-            self._timer.cancel()
+        with self._state_lock:
+            self._running = False
+            timer = self._timer
+            self._timer = None
+        if timer:
+            timer.cancel()
         logger.info("NoticeScheduler stopped")
 
     @property
     def is_scraping(self) -> bool:
         return self._scrape_in_progress
 
-    def _schedule_next(self):
-        if not self._running:
-            return
-        self._timer = threading.Timer(_INTERVAL_SECONDS, self._run_cycle)
-        self._timer.daemon = True
-        self._timer.start()
+    def _schedule_next(self, delay_seconds: float | None = None):
+        delay = _INTERVAL_SECONDS if delay_seconds is None else delay_seconds
+        with self._state_lock:
+            if not self._running:
+                return
+            if self._timer is not None and self._timer.is_alive():
+                return
+            timer = threading.Timer(delay, self._run_cycle)
+            timer.daemon = True
+            self._timer = timer
+            timer.start()
 
     def _run_cycle(self):
-        """Run one scrape cycle, then schedule the next."""
+        """Run one scrape cycle, then schedule one successor after completion."""
+        with self._state_lock:
+            if not self._running:
+                return
+            if self._timer is threading.current_thread():
+                self._timer = None
         try:
             self._execute_scrape()
         except Exception as exc:
@@ -142,16 +162,41 @@ class NoticeScheduler:
 
 
 def _filter_new_notices(notices: list[dict]) -> list[dict]:
-    """Return only notices not yet in the database (any processing status)."""
+    """Return unseen, failed, or undispatched notices.
+
+    ``processing_version`` marks notices introduced before the atomic dispatch
+    gate. The startup migration stamps those once so legacy notices cannot spam
+    users, while newer dispatch failures remain retryable.
+    """
     notice_ids = [n["notice_id"] for n in notices]
     with SessionLocal() as session:
-        existing_ids = set(
-            row[0] for row in
-            session.query(Notice.notice_id)
-            .filter(Notice.notice_id.in_(notice_ids))
-            .all()
-        )
-    return [n for n in notices if n["notice_id"] not in existing_ids]
+        rows = session.query(
+            Notice.notice_id,
+            Notice.processing_status,
+            Notice.notification_sent_at,
+            Notice.processing_version,
+            Notice.updated_at,
+        ).filter(Notice.notice_id.in_(notice_ids)).all()
+
+    failed_retry_cutoff = datetime.now(timezone.utc) - timedelta(
+        seconds=_FAILED_NOTICE_RETRY_COOLDOWN_SECONDS
+    )
+    selected = []
+    for n in notices:
+        row = next((row for row in rows if row.notice_id == n["notice_id"]), None)
+        if row is None:
+            selected.append(n)
+            continue
+        if row.processing_status == "failed":
+            updated_at = row.updated_at
+            if updated_at is not None and updated_at.tzinfo is None:
+                updated_at = updated_at.replace(tzinfo=timezone.utc)
+            if updated_at is None or updated_at <= failed_retry_cutoff:
+                selected.append(n)
+            continue
+        if row.notification_sent_at is None and (row.processing_version or 1) >= 2:
+            selected.append(n)
+    return selected
 
 
 # Global scheduler instance

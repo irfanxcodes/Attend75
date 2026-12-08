@@ -15,16 +15,28 @@ import logging
 import threading
 import time
 from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
 
 from db.models.notification_job import NotificationJob
 from db.session import SessionLocal
 
 logger = logging.getLogger(__name__)
+_IST = ZoneInfo("Asia/Kolkata")
+
 
 # Canonical UTC "now" — returns timezone-aware datetime for use with
 # TIMESTAMPTZ columns in PostgreSQL (DateTime(timezone=True)).
 def _utcnow() -> datetime:
     return datetime.now(timezone.utc)
+
+
+def _next_ist_midnight_utc(now_utc: datetime) -> datetime:
+    """Return the next IST day boundary converted to UTC."""
+    now_ist = now_utc.astimezone(_IST)
+    next_midnight_ist = now_ist.replace(
+        hour=0, minute=0, second=0, microsecond=0
+    ) + timedelta(days=1)
+    return next_midnight_ist.astimezone(timezone.utc)
 
 
 def enqueue(
@@ -34,17 +46,22 @@ def enqueue(
     priority: int = 0,
     scheduled_at: datetime | None = None,
     max_attempts: int = 3,
+    session=None,
 ) -> int:
     """Add a job to the notification queue. Returns the job ID.
 
     scheduled_at should be a UTC datetime (naive or timezone-aware).
-    Naive datetimes are assumed to be UTC.
+    Naive datetimes are assumed to be UTC. When ``session`` is supplied, the
+    caller owns the transaction and this function flushes without committing.
     """
     now = _utcnow()
-    # Normalise to timezone-aware UTC for TIMESTAMPTZ columns
     if scheduled_at is not None and scheduled_at.tzinfo is None:
         scheduled_at = scheduled_at.replace(tzinfo=timezone.utc)
-    with SessionLocal() as session:
+
+    owns_session = session is None
+    if owns_session:
+        session = SessionLocal()
+    try:
         job = NotificationJob(
             job_type=job_type,
             status="pending",
@@ -56,21 +73,36 @@ def enqueue(
             created_at=now,
         )
         session.add(job)
-        session.commit()
-        session.refresh(job)
-        return job.id
+        session.flush()
+        job_id = job.id
+        if owns_session:
+            session.commit()
+        return job_id
+    except Exception:
+        if owns_session:
+            session.rollback()
+        raise
+    finally:
+        if owns_session:
+            session.close()
 
 
-def enqueue_batch(jobs: list[dict]) -> int:
-    """Enqueue multiple jobs at once. Returns count enqueued."""
+def enqueue_batch(jobs: list[dict], session=None) -> int:
+    """Enqueue multiple jobs at once. Returns count enqueued.
+
+    When ``session`` is supplied, the caller owns the transaction and this
+    function flushes without committing.
+    """
     if not jobs:
         return 0
     now = _utcnow()
-    with SessionLocal() as session:
+    owns_session = session is None
+    if owns_session:
+        session = SessionLocal()
+    try:
         for job_data in jobs:
             sa = job_data.get("scheduled_at")
             if sa is not None:
-                # Normalise to timezone-aware UTC
                 if sa.tzinfo is None:
                     sa = sa.replace(tzinfo=timezone.utc)
             else:
@@ -86,8 +118,17 @@ def enqueue_batch(jobs: list[dict]) -> int:
                 created_at=now,
             )
             session.add(job)
-        session.commit()
-    return len(jobs)
+        session.flush()
+        if owns_session:
+            session.commit()
+        return len(jobs)
+    except Exception:
+        if owns_session:
+            session.rollback()
+        raise
+    finally:
+        if owns_session:
+            session.close()
 
 
 def claim_pending_jobs(batch_size: int = 10, job_types: list[str] | None = None) -> list[dict]:
@@ -118,13 +159,24 @@ def claim_pending_jobs(batch_size: int = 10, job_types: list[str] | None = None)
 
         claimed = []
         for job in jobs:
-            job.status = "processing"
             job.started_at = now
             job.attempts += 1
+            try:
+                payload = json.loads(job.payload)
+            except (json.JSONDecodeError, TypeError, UnicodeDecodeError) as exc:
+                # A poison payload must not roll back or starve the rest of the
+                # claimed batch. It can never become valid through retrying.
+                job.status = "failed"
+                job.completed_at = now
+                job.last_error = f"Malformed queue payload JSON: {exc}"[:1000]
+                logger.error("Notification job %d has malformed JSON; marked failed", job.id)
+                continue
+
+            job.status = "processing"
             claimed.append({
                 "id": job.id,
                 "job_type": job.job_type,
-                "payload": json.loads(job.payload),
+                "payload": payload,
                 "target_roll": job.target_roll,
                 "attempts": job.attempts,
                 "max_attempts": job.max_attempts,
@@ -193,21 +245,18 @@ def cancel_pending_timetable_jobs_for_today() -> int:
     Returns the number of jobs cancelled.
     """
     now = _utcnow()
-    # End of today in UTC — jobs scheduled past midnight are tomorrow's and
-    # should not be touched.
-    end_of_today_utc = now.replace(hour=23, minute=59, second=59, microsecond=999999)
+    next_ist_midnight_utc = _next_ist_midnight_utc(now)
 
     with SessionLocal() as session:
-        # We identify timetable/digest jobs by inspecting the payload's
-        # notification.category field. We filter by scheduled_at window
-        # (between now and end of today) so we only cancel future jobs.
+        # Identify timetable/digest jobs by payload and constrain future jobs
+        # to the current IST calendar day, expressed as UTC DB boundaries.
         jobs = (
             session.query(NotificationJob)
             .filter(
                 NotificationJob.job_type == "push_send",
                 NotificationJob.status == "pending",
                 NotificationJob.scheduled_at > now,
-                NotificationJob.scheduled_at <= end_of_today_utc,
+                NotificationJob.scheduled_at < next_ist_midnight_utc,
             )
             .all()
         )
@@ -243,7 +292,7 @@ def cancel_pending_timetable_jobs_for_roll_today(roll_number: str) -> int:
     Returns the number of jobs cancelled.
     """
     now = _utcnow()
-    end_of_today_utc = now.replace(hour=23, minute=59, second=59, microsecond=999999)
+    next_ist_midnight_utc = _next_ist_midnight_utc(now)
 
     with SessionLocal() as session:
         jobs = (
@@ -253,7 +302,7 @@ def cancel_pending_timetable_jobs_for_roll_today(roll_number: str) -> int:
                 NotificationJob.status == "pending",
                 NotificationJob.target_roll == roll_number,
                 NotificationJob.scheduled_at > now,
-                NotificationJob.scheduled_at <= end_of_today_utc,
+                NotificationJob.scheduled_at < next_ist_midnight_utc,
             )
             .all()
         )

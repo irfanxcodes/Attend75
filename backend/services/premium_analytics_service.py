@@ -1,18 +1,8 @@
-"""
-Premium Analytics Service — Metrics for the admin Premium & Notifications tab.
+# Notification analytics for the admin Notifications tab.
 
-Provides:
-- Premium subscription counts (active, grace, expired, cancelled)
-- Push subscription device counts
-- Notification queue health (pending, processing, done, failed)
-- Notification history stats (by category, delivery rate)
-- Recent broadcasts with open rates
-"""
+from datetime import datetime, timedelta, timezone
 
-import logging
-from datetime import datetime, timedelta, date
-
-from sqlalchemy import func, distinct
+from sqlalchemy import case, distinct, func
 
 from db.models.notification_history import NotificationHistory
 from db.models.notification_job import NotificationJob
@@ -21,99 +11,100 @@ from db.models.push_subscription import PushSubscription
 from db.models.student_registry import StudentRegistry
 from db.session import SessionLocal
 
-logger = logging.getLogger(__name__)
+
+def _usable_subscription_filters():
+    return (
+        PushSubscription.roll_number.isnot(None),
+        func.trim(PushSubscription.roll_number) != "",
+        PushSubscription.endpoint.isnot(None),
+        func.trim(PushSubscription.endpoint) != "",
+        PushSubscription.p256dh_key.isnot(None),
+        func.trim(PushSubscription.p256dh_key) != "",
+        PushSubscription.auth_key.isnot(None),
+        func.trim(PushSubscription.auth_key) != "",
+    )
 
 
 def get_premium_analytics() -> dict:
-    """Full premium analytics payload for admin UI."""
+    # Return reachable-subscriber, queue, and confirmed-delivery analytics.
     with SessionLocal() as session:
-        # ── Push subscriptions ───────────────────────────────────────────────
-        total_push_subs = int(session.query(func.count(PushSubscription.id)).scalar() or 0)
+        usable_filters = _usable_subscription_filters()
+        normalized_roll = func.upper(func.trim(PushSubscription.roll_number))
+        total_push_subs = int(session.query(func.count(PushSubscription.id)).filter(*usable_filters).scalar() or 0)
         unique_push_students = int(
-            session.query(func.count(distinct(PushSubscription.roll_number))).scalar() or 0
+            session.query(func.count(distinct(normalized_roll))).filter(*usable_filters).scalar() or 0
         )
-
-        # Device info breakdown
         device_rows = (
             session.query(PushSubscription.device_info, func.count(PushSubscription.id))
+            .filter(*usable_filters)
             .group_by(PushSubscription.device_info)
             .all()
         )
-        devices = {(d or "Unknown"): int(c) for d, c in device_rows}
+        devices = {(device or "Unknown"): int(count) for device, count in device_rows}
 
-        # ── Notification queue health ────────────────────────────────────────
         job_status_rows = (
             session.query(NotificationJob.status, func.count(NotificationJob.id))
             .group_by(NotificationJob.status)
             .all()
         )
         queue = {row[0]: int(row[1]) for row in job_status_rows}
-
-        # Failed jobs in last 24h
-        from datetime import timezone as _tz
-        day_ago = datetime.now(_tz.utc) - timedelta(hours=24)
+        day_ago = datetime.now(timezone.utc) - timedelta(hours=24)
         failed_24h = int(
             session.query(func.count(NotificationJob.id))
             .filter(NotificationJob.status == "failed", NotificationJob.created_at >= day_ago)
             .scalar() or 0
         )
 
-        # ── Notification history stats ───────────────────────────────────────
-        total_sent = int(session.query(func.count(NotificationHistory.id)).scalar() or 0)
+        sent_filter = NotificationHistory.delivery_status == "sent"
+        total_sent = int(session.query(func.count(NotificationHistory.id)).filter(sent_filter).scalar() or 0)
         total_read = int(
             session.query(func.count(NotificationHistory.id))
-            .filter(NotificationHistory.is_read == True)
+            .filter(sent_filter, NotificationHistory.is_read.is_(True))
             .scalar() or 0
         )
-
-        # By category
         category_rows = (
             session.query(
                 NotificationHistory.category,
                 func.count(NotificationHistory.id),
-                func.sum(func.cast(NotificationHistory.is_read, type_=func.count(NotificationHistory.id).type)),
+                func.sum(case((NotificationHistory.is_read.is_(True), 1), else_=0)),
             )
+            .filter(sent_filter)
             .group_by(NotificationHistory.category)
             .all()
         )
-        by_category = []
-        for cat, total, read in category_rows:
-            by_category.append({
-                "category": cat,
+        by_category = [
+            {
+                "category": category,
                 "sent": int(total),
                 "read": int(read or 0),
                 "openRate": round((int(read or 0) / int(total)) * 100, 1) if total else 0,
-            })
-
-        # Recent 24h stats
+            }
+            for category, total, read in category_rows
+        ]
         sent_24h = int(
             session.query(func.count(NotificationHistory.id))
-            .filter(NotificationHistory.created_at >= day_ago)
+            .filter(sent_filter, NotificationHistory.created_at >= day_ago)
             .scalar() or 0
         )
 
-        # ── Preference stats ────────────────────────────────────────────────
         total_prefs = int(session.query(func.count(NotificationPreference.id)).scalar() or 0)
         notices_disabled = int(
             session.query(func.count(NotificationPreference.id))
-            .filter(NotificationPreference.notices_enabled == False)
-            .scalar() or 0
+            .filter(NotificationPreference.notices_enabled.is_(False)).scalar() or 0
         )
         attendance_disabled = int(
             session.query(func.count(NotificationPreference.id))
-            .filter(NotificationPreference.attendance_enabled == False)
-            .scalar() or 0
+            .filter(NotificationPreference.attendance_enabled.is_(False)).scalar() or 0
         )
 
-        # ── Recent broadcasts ───────────────────────────────────────────────
         recent_broadcasts = (
             session.query(
                 NotificationHistory.title,
                 func.count(NotificationHistory.id).label("sent_count"),
-                func.sum(func.cast(NotificationHistory.is_read, type_=func.count(NotificationHistory.id).type)).label("read_count"),
+                func.sum(case((NotificationHistory.is_read.is_(True), 1), else_=0)).label("read_count"),
                 func.max(NotificationHistory.created_at).label("sent_at"),
             )
-            .filter(NotificationHistory.category == "broadcast")
+            .filter(sent_filter, NotificationHistory.category == "broadcast")
             .group_by(NotificationHistory.title)
             .order_by(func.max(NotificationHistory.created_at).desc())
             .limit(10)
@@ -126,67 +117,47 @@ def get_premium_analytics() -> dict:
                 "readCount": int(row.read_count or 0),
                 "openRate": round((int(row.read_count or 0) / int(row.sent_count)) * 100, 1) if row.sent_count else 0,
                 "sentAt": row.sent_at.isoformat() if row.sent_at else None,
+                "aggregation": "title",
             }
             for row in recent_broadcasts
         ]
 
-        # ── Push notification subscribers list ───────────────────────────────
         push_subscriber_rows = (
             session.query(
-                PushSubscription.roll_number,
-                func.count(PushSubscription.id).label('devices'),
-                func.max(PushSubscription.created_at).label('registered_at'),
-                func.max(PushSubscription.last_used_at).label('last_used'),
+                normalized_roll.label("roll_number"),
+                func.count(PushSubscription.id).label("devices"),
+                func.max(PushSubscription.created_at).label("registered_at"),
+                func.max(PushSubscription.last_used_at).label("last_used"),
             )
-            .filter(
-                PushSubscription.p256dh_key.isnot(None),
-                PushSubscription.p256dh_key != "",
-            )
-            .group_by(PushSubscription.roll_number)
+            .filter(*usable_filters)
+            .group_by(normalized_roll)
             .order_by(func.max(PushSubscription.created_at).desc())
             .limit(100)
             .all()
         )
-
-        # Normalise roll numbers to uppercase for registry lookup
-        # (subscriptions may have been stored with mixed-case roll numbers)
-        roll_numbers = [r[0] for r in push_subscriber_rows]
-        roll_upper_map = {r: r.upper() for r in roll_numbers}  # original → upper
-        upper_rolls = list(set(roll_upper_map.values()))
-
+        upper_rolls = [row.roll_number for row in push_subscriber_rows]
         student_details = {}
         if upper_rolls:
-            detail_rows = (
-                session.query(StudentRegistry)
-                .filter(StudentRegistry.roll_number.in_(upper_rolls))
-                .all()
-            )
-            for r in detail_rows:
-                student_details[r.roll_number.upper()] = {
-                    "name": r.display_name,
-                    "program": r.program,
-                    "hasGoogle": r.has_google_linked,
+            detail_rows = session.query(StudentRegistry).filter(
+                func.upper(func.trim(StudentRegistry.roll_number)).in_(upper_rolls)
+            ).all()
+            for row in detail_rows:
+                student_details[row.roll_number.strip().upper()] = {
+                    "name": row.display_name,
+                    "program": row.program,
+                    "hasGoogle": row.has_google_linked,
                 }
-
         students_list = []
         for row in push_subscriber_rows:
-            roll, devices, registered_at, last_used = row
-            upper = roll_upper_map.get(roll, roll.upper())
-            details = student_details.get(upper, {})
-
-            # Fallback name: title-case the roll number prefix if no name stored
-            # e.g. "24FMUCHH012165" → we at least show the roll, frontend shows "?"
-            name = details.get("name") or None
-            program = details.get("program") or None
-
+            details = student_details.get(row.roll_number, {})
             students_list.append({
-                "rollNumber": upper,   # always uppercase for consistency
-                "name": name,
-                "program": program,
+                "rollNumber": row.roll_number,
+                "name": details.get("name") or None,
+                "program": details.get("program") or None,
                 "hasGoogle": details.get("hasGoogle", False),
-                "pushDevices": int(devices),
-                "registeredAt": registered_at.isoformat() if registered_at else None,
-                "lastUsedAt": last_used.isoformat() if last_used else None,
+                "pushDevices": int(row.devices),
+                "registeredAt": row.registered_at.isoformat() if row.registered_at else None,
+                "lastUsedAt": row.last_used.isoformat() if row.last_used else None,
             })
 
     return {

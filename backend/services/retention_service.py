@@ -27,6 +27,24 @@ def cleanup_notification_history(days: int = NOTIFICATION_HISTORY_RETENTION_DAYS
         return deleted
 
 
+def run_retention_cleanup() -> tuple[int, int]:
+    """Run all retention jobs independently and return their delete counts."""
+    history_deleted = 0
+    queue_deleted = 0
+    try:
+        history_deleted = cleanup_notification_history()
+    except Exception:
+        logger.exception("Retention cleanup failed for notification_history")
+
+    try:
+        from services.notification_queue import cleanup_old_jobs
+        queue_deleted = cleanup_old_jobs()
+    except Exception:
+        logger.exception("Retention cleanup failed for notification queue")
+
+    return history_deleted, queue_deleted
+
+
 class RetentionScheduler:
     """Daily background loop that runs the cleanup job. Mirrors NoticeScheduler."""
 
@@ -55,13 +73,12 @@ class RetentionScheduler:
 
     def _run_cycle(self) -> None:
         try:
-            history_deleted = cleanup_notification_history()
+            history_deleted, queue_deleted = run_retention_cleanup()
             logger.info(
-                "RetentionScheduler cycle: deleted %d notification_history rows",
+                "RetentionScheduler cycle: deleted %d notification_history rows and %d queue jobs",
                 history_deleted,
+                queue_deleted,
             )
-        except Exception:
-            logger.exception("RetentionScheduler cycle failed")
         finally:
             self._schedule_next()
 

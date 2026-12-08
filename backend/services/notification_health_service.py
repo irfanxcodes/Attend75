@@ -1,136 +1,157 @@
-"""
-Notification Health Service — Aggregates push notification system health data
-for the admin health-check panel.
-
-Provides:
-- VAPID key configuration status
-- FCM / Firebase service account status
-- Push worker thread status
-- Queue depth and health stats
-- Recent failed jobs with error details
-- Push subscription counts and timetable eligibility
-- Daily delivery trends
-"""
+"""Truthful push notification health metrics for the admin panel."""
 
 import logging
 import os
 from datetime import datetime, timedelta, timezone
+
+from sqlalchemy import func
 
 from db.models.notification_history import NotificationHistory
 from db.models.notification_job import NotificationJob
 from db.models.push_subscription import PushSubscription
 from db.session import SessionLocal
 from services.notification_queue import get_queue_stats
+from services.push_worker import push_worker
 
 logger = logging.getLogger(__name__)
 
-IST = timezone(timedelta(hours=5, minutes=30))
+
+def _iso(value) -> str | None:
+    if value is None:
+        return None
+    if value.tzinfo is None:
+        value = value.replace(tzinfo=timezone.utc)
+    return value.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
+
+
+def _usable_subscription_filters():
+    return (
+        PushSubscription.roll_number.isnot(None),
+        func.trim(PushSubscription.roll_number) != "",
+        PushSubscription.endpoint.isnot(None),
+        func.trim(PushSubscription.endpoint) != "",
+        PushSubscription.p256dh_key.isnot(None),
+        func.trim(PushSubscription.p256dh_key) != "",
+        PushSubscription.auth_key.isnot(None),
+        func.trim(PushSubscription.auth_key) != "",
+    )
 
 
 def get_push_notification_health() -> dict:
-    """Aggregate all push notification system health metrics."""
     queue_stats = get_queue_stats()
+    now = datetime.now(timezone.utc)
+    one_hour_ago = now - timedelta(hours=1)
+    one_day_ago = now - timedelta(hours=24)
+    two_days_ago = now - timedelta(hours=48)
+    seven_days_ago = now - timedelta(days=7)
 
-    # VAPID config
     vapid_public_key = os.getenv("VAPID_PUBLIC_KEY", "")
     vapid_private_key = os.getenv("VAPID_PRIVATE_KEY", "")
     vapid_contact_email = os.getenv("VAPID_CONTACT_EMAIL", "")
-
-    vapid_status = "configured" if vapid_public_key and vapid_private_key else "missing"
     vapid_warnings = []
     if not vapid_public_key:
         vapid_warnings.append("VAPID_PUBLIC_KEY is not set — Web Push delivery will fail")
     if not vapid_private_key:
         vapid_warnings.append("VAPID_PRIVATE_KEY is not set — Web Push delivery will fail")
     if not vapid_contact_email:
-        vapid_warnings.append("VAPID_CONTACT_EMAIL is not set — use mailto:admin@attend75.xyz default")
+        vapid_warnings.append("VAPID_CONTACT_EMAIL is not set — using the default contact")
 
-    # FCM config
     fcm_service_account = os.getenv("FIREBASE_SERVICE_ACCOUNT_FILE", "")
-    fcm_status = "configured" if fcm_service_account else "missing"
     fcm_warnings = []
     if not fcm_service_account:
-        fcm_warnings.append("FIREBASE_SERVICE_ACCOUNT_FILE is not set — FCM delivery will fail (Web Push fallback still works)")
+        fcm_warnings.append(
+            "FIREBASE_SERVICE_ACCOUNT_FILE is not set — Android FCM delivery is unavailable; Web Push fallback remains available"
+        )
 
-    # Push worker status (infer from recent job activity)
+    runtime = push_worker.runtime_status()
+    worker_alive = bool(
+        runtime["running"]
+        and runtime["live_worker_threads"] == runtime["configured_threads"]
+        and runtime["reaper_alive"]
+    )
+    worker_warning = ""
+    if not worker_alive:
+        worker_warning = "Push worker or stale-job reaper is not running"
+
     with SessionLocal() as session:
-        # Last successful delivery
-        last_success = (
-            session.query(NotificationJob.completed_at)
-            .filter(
-                NotificationJob.status == "done",
-                NotificationJob.job_type == "push_send",
-            )
-            .order_by(NotificationJob.completed_at.desc())
-            .first()
+        last_sent_at = (
+            session.query(func.max(NotificationHistory.created_at))
+            .filter(NotificationHistory.delivery_status == "sent")
+            .scalar()
         )
-        last_delivery_at = last_success[0].isoformat() if last_success and last_success[0] else None
-
-        # Jobs actually delivered (completed) in the last hour — measures worker
-        # throughput, not just enqueue rate.
-        one_hour_ago = datetime.now(timezone.utc) - timedelta(hours=1)
-        jobs_last_hour = int(
-            session.query(NotificationJob.id)
+        sent_last_hour = int(
+            session.query(func.count(NotificationHistory.id))
             .filter(
-                NotificationJob.job_type == "push_send",
-                NotificationJob.status == "done",
-                NotificationJob.completed_at >= one_hour_ago,
+                NotificationHistory.delivery_status == "sent",
+                NotificationHistory.created_at >= one_hour_ago,
             )
-            .count()
+            .scalar() or 0
         )
-
-        # Jobs processed in last 24 hours
-        one_day_ago = datetime.now(timezone.utc) - timedelta(hours=24)
-        done_last_24h = int(
-            session.query(NotificationJob.id)
+        sent_last_24h = int(
+            session.query(func.count(NotificationHistory.id))
+            .filter(
+                NotificationHistory.delivery_status == "sent",
+                NotificationHistory.created_at >= one_day_ago,
+            )
+            .scalar() or 0
+        )
+        failed_last_24h = int(
+            session.query(func.count(NotificationHistory.id))
+            .filter(
+                NotificationHistory.delivery_status == "failed",
+                NotificationHistory.created_at >= one_day_ago,
+            )
+            .scalar() or 0
+        )
+        completed_jobs_last_24h = int(
+            session.query(func.count(NotificationJob.id))
             .filter(
                 NotificationJob.job_type == "push_send",
                 NotificationJob.status == "done",
                 NotificationJob.completed_at >= one_day_ago,
             )
-            .count()
+            .scalar() or 0
         )
-        failed_last_24h = int(
-            session.query(NotificationJob.id)
+        due_pending_count = int(
+            session.query(func.count(NotificationJob.id))
             .filter(
                 NotificationJob.job_type == "push_send",
-                NotificationJob.status == "failed",
-                NotificationJob.created_at >= one_day_ago,
+                NotificationJob.status == "pending",
+                NotificationJob.scheduled_at <= now,
             )
-            .count()
+            .scalar() or 0
         )
 
-        # Recent failed jobs with error details
         recent_failures = (
             session.query(NotificationJob)
             .filter(
                 NotificationJob.status == "failed",
                 NotificationJob.job_type == "push_send",
-                NotificationJob.created_at >= (datetime.now(timezone.utc) - timedelta(hours=48)),
+                func.coalesce(NotificationJob.completed_at, NotificationJob.created_at) >= two_days_ago,
             )
-            .order_by(NotificationJob.created_at.desc())
+            .order_by(func.coalesce(NotificationJob.completed_at, NotificationJob.created_at).desc())
             .limit(20)
             .all()
         )
         failed_jobs = [
             {
-                "id": j.id,
-                "target_roll": j.target_roll,
-                "last_error": j.last_error,
-                "attempts": j.attempts,
-                "max_attempts": j.max_attempts,
-                "created_at": j.created_at.astimezone(IST).strftime("%Y-%m-%d %H:%M IST") if j.created_at else None,
+                "id": job.id,
+                "target_roll": job.target_roll,
+                "last_error": job.last_error,
+                "attempts": job.attempts,
+                "max_attempts": job.max_attempts,
+                "created_at": _iso(job.created_at),
+                "failed_at": _iso(job.completed_at or job.created_at),
             }
-            for j in recent_failures
+            for job in recent_failures
         ]
 
-        # Upcoming pending jobs (next 10)
         upcoming = (
             session.query(NotificationJob)
             .filter(
                 NotificationJob.status == "pending",
                 NotificationJob.job_type == "push_send",
-                NotificationJob.scheduled_at > datetime.now(timezone.utc),
+                NotificationJob.scheduled_at > now,
             )
             .order_by(NotificationJob.scheduled_at)
             .limit(10)
@@ -138,105 +159,113 @@ def get_push_notification_health() -> dict:
         )
         pending_jobs = [
             {
-                "id": j.id,
-                "target_roll": j.target_roll,
-                "scheduled_at_ist": j.scheduled_at.astimezone(IST).strftime("%H:%M IST") if j.scheduled_at else None,
-                "created_at": j.created_at.astimezone(IST).strftime("%Y-%m-%d %H:%M") if j.created_at else None,
+                "id": job.id,
+                "target_roll": job.target_roll,
+                "scheduled_at": _iso(job.scheduled_at),
+                "created_at": _iso(job.created_at),
             }
-            for j in upcoming
+            for job in upcoming
         ]
 
-        # Notification history summary (last 7 days by category)
-        seven_days_ago = datetime.now(timezone.utc) - timedelta(days=7)
         history_rows = (
             session.query(
                 NotificationHistory.category,
                 NotificationHistory.delivery_status,
                 NotificationHistory.priority,
             )
-            .filter(NotificationHistory.created_at >= seven_days_ago)
+            .filter(
+                NotificationHistory.created_at >= seven_days_ago,
+                NotificationHistory.delivery_status.in_(("sent", "failed")),
+            )
             .all()
         )
         history_by_category = {}
         for row in history_rows:
-            cat = row.category or "unknown"
-            if cat not in history_by_category:
-                history_by_category[cat] = {"sent": 0, "failed": 0, "high_priority": 0}
-            history_by_category[cat]["sent"] += 1
-            if row.delivery_status == "failed":
-                history_by_category[cat]["failed"] += 1
+            category = row.category or "unknown"
+            stats = history_by_category.setdefault(
+                category,
+                {"attempts": 0, "sent": 0, "failed": 0, "high_priority": 0},
+            )
+            stats["attempts"] += 1
+            if row.delivery_status == "sent":
+                stats["sent"] += 1
+            else:
+                stats["failed"] += 1
             if row.priority == "high":
-                history_by_category[cat]["high_priority"] += 1
+                stats["high_priority"] += 1
+        total_history_sent = sum(stats["sent"] for stats in history_by_category.values())
+        total_history_failed = sum(stats["failed"] for stats in history_by_category.values())
 
-        total_history_sent = sum(v["sent"] for v in history_by_category.values())
-        total_history_failed = sum(v["failed"] for v in history_by_category.values())
-
-        # Push subscriptions overview (merged into same session to avoid extra round-trips)
-        total_subscriptions = int(session.query(PushSubscription).count())
+        usable_filters = _usable_subscription_filters()
+        total_subscriptions = int(
+            session.query(func.count(PushSubscription.id))
+            .filter(*usable_filters)
+            .scalar() or 0
+        )
+        normalized_roll = func.upper(func.trim(PushSubscription.roll_number))
         unique_students = int(
-            session.query(PushSubscription.roll_number).distinct().count()
+            session.query(func.count(func.distinct(normalized_roll)))
+            .filter(*usable_filters)
+            .scalar() or 0
         )
         has_timetable_count = int(
-            session.query(PushSubscription)
-            .filter(PushSubscription.has_timetable.is_(True))
-            .count()
+            session.query(func.count(PushSubscription.id))
+            .filter(*usable_filters, PushSubscription.has_timetable.is_(True))
+            .scalar() or 0
         )
         has_subjects_count = int(
-            session.query(PushSubscription)
+            session.query(func.count(PushSubscription.id))
             .filter(
+                *usable_filters,
                 PushSubscription.has_timetable.is_(True),
                 PushSubscription.cached_subjects_json.isnot(None),
             )
-            .count()
+            .scalar() or 0
         )
         distinct_eligible = int(
-            session.query(PushSubscription.roll_number)
+            session.query(func.count(func.distinct(normalized_roll)))
             .filter(
+                *usable_filters,
                 PushSubscription.has_timetable.is_(True),
                 PushSubscription.cached_subjects_json.isnot(None),
             )
-            .distinct()
-            .count()
+            .scalar() or 0
         )
 
-        # Device breakdown
         device_rows = (
-            session.query(
-                PushSubscription.device_info,
-                PushSubscription.fcm_token,
-            )
+            session.query(PushSubscription.device_info, PushSubscription.fcm_token)
+            .filter(*usable_filters)
             .all()
         )
-        android_count = sum(1 for r in device_rows if r.device_info and "android" in r.device_info.lower())
-        ios_count = sum(1 for r in device_rows if r.device_info and "ios" in r.device_info.lower())
-        web_count = sum(1 for r in device_rows if r.device_info and r.device_info.lower() not in ("android", "ios"))
-        unknown_count = sum(1 for r in device_rows if not r.device_info)
-        fcm_enabled = sum(1 for r in device_rows if r.fcm_token)
+        android_count = ios_count = web_count = unknown_count = fcm_enabled = 0
+        for row in device_rows:
+            device = (row.device_info or "").strip().casefold()
+            if row.fcm_token:
+                fcm_enabled += 1
+            if "android" in device:
+                android_count += 1
+            elif "ios" in device or "iphone" in device or "ipad" in device:
+                ios_count += 1
+            elif device:
+                web_count += 1
+            else:
+                unknown_count += 1
 
-    # Worker health: check if the worker is alive by looking at recent activity
-    # If there are pending jobs but zero jobs processed in the last hour, the worker
-    # may be stuck. Flag as warning.
-    has_recent_activity = jobs_last_hour > 0 or (total_history_sent + total_history_failed) > 0
-    worker_alive = has_recent_activity
-    worker_warning = ""
-    if not has_recent_activity and queue_stats["pending"] > 0:
-        worker_warning = f"{queue_stats['pending']} jobs pending but none processed in the last hour — worker may be stuck"
+    if worker_alive and due_pending_count > 0 and sent_last_hour == 0:
+        worker_warning = f"{due_pending_count} due jobs pending with no confirmed deliveries in the last hour"
 
-    failure_rate_24h = round(
-        (failed_last_24h / max(done_last_24h + failed_last_24h, 1)) * 100, 2
-    )
-
+    failure_denominator = max(sent_last_24h + failed_last_24h, 1)
     return {
         "config": {
             "vapid": {
-                "status": vapid_status,
+                "status": "configured" if vapid_public_key and vapid_private_key else "missing",
                 "public_key_present": bool(vapid_public_key),
                 "private_key_present": bool(vapid_private_key),
                 "contact_email": vapid_contact_email or "default (mailto:admin@attend75.xyz)",
                 "warnings": vapid_warnings,
             },
             "fcm": {
-                "status": fcm_status,
+                "status": "configured" if fcm_service_account else "missing",
                 "service_account_path": fcm_service_account or None,
                 "warnings": fcm_warnings,
             },
@@ -244,9 +273,12 @@ def get_push_notification_health() -> dict:
         "worker": {
             "alive": worker_alive,
             "warning": worker_warning,
-            "jobs_processed_last_hour": jobs_last_hour,
-            "last_successful_delivery": last_delivery_at,
-            "thread_pool_size": 10,  # From push_worker.py _DEFAULT_CONCURRENCY
+            "jobs_processed_last_hour": sent_last_hour,
+            "last_successful_delivery": _iso(last_sent_at),
+            "thread_pool_size": runtime["configured_threads"],
+            "live_worker_threads": runtime["live_worker_threads"],
+            "reaper_alive": runtime["reaper_alive"],
+            "started_at": runtime["started_at"],
         },
         "queue": {
             "pending": queue_stats.get("pending", 0),
@@ -257,9 +289,10 @@ def get_push_notification_health() -> dict:
             "total": queue_stats.get("total", 0),
         },
         "delivery": {
-            "done_last_24h": done_last_24h,
+            "done_last_24h": sent_last_24h,
             "failed_last_24h": failed_last_24h,
-            "failure_rate_24h": failure_rate_24h,
+            "completed_jobs_last_24h": completed_jobs_last_24h,
+            "failure_rate_24h": round((failed_last_24h / failure_denominator) * 100, 2),
             "recent_failures_48h": failed_jobs,
             "upcoming_pending_jobs": pending_jobs,
         },
@@ -268,13 +301,11 @@ def get_push_notification_health() -> dict:
             "total_failed_7d": total_history_failed,
             "by_category": [
                 {
-                    "category": cat,
-                    "sent": stats["sent"],
-                    "failed": stats["failed"],
-                    "high_priority": stats["high_priority"],
-                    "open_rate": None,  # Would need read tracking per category
+                    "category": category,
+                    **stats,
+                    "open_rate": None,
                 }
-                for cat, stats in sorted(history_by_category.items())
+                for category, stats in sorted(history_by_category.items())
             ],
         },
         "subscriptions": {

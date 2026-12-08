@@ -47,7 +47,10 @@ def list_history(roll_number: str, limit: int = HISTORY_PAGE_SIZE) -> list[dict]
     with SessionLocal() as session:
         rows = (
             session.query(NotificationHistory)
-            .filter(NotificationHistory.roll_number == roll_number)
+            .filter(
+                NotificationHistory.roll_number == roll_number,
+                NotificationHistory.delivery_status != "internal",
+            )
             .order_by(NotificationHistory.created_at.desc())
             .limit(limit)
             .all()
@@ -93,6 +96,10 @@ def unread_count(roll_number: str) -> int:
     with SessionLocal() as session:
         return (
             session.query(NotificationHistory)
-            .filter(NotificationHistory.roll_number == roll_number, NotificationHistory.is_read.is_(False))
+            .filter(
+                NotificationHistory.roll_number == roll_number,
+                NotificationHistory.is_read.is_(False),
+                NotificationHistory.delivery_status != "internal",
+            )
             .count()
         )
