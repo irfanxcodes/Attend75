@@ -7,7 +7,7 @@ from db.base import Base
 
 
 class CircleMember(Base):
-    """A student's paid Attendance Circle access. access_status: pending / approved / rejected."""
+    """A student's paid Friend Circle access. access_status: pending / approved / rejected."""
 
     __tablename__ = "circle_members"
 

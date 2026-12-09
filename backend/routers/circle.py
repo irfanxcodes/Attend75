@@ -1,5 +1,5 @@
 """
-Attendance Circle router: classmate search, friend requests, paid circles.
+Friend Circle router: classmate search, friend requests, paid circles.
 """
 import logging
 

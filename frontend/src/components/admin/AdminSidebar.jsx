@@ -74,7 +74,7 @@ function NavIcon({ name, className = 'h-4 w-4' }) {
   )
 }
 
-function AdminSidebar({ activeSection, onNavigate, feedbackCount = 0, onLogout }) {
+function AdminSidebar({ activeSection, onNavigate, feedbackCount = 0, circleCount = 0, onLogout }) {
   return (
     <aside className="fixed inset-y-0 left-0 z-30 flex w-56 flex-col border-r border-white/5 bg-[#241e38]">
       {/* Logo */}
@@ -109,6 +109,9 @@ function AdminSidebar({ activeSection, onNavigate, feedbackCount = 0, onLogout }
                       <span className="flex-1 text-left">{item.label}</span>
                       {item.id === 'feedback' && feedbackCount > 0 ? (
                         <span className="rounded-full bg-[#FF916C]/20 px-1.5 py-0.5 text-[9px] font-bold text-[#FF916C]">{feedbackCount}</span>
+                      ) : null}
+                      {item.id === 'circle-access' && circleCount > 0 ? (
+                        <span className="rounded-full bg-[#FFB23E] px-1.5 py-0.5 text-[9px] font-bold text-[#16131F]">{circleCount}</span>
                       ) : null}
                     </button>
                   </li>

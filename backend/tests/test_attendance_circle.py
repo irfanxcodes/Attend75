@@ -1,5 +1,5 @@
 """
-Attendance Circle: free search and requests, paid accept and circle, privacy.
+Friend Circle: free search and requests, paid accept and circle, privacy.
 """
 from datetime import datetime
 
@@ -234,3 +234,47 @@ def test_http_flow_free_search_request_then_paid_accept(circle, monkeypatch):
     assert client.post("/circle/respond", json={"token": "tb", "roll_number": "A", "accept": True}).status_code == 200
     friends = client.get("/circle/friends", params={"token": "tb"}).json()["data"]
     assert friends["locked"] is False and friends["friends"][0]["attendancePercent"] == 82.5
+
+
+def test_admin_sees_each_payment_claim_and_can_approve(circle, monkeypatch):
+    """The admin endpoints show who pressed 'I have made the payment' and let the admin decide."""
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+    from routers.admin import router as admin_router
+    from services.admin_service import require_admin_user
+
+    app = FastAPI()
+    app.include_router(admin_router)
+    app.dependency_overrides[require_admin_user] = lambda: {"username": "admin"}
+    client = TestClient(app)
+
+    assert client.get("/admin/circle/requests").json()["data"]["requests"] == []
+
+    circle.request_access("A", "Asha Rao", "UTR-123")
+    circle.request_access("B", "Bilal K", None)
+    rows = client.get("/admin/circle/requests", params={"status": "pending"}).json()["data"]["requests"]
+    by_roll = {r["rollNumber"]: r for r in rows}
+    assert set(by_roll) == {"A", "B"}
+    asha = by_roll["A"]
+    assert asha["payerName"] == "Asha Rao" and asha["utrReference"] == "UTR-123"
+    assert asha["studentName"] == "Asha" and asha["program"] == BBA and asha["requestedAt"]
+
+    assert client.patch("/admin/circle/requests/A", json={"status": "approved"}).status_code == 200
+    assert client.patch("/admin/circle/requests/A", json={"status": "bogus"}).status_code == 400
+    assert client.patch("/admin/circle/requests/NOBODY", json={"status": "approved"}).status_code == 404
+    pending = client.get("/admin/circle/requests", params={"status": "pending"}).json()["data"]["requests"]
+    assert [r["rollNumber"] for r in pending] == ["B"]
+    assert circle.get_status("A")["access"] == "approved"
+
+
+def test_admin_endpoints_refuse_requests_without_an_admin_session(circle):
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+    from routers.admin import router as admin_router
+
+    client = TestClient(FastAPI())
+    app = FastAPI()
+    app.include_router(admin_router)
+    client = TestClient(app)
+    assert client.get("/admin/circle/requests").status_code in (401, 403)
+    assert client.patch("/admin/circle/requests/A", json={"status": "approved"}).status_code in (401, 403)

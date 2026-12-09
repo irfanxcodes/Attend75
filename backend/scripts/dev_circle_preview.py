@@ -1,5 +1,5 @@
 """
-Local preview of Attendance Circle. Never touches production or attend75.db.
+Local preview of Friend Circle. Never touches production or attend75.db.
 
     cd backend && ../.venv/bin/python scripts/dev_circle_preview.py
 

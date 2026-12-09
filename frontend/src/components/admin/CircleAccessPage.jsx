@@ -1,5 +1,5 @@
 /**
- * Admin — Attendance Circle access.
+ * Admin — Friend Circle access.
  * Match each payer name against PhonePe, then approve or reject.
  */
 import { useCallback, useEffect, useState } from 'react'
@@ -15,6 +15,15 @@ const STATUS_COLORS = {
   pending: 'bg-[#FFB23E]/15 text-[#FFB23E]',
   approved: 'bg-[#4EF0A0]/15 text-[#4EF0A0]',
   rejected: 'bg-[#FF7A7A]/15 text-[#FF7A7A]',
+}
+
+function waitingFor(iso) {
+  if (!iso) return ''
+  const minutes = Math.max(0, Math.round((Date.now() - new Date(`${iso}Z`).getTime()) / 60000))
+  if (minutes < 1) return 'just now'
+  if (minutes < 60) return `${minutes} min ago`
+  if (minutes < 1440) return `${Math.floor(minutes / 60)} h ago`
+  return `${Math.floor(minutes / 1440)} d ago`
 }
 
 function formatWhen(iso) {
@@ -41,6 +50,17 @@ export default function CircleAccessPage() {
 
   useEffect(load, [load])
 
+  // New "I have paid" requests appear on their own while this page is open.
+  useEffect(() => {
+    if (filter !== 'pending') return undefined
+    const timer = setInterval(() => {
+      getCircleRequests('pending').then((data) => setRows(data.requests || [])).catch(() => {})
+    }, 30_000)
+    return () => clearInterval(timer)
+  }, [filter])
+
+  const copyName = (name) => navigator.clipboard?.writeText(name || '')
+
   const decide = async (rollNumber, status) => {
     setBusyRoll(rollNumber)
     setError('')
@@ -57,9 +77,9 @@ export default function CircleAccessPage() {
   return (
     <div className="space-y-4">
       <div>
-        <h2 className="text-lg font-bold text-[#F7F4FF]">Attendance Circle access</h2>
+        <h2 className="text-lg font-bold text-[#F7F4FF]">Friend Circle access</h2>
         <p className="text-[12px] text-[#D8D4E7]">
-          Find the payer name in PhonePe, then approve. Approved students can discover classmates and add friends.
+          A request appears here when a student presses \"I have made the payment\" and enters their name. Match the name in PhonePe (or on Instagram), then approve. This page refreshes every 30 seconds.
         </p>
       </div>
 
@@ -87,7 +107,13 @@ export default function CircleAccessPage() {
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div className="min-w-0">
                   <p className="text-[11px] uppercase tracking-wider text-[#D8D4E7]">Payer name in PhonePe</p>
-                  <p className="text-[16px] font-bold text-[#F7F4FF]">{r.payerName || '—'}</p>
+                  <p className="flex items-center gap-2 text-[16px] font-bold text-[#F7F4FF]">
+                    {r.payerName || '—'}
+                    {r.payerName && (
+                      <button type="button" onClick={() => copyName(r.payerName)}
+                        className="rounded-md bg-white/10 px-1.5 py-0.5 text-[10px] font-semibold text-[#D8D4E7]">Copy</button>
+                    )}
+                  </p>
                 </div>
                 <span className={`rounded-md px-2 py-0.5 text-[11px] font-semibold ${STATUS_COLORS[r.status] || ''}`}>{r.status}</span>
               </div>
@@ -96,7 +122,7 @@ export default function CircleAccessPage() {
                 <div><dt className="opacity-60">Roll number</dt><dd className="font-mono text-[#F7F4FF]">{r.rollNumber}</dd></div>
                 <div><dt className="opacity-60">Class</dt><dd className="text-[#F7F4FF]">{[r.program, r.semester].filter(Boolean).join(' · ') || '—'}</dd></div>
                 <div><dt className="opacity-60">UTR</dt><dd className="font-mono text-[#F7F4FF]">{r.utrReference || '—'}</dd></div>
-                <div><dt className="opacity-60">Requested</dt><dd className="text-[#F7F4FF]">{formatWhen(r.requestedAt)}</dd></div>
+                <div><dt className="opacity-60">Requested</dt><dd className="text-[#F7F4FF]">{formatWhen(r.requestedAt)} <span className="opacity-60">({waitingFor(r.requestedAt)})</span></dd></div>
               </dl>
               <div className="mt-3 flex gap-2">
                 {r.status !== 'approved' && (

@@ -1140,7 +1140,7 @@ async def admin_update_contribution(
 
 
 # ═══════════════════════════════════════════════════════════════════════════
-# Attendance Circle access (manual PhonePe check)
+# Friend Circle access (manual PhonePe check)
 # ═══════════════════════════════════════════════════════════════════════════
 
 @router.get("/circle/requests", response_model=ApiResponse)
@@ -1148,7 +1148,7 @@ async def admin_circle_requests(
 	_: dict = Depends(require_admin_user),
 	status: str | None = Query(None, pattern="^(pending|approved|rejected)$"),
 ):
-	"""List Attendance Circle access requests with the payer name and UTR."""
+	"""List Friend Circle access requests with the payer name and UTR."""
 	from services import circle_service
 
 	try:

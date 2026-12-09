@@ -4,7 +4,7 @@ Which push notifications Attend75 sends.
 Since Dec 2026 only these kinds are delivered:
 - class reminders before a student's classes (only for students with a timetable)
 - the Monday weekly attendance summary
-- an Attendance Circle friend request, sent to the student who was asked
+- an Friend Circle friend request, sent to the student who was asked
 
 Everything else (notice alerts, attendance alerts, digests, nudges, marks,
 broadcasts, feedback replies, admin storage alerts, relink, previews) is

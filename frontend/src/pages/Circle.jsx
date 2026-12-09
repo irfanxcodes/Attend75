@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Check, ChevronLeft, Copy, Lock, Search, UserPlus, Users, X } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
+import { INSTAGRAM_URL } from '../components/common/FollowCreatorBanner'
 import { INK, SectionTitle } from '../components/profile/ProfileStickers'
 import useAppStore from '../hooks/useAppStore'
 import {
@@ -27,6 +28,16 @@ function Spinner() {
     <div className="flex min-h-[40dvh] items-center justify-center">
       <div className="h-6 w-6 animate-spin rounded-full border-2 border-[#FF916C] border-t-transparent" />
     </div>
+  )
+}
+
+function InstagramHelp({ className = '' }) {
+  return (
+    <p className={`text-[12px] leading-snug opacity-80 ${className}`}>
+      You can contact us through our{' '}
+      <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="font-bold underline">Instagram</a>
+      {' '}if you need a personal assistant.
+    </p>
   )
 }
 
@@ -79,6 +90,7 @@ function Paywall({ status, token, onChanged, reason, onClose }) {
         <p className="mt-1 text-[13px] opacity-75">
           We check the payment in PhonePe and unlock your circle by hand. This usually takes a little while. Check back soon.
         </p>
+        <InstagramHelp className="mt-3" />
         <button type="button" onClick={onChanged}
           className="a75-sticker mt-4 w-full rounded-lg py-2.5 text-[13px] font-bold text-white" style={{ background: INK }}>
           Check again
@@ -103,7 +115,7 @@ function Paywall({ status, token, onChanged, reason, onClose }) {
           )}
         </div>
         {reason && <p className="mt-2 rounded-lg bg-white/60 px-2.5 py-1.5 text-[13px] font-semibold">{reason}</p>}
-        <h2 className="mt-1 font-['Space_Grotesk'] text-[22px] font-bold leading-tight">Attendance Circle</h2>
+        <h2 className="mt-1 font-['Space_Grotesk'] text-[22px] font-bold leading-tight">Friend Circle</h2>
         <ul className="mt-2 space-y-1.5 text-[13px]">
           <li>• Accept friend requests from classmates</li>
           <li>• See your friends&apos; attendance side by side</li>
@@ -154,6 +166,7 @@ function Paywall({ status, token, onChanged, reason, onClose }) {
             {busy ? 'Sending…' : 'Yeah, I have made the payment'}
           </button>
         </form>
+        <InstagramHelp className="mt-3" />
       </div>
     </div>
   )
@@ -239,7 +252,7 @@ function Intro({ onDismiss }) {
   return (
     <div className="a75-sticker rounded-2xl bg-[#FFE27A] p-3.5" style={{ color: INK }}>
       <div className="flex items-start justify-between gap-2">
-        <p className="font-['Space_Grotesk'] text-[16px] font-bold">New: Attendance Circle</p>
+        <p className="font-['Space_Grotesk'] text-[16px] font-bold">New: Friend Circle</p>
         <button type="button" onClick={onDismiss} aria-label="Hide" className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-black/10">
           <X className="h-3.5 w-3.5" />
         </button>
@@ -406,7 +419,7 @@ export default function Circle() {
           className="flex h-8 w-8 items-center justify-center rounded-full bg-white/10">
           <ChevronLeft className="h-4 w-4 text-[#F7F4FF]" />
         </button>
-        <h1 className="font-['Space_Grotesk'] text-[26px] font-bold leading-none tracking-[-0.02em] text-[#F7F4FF]">Attendance Circle</h1>
+        <h1 className="font-['Space_Grotesk'] text-[26px] font-bold leading-none tracking-[-0.02em] text-[#F7F4FF]">Friend Circle</h1>
       </header>
 
       {error && (
@@ -420,7 +433,7 @@ export default function Circle() {
         <>
           {unlockFor && (
             <Paywall status={status} token={token} onChanged={reload} onClose={() => setUnlockFor(null)}
-              reason={`Unlock Attendance Circle to accept ${unlockFor.name}'s request.`} />
+              reason={`Unlock Friend Circle to accept ${unlockFor.name}'s request.`} />
           )}
 
           {incoming.length > 0 && (

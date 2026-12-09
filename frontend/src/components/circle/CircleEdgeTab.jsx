@@ -9,7 +9,7 @@ const REFRESH_MS = 60_000
 const HIDDEN_ON = ['/app/circle', '/app/arcade']
 
 /**
- * A slim tab on the right edge of the app. It tells students Attendance Circle
+ * A slim tab on the right edge of the app. It tells students Friend Circle
  * exists and shows how many friend requests are waiting. Tapping it opens the page.
  */
 export default function CircleEdgeTab() {
@@ -42,7 +42,7 @@ export default function CircleEdgeTab() {
     <button
       type="button"
       onClick={() => navigate('/app/circle')}
-      aria-label={waiting ? `Attendance Circle, ${waiting} request${waiting === 1 ? '' : 's'} waiting` : 'Attendance Circle'}
+      aria-label={waiting ? `Friend Circle, ${waiting} request${waiting === 1 ? '' : 's'} waiting` : 'Friend Circle'}
       className="fixed right-0 top-[34%] z-30 flex w-9 flex-col items-center gap-2 rounded-l-2xl border border-r-0 border-white/15 bg-[#1B1A22]/95 py-3 shadow-[0_8px_24px_rgba(0,0,0,0.35)] backdrop-blur transition-transform active:scale-95 md:top-1/2"
     >
       <Users className="h-4 w-4 text-[#7C8CFF]" strokeWidth={2.4} />

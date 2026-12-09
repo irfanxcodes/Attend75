@@ -27,7 +27,7 @@ function renderPage() {
   return render(<MemoryRouter><Circle /></MemoryRouter>)
 }
 
-describe('Attendance Circle', () => {
+describe('Friend Circle', () => {
   beforeEach(() => {
     Object.values(api).forEach((fn) => fn.mockReset())
     window.scrollTo = vi.fn()
@@ -39,7 +39,7 @@ describe('Attendance Circle', () => {
     api.getCircle.mockResolvedValue(overview())
     renderPage()
     fireEvent.click(await screen.findByLabelText('Accept Esha Verma'))
-    expect(await screen.findByText(/Unlock Attendance Circle to accept Esha Verma/)).toBeTruthy()
+    expect(await screen.findByText(/Unlock Friend Circle to accept Esha Verma/)).toBeTruthy()
     expect(screen.getByText('Yeah, I have made the payment')).toBeTruthy()
     expect(api.respondToRequest).not.toHaveBeenCalled()
   })
@@ -60,7 +60,7 @@ describe('Attendance Circle', () => {
     renderPage()
     fireEvent.click(await screen.findByLabelText('Accept Esha Verma'))
     await waitFor(() => expect(api.respondToRequest).toHaveBeenCalledWith({ token: 'tok', rollNumber: 'S005', accept: true }))
-    expect(screen.queryByText(/Unlock Attendance Circle to accept/)).toBeNull()
+    expect(screen.queryByText(/Unlock Friend Circle to accept/)).toBeNull()
   })
 
   it('searches for free, only after two letters, and sends a request', async () => {
@@ -85,5 +85,20 @@ describe('Attendance Circle', () => {
     fireEvent.click(await screen.findByText('My circle'))
     expect(await screen.findByText(/2 friends are in your circle/)).toBeTruthy()
     expect(screen.queryByText('Overall attendance')).toBeNull()
+  })
+})
+
+describe('Friend Circle help line', () => {
+  it('points students to Instagram on the payment card and the waiting card', async () => {
+    api.getCircleStatus.mockResolvedValue({ access: 'pending', incomingRequests: 0, priceInr: 49 })
+    api.getCircle.mockResolvedValue({ locked: true, friendCount: 0, friends: [], incoming: [], outgoing: [] })
+    window.localStorage.setItem('attend75.circleIntroSeen', '1')
+    window.scrollTo = vi.fn()
+    render(<MemoryRouter><Circle /></MemoryRouter>)
+    fireEvent.click(await screen.findByText('My circle'))
+    expect(await screen.findByText('Waiting for approval')).toBeTruthy()
+    const link = screen.getByText('Instagram')
+    expect(link.getAttribute('href')).toContain('instagram.com')
+    expect(link.parentElement.textContent).toContain('if you need a personal assistant')
   })
 })

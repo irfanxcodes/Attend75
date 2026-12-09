@@ -1,4 +1,4 @@
-"""create attendance circle tables
+"""create friend circle tables
 Revision ID: 20261209_0031
 Revises: 20261209_0030
 Create Date: 2026-12-09

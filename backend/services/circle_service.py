@@ -1,5 +1,5 @@
 """
-Attendance Circle: classmate search, friend requests, and paid circles.
+Friend Circle: classmate search, friend requests, and paid circles.
 
 Rules:
 - Anyone can search classmates by name and send a request. Search shows names
@@ -56,7 +56,7 @@ def _is_approved(session, roll: str) -> bool:
     return bool(member and member.access_status == "approved")
 
 
-def _require_approved(session, roll: str, message: str = "Attendance Circle is a premium feature. Unlock it first.") -> None:
+def _require_approved(session, roll: str, message: str = "Friend Circle is a premium feature. Unlock it first.") -> None:
     if not _is_approved(session, roll):
         raise CircleError(message, 403)
 
@@ -174,7 +174,7 @@ def send_request(roll: str, target: str) -> dict:
             if pair.status == "accepted":
                 return {"relation": "friends"}
             if pair.status == "pending" and pair.addressee == roll:
-                _require_approved(session, roll, "Unlock Attendance Circle to accept this request.")
+                _require_approved(session, roll, "Unlock Friend Circle to accept this request.")
                 pair.status = "accepted"  # they already asked you
                 session.commit()
                 return {"relation": "friends"}
@@ -206,7 +206,7 @@ def _notify_request(addressee: str, requester: str, requester_name: str) -> None
         payload = build_payload(
             "circle",
             "New Circle request",
-            f"{requester_name} wants to add you to their Attendance Circle.",
+            f"{requester_name} wants to add you to their Friend Circle.",
             deep_link="/app/circle",
             kind=CIRCLE_REQUEST,
             dedupe_key=f"circle:{requester}:{addressee}",
@@ -230,7 +230,7 @@ def respond(roll: str, requester: str, accept: bool) -> dict:
         if pair is None:
             raise CircleError("That request no longer exists.", 404)
         if accept:
-            _require_approved(session, roll, "Unlock Attendance Circle to accept this request.")
+            _require_approved(session, roll, "Unlock Friend Circle to accept this request.")
             pair.status = "accepted"
         else:
             pair.status = "declined"  # kept, so the same person cannot ask again

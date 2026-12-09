@@ -218,7 +218,7 @@ export async function queueAdminBroadcast(sessionToken, {
   })
 }
 
-// ── Attendance Circle access ──────────────────────────────────────────────────
+// ── Friend Circle access ──────────────────────────────────────────────────
 export async function getCircleRequests(status) {
   const session = parseAdminSession()
   const query = status ? `?status=${encodeURIComponent(status)}` : ''

@@ -5,6 +5,7 @@ import {
   fetchAdminAnalytics,
   fetchAdminFeedbackLog,
   fetchAdminOverview,
+  getCircleRequests,
   logoutAdminSession,
   parseAdminSession,
 } from '../../services/adminApi'
@@ -95,12 +96,27 @@ function AdminDashboard() {
 
   const feedbackCount = feedback?.length || 0
 
+  // Friend Circle payments waiting for a manual check. Refreshed every 30s so
+  // the badge shows up without reloading the console.
+  const [circlePending, setCirclePending] = useState(0)
+  useEffect(() => {
+    if (!sessionToken) return undefined
+    let live = true
+    const load = () => getCircleRequests('pending')
+      .then((result) => { if (live) setCirclePending((result.requests || []).length) })
+      .catch(() => {})
+    load()
+    const timer = setInterval(load, 30_000)
+    return () => { live = false; clearInterval(timer) }
+  }, [sessionToken, activeSection])
+
   return (
     <div className="min-h-dvh bg-[#1e1932]">
       <AdminSidebar
         activeSection={activeSection}
         onNavigate={handleNavigate}
         feedbackCount={feedbackCount}
+        circleCount={circlePending}
         onLogout={handleLogout}
       />
 
