@@ -409,7 +409,18 @@ function NoticeDetail({ notice, token, onClose, onBookmark }) {
     loadDetail()
   }, [loadDetail])
 
-  const close = useCallback(() => setOpen(false), [])
+  // Unmount once the exit animation ends, or after a short timeout if it
+  // never does, so a stuck animation can't leave the backdrop over the app.
+  const closedRef = useRef(false)
+  const finishClose = useCallback(() => {
+    if (closedRef.current) return
+    closedRef.current = true
+    onClose()
+  }, [onClose])
+  const close = useCallback(() => {
+    setOpen(false)
+    setTimeout(finishClose, 700)
+  }, [finishClose])
 
   useEffect(() => {
     document.body.style.overflow = 'hidden'
@@ -515,7 +526,7 @@ function NoticeDetail({ notice, token, onClose, onBookmark }) {
 
   return (
     <MotionConfig reducedMotion="user">
-      <AnimatePresence onExitComplete={onClose}>
+      <AnimatePresence onExitComplete={finishClose}>
         {open ? (
           <Motion.div
             key="backdrop"
@@ -564,6 +575,18 @@ function NoticeDetail({ notice, token, onClose, onBookmark }) {
                 {/* Tabs */}
                 {!isLoading && !loadError ? (
                   <div role="tablist" aria-label="Notice sections" className="relative mt-3 flex rounded-xl border-2 bg-white p-0.5" style={{ borderColor: INK }}>
+                    {/* One marker that slides with a CSS transform. A framer-motion
+                        layoutId here stalled the sheet's exit animation after a tab
+                        switch, leaving an invisible backdrop over the whole app. */}
+                    <span
+                      aria-hidden="true"
+                      className="absolute bottom-0.5 left-0.5 top-0.5 rounded-[9px] border-2 bg-[#FFE08A] transition-transform duration-300 ease-[cubic-bezier(0.34,1.4,0.64,1)] motion-reduce:transition-none"
+                      style={{
+                        borderColor: INK,
+                        width: `calc((100% - 4px) / ${tabs.length})`,
+                        transform: `translateX(${Math.max(0, tabs.findIndex((t) => t.id === activeTab)) * 100}%)`,
+                      }}
+                    />
                     {tabs.map((t) => (
                       <button
                         key={t.id}
@@ -573,15 +596,7 @@ function NoticeDetail({ notice, token, onClose, onBookmark }) {
                         onClick={() => goTab(t.id)}
                         className="relative flex-1 rounded-[9px] py-2 text-[13px] font-bold"
                       >
-                        {activeTab === t.id ? (
-                          <Motion.span
-                            layoutId={`notice-tab-${notice.noticeId}`}
-                            className="absolute inset-0 rounded-[9px] border-2 bg-[#FFE08A]"
-                            style={{ borderColor: INK }}
-                            transition={{ type: 'spring', stiffness: 500, damping: 34 }}
-                          />
-                        ) : null}
-                        <span className="relative">{t.label}</span>
+                        {t.label}
                       </button>
                     ))}
                   </div>
