@@ -357,7 +357,10 @@
     100% { box-shadow: 0 0 0 14px rgba(255, 145, 108, 0); }
   }
   .a75-pdf-find { animation: a75PdfFind 900ms ease-out 2; }
+  /* "Me" in a notice table: the student's row flashes twice. */
+  @keyframes a75RowFlash { 0%, 100% { background: #FFE08A; } 50% { background: #FF916C; } }
+  .a75-row-flash { animation: a75RowFlash 450ms ease-in-out 3; }
   @media (prefers-reduced-motion: reduce) {
-    .a75-unfold, .a75-pin, .a75-highlighter, .a75-sticky, .a75-pdf-find { animation: none; }
+    .a75-unfold, .a75-pin, .a75-highlighter, .a75-sticky, .a75-pdf-find, .a75-row-flash { animation: none; }
   }
 }

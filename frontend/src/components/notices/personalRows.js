@@ -48,7 +48,7 @@ export function parseAsciiTables(text) {
 }
 
 /** A header row has labels, not data: no cell with three or more digits in a row. */
-function looksLikeHeader(row) {
+export function looksLikeHeader(row) {
   const filled = row.filter(Boolean)
   return filled.length > 0 && filled.every((cell) => !/\d{3,}/.test(cell))
 }
@@ -88,15 +88,20 @@ const NAME_LABEL = /name/i
 const SERIAL_LABEL = /^(s\.?\s*no\.?|sl\.?\s*no\.?|sr\.?\s*no\.?|#)$/i
 const PRIMARY_LABEL = /room|class\s*room|hall|venue|block|seat|bench|floor|lab|location/i
 
+/** What a column holds, from its header label: serial, roll, name, primary (room/seat...) or other. */
+export function columnKind(label) {
+  const text = String(label || '').trim()
+  if (SERIAL_LABEL.test(text)) return 'serial'
+  if (ROLL_LABEL.test(text)) return 'roll'
+  if (NAME_LABEL.test(text)) return 'name'
+  if (PRIMARY_LABEL.test(text)) return 'primary'
+  return 'other'
+}
+
 function toFields(header, row) {
   return row.map((value, i) => {
     const label = (header && header[i]) || `Column ${i + 1}`
-    let kind = 'other'
-    if (SERIAL_LABEL.test(label.trim())) kind = 'serial'
-    else if (ROLL_LABEL.test(label)) kind = 'roll'
-    else if (NAME_LABEL.test(label)) kind = 'name'
-    else if (PRIMARY_LABEL.test(label)) kind = 'primary'
-    return { label, value, kind }
+    return { label, value, kind: columnKind(label) }
   }).filter((f) => f.value)
 }
 

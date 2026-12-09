@@ -6,7 +6,8 @@ import { Bookmark, ChevronDown, Crosshair, Download, ExternalLink, FileText, Rot
 import { fetchNoticeDetail, getNoticePdfUrl } from '../../services/noticesApi'
 import useAppStore from '../../hooks/useAppStore'
 import MyRowCard from './MyRowCard'
-import { findPersonalRows, findRowContext, looksLikeStudentList } from './personalRows'
+import { findPersonalRows, findRowContext, looksLikeHeader, looksLikeStudentList, parseAsciiTables } from './personalRows'
+import NoticeTable from './NoticeTable'
 import { dueLabel, stickerColor } from './stickerUtils'
 import { prettifyNoticeTitle } from './noticeTitle'
 import usePdfDocument from './pdf/usePdfDocument'
@@ -34,7 +35,7 @@ function highlightLine(line, terms) {
   ))
 }
 
-function renderExtractedText(text, terms) {
+function renderExtractedText(text, terms, person) {
   const blocks = []
   let current = { type: 'text', lines: [] }
   for (const line of text.split('\n')) {
@@ -49,21 +50,23 @@ function renderExtractedText(text, terms) {
   }
   if (current.lines.length) blocks.push(current)
 
+  // Continuation pages often repeat the table without its header row.
+  let lastHeader = null
   return blocks.map((block, b) => {
     if (block.type === 'table') {
-      return (
-        <div key={b} className="overflow-x-auto rounded-xl border-2 bg-white p-2" style={{ borderColor: INK }}>
-          <pre className="whitespace-pre font-mono text-[11px] leading-snug">
-            {block.lines.map((line, i) => {
-              const upper = line.toUpperCase()
-              const hit = terms.some((t) => upper.includes(t.toUpperCase()))
-              return hit
-                ? <span key={i} className="block bg-[#FFE08A] font-bold">{line}{'\n'}</span>
-                : <span key={i}>{line}{'\n'}</span>
-            })}
-          </pre>
-        </div>
-      )
+      const [table] = parseAsciiTables(block.lines.join('\n'))
+      if (!table) return null
+      let header = null
+      let rows = table.rows
+      if ((table.headerSeparated || rows.length === 1) && looksLikeHeader(rows[0])) {
+        header = rows[0]
+        rows = rows.slice(1)
+        lastHeader = header
+      } else if (lastHeader && lastHeader.length === rows[0].length) {
+        header = lastHeader
+      }
+      if (!rows.length) return null
+      return <NoticeTable key={b} header={header} rows={rows} rollNumber={person.rollNumber} name={person.name} />
     }
     return block.lines.map((line, i) => <p key={`${b}-${i}`}>{highlightLine(line, terms)}</p>)
   })
@@ -220,7 +223,7 @@ function ForYouPanel({ personal, rowContext, pdfState, location, locating, rollN
 }
 
 // ── Summary tab ──────────────────────────────────────────────────────────────
-function SummaryPanel({ detail, terms, pdfState, showFullText, setShowFullText, onReadPdf }) {
+function SummaryPanel({ detail, terms, person, pdfState, showFullText, setShowFullText, onReadPdf }) {
   const text = detail?.cleanedText || ''
   if (!text) {
     // Scanned notice: show page 1 instead of apologising.
@@ -246,7 +249,9 @@ function SummaryPanel({ detail, terms, pdfState, showFullText, setShowFullText, 
     )
   }
 
-  const long = text.length > 700
+  // Tables scroll and search on their own, so only long plain text collapses.
+  const hasTable = /^\s*\|.*\|\s*$/m.test(text)
+  const long = !hasTable && text.length > 700
   const expanded = showFullText || !long
   return (
     <div className="a75-rise space-y-4 pt-2">
@@ -259,7 +264,7 @@ function SummaryPanel({ detail, terms, pdfState, showFullText, setShowFullText, 
       <div>
         <p className="mb-2 font-mono text-[10px] font-bold tracking-[0.14em] opacity-60">FULL TEXT</p>
         <div className={`relative space-y-2.5 text-[13px] leading-relaxed ${expanded ? '' : 'max-h-56 overflow-hidden'}`}>
-          {renderExtractedText(text, terms)}
+          {renderExtractedText(text, terms, person)}
           {!expanded ? <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-20" style={{ background: `linear-gradient(transparent, ${PAPER})` }} /> : null}
         </div>
         {long ? (
@@ -499,6 +504,7 @@ function NoticeDetail({ notice, token, onClose, onBookmark }) {
       <SummaryPanel
         detail={detail}
         terms={terms}
+        person={{ rollNumber: user.rollNumber, name: fallbackName }}
         pdfState={pdfState}
         showFullText={showFullText}
         setShowFullText={setShowFullText}
