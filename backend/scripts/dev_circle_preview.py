@@ -32,6 +32,7 @@ from app import app  # noqa: E402,F401
 from db.models.circle import CircleFriendship, CircleMember  # noqa: E402
 from db.models.student_registry import StudentRegistry  # noqa: E402
 from db.session import SessionLocal, init_database  # noqa: E402
+from services.admin_service import require_admin_user  # noqa: E402
 from services.session_store import session_store  # noqa: E402
 
 PORT = int(os.getenv("PREVIEW_PORT", "8001"))  # 8000 is the dev-prod proxy
@@ -52,14 +53,21 @@ def seed() -> None:
     now = datetime.utcnow()
     with SessionLocal() as s:
         for roll, name, sem, pct in STUDENTS:
+            # How long ago each student's number was saved: one fresh, one old, to show both labels.
+            saved_minutes_ago = {"S002": 120, "S003": 6 * 1440}.get(roll, 30)
             s.add(StudentRegistry(
                 roll_number=roll, display_name=name, program=PROGRAM, current_semester=sem,
-                last_attendance_percent=pct, last_login_method="guest", created_via="guest",
-                first_seen_at=now, last_seen_at=now))
+                last_attendance_percent=pct, attendance_updated_at=now - timedelta(minutes=saved_minutes_ago),
+                last_login_method="guest", created_via="guest", first_seen_at=now, last_seen_at=now))
         # Only paid students can send requests, so every sender here is approved.
         for roll, payer in (("PREVIEWPAID", "Ibran Ansari"), ("S004", "Dev Malhotra"), ("S005", "Esha Verma")):
             s.add(CircleMember(roll_number=roll, access_status="approved", payer_name=payer,
                                requested_at=now, decided_at=now))
+        # Payment claims for the admin page. S002 and S003 reuse one transaction ID on purpose.
+        for roll, payer, utr, ago in (("S002", "BILAL A KHAN", "T2612091001", 2), ("S003", "CHITRA NAIR", "T2612091001", 25),
+                                      ("S006", "FARHAN ALI", None, 70)):
+            s.add(CircleMember(roll_number=roll, access_status="pending", payer_name=payer, utr_reference=utr,
+                               requested_at=now - timedelta(minutes=ago)))
         s.add(CircleFriendship(requester="PREVIEWPAID", addressee="S002", status="accepted"))
         s.add(CircleFriendship(requester="S003", addressee="PREVIEWPAID", status="accepted"))
         s.add(CircleFriendship(requester="S004", addressee="PREVIEWPAID", status="pending"))
@@ -84,6 +92,8 @@ def login(token: str, roll: str, name: str) -> dict:
 
 if __name__ == "__main__":
     seed()
+    # Preview only: skip the admin password so the admin page can be looked at.
+    app.dependency_overrides[require_admin_user] = lambda: {"username": "preview-admin"}
     for token, roll, name in (("preview-free", "PREVIEWFREE", "Asha Rao"), ("preview-paid", "PREVIEWPAID", "Ibran Ansari")):
         payload = login(token, roll, name)
         print(f"\n{name} ({'approved' if roll == 'PREVIEWPAID' else 'locked'}). Paste in the browser console, then open /app/circle:")

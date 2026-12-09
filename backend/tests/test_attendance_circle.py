@@ -24,6 +24,7 @@ def circle(monkeypatch, tmp_path):
     import services.circle_service as svc
     monkeypatch.setattr(svc, "SessionLocal", Session)
     pushes = []
+    svc.real_notify_request = svc._notify_request   # for the test that checks the real helper
     monkeypatch.setattr(svc, "_notify_request", lambda addressee, requester, name: pushes.append((addressee, requester, name)))
     svc.pushes = pushes
 
@@ -126,7 +127,7 @@ def test_free_student_accepts_a_paid_students_request_without_paying(circle):
     assert circle.respond("B", "A", True)["relation"] == "friends"
     assert circle.discover("A", "bil")[0]["relation"] == "friends"
     # The paid student now sees the free friend's attendance.
-    assert circle.circle_overview("A")["friends"] == [{"rollNumber": "B", "name": "Bilal", "attendancePercent": 71.0}]
+    assert circle.circle_overview("A")["friends"] == [{"rollNumber": "B", "name": "Bilal", "attendancePercent": 71.0, "updatedAt": None}]
     # The free student sees only a count until they pay.
     locked = circle.circle_overview("B")
     assert locked["locked"] is True and locked["friends"] == [] and locked["friendCount"] == 1
@@ -201,10 +202,7 @@ def test_request_push_is_queued_and_allowed_by_policy(circle, monkeypatch):
     assert is_enabled(build_payload("circle", "t", "b", kind=CIRCLE_REQUEST))
     queued = []
     monkeypatch.setattr(notification_queue, "enqueue", lambda job_type, payload, **kw: queued.append((job_type, payload, kw)))
-    # the real helper (the fixture stubbed the module attribute, so call it by its source)
-    import importlib
-    real = importlib.reload(circle_service)._notify_request
-    real("b", "a", "Asha")
+    circle_service.real_notify_request("b", "a", "Asha")   # the fixture stubbed the module attribute
     job_type, payload, kw = queued[0]
     assert job_type == "push_send" and kw["target_roll"] == "B"
     assert payload["notification"]["kind"] == CIRCLE_REQUEST
@@ -296,3 +294,205 @@ def test_admin_endpoints_refuse_requests_without_an_admin_session(circle):
     client = TestClient(app)
     assert client.get("/admin/circle/requests").status_code in (401, 403)
     assert client.patch("/admin/circle/requests/A", json={"status": "approved"}).status_code in (401, 403)
+
+
+# ── Fresh attendance and names ──────────────────────────────────────────────
+def test_friend_sees_the_new_number_and_time_after_the_student_opens_the_app(circle):
+    from datetime import timedelta
+    from services import student_registry_service as registry
+    registry.SessionLocal = circle.SessionLocal
+    _unlock(circle, "A")
+    circle.send_request("A", "B")
+    circle.respond("B", "A", True)
+    assert circle.circle_overview("A")["friends"][0]["updatedAt"] is None   # nothing recorded yet
+
+    # B opens the app: the dashboard shows a new overall number and the server saves it.
+    assert registry.refresh_student_snapshot("B", attendance_percent=64.2) is True
+    friend = circle.circle_overview("A")["friends"][0]
+    assert friend["attendancePercent"] == 64.2
+    assert datetime.utcnow() - datetime.fromisoformat(friend["updatedAt"]) < timedelta(seconds=5)
+
+    # Opening the dashboard again straight away changes nothing, so it writes nothing.
+    assert registry.refresh_student_snapshot("B", attendance_percent=64.2) is False
+    # A different number is saved at once.
+    assert registry.refresh_student_snapshot("B", attendance_percent=66.0) is True
+    assert circle.circle_overview("A")["friends"][0]["attendancePercent"] == 66.0
+
+
+def test_snapshot_refresh_only_fills_a_missing_name_and_ignores_unknown_students(circle):
+    from services import student_registry_service as registry
+    from db.models.student_registry import StudentRegistry
+    registry.SessionLocal = circle.SessionLocal
+    with circle.SessionLocal() as s:
+        s.add(StudentRegistry(roll_number="N1", display_name="N1", program=BBA, current_semester="Semester - V",
+                              last_login_method="guest", created_via="guest",
+                              first_seen_at=datetime.utcnow(), last_seen_at=datetime.utcnow()))
+        s.commit()
+    # A roll number saved as the name is replaced by the real name...
+    assert registry.refresh_student_snapshot("N1", display_name="Nisha Rao") is True
+    # ...but a real name is never overwritten, and a name equal to the roll is not a name.
+    assert registry.refresh_student_snapshot("N1", display_name="Someone Else") is False
+    assert registry.refresh_student_snapshot("N1", display_name="N1") is False
+    with circle.SessionLocal() as s:
+        assert s.get(StudentRegistry, "N1").display_name == "Nisha Rao"
+    assert registry.refresh_student_snapshot("GHOST", attendance_percent=50.0) is False   # no row is created
+    with circle.SessionLocal() as s:
+        assert s.get(StudentRegistry, "GHOST") is None
+
+
+def test_student_without_a_name_is_shown_by_roll_number(circle):
+    from db.models.student_registry import StudentRegistry
+    with circle.SessionLocal() as s:
+        s.add(StudentRegistry(roll_number="25BBA777", display_name="25bba777", program=BBA,
+                              current_semester="Semester - V", last_login_method="guest", created_via="guest",
+                              first_seen_at=datetime.utcnow(), last_seen_at=datetime.utcnow()))
+        s.add(StudentRegistry(roll_number="25BBA778", display_name=None, program=BBA,
+                              current_semester="Semester - V", last_login_method="guest", created_via="guest",
+                              first_seen_at=datetime.utcnow(), last_seen_at=datetime.utcnow()))
+        s.commit()
+    # Both have no real name on file, so both are shown, and found, by roll number.
+    names = {p["rollNumber"]: p["name"] for p in circle.discover("A", "bba77")}
+    assert names == {"25BBA777": "25BBA777", "25BBA778": "25BBA778"}
+
+
+def test_opening_the_dashboard_saves_attendance_for_friends_through_the_real_fetch(circle, monkeypatch):
+    """The path a student takes on an existing session: /attendance -> fetch -> friend sees it."""
+    import threading
+    from types import SimpleNamespace
+    import services.auth_service as auth_service
+    from services import student_registry_service as registry
+    registry.SessionLocal = circle.SessionLocal
+
+    rows = [{"course_abbr": "FM", "section": "A", "attended": 18, "sessions": 20},
+            {"course_abbr": "OM", "section": "A", "attended": 12, "sessions": 20}]   # 30/40 = 75.0
+    scraper = SimpleNamespace(fetch_attendance_for_semester=lambda **kw: {"attendance": rows, "selected_semester": "10"})
+    record = SimpleNamespace(roll_number="B", user_name="Bilal Khan", program_full=BBA,
+                             selected_semester_label="Semester - V", scraper=scraper,
+                             scraper_lock=threading.RLock(), cached_subjects=[], cached_attendance_rows=[])
+    monkeypatch.setattr(auth_service.session_store, "get", lambda token: record)
+    monkeypatch.setattr(auth_service, "_run_with_session_lock", lambda rec, fn: fn())
+    monkeypatch.setattr(auth_service, "_run_with_portal_session_refresh", lambda rec, fn, operation_name=None: fn())
+    monkeypatch.setattr(auth_service, "_run_with_network_retry", lambda fn: fn())
+    monkeypatch.setattr(auth_service, "_resolve_semester_usage_context", lambda payload, sid: ("10", "Semester - V"))
+    monkeypatch.setattr(auth_service, "_resolve_semester_label", lambda payload: "Semester - V")
+    monkeypatch.setattr(auth_service, "observe_scrape", lambda **kw: None)
+    monkeypatch.setattr(auth_service, "observe_sync_attendance", lambda **kw: None)
+
+    _unlock(circle, "A")
+    circle.send_request("A", "B")
+    circle.respond("B", "A", True)
+    assert circle.circle_overview("A")["friends"][0]["attendancePercent"] == 71.0   # the old saved number
+
+    auth_service.fetch_attendance_for_semester("token", "10")                        # B opens the app
+
+    friend = circle.circle_overview("A")["friends"][0]
+    assert friend["attendancePercent"] == 75.0 and friend["updatedAt"]
+
+    # Looking at an older semester must not overwrite the current number.
+    record.selected_semester_label = "Semester - V"
+    monkeypatch.setattr(auth_service, "_resolve_semester_label", lambda payload: "Semester - III")
+    scraper.fetch_attendance_for_semester = lambda **kw: {"attendance": [{"course_abbr": "X", "section": "A", "attended": 1, "sessions": 10}]}
+    auth_service.fetch_attendance_for_semester("token", "7")
+    assert circle.circle_overview("A")["friends"][0]["attendancePercent"] == 75.0
+
+
+# ── Admin: what the admin needs to decide ───────────────────────────────────
+def _admin_client():
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+    from routers.admin import router as admin_router
+    from services.admin_service import require_admin_user
+    app = FastAPI()
+    app.include_router(admin_router)
+    app.dependency_overrides[require_admin_user] = lambda: {"username": "admin"}
+    return TestClient(app)
+
+
+def test_admin_sees_a_warning_when_two_students_share_one_transaction_id(circle):
+    circle.request_access("A", "Asha Rao", "UTR-777")
+    circle.request_access("B", "Bilal Khan", "utr-777")      # same transaction, different case
+    circle.request_access("E", "Esha V", "UTR-999")
+    rows = {r["rollNumber"]: r for r in circle.admin_list("pending")}
+    assert rows["A"]["utrAlsoUsedBy"] == ["B"] and rows["B"]["utrAlsoUsedBy"] == ["A"]
+    assert rows["E"]["utrAlsoUsedBy"] == []
+
+
+def test_admin_can_search_by_payer_name_student_roll_or_utr(circle):
+    circle.request_access("A", "Asha Rao", "UTR-111")
+    circle.request_access("B", "Priya Menon", "UTR-222")
+    assert [r["rollNumber"] for r in circle.admin_list(None, "priya")] == ["B"]       # payer name
+    assert [r["rollNumber"] for r in circle.admin_list(None, "bilal")] == ["B"]       # student name
+    assert [r["rollNumber"] for r in circle.admin_list(None, "utr-111")] == ["A"]     # transaction id
+    assert [r["rollNumber"] for r in circle.admin_list(None, "a")] != []               # roll number "A"
+    assert circle.admin_list(None, "nobody-here") == []
+
+
+def test_pending_requests_are_listed_oldest_first_and_decided_newest_first(circle):
+    from db.models.circle import CircleMember
+    circle.request_access("A", "Asha Rao", None)
+    circle.request_access("B", "Bilal Khan", None)
+    with circle.SessionLocal() as s:
+        s.get(CircleMember, "A").requested_at = datetime(2026, 12, 1, 10, 0)
+        s.get(CircleMember, "B").requested_at = datetime(2026, 12, 2, 10, 0)
+        s.commit()
+    assert [r["rollNumber"] for r in circle.admin_list("pending")] == ["A", "B"]
+    circle.admin_decide("A", "approved")
+    circle.admin_decide("B", "approved")
+    assert [r["rollNumber"] for r in circle.admin_list("approved")] == ["B", "A"]
+
+
+def test_admin_sees_how_each_student_uses_the_circle(circle):
+    for roll in ("A", "B", "E"):
+        circle.request_access(roll, f"Payer {roll}", None)
+        circle.admin_decide(roll, "approved")
+    circle.send_request("A", "B")
+    circle.respond("B", "A", True)
+    circle.send_request("A", "E")                                  # still waiting
+    rows = {r["rollNumber"]: r for r in circle.admin_list("approved")}
+    assert (rows["A"]["friends"], rows["A"]["requestsSent"], rows["A"]["requestsReceived"]) == (1, 2, 0)
+    assert (rows["B"]["friends"], rows["B"]["requestsReceived"]) == (1, 1)
+    assert (rows["E"]["friends"], rows["E"]["requestsReceived"]) == (0, 1)
+
+
+def test_admin_summary_counts_the_queue_income_and_usage(circle):
+    for roll in ("A", "B", "E"):
+        circle.request_access(roll, f"Payer {roll}", None)
+    circle.admin_decide("A", "approved")
+    circle.admin_decide("B", "approved")
+    circle.admin_decide("E", "rejected")
+    circle.request_access("E", "Esha V", None)                      # reapplies: pending again
+    circle.send_request("A", "B")
+    circle.respond("B", "A", True)
+    summary = circle.admin_summary()
+    assert (summary["pending"], summary["approved"], summary["rejected"]) == (1, 2, 0)
+    assert summary["estimatedRevenueInr"] == 2 * circle.CIRCLE_PRICE_INR
+    assert summary["newRequests24h"] == 3 and summary["approvedLast7d"] == 2
+    assert summary["friendPairs"] == 1 and summary["studentsInACircle"] == 2
+    assert summary["friendRequestsWaiting"] == 0
+
+
+def test_admin_can_grant_access_to_someone_who_paid_on_instagram(circle):
+    with pytest.raises(CircleError) as exc:
+        circle.admin_grant("NOBODY", "x")
+    assert exc.value.status_code == 404
+    assert circle.admin_grant("b", "Bilal on Instagram")["status"] == "approved"      # roll is normalised
+    assert circle.get_status("B")["access"] == "approved"
+    row = circle.admin_list("approved")[0]
+    assert row["payerName"] == "Bilal on Instagram" and row["decidedAt"]
+    # Granting someone who already asked keeps their typed name unless a new one is given.
+    circle.request_access("E", "Esha V", "UTR-5")
+    circle.admin_grant("E")
+    assert [r["payerName"] for r in circle.admin_list("approved") if r["rollNumber"] == "E"] == ["Esha V"]
+
+
+def test_admin_http_summary_search_and_grant(circle):
+    client = _admin_client()
+    circle.request_access("A", "Asha Rao", "UTR-1")
+    summary = client.get("/admin/circle/summary").json()["data"]
+    assert summary["pending"] == 1 and summary["priceInr"] == circle.CIRCLE_PRICE_INR
+    found = client.get("/admin/circle/requests", params={"q": "asha"}).json()["data"]["requests"]
+    assert [r["rollNumber"] for r in found] == ["A"]
+    assert client.get("/admin/circle/requests", params={"status": "bogus"}).status_code == 422
+    assert client.post("/admin/circle/grant", json={"roll_number": "GHOST"}).status_code == 404
+    ok = client.post("/admin/circle/grant", json={"roll_number": "B", "payer_name": "Bilal"})
+    assert ok.status_code == 200 and circle.get_status("B")["access"] == "approved"

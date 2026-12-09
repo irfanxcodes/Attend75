@@ -11,7 +11,7 @@ from services.feature_usage_event_service import get_user_mails_sent_count, reco
 from services.feature_usage_metrics import observe_history_open, observe_marks_open, observe_sync_attendance
 from services.scraper_metrics import observe_scrape
 from services.session_store import session_store
-from services.student_registry_service import get_known_display_name, register_student_login
+from services.student_registry_service import get_known_display_name, refresh_student_snapshot, register_student_login
 from services.crypto_service import credential_crypto_service
 from db.models.portal_credential import PortalCredential
 from db.session import SessionLocal
@@ -469,6 +469,27 @@ def _login_user_impl(
         raise
 
 
+def _save_student_snapshot(record, attendance_items: list[dict]) -> None:
+    """
+    Save the student's current overall attendance when they open the app on an
+    existing session, so friends in Friend Circle see what the student sees.
+    Best effort: it must never break the attendance response.
+    """
+    try:
+        attended = sum(int(row.get("attended") or 0) for row in attendance_items)
+        sessions = sum(int(row.get("sessions") or 0) for row in attendance_items)
+        percent = round((attended / sessions) * 100, 1) if sessions > 0 else None
+        refresh_student_snapshot(
+            record.roll_number,
+            attendance_percent=percent,
+            display_name=record.user_name,
+            program=record.program_full,
+            current_semester=record.selected_semester_label,
+        )
+    except Exception:
+        _logger.warning("Could not save attendance snapshot for %s", getattr(record, "roll_number", "?"), exc_info=True)
+
+
 def fetch_attendance_for_semester(token: str, semester_id: str | None, program_id: str | None = None, force_refresh: bool = False) -> dict:
     record = session_store.get(token)
     if record is None:
@@ -512,6 +533,7 @@ def fetch_attendance_for_semester(token: str, semester_id: str | None, program_i
             if subjects:
                 record.cached_subjects = subjects
             record.cached_attendance_rows = list(attendance_items)
+            _save_student_snapshot(record, attendance_items)
 
         return payload
     except PortalNetworkError as exc:

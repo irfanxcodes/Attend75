@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import { INSTAGRAM_URL } from '../components/common/FollowCreatorBanner'
 import { INK, SectionTitle } from '../components/profile/ProfileStickers'
 import useAppStore from '../hooks/useAppStore'
+import { isStale, timeAgo } from '../utils/timeAgo'
 import {
   discoverClassmates,
   getCircle,
@@ -179,12 +180,18 @@ function Paywall({ status, token, onChanged, reason, onClose }) {
 
 function FriendRow({ friend, onRemove }) {
   const tone = attendanceTone(friend.attendancePercent)
+  const noNumber = friend.attendancePercent == null
+  const stale = noNumber || isStale(friend.updatedAt)
+  const freshness = noNumber ? 'No attendance saved yet'
+    : friend.updatedAt ? `Updated ${timeAgo(friend.updatedAt)}` : 'Saved a while ago'
   return (
     <div className="a75-sticker flex items-center gap-3 rounded-xl bg-[#F7F4FF] px-3 py-2.5" style={{ color: INK }}>
       <Avatar name={friend.name} />
       <div className="min-w-0 flex-1">
         <p className="truncate font-['Space_Grotesk'] text-[14px] font-bold">{friend.name}</p>
-        <p className="text-[11px] opacity-60">Overall attendance</p>
+        <p className={`text-[11px] ${stale ? 'font-semibold text-[#B45309]' : 'opacity-60'}`}>
+          {freshness}{stale ? ' · refreshes when they open the app' : ''}
+        </p>
       </div>
       <span className="rounded-lg border-2 px-2 py-1 font-['Space_Grotesk'] text-[15px] font-bold"
         style={{ background: tone.bg, color: tone.fg, borderColor: INK }}>

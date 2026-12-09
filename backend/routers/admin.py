@@ -1143,16 +1143,30 @@ async def admin_update_contribution(
 # Friend Circle access (manual PhonePe check)
 # ═══════════════════════════════════════════════════════════════════════════
 
+@router.get("/circle/summary", response_model=ApiResponse)
+async def admin_circle_summary(_: dict = Depends(require_admin_user)):
+	"""Friend Circle numbers: queue, estimated income, and usage."""
+	from services import circle_service
+
+	try:
+		data = await run_in_threadpool(circle_service.admin_summary)
+		return ApiResponse(status="success", message="Circle summary fetched", data=data)
+	except Exception:
+		logger.exception("Failed to build circle summary")
+		return JSONResponse(status_code=500, content={"status": "error", "message": "Unable to load summary"})
+
+
 @router.get("/circle/requests", response_model=ApiResponse)
 async def admin_circle_requests(
 	_: dict = Depends(require_admin_user),
 	status: str | None = Query(None, pattern="^(pending|approved|rejected)$"),
+	q: str | None = Query(None, max_length=80),
 ):
-	"""List Friend Circle access requests with the payer name and UTR."""
+	"""List Friend Circle access requests with the payer name, UTR and warnings."""
 	from services import circle_service
 
 	try:
-		rows = await run_in_threadpool(circle_service.admin_list, status)
+		rows = await run_in_threadpool(circle_service.admin_list, status, q)
 		return ApiResponse(status="success", message="Circle requests fetched", data={"requests": rows})
 	except Exception:
 		logger.exception("Failed to fetch circle requests")
@@ -1174,3 +1188,20 @@ async def admin_circle_decide(roll_number: str, payload: dict, _: dict = Depends
 	if result is None:
 		return JSONResponse(status_code=404, content={"status": "error", "message": "Request not found"})
 	return ApiResponse(status="success", message="Request updated", data=result)
+
+
+@router.post("/circle/grant", response_model=ApiResponse)
+async def admin_circle_grant(payload: dict, _: dict = Depends(require_admin_user)):
+	"""Approve a student directly by roll number (paid via Instagram, not the form)."""
+	from services import circle_service
+
+	try:
+		result = await run_in_threadpool(
+			circle_service.admin_grant, str(payload.get("roll_number") or ""), payload.get("payer_name")
+		)
+		return ApiResponse(status="success", message="Access granted", data=result)
+	except circle_service.CircleError as exc:
+		return JSONResponse(status_code=exc.status_code, content={"status": "error", "message": str(exc)})
+	except Exception:
+		logger.exception("Failed to grant circle access")
+		return JSONResponse(status_code=500, content={"status": "error", "message": "Unable to grant access"})

@@ -143,3 +143,25 @@ describe('Friend Circle rejection and request alerts', () => {
     expect(screen.getByText('Yeah, I have made the payment')).toBeTruthy()   // can submit again
   })
 })
+
+describe('Friend list freshness', () => {
+  it('shows when each friend\'s number was last saved and flags old ones', async () => {
+    const recent = new Date(Date.now() - 2 * 3600 * 1000).toISOString().replace('Z', '')
+    const old = new Date(Date.now() - 6 * 86400 * 1000).toISOString().replace('Z', '')
+    api.getCircleStatus.mockResolvedValue({ access: 'approved', incomingRequests: 0, priceInr: 49 })
+    api.getCircle.mockResolvedValue({
+      locked: false, friendCount: 3, incoming: [], outgoing: [],
+      friends: [
+        { rollNumber: 'S1', name: 'Fresh Friend', attendancePercent: 80, updatedAt: recent },
+        { rollNumber: 'S2', name: 'Old Friend', attendancePercent: 70, updatedAt: old },
+        { rollNumber: 'S3', name: 'New Friend', attendancePercent: null, updatedAt: null },
+      ],
+    })
+    window.localStorage.setItem('attend75.circleIntroSeen', '1')
+    render(<MemoryRouter><Circle /></MemoryRouter>)
+    fireEvent.click(await screen.findByText('My circle'))
+    expect(await screen.findByText('Updated 2 h ago')).toBeTruthy()
+    expect(screen.getByText(/Updated 6 d ago · refreshes when they open the app/)).toBeTruthy()
+    expect(screen.getByText(/No attendance saved yet · refreshes when they open the app/)).toBeTruthy()
+  })
+})

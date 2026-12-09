@@ -5,7 +5,7 @@ Tracks unique students by roll_number.
 Called on every successful login (guest or Google-linked).
 """
 
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from db.models.student_registry import StudentRegistry
 from db.session import SessionLocal
@@ -56,6 +56,7 @@ def register_student_login(roll_number: str, method: str = "guest", display_name
                 has_google_linked=(normalized_method == "google"),
                 linked_google_at=now if normalized_method == "google" else None,
                 last_attendance_percent=attendance_percent,
+                attendance_updated_at=now if attendance_percent is not None else None,
                 last_device=device,
             )
             session.add(record)
@@ -77,6 +78,7 @@ def register_student_login(roll_number: str, method: str = "guest", display_name
 
             if attendance_percent is not None:
                 record.last_attendance_percent = attendance_percent
+                record.attendance_updated_at = now
             if device:
                 record.last_device = device
 
@@ -85,6 +87,61 @@ def register_student_login(roll_number: str, method: str = "guest", display_name
                 record.linked_google_at = now
 
         session.commit()
+
+
+# A saved percentage that has not changed is only re-stamped this often, so
+# opening the dashboard repeatedly does not write to the database every time.
+_RESTAMP_AFTER = timedelta(minutes=10)
+
+
+def refresh_student_snapshot(
+    roll_number: str,
+    attendance_percent: float | None = None,
+    display_name: str | None = None,
+    program: str | None = None,
+    current_semester: str | None = None,
+) -> bool:
+    """
+    Keep a student's saved details current when they open the app on an existing
+    session (no new login). Friend Circle reads these, so a friend always sees
+    the number the student last saw on their own dashboard.
+
+    Does not touch login_count or last_seen_at. Returns True when a row changed.
+    """
+    normalized_roll = (roll_number or "").strip().upper()
+    if not normalized_roll:
+        return False
+    name = (display_name or "").strip() or None
+    now = datetime.utcnow()
+    with SessionLocal() as session:
+        record = session.query(StudentRegistry).filter(StudentRegistry.roll_number == normalized_roll).one_or_none()
+        if record is None:
+            return False  # students are added at login, never from here
+        changed = False
+        if attendance_percent is not None:
+            fresh_enough = (
+                record.attendance_updated_at is not None
+                and now - record.attendance_updated_at < _RESTAMP_AFTER
+            )
+            if record.last_attendance_percent != attendance_percent or not fresh_enough:
+                record.last_attendance_percent = attendance_percent
+                record.attendance_updated_at = now
+                changed = True
+        # A real name replaces a missing one or a roll number saved as the name.
+        if name and name.upper() != normalized_roll and (
+            not record.display_name or record.display_name.strip().upper() == normalized_roll
+        ):
+            record.display_name = name
+            changed = True
+        if (program or "").strip() and record.program != program.strip():
+            record.program = program.strip()
+            changed = True
+        if (current_semester or "").strip() and record.current_semester != current_semester.strip():
+            record.current_semester = current_semester.strip()
+            changed = True
+        if changed:
+            session.commit()
+        return changed
 
 
 def get_known_display_name(roll_number: str) -> str | None:

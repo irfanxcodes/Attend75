@@ -219,11 +219,30 @@ export async function queueAdminBroadcast(sessionToken, {
 }
 
 // ── Friend Circle access ──────────────────────────────────────────────────
-export async function getCircleRequests(status) {
+export async function getCircleRequests(status, q) {
   const session = parseAdminSession()
-  const query = status ? `?status=${encodeURIComponent(status)}` : ''
+  const params = new URLSearchParams()
+  if (status) params.set('status', status)
+  if (q) params.set('q', q)
+  const query = params.toString() ? `?${params}` : ''
   return requestAdminJson(`${API_BASE_URL}/admin/circle/requests${query}`, {
     headers: authHeaders(session?.sessionToken),
+  })
+}
+
+export async function getCircleSummary() {
+  const session = parseAdminSession()
+  return requestAdminJson(`${API_BASE_URL}/admin/circle/summary`, {
+    headers: authHeaders(session?.sessionToken),
+  })
+}
+
+export async function grantCircleAccess(rollNumber, payerName) {
+  const session = parseAdminSession()
+  return requestAdminJson(`${API_BASE_URL}/admin/circle/grant`, {
+    method: 'POST',
+    headers: authHeaders(session?.sessionToken),
+    body: JSON.stringify({ roll_number: rollNumber, payer_name: payerName || null }),
   })
 }
 

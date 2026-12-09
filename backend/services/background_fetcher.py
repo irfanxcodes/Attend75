@@ -138,6 +138,7 @@ def process_single_fetch(roll_number: str, encrypted_password: str) -> dict:
             student = session.query(StudentRegistry).filter(StudentRegistry.roll_number == roll_number).one_or_none()
             if student and overall is not None:
                 student.last_attendance_percent = overall
+                student.attendance_updated_at = datetime.utcnow()
                 session.commit()
 
         # Evaluate attendance alerts

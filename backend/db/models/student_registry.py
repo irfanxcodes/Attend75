@@ -24,4 +24,7 @@ class StudentRegistry(Base):
     has_google_linked: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     linked_google_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     last_attendance_percent: Mapped[float | None] = mapped_column(nullable=True)
+    # When last_attendance_percent was last saved. Friend Circle shows it so a
+    # stale number is never mistaken for a fresh one.
+    attendance_updated_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     last_device: Mapped[str | None] = mapped_column(String(64), nullable=True)

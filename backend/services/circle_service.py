@@ -50,7 +50,9 @@ def semester_number(label: str | None) -> int | None:
 
 
 def _display_name(row: StudentRegistry) -> str:
-    return (row.display_name or "").strip() or row.roll_number
+    """The student's real name, or their roll number when we have no name on file."""
+    name = (row.display_name or "").strip()
+    return name if name and name.upper() != row.roll_number.strip().upper() else row.roll_number
 
 
 def _is_approved(session, roll: str) -> bool:
@@ -273,6 +275,8 @@ def circle_overview(roll: str) -> dict:
                     "rollNumber": row.roll_number,
                     "name": _display_name(row),
                     "attendancePercent": row.last_attendance_percent,
+                    # UTC. The page turns this into "2 h ago" and flags old numbers.
+                    "updatedAt": row.attendance_updated_at.isoformat() if row.attendance_updated_at else None,
                 })
             friends.sort(key=lambda f: (f["attendancePercent"] is None, -(f["attendancePercent"] or 0)))
         return {
@@ -299,25 +303,101 @@ def _pending(session, roll: str, incoming: bool) -> list[dict]:
 
 
 # ── Admin ───────────────────────────────────────────────────────────────────
-def admin_list(status: str | None) -> list[dict]:
+def admin_summary() -> dict:
+    """Numbers for the admin overview: money, queue, and how much the feature is used."""
+    from datetime import timedelta
+
+    now = datetime.utcnow()
     with SessionLocal() as session:
-        query = session.query(CircleMember).filter(CircleMember.access_status != "none")
-        if status:
-            query = query.filter(CircleMember.access_status == status)
-        members = query.order_by(CircleMember.requested_at.desc()).limit(500).all()
+        members = session.query(CircleMember).filter(CircleMember.access_status != "none").all()
+        by_status = {"pending": 0, "approved": 0, "rejected": 0}
+        new_24h = approved_7d = 0
+        for m in members:
+            by_status[m.access_status] = by_status.get(m.access_status, 0) + 1
+            if m.requested_at and now - m.requested_at < timedelta(hours=24):
+                new_24h += 1
+            if m.access_status == "approved" and m.decided_at and now - m.decided_at < timedelta(days=7):
+                approved_7d += 1
+        pairs = session.query(CircleFriendship).all()
+        accepted = [p for p in pairs if p.status == "accepted"]
+        in_circle = {p.requester for p in accepted} | {p.addressee for p in accepted}
+        return {
+            "pending": by_status["pending"],
+            "approved": by_status["approved"],
+            "rejected": by_status["rejected"],
+            "newRequests24h": new_24h,
+            "approvedLast7d": approved_7d,
+            # Approved students x price. A guide only: the real total is in PhonePe.
+            "estimatedRevenueInr": by_status["approved"] * CIRCLE_PRICE_INR,
+            "priceInr": CIRCLE_PRICE_INR,
+            "friendPairs": len(accepted),
+            "studentsInACircle": len(in_circle),
+            "friendRequestsWaiting": sum(1 for p in pairs if p.status == "pending"),
+            "friendRequestsDeclined": sum(1 for p in pairs if p.status == "declined"),
+        }
+
+
+def admin_list(status: str | None, query: str | None = None) -> list[dict]:
+    """
+    Access requests with what an admin needs to decide: who paid, which
+    transaction, any other student using the same UTR, and how they use the
+    circle. Pending requests come oldest first so nobody waits behind newer ones.
+    """
+    q = (query or "").strip().lower()
+    with SessionLocal() as session:
+        everyone = session.query(CircleMember).filter(CircleMember.access_status != "none").all()
+        by_utr: dict[str, list[str]] = {}
+        for m in everyone:
+            if (m.utr_reference or "").strip():
+                by_utr.setdefault(m.utr_reference.strip().lower(), []).append(m.roll_number)
+
+        members = [m for m in everyone if not status or m.access_status == status]
         regs = {s.roll_number: s for s in session.query(StudentRegistry).filter(
             StudentRegistry.roll_number.in_([m.roll_number for m in members] or {""}))}
-        return [{
-            "rollNumber": m.roll_number,
-            "studentName": _display_name(regs[m.roll_number]) if m.roll_number in regs else m.roll_number,
-            "program": regs[m.roll_number].program if m.roll_number in regs else None,
-            "semester": regs[m.roll_number].current_semester if m.roll_number in regs else None,
-            "payerName": m.payer_name,
-            "utrReference": m.utr_reference,
-            "status": m.access_status,
-            "requestedAt": m.requested_at.isoformat() if m.requested_at else None,
-            "decidedAt": m.decided_at.isoformat() if m.decided_at else None,
-        } for m in members]
+
+        rolls = [m.roll_number for m in members]
+        sent: dict[str, int] = {}
+        received: dict[str, int] = {}
+        friends: dict[str, int] = {}
+        if rolls:
+            for p in session.query(CircleFriendship).filter(
+                or_(CircleFriendship.requester.in_(rolls), CircleFriendship.addressee.in_(rolls))
+            ):
+                if p.requester in rolls:
+                    sent[p.requester] = sent.get(p.requester, 0) + 1
+                if p.addressee in rolls:
+                    received[p.addressee] = received.get(p.addressee, 0) + 1
+                if p.status == "accepted":
+                    for r in (p.requester, p.addressee):
+                        friends[r] = friends.get(r, 0) + 1
+
+        rows = []
+        for m in members:
+            reg = regs.get(m.roll_number)
+            student_name = _display_name(reg) if reg else m.roll_number
+            same_utr = [r for r in by_utr.get((m.utr_reference or "").strip().lower(), []) if r != m.roll_number]
+            haystack = " ".join([m.roll_number, student_name, m.payer_name or "", m.utr_reference or ""]).lower()
+            if q and q not in haystack:
+                continue
+            rows.append({
+                "rollNumber": m.roll_number,
+                "studentName": student_name,
+                "program": reg.program if reg else None,
+                "semester": reg.current_semester if reg else None,
+                "lastSeenAt": reg.last_seen_at.isoformat() if reg and reg.last_seen_at else None,
+                "payerName": m.payer_name,
+                "utrReference": m.utr_reference,
+                # Another student used the same transaction ID: check before approving.
+                "utrAlsoUsedBy": same_utr,
+                "status": m.access_status,
+                "requestedAt": m.requested_at.isoformat() if m.requested_at else None,
+                "decidedAt": m.decided_at.isoformat() if m.decided_at else None,
+                "friends": friends.get(m.roll_number, 0),
+                "requestsSent": sent.get(m.roll_number, 0),
+                "requestsReceived": received.get(m.roll_number, 0),
+            })
+        rows.sort(key=lambda r: r["requestedAt"] or "", reverse=(status != "pending"))
+        return rows[:500]
 
 
 def admin_decide(roll: str, status: str) -> dict | None:
@@ -331,3 +411,25 @@ def admin_decide(roll: str, status: str) -> dict | None:
         member.decided_at = datetime.utcnow() if status != "pending" else None
         session.commit()
     return {"rollNumber": roll, "status": status}
+
+
+def admin_grant(roll: str, payer_name: str | None = None) -> dict:
+    """
+    Approve a student directly. For people who paid and messaged on Instagram
+    instead of using the form. The student must have logged in at least once.
+    """
+    roll = (roll or "").strip().upper()
+    with SessionLocal() as session:
+        if not roll or session.get(StudentRegistry, roll) is None:
+            raise CircleError("No student with that roll number has logged in yet.", 404)
+        member = session.get(CircleMember, roll)
+        now = datetime.utcnow()
+        if member is None:
+            member = CircleMember(roll_number=roll, requested_at=now)
+            session.add(member)
+        name = " ".join((payer_name or "").split())[:_MAX_NAME]
+        member.access_status = "approved"
+        member.payer_name = name or member.payer_name or "Added by admin"
+        member.decided_at = now
+        session.commit()
+    return {"rollNumber": roll, "status": "approved"}
