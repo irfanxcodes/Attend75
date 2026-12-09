@@ -65,7 +65,8 @@ function layout(rect, vw, vh) {
  * anywhere. Skip ends it.
  */
 function Walkthrough({ onComplete }) {
-  const { state: { attendance, selectedTarget } } = useAppStore()
+  const { state: { attendance, selectedTarget, ui } } = useAppStore()
+  const uiLoading = Boolean(ui?.isLoading)
   const [isDesktop, setIsDesktop] = useState(isDesktopViewport)
   const [index, setIndex] = useState(0)
   const [rect, setRect] = useState(null)
@@ -118,35 +119,52 @@ function Walkthrough({ onComplete }) {
     setIndex(indexRef.current)
   }, [steps.length, finish])
 
-  // Hold every other popup back while Bunky is on screen.
-  // Also pause the dashboard's own looping animations (arcade, support card,
-  // rings) so the page underneath doesn't compete with Bunky for frames.
+  // Hold every other popup back from the moment the tour is mounted.
   useEffect(() => {
     setTourActive(true)
-    document.documentElement.classList.add('a75-touring')
-    return () => {
-      setTourActive(false)
-      document.documentElement.classList.remove('a75-touring')
-    }
+    return () => setTourActive(false)
   }, [])
 
-  // Start once the dashboard has painted and the student's attendance is in,
-  // so Bunky quotes real numbers. Don't wait more than a few seconds.
-  const hasData = (attendance.subjects || []).length > 0
+  // Start only when the dashboard is really on screen: done loading, and its
+  // cards have finished their entrance (fully opaque, not mid-fade). Then
+  // wait for an idle moment. Gives up waiting after 10 s and starts anyway.
   useEffect(() => {
     if (started) return undefined
-    // Wait for the dashboard's entrance animations to finish and the main
-    // thread to go quiet, so Bunky doesn't arrive while the page still loads.
+    const firstTarget = isDesktop ? '[data-walkthrough="desktop-attendance-ring"]' : '[data-walkthrough="attendance-ring"]'
+    const startedAt = Date.now()
+    let poll = 0
     let idle = 0
-    const id = window.setTimeout(() => {
-      if (window.requestIdleCallback) idle = window.requestIdleCallback(() => setStarted(true), { timeout: 800 })
-      else setStarted(true)
-    }, hasData ? 1200 : 4000)
+    const isSettled = (el) => {
+      for (let node = el; node && node !== document.body; node = node.parentElement) {
+        if (Number(getComputedStyle(node).opacity) < 0.99) return false
+      }
+      const r = el.getBoundingClientRect()
+      return r.width > 0 && r.height > 0
+    }
+    const check = () => {
+      const el = document.querySelector(firstTarget)
+      const ready = !uiLoading && el && isSettled(el)
+      if (ready || Date.now() - startedAt > 10000) {
+        const go = () => setStarted(true)
+        if (window.requestIdleCallback) idle = window.requestIdleCallback(go, { timeout: 800 })
+        else go()
+        return
+      }
+      poll = window.setTimeout(check, 250)
+    }
+    poll = window.setTimeout(check, 900)
     return () => {
-      window.clearTimeout(id)
+      window.clearTimeout(poll)
       if (idle) window.cancelIdleCallback?.(idle)
     }
-  }, [hasData, started])
+  }, [started, uiLoading, isDesktop])
+
+  // Pause the dashboard's loops only while Bunky is actually showing.
+  useEffect(() => {
+    if (!started) return undefined
+    document.documentElement.classList.add('a75-touring')
+    return () => document.documentElement.classList.remove('a75-touring')
+  }, [started])
 
   useEffect(() => {
     const onResize = () => {

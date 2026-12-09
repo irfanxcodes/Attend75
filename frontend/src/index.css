@@ -365,11 +365,20 @@
   }
 
   /* ---------- Bunky, the walkthrough mascot ---------- */
-  /* While the tour runs, the app underneath holds still. Bunky lives in a
-     portal outside #root, so his own animations keep playing. */
-  .a75-touring #root *,
-  .a75-touring #root *::before,
-  .a75-touring #root *::after { animation-play-state: paused !important; }
+  /* While the tour runs, the app's looping animations (arcade banner,
+     support card, pulsing dots) hold still so they don't compete with Bunky.
+     Only loops: pausing an entrance animation would freeze the card
+     invisible at its first frame. */
+  .a75-touring [data-tour-pause],
+  .a75-touring [data-tour-pause] *,
+  .a75-touring [data-tour-pause] *::before,
+  .a75-touring [data-tour-pause] *::after,
+  .a75-touring #root .animate-pulse,
+  .a75-touring #root .animate-ping,
+  .a75-touring #root .animate-shimmer,
+  .a75-touring #root .animate-drift,
+  .a75-touring #root .animate-bob,
+  .a75-touring #root .animate-blink { animation-play-state: paused !important; }
   @keyframes a75BunkyBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
   .a75-bunky-bob { animation: a75BunkyBob 1.6s ease-in-out infinite; }
   @keyframes a75BunkyBlink { 0%, 92%, 100% { transform: scaleY(1); } 96% { transform: scaleY(0.1); } }
