@@ -104,6 +104,130 @@ export function FlipSticker({ label, desc, icon: StickerIcon, color, on, onToggl
   )
 }
 
+const FEEDBACK_TOPICS = [
+  { key: 'Idea', label: '💡 Idea' },
+  { key: 'Bug', label: '🐞 Bug' },
+  { key: 'Wrong data', label: '📉 Wrong data' },
+]
+const FEEDBACK_MAX = 500
+
+/** Feedback as a lilac sticker: pick a topic, write, send. Shows a stamp when sent. */
+export function FeedbackSticker({ value, onChange, topic, onTopic, onSubmit, busy, sent, error }) {
+  const empty = !value.trim()
+  return (
+    <form onSubmit={onSubmit} className="a75-sticker relative overflow-hidden rounded-xl bg-[#C4B0FF] p-3.5" style={{ color: INK }}>
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <p className="font-['Space_Grotesk'] text-[15px] font-bold leading-tight">Tell us what to build next</p>
+          <p className="text-[11px] opacity-70">We read every message.</p>
+        </div>
+        <span aria-hidden="true" className="text-xl">💬</span>
+      </div>
+
+      <div className="mt-3 flex flex-wrap gap-1.5" role="radiogroup" aria-label="Feedback topic">
+        {FEEDBACK_TOPICS.map((t) => {
+          const picked = topic === t.key
+          return (
+            <button
+              key={t.key}
+              type="button"
+              role="radio"
+              aria-checked={picked}
+              onClick={() => onTopic(t.key)}
+              className="rounded-full border-2 px-2.5 py-1 text-[11px] font-bold transition-colors"
+              style={{ borderColor: INK, background: picked ? INK : 'rgba(255,255,255,0.55)', color: picked ? '#C4B0FF' : INK }}
+            >
+              {t.label}
+            </button>
+          )
+        })}
+      </div>
+
+      <div className="relative mt-2.5">
+        <textarea
+          value={value}
+          onChange={(e) => onChange(e.target.value.slice(0, FEEDBACK_MAX))}
+          placeholder={topic === 'Bug' ? 'What went wrong, and on which page?' : topic === 'Wrong data' ? 'Which subject or date looks wrong?' : 'A feature, a page, anything…'}
+          rows={3}
+          aria-label="Feedback message"
+          className="w-full resize-none rounded-lg border-2 bg-white px-3 pb-5 pt-2 text-[13px] text-[#16131F] outline-none placeholder:text-[#16131F]/45 focus:ring-2 focus:ring-[#16131F]/20"
+          style={{ borderColor: INK }}
+        />
+        <span className="pointer-events-none absolute bottom-2 right-3 font-mono text-[9px] font-bold opacity-45">{value.length}/{FEEDBACK_MAX}</span>
+      </div>
+
+      <div className="mt-2.5 flex items-center justify-between gap-3">
+        <span className="min-w-0 text-[11px] font-semibold">
+          {error ? <span className="text-[#8A1C1C]">{error}</span> : null}
+        </span>
+        <button
+          type="submit"
+          disabled={busy || empty}
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-lg px-4 py-2 text-[12px] font-bold text-[#C4B0FF] transition active:translate-y-px disabled:opacity-50"
+          style={{ background: INK }}
+        >
+          {busy ? 'Sending…' : 'Send'}
+          {!busy ? <span aria-hidden="true">→</span> : null}
+        </button>
+      </div>
+
+      <AnimatePresence>
+        {sent ? (
+          <Motion.div
+            key="sent"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="absolute inset-0 flex flex-col items-center justify-center bg-[#C4B0FF]/95"
+            role="status"
+          >
+            <Motion.span
+              initial={{ scale: 2.2, rotate: -25, opacity: 0 }}
+              animate={{ scale: 1, rotate: -8, opacity: 1 }}
+              transition={{ type: 'spring', stiffness: 260, damping: 14 }}
+              className="rounded-xl border-[3px] px-4 py-1.5 font-['Space_Grotesk'] text-lg font-bold"
+              style={{ borderColor: INK }}
+            >
+              SENT ✓
+            </Motion.span>
+            <p className="mt-2 text-[12px] font-semibold opacity-75">Thank you! We’ll take a look.</p>
+          </Motion.div>
+        ) : null}
+      </AnimatePresence>
+    </form>
+  )
+}
+
+const InstagramGlyph = (props) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" {...props}>
+    <rect x="3" y="3" width="18" height="18" rx="5" ry="5" />
+    <circle cx="12" cy="12" r="4" />
+    <circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" />
+  </svg>
+)
+
+/** "Need help?" sticker that opens our Instagram DMs. */
+export function HelpSticker({ href, handle = '@attend.75' }) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="a75-sticker flex items-center gap-3 rounded-xl px-3.5 py-3"
+      style={{ background: 'linear-gradient(120deg,#FFB45E,#FF8A8A 55%,#FF9FD0)', color: INK, transform: 'rotate(-0.5deg)' }}
+    >
+      <span className="a75-sticker flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white">
+        <InstagramGlyph className="h-5 w-5" />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block font-['Space_Grotesk'] text-[14px] font-bold leading-tight">Need help? Message us</span>
+        <span className="block text-[11px] opacity-75">Questions or problems, DM us on Instagram {handle}</span>
+      </span>
+      <span className="shrink-0 rounded-md px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#FF9FD0]" style={{ background: INK }}>DM →</span>
+    </a>
+  )
+}
+
 export function LogoutSticker({ onClick }) {
   return (
     <button

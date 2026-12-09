@@ -2,9 +2,9 @@ import { useEffect, useMemo, useState } from 'react'
 import { BellRing, CalendarClock, Download, Music2, User } from 'lucide-react'
 import { MotionConfig, motion as Motion } from 'framer-motion'
 import { useNavigate } from 'react-router-dom'
-import { FollowCreatorSection } from '../components/common/FollowCreatorBanner'
+import { INSTAGRAM_URL } from '../components/common/FollowCreatorBanner'
 import { StatSticker } from '../components/marks/MarksPodium'
-import { ConfirmLogoutSheet, FlipSticker, INK, IdSticker, LogoutSticker, SavedPill, SectionTitle } from '../components/profile/ProfileStickers'
+import { ConfirmLogoutSheet, FeedbackSticker, FlipSticker, HelpSticker, INK, IdSticker, LogoutSticker, SavedPill, SectionTitle } from '../components/profile/ProfileStickers'
 import useAppStore from '../hooks/useAppStore'
 import { fetchUserRating, submitFeedback, submitRating } from '../services/attendanceApi'
 import { useInstallPrompt } from '../pwa/useInstallPrompt'
@@ -53,10 +53,11 @@ function Profile() {
   const [rating, setRating] = useState(0)
   const [feedbackMessage, setFeedbackMessage] = useState('')
   const [isSubmittingFeedback, setIsSubmittingFeedback] = useState(false)
-  const [feedbackStatus, setFeedbackStatus] = useState('')
+  const [feedbackTopic, setFeedbackTopic] = useState('Idea')
+  const [feedbackSent, setFeedbackSent] = useState(false)
   const [feedbackError, setFeedbackError] = useState('')
   const [shareStatus, setShareStatus] = useState('')
-  const { canInstall, isInstalled, promptInstall, isIOS } = useInstallPrompt()
+  const { canInstall, isInstalled, promptInstall } = useInstallPrompt()
 
   // ── Notifications ────────────────────────────────────────────────────────
   const [isSubscribed, setIsSubscribed] = useState(false)
@@ -149,14 +150,14 @@ function Profile() {
 
   const handleFeedbackSubmit = async (event) => {
     event.preventDefault()
-    setFeedbackStatus('')
     setFeedbackError('')
     if (!feedbackMessage.trim()) { setFeedbackError('Write something first.'); return }
     try {
       setIsSubmittingFeedback(true)
-      await submitFeedback(feedbackMessage, userName)
-      setFeedbackStatus('Sent! Thank you.')
+      await submitFeedback(`[${feedbackTopic}] ${feedbackMessage.trim()}`, userName)
       setFeedbackMessage('')
+      setFeedbackSent(true)
+      setTimeout(() => setFeedbackSent(false), 2600)
     } catch (error) {
       setFeedbackError(error.message || 'Unable to send.')
     } finally {
@@ -321,25 +322,16 @@ function Profile() {
 
         {/* Feedback */}
         <SectionTitle>SEND FEEDBACK</SectionTitle>
-        <form onSubmit={handleFeedbackSubmit} className="a75-sticker rounded-xl bg-[#C4B0FF] p-3" style={{ color: INK }}>
-          <textarea
-            value={feedbackMessage}
-            onChange={(e) => { setFeedbackMessage(e.target.value); setFeedbackStatus(''); setFeedbackError('') }}
-            placeholder="What should we build next?"
-            rows={3}
-            aria-label="Feedback"
-            className="w-full resize-none rounded-lg border-2 bg-white px-3 py-2 text-[13px] text-[#16131F] outline-none placeholder:text-[#16131F]/45"
-            style={{ borderColor: INK }}
-          />
-          <div className="mt-2 flex items-center justify-between gap-3">
-            <span className="text-[11px] font-semibold">
-              {feedbackError ? <span className="text-[#8A1C1C]">{feedbackError}</span> : feedbackStatus || ' '}
-            </span>
-            <button type="submit" disabled={isSubmittingFeedback} className="a75-sticker rounded-lg px-4 py-1.5 text-[12px] font-bold text-[#C4B0FF] disabled:opacity-60" style={{ background: INK }}>
-              {isSubmittingFeedback ? 'Sending…' : 'Send'}
-            </button>
-          </div>
-        </form>
+        <FeedbackSticker
+          value={feedbackMessage}
+          onChange={(v) => { setFeedbackMessage(v); setFeedbackError('') }}
+          topic={feedbackTopic}
+          onTopic={setFeedbackTopic}
+          onSubmit={handleFeedbackSubmit}
+          busy={isSubmittingFeedback}
+          sent={feedbackSent}
+          error={feedbackError}
+        />
 
         {/* Install */}
         {isInstalled ? (
@@ -353,18 +345,13 @@ function Profile() {
             </span>
             <span className="rounded-md px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#8EC5FF]" style={{ background: INK }}>ADD</span>
           </button>
-        ) : isIOS ? (
-          <div className="a75-sticker rounded-xl bg-[#8EC5FF] px-3.5 py-3" style={{ color: INK }}>
-            <p className="font-['Space_Grotesk'] text-[14px] font-bold">Install Attend75</p>
-            <p className="text-[11px] opacity-75">In Safari, tap Share → “Add to Home Screen”.</p>
-          </div>
         ) : null}
+
+        <SectionTitle>HELP</SectionTitle>
+        <HelpSticker href={INSTAGRAM_URL} />
 
         <div className="pt-2"><LogoutSticker onClick={() => setConfirmLogout(true)} /></div>
 
-        <div className="md:hidden">
-          <FollowCreatorSection />
-        </div>
 
         <ConfirmLogoutSheet open={confirmLogout} busy={isLoggingOut} onCancel={() => setConfirmLogout(false)} onConfirm={handleLogout} />
       </section>

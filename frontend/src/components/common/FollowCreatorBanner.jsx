@@ -88,5 +88,5 @@ function FollowCreatorSection({ className = '' }) {
   )
 }
 
-export { FollowCreatorBanner, FollowCreatorSection }
+export { FollowCreatorBanner, FollowCreatorSection, INSTAGRAM_URL }
 export default FollowCreatorBanner
