@@ -7,7 +7,6 @@ import useAppStore from '../../hooks/useAppStore'
 import LiquidTabBar from './LiquidTabBar'
 import { fetchNoticeStats } from '../../services/noticesApi'
 
-const STUDYME_BETA_NOTICE_KEY = 'attend75.studyme.betaNotice.v2'
 
 const navItems = [
   { label: 'Home',    to: '/app/dashboard', icon: House },
@@ -36,7 +35,6 @@ function initialsOf(name) {
 function BottomNav() {
   const navigate = useNavigate()
   const location = useLocation()
-  const [showStudyMeModal, setShowStudyMeModal] = useState(false)
   const { state: { user, session, attendance, selectedTarget } } = useAppStore()
   const [unreadNotices, setUnreadNotices] = useState(0)
   const isProfileActive = location.pathname.startsWith('/app/profile')
@@ -73,62 +71,14 @@ function BottomNav() {
     )
   }, [location.pathname])
 
-  const [hasSeenStudyMeNotice, setHasSeenStudyMeNotice] = useState(() => {
-    try {
-      return window.localStorage.getItem(STUDYME_BETA_NOTICE_KEY) === 'seen'
-    } catch {
-      return false
-    }
-  })
-
-  useEffect(() => {
-    if (!showStudyMeModal) {
-      return undefined
-    }
-
-    const previousOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-
-    return () => {
-      document.body.style.overflow = previousOverflow
-    }
-  }, [showStudyMeModal])
-
-  const markStudyMeNoticeSeen = () => {
-    try {
-      window.localStorage.setItem(STUDYME_BETA_NOTICE_KEY, 'seen')
-    } catch {
-      // Ignore storage failures and keep navigation usable.
-    }
-    setHasSeenStudyMeNotice(true)
-  }
-
-  const closeStudyMeModal = () => {
-    setShowStudyMeModal(false)
-    markStudyMeNoticeSeen()
-  }
-
-  const continueToStudyMe = () => {
-    closeStudyMeModal()
-    navigate(location.pathname.startsWith('/app') ? '/app/study' : '/study')
-  }
 
   const tabItems = navItems.map((item) => ({
     ...item,
     walkthrough: walkthroughId(item.to),
-    onActivate: item.to.endsWith('/study') ? () => handleStudyMeClick() : undefined,
     badge: item.to.endsWith('/notices') && unreadNotices > 0 && !isOnNotices ? (unreadNotices > 9 ? '9+' : String(unreadNotices)) : null,
   }))
   const activeIndex = navItems.findIndex((item) => (item.to.endsWith('/study') ? isStudyRouteActive : location.pathname.startsWith(item.to)))
 
-  const handleStudyMeClick = () => {
-    if (hasSeenStudyMeNotice) {
-      navigate(location.pathname.startsWith('/app') ? '/app/study' : '/study')
-      return
-    }
-
-    setShowStudyMeModal(true)
-  }
 
   return (
     <>
@@ -172,55 +122,6 @@ function BottomNav() {
         </MotionConfig>
       </nav>
 
-      {showStudyMeModal ? (
-        <div
-          className="fixed inset-0 z-[60] flex items-end justify-center bg-black/55 px-4 pb-4 pt-10 backdrop-blur-sm sm:items-center sm:py-6"
-          role="presentation"
-          onClick={closeStudyMeModal}
-        >
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="studyme-beta-title"
-            className="w-full max-w-md rounded-2xl border border-white/10 bg-[#4A466A] p-4 shadow-2xl ring-1 ring-white/10"
-            onClick={(event) => event.stopPropagation()}
-          >
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <p className="text-[10px] uppercase tracking-[0.14em] text-[#9F9AB5]">StudyMe</p>
-                <h2 id="studyme-beta-title" className="mt-0.5 text-base font-semibold text-[#F7F4FF]">
-                  StudyMe (Beta)
-                </h2>
-              </div>
-              <button
-                type="button"
-                onClick={closeStudyMeModal}
-                className="rounded-full border border-white/15 bg-white/5 px-2 py-0.5 text-[11px] font-semibold text-[#F7F4FF] hover:bg-white/10"
-                aria-label="Close"
-              >
-                Close
-              </button>
-            </div>
-
-            <p className="mt-2.5 text-xs leading-relaxed text-[#D8D4E7]">
-              For the best experience, we recommend using StudyMe on a <span className="font-semibold text-[#F7F4FF]">laptop or larger screen</span>.
-            </p>
-            <p className="mt-1.5 text-xs leading-relaxed text-[#D8D4E7]">
-              Use it as a <span className="font-semibold text-[#F7F4FF]">guide to understand topics and prepare efficiently</span>, not as the only source of study.
-            </p>
-
-            <div className="mt-3">
-              <button
-                type="button"
-                onClick={continueToStudyMe}
-                className="inline-flex items-center justify-center rounded-full bg-[#FF916C] px-4 py-1.5 text-xs font-semibold text-[#201C31] transition hover:bg-[#FFAA8D]"
-              >
-                Got it
-              </button>
-            </div>
-          </div>
-        </div>
-      ) : null}
     </>
   )
 }

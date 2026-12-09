@@ -19,7 +19,7 @@ const MOVE_MS = 440
  * - release / tap: it glides to the tab with a stretch and a soft overshoot
  *
  * items: [{ label, to, icon, badge, onActivate, walkthrough }]
- *   onActivate replaces normal navigation (used for the Study beta notice).
+ *   onActivate replaces normal navigation for that tab.
  */
 function LiquidTabBar({ items, activeIndex, onNavigate, onSameTab }) {
   const barRef = useRef(null)
