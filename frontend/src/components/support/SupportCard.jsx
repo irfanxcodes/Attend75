@@ -449,7 +449,7 @@ export default function SupportCard() {
 
   const p = { onAction: handleAction, stats }
   return (
-    <>
+    <div data-tour-pause="">
       {cardStyle === 'pulse'     && <PulseCard    {...p} />}
       {cardStyle === 'progress'  && <ProgressCard {...p} />}
       {cardStyle === 'ticket'    && <TicketCard   {...p} />}
@@ -460,6 +460,6 @@ export default function SupportCard() {
       {cardStyle === 'holo'      && <HoloCard     {...p} />}
       {cardStyle === 'receipt'   && <ReceiptCard  {...p} />}
       <ThankYouModal open={showThankYou} onClose={handleClose} />
-    </>
+    </div>
   )
 }

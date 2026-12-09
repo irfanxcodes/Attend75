@@ -44,8 +44,11 @@ function Dashboard() {
 
   const isDemo = user.authProvider === 'demo'
   const [showWalkthrough, setShowWalkthrough] = useState(() => {
-    // Show walkthrough for first-time real users (not demo, not completed before)
-    return !hasCompletedWalkthrough() && user.authProvider !== 'demo'
+    if (user.authProvider === 'demo') return false
+    // ?tour in the address replays it (for trying it out or showing a friend).
+    const replay = typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('tour')
+    // Otherwise only first-time users see it.
+    return replay || !hasCompletedWalkthrough()
   })
   const [showDemoWalkthrough, setShowDemoWalkthrough] = useState(() => {
     return isDemo && !hasDemoWalkthroughCompleted()

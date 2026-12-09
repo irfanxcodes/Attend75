@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import useQueuedPopup from '../../pwa/useQueuedPopup'
 
 const DISMISSED_KEY = 'attend75.followCreator.dismissed'
 
@@ -26,7 +27,11 @@ function FollowCreatorCard() {
     try { return Boolean(localStorage.getItem(DISMISSED_KEY)) } catch { return false }
   })
 
-  if (hidden) return null
+  // Peels in only when nothing else is on screen: never during the tour,
+  // and not at the same moment as the install or notification prompts.
+  const [visible] = useQueuedPopup('instagram', { enabled: !hidden, priority: 1, delayMs: 2500, holds: false, counts: false })
+
+  if (hidden || !visible) return null
 
   const handleHide = () => {
     setHidden(true)

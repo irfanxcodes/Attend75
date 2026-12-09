@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useInstallPrompt } from '../../pwa/useInstallPrompt'
-import { onWalkthroughDone } from '../../pwa/installCoordinator'
+import useQueuedPopup from '../../pwa/useQueuedPopup'
 import { INK } from './stickerTokens'
 import StickerSheet, { SheetButton, SheetTitle } from './StickerSheet'
 
@@ -28,67 +28,20 @@ function isIPad() {
  */
 function IOSInstallGuide() {
   const { isInstalled, canInstall } = useInstallPrompt()
-  const [show, setShow] = useState(false)
-  const [engagementMet, setEngagementMet] = useState(false)
-
   const isSafari = isSafariBrowser()
   const isPhone = isIPhone()
   const isIOS = isPhone || isIPad()
   const shouldTrackEngagement = isSafari && !isInstalled && !canInstall
-
-  useEffect(() => {
-    if (!shouldTrackEngagement) return
-
-    // Wait for walkthrough to complete before starting engagement timer
-    const innerCleanupRef = { current: null }
-
-    const cleanupWalkthrough = onWalkthroughDone(() => {
-      let pageViews = 0
-      const timer = setTimeout(() => {
-        setEngagementMet(true)
-      }, 9000)
-
-      function handleNavigation() {
-        pageViews++
-        if (pageViews >= 2) {
-          setEngagementMet(true)
-        }
-      }
-
-      window.addEventListener('popstate', handleNavigation)
-      const originalPushState = history.pushState
-      history.pushState = function (...args) {
-        originalPushState.apply(this, args)
-        handleNavigation()
-      }
-
-      innerCleanupRef.current = () => {
-        clearTimeout(timer)
-        window.removeEventListener('popstate', handleNavigation)
-        history.pushState = originalPushState
-      }
-    })
-
-    return () => {
-      cleanupWalkthrough()
-      if (innerCleanupRef.current) innerCleanupRef.current()
-    }
-  }, [shouldTrackEngagement])
-
-  useEffect(() => {
-    if (!engagementMet || !shouldTrackEngagement) return
-
-    try {
-      if (window.sessionStorage.getItem(DISMISS_KEY)) {
-        return
-      }
-    } catch { /* */ }
-
-    setShow(true)
-  }, [engagementMet, shouldTrackEngagement])
-
+  const [dismissed] = useState(() => {
+    try { return Boolean(window.sessionStorage.getItem(DISMISS_KEY)) } catch { return false }
+  })
+  const [show, close] = useQueuedPopup('install', {
+    enabled: shouldTrackEngagement && !dismissed,
+    priority: 3,
+    delayMs: 9000,
+  })
   const handleDismiss = () => {
-    setShow(false)
+    close()
     try { window.sessionStorage.setItem(DISMISS_KEY, '1') } catch { /* */ }
   }
 

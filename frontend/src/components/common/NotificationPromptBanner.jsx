@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { isIOSDevice, isStandalonePWA, requestPushSubscription } from '../../pwa/push/subscribe'
 import useAppStore from '../../hooks/useAppStore'
+import useQueuedPopup from '../../pwa/useQueuedPopup'
 import { INK } from './stickerTokens'
 import StickerSheet, { SheetButton, SheetTitle } from './StickerSheet'
 
@@ -8,36 +9,34 @@ const DISMISS_KEY = 'attend75.notifBanner.dismissed'
 
 function NotificationPromptBanner() {
   const { state: { session, user, attendance, selectedTarget } } = useAppStore()
-  const [show, setShow] = useState(false)
   const [isEnabling, setIsEnabling] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
+  const [resolved, setResolved] = useState(false) // turned on or dismissed this session
   const accountKey = user.rollNumber || user.id || session.token
   const dismissKey = useMemo(() => accountKey ? `${DISMISS_KEY}:${accountKey}` : DISMISS_KEY, [accountKey])
 
+  const eligible = useMemo(() => {
+    if (!session.token || !accountKey || resolved) return false
+    try { if (localStorage.getItem(dismissKey)) return false } catch { /* storage unavailable */ }
+    if (!('Notification' in window) || !('serviceWorker' in navigator) || !('PushManager' in window)) return false
+    if (Notification.permission !== 'default') return false
+    if (isIOSDevice() && !isStandalonePWA()) return false
+    return true
+  }, [session.token, accountKey, dismissKey, resolved])
+
+  // Asks after 15 s in the app, then waits for its turn in the attention queue.
+  const [show, close] = useQueuedPopup('notifications', { enabled: eligible, priority: 2, delayMs: 15000 })
+
+  // Turned on somewhere else (Profile): never ask again.
   useEffect(() => {
-    setShow(false)
-    setErrorMessage('')
-    if (!session.token || !accountKey || localStorage.getItem(dismissKey)) return () => {}
-    if (!('Notification' in window) || !('serviceWorker' in navigator) || !('PushManager' in window)) return () => {}
-    if (Notification.permission !== 'default') return () => {}
-    if (isIOSDevice() && !isStandalonePWA()) return () => {}
-
-    const handlePushStateChanged = (event) => {
-      if (event.detail?.enabled) {
-        localStorage.setItem(dismissKey, '1')
-        setShow(false)
-      }
+    const onChange = (event) => {
+      if (!event.detail?.enabled) return
+      try { localStorage.setItem(dismissKey, '1') } catch { /* storage unavailable */ }
+      setResolved(true)
     }
-    window.addEventListener('attend75:push-state-changed', handlePushStateChanged)
-    const timer = window.setTimeout(() => {
-      if (Notification.permission === 'default' && !localStorage.getItem(dismissKey)) setShow(true)
-    }, 15000)
-
-    return () => {
-      window.clearTimeout(timer)
-      window.removeEventListener('attend75:push-state-changed', handlePushStateChanged)
-    }
-  }, [accountKey, dismissKey, session.token])
+    window.addEventListener('attend75:push-state-changed', onChange)
+    return () => window.removeEventListener('attend75:push-state-changed', onChange)
+  }, [dismissKey])
 
   const handleAllow = async () => {
     if (!session.token || isEnabling) return
@@ -46,7 +45,8 @@ function NotificationPromptBanner() {
     try {
       await requestPushSubscription(session.token)
       localStorage.setItem(dismissKey, '1')
-      setShow(false)
+      setResolved(true)
+      close()
     } catch (error) {
       if (error?.code === 'PERMISSION_DENIED') setErrorMessage('Notifications are blocked. Enable them in your browser or device settings.')
       else if (error?.code === 'IOS_INSTALL_REQUIRED') setErrorMessage('Install Attend75 to your Home Screen before enabling notifications.')
@@ -59,7 +59,8 @@ function NotificationPromptBanner() {
 
   const handleNotNow = () => {
     localStorage.setItem(dismissKey, '1')
-    setShow(false)
+    setResolved(true)
+    close()
   }
 
   return (

@@ -58,6 +58,7 @@ function ArcadeBanner() {
     <button
       ref={ref}
       type="button"
+      data-tour-pause=""
       onClick={() => navigate('/app/arcade')}
       aria-label="Open Arcade"
       className="a75-btn group relative block h-[104px] w-full overflow-hidden rounded-2xl border border-white/[0.12] bg-[linear-gradient(180deg,#2B2A6B_0%,#5A4A93_60%,#8A6AB0_100%)] text-left shadow-[0_10px_26px_rgba(20,16,44,0.3)]"
