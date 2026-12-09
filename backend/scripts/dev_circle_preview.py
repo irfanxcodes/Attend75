@@ -6,7 +6,7 @@ Local preview of Friend Circle. Never touches production or attend75.db.
 Starts the API on http://127.0.0.1:8001 with a throwaway SQLite database,
 sample classmates, and two ready-made logins:
 
-  FREE   (not paid) token: preview-free   (has a request from Esha waiting)
+  FREE   (not paid) token: preview-free   (Esha, a paid student, asked them: accept is free)
   PAID   (approved) token: preview-paid   (2 friends, 1 request from Dev)
 
 Serve the frontend with ../frontend/scripts or the commands in the PR notes
@@ -56,8 +56,10 @@ def seed() -> None:
                 roll_number=roll, display_name=name, program=PROGRAM, current_semester=sem,
                 last_attendance_percent=pct, last_login_method="guest", created_via="guest",
                 first_seen_at=now, last_seen_at=now))
-        s.add(CircleMember(roll_number="PREVIEWPAID", access_status="approved", payer_name="Ibran Ansari",
-                           requested_at=now, decided_at=now))
+        # Only paid students can send requests, so every sender here is approved.
+        for roll, payer in (("PREVIEWPAID", "Ibran Ansari"), ("S004", "Dev Malhotra"), ("S005", "Esha Verma")):
+            s.add(CircleMember(roll_number=roll, access_status="approved", payer_name=payer,
+                               requested_at=now, decided_at=now))
         s.add(CircleFriendship(requester="PREVIEWPAID", addressee="S002", status="accepted"))
         s.add(CircleFriendship(requester="S003", addressee="PREVIEWPAID", status="accepted"))
         s.add(CircleFriendship(requester="S004", addressee="PREVIEWPAID", status="pending"))

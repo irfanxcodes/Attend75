@@ -117,9 +117,9 @@ function Paywall({ status, token, onChanged, reason, onClose }) {
         {reason && <p className="mt-2 rounded-lg bg-white/60 px-2.5 py-1.5 text-[13px] font-semibold">{reason}</p>}
         <h2 className="mt-1 font-['Space_Grotesk'] text-[22px] font-bold leading-tight">Friend Circle</h2>
         <ul className="mt-2 space-y-1.5 text-[13px]">
-          <li>• Accept friend requests from classmates</li>
+          <li>• Send friend requests to classmates</li>
           <li>• See your friends&apos; attendance side by side</li>
-          <li>• Only people you both agree to add</li>
+          <li>• Friends only join when they accept</li>
         </ul>
         <p className="mt-3 font-['Space_Grotesk'] text-[26px] font-bold">₹{status.priceInr}</p>
       </div>
@@ -251,8 +251,8 @@ const INTRO_KEY = 'attend75.circleIntroSeen'
 function Intro({ onDismiss }) {
   const steps = [
     ['1', 'Search', 'Type a classmate\'s name'],
-    ['2', 'Send a request', 'They get a notification'],
-    ['3', 'Compare', 'See each other\'s attendance once they accept'],
+    ['2', 'Send a request', 'Premium. They get a notification'],
+    ['3', 'Compare', 'You see their attendance once they accept'],
   ]
   return (
     <div className="a75-sticker rounded-2xl bg-[#FFE27A] p-3.5" style={{ color: INK }}>
@@ -270,12 +270,12 @@ function Intro({ onDismiss }) {
           </li>
         ))}
       </ol>
-      <p className="mt-2 text-[11px] opacity-70">Nobody sees your attendance unless you accept them.</p>
+      <p className="mt-2 text-[11px] opacity-70">Nobody sees your attendance unless you accept their request. Accepting is free.</p>
     </div>
   )
 }
 
-function DiscoverTab({ token, setError, onChanged, onAccept }) {
+function DiscoverTab({ token, canSend, setError, onChanged, onAccept, onNeedPay }) {
   const [query, setQuery] = useState('')
   const [people, setPeople] = useState(null)
   const [showIntro, setShowIntro] = useState(() => {
@@ -306,12 +306,17 @@ function DiscoverTab({ token, setError, onChanged, onAccept }) {
   }
 
   const add = async (person) => {
+    if (!canSend) {
+      onNeedPay(person)
+      return
+    }
     try {
       await sendFriendRequest({ token, rollNumber: person.rollNumber })
       await load(query.trim())
       onChanged()
     } catch (err) {
-      setError(err.message)
+      if (err.status === 403) onNeedPay(person)
+      else setError(err.message)
     }
   }
 
@@ -391,19 +396,19 @@ export default function Circle() {
     return () => { live = false }
   }, [token])
 
+  // Accepting is free. Only sending a request needs paid access.
   const accept = async (person) => {
-    if (status?.access !== 'approved') {
-      setUnlockFor(person)
-      window.scrollTo({ top: 0, behavior: 'smooth' })
-      return
-    }
     try {
       await respondToRequest({ token, rollNumber: person.rollNumber, accept: true })
       await reload()
     } catch (err) {
-      if (err.status === 403) setUnlockFor(person)
-      else setError(err.message)
+      setError(err.message)
     }
+  }
+
+  const needPay = (person) => {
+    setUnlockFor(person)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
   const decline = async (person) => {
@@ -438,12 +443,13 @@ export default function Circle() {
         <>
           {unlockFor && (
             <Paywall status={status} token={token} onChanged={reload} onClose={() => setUnlockFor(null)}
-              reason={`Unlock Friend Circle to accept ${unlockFor.name}'s request.`} />
+              reason={`Unlock Friend Circle to send ${unlockFor.name} a request.`} />
           )}
 
           {incoming.length > 0 && (
             <>
               <SectionTitle>REQUESTS · {incoming.length}</SectionTitle>
+              <p className="px-1 text-[11px] text-[#CFC5E8]">If you accept, that person can see your attendance. Accepting is free.</p>
               {incoming.map((p) => (
                 <RequestRow key={p.rollNumber} person={p} onAccept={accept} onDecline={decline} />
               ))}
@@ -464,7 +470,7 @@ export default function Circle() {
           </div>
 
           {tab === 'discover' ? (
-            <DiscoverTab token={token} setError={setError} onChanged={reload} onAccept={accept} />
+            <DiscoverTab token={token} canSend={status.access === 'approved'} setError={setError} onChanged={reload} onAccept={accept} onNeedPay={needPay} />
           ) : (
             <CircleTab token={token} data={circle} status={status} onChanged={reload} setError={setError} />
           )}

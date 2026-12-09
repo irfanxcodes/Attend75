@@ -2,11 +2,12 @@
 Friend Circle: classmate search, friend requests, and paid circles.
 
 Rules:
-- Anyone can search classmates by name and send a request. Search shows names
-  only, never attendance, and is limited to the viewer's own program and
-  semester.
-- The person asked decides. Attendance is visible only between accepted friends.
-- Accepting a request and viewing the circle need paid access. Declining is free.
+- Anyone can search classmates by name. Search shows names only, never
+  attendance, and is limited to the viewer's own program and semester.
+- Sending a request and viewing the circle need paid access. A free student
+  who is asked can accept or decline without paying.
+- The person asked decides. Attendance is visible only between accepted friends,
+  and only to a friend who has paid.
 - A declined request cannot be sent again, and each student can have only so
   many requests waiting, so nobody can be spammed.
 """
@@ -26,6 +27,7 @@ CIRCLE_PRICE_INR = 49  # shown on the paywall; change here to reprice
 DISCOVER_LIMIT = 20
 MIN_SEARCH_CHARS = 2
 MAX_PENDING_SENT = 20
+SEND_LOCKED_MESSAGE = "Unlock Friend Circle to send friend requests."
 _MAX_NAME = 80
 
 _ROMAN = {"I": 1, "II": 2, "III": 3, "IV": 4, "V": 5, "VI": 6, "VII": 7, "VIII": 8, "IX": 9, "X": 10}
@@ -159,7 +161,10 @@ def discover(roll: str, query: str | None) -> list[dict]:
 
 
 def send_request(roll: str, target: str) -> dict:
-    """Ask a classmate to join your circle. Free. Notifies them by push."""
+    """
+    Ask a classmate to join your circle. Needs paid access. Notifies them by push.
+    Answering a request someone already sent you is accepting, so it is free.
+    """
     target = (target or "").strip()
     if not target or target.lower() == roll.lower():
         raise CircleError("Pick a classmate to add.")
@@ -174,7 +179,6 @@ def send_request(roll: str, target: str) -> dict:
             if pair.status == "accepted":
                 return {"relation": "friends"}
             if pair.status == "pending" and pair.addressee == roll:
-                _require_approved(session, roll, "Unlock Friend Circle to accept this request.")
                 pair.status = "accepted"  # they already asked you
                 session.commit()
                 return {"relation": "friends"}
@@ -182,8 +186,10 @@ def send_request(roll: str, target: str) -> dict:
                 return {"relation": "requested"}
             if pair.requester == roll:
                 return {"relation": "requested"}  # declined earlier: never ask twice
+            _require_approved(session, roll, SEND_LOCKED_MESSAGE)
             session.delete(pair)  # you declined them before; a new ask from you is fine
             session.flush()
+        _require_approved(session, roll, SEND_LOCKED_MESSAGE)
         waiting = session.query(CircleFriendship).filter(
             CircleFriendship.requester == roll, CircleFriendship.status == "pending"
         ).count()
@@ -230,8 +236,7 @@ def respond(roll: str, requester: str, accept: bool) -> dict:
         if pair is None:
             raise CircleError("That request no longer exists.", 404)
         if accept:
-            _require_approved(session, roll, "Unlock Friend Circle to accept this request.")
-            pair.status = "accepted"
+            pair.status = "accepted"  # free: the asker is the one who paid
         else:
             pair.status = "declined"  # kept, so the same person cannot ask again
         session.commit()
