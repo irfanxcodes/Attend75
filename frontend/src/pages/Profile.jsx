@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { BellRing, CalendarClock, Download, Music2, User, Users } from 'lucide-react'
+import { BellRing, CalendarClock, Download, Music2, User } from 'lucide-react'
 import { MotionConfig, motion as Motion } from 'framer-motion'
 import { useNavigate } from 'react-router-dom'
 import { INSTAGRAM_URL } from '../components/common/FollowCreatorBanner'
@@ -451,14 +451,6 @@ function Profile() {
           </button>
         ) : null}
 
-        <button type="button" onClick={() => navigate('/app/circle')} className="a75-sticker flex w-full items-center gap-3 rounded-xl bg-[#C9B8FF] px-3.5 py-3 text-left" style={{ color: INK, transform: 'rotate(-0.4deg)' }}>
-          <Users className="h-5 w-5 shrink-0" strokeWidth={2.2} />
-          <span className="min-w-0 flex-1">
-            <span className="block font-['Space_Grotesk'] text-[14px] font-bold">Attendance Circle</span>
-            <span className="block text-[11px] opacity-70">See your classmates&apos; attendance</span>
-          </span>
-          <span className="rounded-md px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#C9B8FF]" style={{ background: INK }}>PREMIUM</span>
-        </button>
         <SectionTitle>HELP</SectionTitle>
         <HelpSticker href={INSTAGRAM_URL} />
 

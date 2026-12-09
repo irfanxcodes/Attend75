@@ -1,11 +1,14 @@
 """
-Attendance Circle: paid access, opt-in sharing, and friend circles.
+Attendance Circle: classmate search, friend requests, and paid circles.
 
-Privacy rules:
-- A student is only discoverable, and their attendance only visible, while
-  their own "share my attendance" switch is on.
-- Discovery shows a name only. Attendance is visible to accepted friends.
-- Discovery is limited to the viewer's own program and semester.
+Rules:
+- Anyone can search classmates by name and send a request. Search shows names
+  only, never attendance, and is limited to the viewer's own program and
+  semester.
+- The person asked decides. Attendance is visible only between accepted friends.
+- Accepting a request and viewing the circle need paid access. Declining is free.
+- A declined request cannot be sent again, and each student can have only so
+  many requests waiting, so nobody can be spammed.
 """
 import logging
 import re
@@ -20,7 +23,9 @@ from db.session import SessionLocal
 logger = logging.getLogger(__name__)
 
 CIRCLE_PRICE_INR = 49  # shown on the paywall; change here to reprice
-DISCOVER_LIMIT = 50
+DISCOVER_LIMIT = 20
+MIN_SEARCH_CHARS = 2
+MAX_PENDING_SENT = 20
 _MAX_NAME = 80
 
 _ROMAN = {"I": 1, "II": 2, "III": 3, "IV": 4, "V": 5, "VI": 6, "VII": 7, "VIII": 8, "IX": 9, "X": 10}
@@ -51,9 +56,9 @@ def _is_approved(session, roll: str) -> bool:
     return bool(member and member.access_status == "approved")
 
 
-def _require_approved(session, roll: str) -> None:
+def _require_approved(session, roll: str, message: str = "Attendance Circle is a premium feature. Unlock it first.") -> None:
     if not _is_approved(session, roll):
-        raise CircleError("Attendance Circle is a premium feature. Unlock it first.", 403)
+        raise CircleError(message, 403)
 
 
 def _friend_rolls(session, roll: str) -> set[str]:
@@ -89,7 +94,6 @@ def get_status(roll: str) -> dict:
         ).count()
         return {
             "access": member.access_status if member else "none",
-            "shareAttendance": bool(member and member.share_attendance),
             "incomingRequests": pending_in,
             "priceInr": CIRCLE_PRICE_INR,
         }
@@ -116,76 +120,104 @@ def request_access(roll: str, payer_name: str, utr_reference: str | None) -> dic
     return get_status(roll)
 
 
-def set_sharing(roll: str, enabled: bool) -> dict:
-    with SessionLocal() as session:
-        member = session.get(CircleMember, roll)
-        if member is None:
-            # Sharing can be switched on before paying, so friends can find you.
-            member = CircleMember(roll_number=roll, access_status="none")
-            session.add(member)
-        member.share_attendance = bool(enabled)
-        session.commit()
-    return get_status(roll)
-
-
 # ── Discover and friends ────────────────────────────────────────────────────
+def _relation(pair: CircleFriendship | None, roll: str) -> str:
+    if pair is None:
+        return "none"
+    if pair.status == "accepted":
+        return "friends"
+    if pair.status == "declined":
+        # The person who declined may still add them; the one declined sees "requested".
+        return "none" if pair.addressee == roll else "requested"
+    return "requested" if pair.requester == roll else "incoming"
+
+
 def discover(roll: str, query: str | None) -> list[dict]:
+    """Search classmates by name. Free for everyone; names only."""
     q = (query or "").strip().lower()
+    if len(q) < MIN_SEARCH_CHARS:
+        return []
     with SessionLocal() as session:
-        _require_approved(session, roll)
         me = session.get(StudentRegistry, roll)
         if me is None or not me.program:
             return []
-        candidates = (
-            session.query(StudentRegistry)
-            .join(CircleMember, CircleMember.roll_number == StudentRegistry.roll_number)
-            .filter(
-                CircleMember.share_attendance == True,  # noqa: E712
-                StudentRegistry.program == me.program,
-                StudentRegistry.roll_number != roll,
-            )
-            .all()
-        )
+        candidates = session.query(StudentRegistry).filter(
+            StudentRegistry.program == me.program,
+            StudentRegistry.roll_number != roll,
+        ).all()
         results = []
         for other in candidates:
             if not _same_class(me, other):
                 continue
             name = _display_name(other)
-            if q and q not in name.lower() and q not in other.roll_number.lower():
+            if q not in name.lower():
                 continue
-            pair = _pair(session, roll, other.roll_number)
-            if pair is None:
-                relation = "none"
-            elif pair.status == "accepted":
-                relation = "friends"
-            else:
-                relation = "requested" if pair.requester == roll else "incoming"
+            relation = _relation(_pair(session, roll, other.roll_number), roll)
             results.append({"rollNumber": other.roll_number, "name": name, "relation": relation})
         results.sort(key=lambda r: r["name"].lower())
         return results[:DISCOVER_LIMIT]
 
 
 def send_request(roll: str, target: str) -> dict:
+    """Ask a classmate to join your circle. Free. Notifies them by push."""
     target = (target or "").strip()
     if not target or target.lower() == roll.lower():
         raise CircleError("Pick a classmate to add.")
+    notify_name = None
     with SessionLocal() as session:
-        _require_approved(session, roll)
         me = session.get(StudentRegistry, roll)
         other = session.get(StudentRegistry, target)
-        shared = session.get(CircleMember, target)
-        if other is None or not shared or not shared.share_attendance or not _same_class(me, other):
+        if other is None or not _same_class(me, other):
             raise CircleError("That classmate is not available.", 404)
         pair = _pair(session, roll, target)
         if pair is not None:
+            if pair.status == "accepted":
+                return {"relation": "friends"}
             if pair.status == "pending" and pair.addressee == roll:
+                _require_approved(session, roll, "Unlock Attendance Circle to accept this request.")
                 pair.status = "accepted"  # they already asked you
                 session.commit()
                 return {"relation": "friends"}
-            return {"relation": "friends" if pair.status == "accepted" else "requested"}
+            if pair.status == "pending":
+                return {"relation": "requested"}
+            if pair.requester == roll:
+                return {"relation": "requested"}  # declined earlier: never ask twice
+            session.delete(pair)  # you declined them before; a new ask from you is fine
+            session.flush()
+        waiting = session.query(CircleFriendship).filter(
+            CircleFriendship.requester == roll, CircleFriendship.status == "pending"
+        ).count()
+        if waiting >= MAX_PENDING_SENT:
+            raise CircleError("You have too many requests waiting. Wait for replies first.")
         session.add(CircleFriendship(requester=roll, addressee=target, status="pending"))
+        notify_name = _display_name(me)
         session.commit()
+    _notify_request(target, roll, notify_name)
     return {"relation": "requested"}
+
+
+def _notify_request(addressee: str, requester: str, requester_name: str) -> None:
+    """Push the person who was asked. Best effort: a failure never blocks the request."""
+    try:
+        from services import notification_queue
+        from services.notification_policy import CIRCLE_REQUEST
+        from services.payload_builder import build_payload
+
+        payload = build_payload(
+            "circle",
+            "New Circle request",
+            f"{requester_name} wants to add you to their Attendance Circle.",
+            deep_link="/app/circle",
+            kind=CIRCLE_REQUEST,
+            dedupe_key=f"circle:{requester}:{addressee}",
+        )
+        notification_queue.enqueue(
+            "push_send",
+            {"roll_number": addressee.strip().upper(), "notification": payload},
+            target_roll=addressee.strip().upper(),
+        )
+    except Exception:
+        logger.warning("Circle: could not queue request notification for %s", addressee, exc_info=True)
 
 
 def respond(roll: str, requester: str, accept: bool) -> dict:
@@ -198,9 +230,10 @@ def respond(roll: str, requester: str, accept: bool) -> dict:
         if pair is None:
             raise CircleError("That request no longer exists.", 404)
         if accept:
+            _require_approved(session, roll, "Unlock Attendance Circle to accept this request.")
             pair.status = "accepted"
         else:
-            session.delete(pair)
+            pair.status = "declined"  # kept, so the same person cannot ask again
         session.commit()
     return {"relation": "friends" if accept else "none"}
 
@@ -208,33 +241,32 @@ def respond(roll: str, requester: str, accept: bool) -> dict:
 def remove_friend(roll: str, other: str) -> dict:
     with SessionLocal() as session:
         pair = _pair(session, roll, other)
-        if pair is not None:
+        if pair is not None and pair.status == "accepted":
             session.delete(pair)
             session.commit()
     return {"relation": "none"}
 
 
 def circle_overview(roll: str) -> dict:
-    """Friends with attendance, plus incoming and outgoing requests."""
+    """
+    Requests are free to see. The friends list and their attendance need paid
+    access; before that only the count is returned.
+    """
     with SessionLocal() as session:
-        _require_approved(session, roll)
         friend_rolls = _friend_rolls(session, roll)
-        sharing = {
-            m.roll_number: bool(m.share_attendance)
-            for m in session.query(CircleMember).filter(CircleMember.roll_number.in_(friend_rolls or {""}))
-        }
+        unlocked = _is_approved(session, roll)
         friends = []
-        for row in session.query(StudentRegistry).filter(StudentRegistry.roll_number.in_(friend_rolls or {""})):
-            visible = sharing.get(row.roll_number, False)
-            friends.append({
-                "rollNumber": row.roll_number,
-                "name": _display_name(row),
-                "sharing": visible,
-                # Only shown while the friend's own switch is on.
-                "attendancePercent": row.last_attendance_percent if visible else None,
-            })
-        friends.sort(key=lambda f: (f["attendancePercent"] is None, -(f["attendancePercent"] or 0)))
+        if unlocked:
+            for row in session.query(StudentRegistry).filter(StudentRegistry.roll_number.in_(friend_rolls or {""})):
+                friends.append({
+                    "rollNumber": row.roll_number,
+                    "name": _display_name(row),
+                    "attendancePercent": row.last_attendance_percent,
+                })
+            friends.sort(key=lambda f: (f["attendancePercent"] is None, -(f["attendancePercent"] or 0)))
         return {
+            "locked": not unlocked,
+            "friendCount": len(friend_rolls),
             "friends": friends,
             "incoming": _pending(session, roll, incoming=True),
             "outgoing": _pending(session, roll, incoming=False),

@@ -2,6 +2,7 @@ import { Suspense, useState } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import BottomNav from './BottomNav'
 import GuestBanner from '../common/GuestBanner'
+import CircleEdgeTab from '../circle/CircleEdgeTab'
 import DashboardSkeleton from '../skeleton/DashboardSkeleton'
 import Sidebar from './Sidebar'
 
@@ -38,6 +39,7 @@ function AppLayout() {
           </Suspense>
         </main>
       </div>
+      <CircleEdgeTab />
       {!hideBottomNav && <BottomNav />}
     </div>
   )

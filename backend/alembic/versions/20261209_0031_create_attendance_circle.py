@@ -19,7 +19,6 @@ def upgrade() -> None:
         sa.Column('access_status', sa.String(16), nullable=False, server_default='pending'),
         sa.Column('payer_name', sa.String(120), nullable=True),
         sa.Column('utr_reference', sa.String(100), nullable=True),
-        sa.Column('share_attendance', sa.Boolean(), nullable=False, server_default=sa.false()),
         sa.Column('requested_at', sa.DateTime(), nullable=False, server_default=sa.text('CURRENT_TIMESTAMP')),
         sa.Column('decided_at', sa.DateTime(), nullable=True),
     )

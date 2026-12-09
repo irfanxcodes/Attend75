@@ -1,5 +1,5 @@
 """
-Attendance Circle: paid gate, opt-in sharing, same-class discovery, friends.
+Attendance Circle: free search and requests, paid accept and circle, privacy.
 """
 from datetime import datetime
 
@@ -23,6 +23,9 @@ def circle(monkeypatch, tmp_path):
     Session = sessionmaker(bind=engine)
     import services.circle_service as svc
     monkeypatch.setattr(svc, "SessionLocal", Session)
+    pushes = []
+    monkeypatch.setattr(svc, "_notify_request", lambda addressee, requester, name: pushes.append((addressee, requester, name)))
+    svc.pushes = pushes
 
     with Session() as s:
         for roll, name, program, sem, pct in [
@@ -63,91 +66,142 @@ def test_payment_request_needs_a_name_then_waits_for_admin(circle):
         circle.request_access("A", " ", None)
     assert circle.request_access("A", "  Asha   Rao ", "UTR1")["access"] == "pending"
     assert circle.admin_list("pending")[0]["payerName"] == "Asha Rao"
-    with pytest.raises(CircleError) as exc:
-        circle.discover("A", "")
-    assert exc.value.status_code == 403
+    assert circle.circle_overview("A")["locked"] is True
     circle.admin_decide("A", "approved")
     assert circle.get_status("A")["access"] == "approved"
-    assert circle.discover("A", "") == []
+    assert circle.circle_overview("A")["locked"] is False
 
 
 def test_rejected_student_stays_locked_and_can_reapply(circle):
     circle.request_access("A", "Asha", None)
     circle.admin_decide("A", "rejected")
-    with pytest.raises(CircleError):
-        circle.discover("A", "")
+    assert circle.circle_overview("A")["locked"] is True
     assert circle.request_access("A", "Asha R", "UTR2")["access"] == "pending"
 
 
-def test_only_opted_in_same_class_students_are_discoverable(circle):
-    _unlock(circle, "A")
-    for roll in ("B", "C", "D"):
-        circle.set_sharing(roll, True)
-    # E has not opted in.
-    found = circle.discover("A", "")
-    assert [f["rollNumber"] for f in found] == ["B"]   # not C (sem 1), D (BCA), E (private)
-    assert "attendancePercent" not in found[0]          # no attendance before friending
-    assert [f["name"] for f in circle.discover("A", "bil")] == ["Bilal"]
-    assert circle.discover("A", "zzz") == []
+def test_search_is_free_names_only_and_limited_to_the_same_class(circle):
+    # A has not paid and has not opted in to anything.
+    found = circle.discover("A", "e")
+    assert circle.discover("A", "") == [] and circle.discover("A", "b") == []   # needs 2+ letters
+    names = [f["name"] for f in circle.discover("A", "il")]
+    assert names == ["Bilal"]
+    assert [f["name"] for f in circle.discover("A", "sha")] == ["Esha"]          # Asha herself is excluded
+    assert circle.discover("A", "chi") == []   # Chitra is Semester I
+    assert circle.discover("A", "dev") == []   # Dev is in BCA
+    assert all(set(f) == {"rollNumber", "name", "relation"} for f in circle.discover("A", "il"))
+    assert found == []
 
 
-def test_cannot_request_someone_who_is_private_or_in_another_class(circle):
-    _unlock(circle, "A")
-    circle.set_sharing("C", True)
-    for target in ("E", "C", "D", "NOPE"):
+def test_free_student_can_send_a_request_and_the_other_is_notified(circle):
+    assert circle.send_request("A", "B")["relation"] == "requested"
+    assert circle.send_request("A", "B")["relation"] == "requested"   # no duplicate request
+    assert circle.pushes == [("B", "A", "Asha")]                        # one push only
+    assert circle.get_status("B")["incomingRequests"] == 1
+    assert circle.circle_overview("B")["incoming"] == [{"rollNumber": "A", "name": "Asha"}]
+    assert circle.discover("A", "bil")[0]["relation"] == "requested"
+    assert circle.discover("B", "ash")[0]["relation"] == "incoming"
+
+
+def test_cannot_request_yourself_or_another_class(circle):
+    for target in ("A", "C", "D", "NOPE"):
         with pytest.raises(CircleError):
             circle.send_request("A", target)
-    with pytest.raises(CircleError):
-        circle.send_request("A", "A")
+    assert circle.pushes == []
 
 
-def test_friend_flow_shows_attendance_only_while_friend_shares(circle):
-    _unlock(circle, "A")
-    circle.set_sharing("B", True)
-    assert circle.send_request("A", "B")["relation"] == "requested"
-    assert circle.send_request("A", "B")["relation"] == "requested"   # no duplicates
-    assert circle.get_status("B")["incomingRequests"] == 1
-    assert circle.circle_overview("A")["friends"] == []
-    assert circle.circle_overview("A")["outgoing"][0]["name"] == "Bilal"
-
-    circle.respond("B", "A", True)   # B is free: accepting needs no premium
-    friends = circle.circle_overview("A")["friends"]
-    assert friends == [{"rollNumber": "B", "name": "Bilal", "sharing": True, "attendancePercent": 71.0}]
-    assert circle.discover("A", "")[0]["relation"] == "friends"
-
-    circle.set_sharing("B", False)   # B pulls their attendance back
-    friend = circle.circle_overview("A")["friends"][0]
-    assert friend["attendancePercent"] is None and friend["sharing"] is False
-
-    circle.remove_friend("B", "A")
-    assert circle.circle_overview("A")["friends"] == []
-
-
-def test_decline_and_crossed_requests(circle):
-    _unlock(circle, "A")
+def test_accepting_needs_paid_access_but_declining_is_free(circle):
+    circle.send_request("A", "B")
+    with pytest.raises(CircleError) as exc:
+        circle.respond("B", "A", True)
+    assert exc.value.status_code == 403
+    assert circle.circle_overview("B")["friendCount"] == 0   # still not friends
     _unlock(circle, "B")
-    circle.set_sharing("A", True)
-    circle.set_sharing("B", True)
+    assert circle.respond("B", "A", True)["relation"] == "friends"
+    assert circle.discover("A", "bil")[0]["relation"] == "friends"
+
+
+def test_attendance_is_visible_only_to_paid_friends(circle):
     circle.send_request("A", "B")
-    circle.respond("B", "A", False)
-    assert circle.discover("A", "")[0]["relation"] == "none"
+    _unlock(circle, "B")
+    circle.respond("B", "A", True)
+    # B is paid: sees A. A is free: sees only a count.
+    assert circle.circle_overview("B")["friends"] == [{"rollNumber": "A", "name": "Asha", "attendancePercent": 82.5}]
+    locked = circle.circle_overview("A")
+    assert locked["locked"] is True and locked["friends"] == [] and locked["friendCount"] == 1
+    _unlock(circle, "A")
+    assert circle.circle_overview("A")["friends"][0]["attendancePercent"] == 71.0
+    circle.remove_friend("A", "B")
+    assert circle.circle_overview("B")["friends"] == []
+
+
+def test_declined_request_cannot_be_sent_again_and_stays_quiet(circle):
     circle.send_request("A", "B")
-    assert circle.send_request("B", "A")["relation"] == "friends"   # both asked: auto-accept
+    circle.respond("B", "A", False)           # free to decline
+    assert circle.send_request("A", "B")["relation"] == "requested"   # looks pending to A
+    assert len(circle.pushes) == 1                                      # B is not pinged again
+    assert circle.circle_overview("B")["incoming"] == []
+    assert circle.discover("A", "bil")[0]["relation"] == "requested"
+    assert circle.discover("B", "ash")[0]["relation"] == "none"
+    # B can still choose to add A later.
+    assert circle.send_request("B", "A")["relation"] == "requested"
+    assert circle.pushes[-1] == ("A", "B", "Bilal")
+
+
+def test_crossed_requests_need_paid_access_to_complete(circle):
+    circle.send_request("A", "B")
+    with pytest.raises(CircleError) as exc:
+        circle.send_request("B", "A")        # B asking back would accept A's request
+    assert exc.value.status_code == 403
+    _unlock(circle, "B")
+    assert circle.send_request("B", "A")["relation"] == "friends"
+
+
+def test_pending_requests_are_capped(circle, monkeypatch):
+    from db.models.student_registry import StudentRegistry
+    monkeypatch.setattr(circle, "MAX_PENDING_SENT", 2)
+    with circle.SessionLocal() as s:
+        for i in range(3):
+            s.add(StudentRegistry(roll_number=f"X{i}", display_name=f"Extra {i}", program=BBA,
+                                  current_semester="Semester - V", last_login_method="guest",
+                                  created_via="guest", first_seen_at=datetime.utcnow(),
+                                  last_seen_at=datetime.utcnow()))
+        s.commit()
+    circle.send_request("A", "X0")
+    circle.send_request("A", "X1")
     with pytest.raises(CircleError):
-        circle.respond("B", "A", True)   # nothing pending any more
+        circle.send_request("A", "X2")
 
 
 def test_circle_overview_is_sorted_best_attendance_first(circle):
     _unlock(circle, "A")
     for roll in ("B", "E"):
-        circle.set_sharing(roll, True)
-        circle.send_request("A", roll)
-        circle.respond(roll, "A", True)
+        circle.send_request(roll, "A") if False else None
+    for roll in ("B", "E"):
+        circle.send_request(roll, "A")
+        circle.respond("A", roll, True)
     assert [f["rollNumber"] for f in circle.circle_overview("A")["friends"]] == ["E", "B"]
 
 
+def test_request_push_is_queued_and_allowed_by_policy(circle, monkeypatch):
+    from services import circle_service, notification_queue
+    from services.notification_policy import CIRCLE_REQUEST, is_enabled
+    from services.payload_builder import build_payload
+    assert is_enabled(build_payload("circle", "t", "b", kind=CIRCLE_REQUEST))
+    queued = []
+    monkeypatch.setattr(notification_queue, "enqueue", lambda job_type, payload, **kw: queued.append((job_type, payload, kw)))
+    # the real helper (the fixture stubbed the module attribute, so call it by its source)
+    import importlib
+    real = importlib.reload(circle_service)._notify_request
+    real("b", "a", "Asha")
+    job_type, payload, kw = queued[0]
+    assert job_type == "push_send" and kw["target_roll"] == "B"
+    assert payload["notification"]["kind"] == CIRCLE_REQUEST
+    assert payload["notification"]["deepLink"] == "/app/circle"
+    assert "Asha" in payload["notification"]["body"]
+
+
 # ── HTTP layer ──────────────────────────────────────────────────────────────
-def test_http_endpoints_return_objects_and_enforce_the_gate(circle, monkeypatch):
+def test_http_flow_free_search_request_then_paid_accept(circle, monkeypatch):
     from types import SimpleNamespace
     from fastapi import FastAPI
     from fastapi.testclient import TestClient
@@ -160,20 +214,23 @@ def test_http_endpoints_return_objects_and_enforce_the_gate(circle, monkeypatch)
     client = TestClient(app)
 
     assert client.get("/circle/status", params={"token": "nope"}).status_code == 401
-    assert client.get("/circle/discover", params={"token": "ta"}).status_code == 403
-
-    r = client.post("/circle/request-access", json={"token": "ta", "payer_name": "Asha Rao"})
-    assert r.status_code == 200 and r.json()["data"]["access"] == "pending"
-    assert client.post("/circle/request-access", json={"token": "ta", "payer_name": ""}).status_code == 400
-
-    circle.admin_decide("A", "approved")
-    client.post("/circle/sharing", json={"token": "tb", "enabled": True})
-    found = client.get("/circle/discover", params={"token": "ta", "q": ""}).json()["data"]
+    found = client.get("/circle/discover", params={"token": "ta", "q": "bil"}).json()["data"]
     assert [p["rollNumber"] for p in found["people"]] == ["B"]
-
     assert client.post("/circle/friend-request", json={"token": "ta", "roll_number": "B"}).status_code == 200
-    assert client.get("/circle/requests", params={"token": "tb"}).json()["data"]["requests"][0]["rollNumber"] == "A"
-    client.post("/circle/respond", json={"token": "tb", "roll_number": "A", "accept": True})
-    friends = client.get("/circle/friends", params={"token": "ta"}).json()["data"]["friends"]
-    assert friends[0]["attendancePercent"] == 71.0
-    assert client.post("/circle/friend-request", json={"token": "ta", "roll_number": "E"}).status_code == 404
+    assert client.post("/circle/friend-request", json={"token": "ta", "roll_number": "E-NOPE"}).status_code == 404
+
+    pending = client.get("/circle/requests", params={"token": "tb"}).json()["data"]["requests"]
+    assert pending[0]["rollNumber"] == "A"
+    assert client.get("/circle/status", params={"token": "tb"}).json()["data"]["incomingRequests"] == 1
+
+    r = client.post("/circle/respond", json={"token": "tb", "roll_number": "A", "accept": True})
+    assert r.status_code == 403 and "Unlock" in r.json()["message"]
+
+    r = client.post("/circle/request-access", json={"token": "tb", "payer_name": "Bilal Khan"})
+    assert r.status_code == 200 and r.json()["data"]["access"] == "pending"
+    assert client.post("/circle/request-access", json={"token": "tb", "payer_name": ""}).status_code == 400
+    circle.admin_decide("B", "approved")
+
+    assert client.post("/circle/respond", json={"token": "tb", "roll_number": "A", "accept": True}).status_code == 200
+    friends = client.get("/circle/friends", params={"token": "tb"}).json()["data"]
+    assert friends["locked"] is False and friends["friends"][0]["attendancePercent"] == 82.5

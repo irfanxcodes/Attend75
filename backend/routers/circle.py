@@ -1,5 +1,5 @@
 """
-Attendance Circle router: paid access, opt-in sharing, and friend circles.
+Attendance Circle router: classmate search, friend requests, paid circles.
 """
 import logging
 
@@ -49,11 +49,6 @@ async def request_access(payload: dict):
         str(payload.get("payer_name") or ""), payload.get("utr_reference"),
         message="Request sent",
     )
-
-
-@router.post("/sharing", response_model=ApiResponse)
-async def sharing(payload: dict):
-    return await _run(payload.get("token"), circle_service.set_sharing, bool(payload.get("enabled")))
 
 
 @router.get("/discover", response_model=ApiResponse)

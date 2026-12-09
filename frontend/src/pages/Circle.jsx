@@ -11,14 +11,9 @@ import {
   requestCircleAccess,
   respondToRequest,
   sendFriendRequest,
-  setCircleSharing,
 } from '../services/circleApi'
 
 const UPI_ID = '7780615656@ybl'
-const TABS = [
-  { id: 'circle', label: 'My circle' },
-  { id: 'discover', label: 'Discover' },
-]
 
 function attendanceTone(percent) {
   if (percent == null) return { bg: '#3A3550', fg: '#CFC5E8' }
@@ -45,27 +40,8 @@ function Avatar({ name }) {
   )
 }
 
-function SharingSwitch({ enabled, busy, onToggle }) {
-  return (
-    <button type="button" onClick={onToggle} disabled={busy}
-      className="a75-sticker flex w-full items-center gap-3 rounded-xl bg-[#C9B8FF] px-3.5 py-3 text-left disabled:opacity-60"
-      style={{ color: INK }} aria-pressed={enabled}>
-      <span className="min-w-0 flex-1">
-        <span className="block font-['Space_Grotesk'] text-[14px] font-bold">Share my attendance</span>
-        <span className="block text-[11px] opacity-70">
-          {enabled ? 'Classmates can find you and send requests. Only friends you accept see your %.'
-            : 'Off: nobody can find you or see your attendance.'}
-        </span>
-      </span>
-      <span className="rounded-md px-2 py-1 font-mono text-[10px] font-bold" style={{ background: INK, color: enabled ? '#4EF0A0' : '#CFC5E8' }}>
-        {enabled ? 'ON' : 'OFF'}
-      </span>
-    </button>
-  )
-}
-
 /** Shown before the student has paid: the pitch, the QR, and the "I've paid" form. */
-function Paywall({ status, token, onChanged }) {
+function Paywall({ status, token, onChanged, reason, onClose }) {
   const [name, setName] = useState('')
   const [utr, setUtr] = useState('')
   const [busy, setBusy] = useState(false)
@@ -107,6 +83,9 @@ function Paywall({ status, token, onChanged }) {
           className="a75-sticker mt-4 w-full rounded-lg py-2.5 text-[13px] font-bold text-white" style={{ background: INK }}>
           Check again
         </button>
+        {onClose && (
+          <button type="button" onClick={onClose} className="mt-2 w-full py-1.5 text-[12px] font-semibold underline opacity-70">Close</button>
+        )}
       </div>
     )
   }
@@ -117,12 +96,18 @@ function Paywall({ status, token, onChanged }) {
         <div className="flex items-center gap-2">
           <Lock className="h-4 w-4" strokeWidth={2.4} />
           <span className="font-mono text-[10px] font-bold tracking-[0.14em]">PREMIUM</span>
+          {onClose && (
+            <button type="button" onClick={onClose} aria-label="Close" className="ml-auto flex h-6 w-6 items-center justify-center rounded-full bg-black/10">
+              <X className="h-3.5 w-3.5" />
+            </button>
+          )}
         </div>
+        {reason && <p className="mt-2 rounded-lg bg-white/60 px-2.5 py-1.5 text-[13px] font-semibold">{reason}</p>}
         <h2 className="mt-1 font-['Space_Grotesk'] text-[22px] font-bold leading-tight">Attendance Circle</h2>
         <ul className="mt-2 space-y-1.5 text-[13px]">
-          <li>• Find classmates from your own class</li>
-          <li>• Build a friend circle and see each other&apos;s attendance</li>
-          <li>• Friends only see you if you say yes</li>
+          <li>• Accept friend requests from classmates</li>
+          <li>• See your friends&apos; attendance side by side</li>
+          <li>• Only people you both agree to add</li>
         </ul>
         <p className="mt-3 font-['Space_Grotesk'] text-[26px] font-bold">₹{status.priceInr}</p>
       </div>
@@ -181,7 +166,7 @@ function FriendRow({ friend, onRemove }) {
       <Avatar name={friend.name} />
       <div className="min-w-0 flex-1">
         <p className="truncate font-['Space_Grotesk'] text-[14px] font-bold">{friend.name}</p>
-        <p className="text-[11px] opacity-60">{friend.sharing ? 'Overall attendance' : 'Stopped sharing'}</p>
+        <p className="text-[11px] opacity-60">Overall attendance</p>
       </div>
       <span className="rounded-lg border-2 px-2 py-1 font-['Space_Grotesk'] text-[15px] font-bold"
         style={{ background: tone.bg, color: tone.fg, borderColor: INK }}>
@@ -208,51 +193,78 @@ function RequestRow({ person, onAccept, onDecline }) {
   )
 }
 
-function CircleTab({ token, data, reload, setError }) {
-  const act = async (fn, args) => {
+function CircleTab({ token, data, status, onChanged, setError }) {
+  const remove = async (friend) => {
     try {
-      await fn({ token, ...args })
-      await reload()
+      await removeFriend({ token, rollNumber: friend.rollNumber })
+      await onChanged()
     } catch (err) {
       setError(err.message)
     }
   }
+
+  if (data.locked) {
+    const n = data.friendCount
+    return (
+      <Paywall status={status} token={token} onChanged={onChanged}
+        reason={n > 0 ? `${n} friend${n === 1 ? ' is' : 's are'} in your circle. Unlock it to see their attendance.` : 'Unlock it to see your friends\' attendance.'} />
+    )
+  }
   return (
     <div className="space-y-3">
-      {data.incoming.length > 0 && (
-        <>
-          <SectionTitle>REQUESTS</SectionTitle>
-          {data.incoming.map((p) => (
-            <RequestRow key={p.rollNumber} person={p}
-              onAccept={() => act(respondToRequest, { rollNumber: p.rollNumber, accept: true })}
-              onDecline={() => act(respondToRequest, { rollNumber: p.rollNumber, accept: false })} />
-          ))}
-        </>
-      )}
       <SectionTitle>FRIENDS · {data.friends.length}</SectionTitle>
       {data.friends.length === 0 ? (
         <div className="rounded-xl border-2 border-dashed border-white/20 p-5 text-center">
           <Users className="mx-auto h-6 w-6 text-[#CFC5E8]" />
-          <p className="mt-2 text-[13px] text-[#CFC5E8]">Your circle is empty. Open Discover to add classmates.</p>
+          <p className="mt-2 text-[13px] text-[#CFC5E8]">Your circle is empty. Search a classmate in Discover and send a request.</p>
         </div>
       ) : (
-        data.friends.map((f) => (
-          <FriendRow key={f.rollNumber} friend={f} onRemove={() => act(removeFriend, { rollNumber: f.rollNumber })} />
-        ))
+        data.friends.map((f) => <FriendRow key={f.rollNumber} friend={f} onRemove={() => remove(f)} />)
       )}
       {data.outgoing.length > 0 && (
-        <p className="px-1 text-[11px] text-[#CFC5E8]">
-          Waiting on: {data.outgoing.map((p) => p.name).join(', ')}
-        </p>
+        <p className="px-1 text-[11px] text-[#CFC5E8]">Waiting on: {data.outgoing.map((p) => p.name).join(', ')}</p>
       )}
     </div>
   )
 }
 
-function DiscoverTab({ token, sharing, setError, reloadCircle }) {
+const INTRO_KEY = 'attend75.circleIntroSeen'
+
+function Intro({ onDismiss }) {
+  const steps = [
+    ['1', 'Search', 'Type a classmate\'s name'],
+    ['2', 'Send a request', 'They get a notification'],
+    ['3', 'Compare', 'See each other\'s attendance once they accept'],
+  ]
+  return (
+    <div className="a75-sticker rounded-2xl bg-[#FFE27A] p-3.5" style={{ color: INK }}>
+      <div className="flex items-start justify-between gap-2">
+        <p className="font-['Space_Grotesk'] text-[16px] font-bold">New: Attendance Circle</p>
+        <button type="button" onClick={onDismiss} aria-label="Hide" className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-black/10">
+          <X className="h-3.5 w-3.5" />
+        </button>
+      </div>
+      <ol className="mt-2 space-y-1.5">
+        {steps.map(([n, title, desc]) => (
+          <li key={n} className="flex items-center gap-2.5 text-[12px]">
+            <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full font-mono text-[10px] font-bold text-white" style={{ background: INK }}>{n}</span>
+            <span><b>{title}</b> <span className="opacity-70">· {desc}</span></span>
+          </li>
+        ))}
+      </ol>
+      <p className="mt-2 text-[11px] opacity-70">Nobody sees your attendance unless you accept them.</p>
+    </div>
+  )
+}
+
+function DiscoverTab({ token, setError, onChanged, onAccept }) {
   const [query, setQuery] = useState('')
   const [people, setPeople] = useState(null)
+  const [showIntro, setShowIntro] = useState(() => {
+    try { return !window.localStorage.getItem(INTRO_KEY) } catch { return true }
+  })
   const timer = useRef(null)
+  const ready = query.trim().length >= 2
 
   const load = useCallback(async (q) => {
     try {
@@ -265,53 +277,64 @@ function DiscoverTab({ token, sharing, setError, reloadCircle }) {
 
   useEffect(() => {
     clearTimeout(timer.current)
-    timer.current = setTimeout(() => load(query), query ? 300 : 0)
+    if (!ready) return undefined
+    timer.current = setTimeout(() => load(query.trim()), 300)
     return () => clearTimeout(timer.current)
-  }, [query, load])
+  }, [query, ready, load])
+
+  const dismissIntro = () => {
+    setShowIntro(false)
+    try { window.localStorage.setItem(INTRO_KEY, '1') } catch { /* private mode */ }
+  }
 
   const add = async (person) => {
     try {
       await sendFriendRequest({ token, rollNumber: person.rollNumber })
-      await load(query)
-      reloadCircle()
+      await load(query.trim())
+      onChanged()
     } catch (err) {
       setError(err.message)
     }
   }
 
-  const label = { friends: 'Friends', requested: 'Requested', incoming: 'Asked you' }
+  const label = { friends: 'Friends', requested: 'Requested' }
 
   return (
     <div className="space-y-3">
+      {showIntro && <Intro onDismiss={dismissIntro} />}
       <div className="flex items-center gap-2 rounded-xl border-2 border-white/15 bg-white/[0.06] px-3 py-2">
         <Search className="h-4 w-4 text-[#CFC5E8]" />
-        <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search classmates by name"
+        <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search a classmate by name"
           className="min-w-0 flex-1 bg-transparent text-[14px] text-[#F7F4FF] outline-none placeholder:text-[#CFC5E8]/60" />
       </div>
-      {!sharing && (
-        <p className="rounded-lg bg-[#FFB23E]/15 px-3 py-2 text-[12px] text-[#FFB23E]">
-          Turn on &quot;Share my attendance&quot; so classmates can find you too.
-        </p>
+      {!ready ? (
+        <p className="px-1 text-[12px] text-[#CFC5E8]">Type at least 2 letters. Only students in your own class show up.</p>
+      ) : people === null ? <Spinner /> : people.length === 0 ? (
+        <p className="px-1 text-[13px] text-[#CFC5E8]">No classmate with that name in your class.</p>
+      ) : (
+        <>
+          <SectionTitle>CLASSMATES</SectionTitle>
+          {people.map((p) => (
+            <div key={p.rollNumber} className="a75-sticker flex items-center gap-3 rounded-xl bg-[#F7F4FF] px-3 py-2.5" style={{ color: INK }}>
+              <Avatar name={p.name} />
+              <p className="min-w-0 flex-1 truncate font-['Space_Grotesk'] text-[14px] font-bold">{p.name}</p>
+              {p.relation === 'none' ? (
+                <button type="button" onClick={() => add(p)}
+                  className="a75-sticker flex items-center gap-1 rounded-lg bg-[#4EF0A0] px-2.5 py-1.5 text-[12px] font-bold">
+                  <UserPlus className="h-3.5 w-3.5" />Add
+                </button>
+              ) : p.relation === 'incoming' ? (
+                <button type="button" onClick={() => onAccept(p)}
+                  className="a75-sticker flex items-center gap-1 rounded-lg bg-[#4EF0A0] px-2.5 py-1.5 text-[12px] font-bold">
+                  <Check className="h-3.5 w-3.5" />Accept
+                </button>
+              ) : (
+                <span className="rounded-md bg-black/10 px-2 py-1 font-mono text-[10px] font-bold">{label[p.relation]}</span>
+              )}
+            </div>
+          ))}
+        </>
       )}
-      <SectionTitle>CLASSMATES WHO SHARE</SectionTitle>
-      {people === null ? <Spinner /> : people.length === 0 ? (
-        <p className="px-1 text-[13px] text-[#CFC5E8]">
-          {query ? 'No classmates match that search.' : 'No classmates have turned on sharing yet. Ask them to open Attendance Circle and switch it on.'}
-        </p>
-      ) : people.map((p) => (
-        <div key={p.rollNumber} className="a75-sticker flex items-center gap-3 rounded-xl bg-[#F7F4FF] px-3 py-2.5" style={{ color: INK }}>
-          <Avatar name={p.name} />
-          <p className="min-w-0 flex-1 truncate font-['Space_Grotesk'] text-[14px] font-bold">{p.name}</p>
-          {p.relation === 'none' || p.relation === 'incoming' ? (
-            <button type="button" onClick={() => add(p)}
-              className="a75-sticker flex items-center gap-1 rounded-lg bg-[#4EF0A0] px-2.5 py-1.5 text-[12px] font-bold">
-              <UserPlus className="h-3.5 w-3.5" />{p.relation === 'incoming' ? 'Accept' : 'Add'}
-            </button>
-          ) : (
-            <span className="rounded-md bg-black/10 px-2 py-1 font-mono text-[10px] font-bold">{label[p.relation]}</span>
-          )}
-        </div>
-      ))}
     </div>
   )
 }
@@ -322,45 +345,59 @@ export default function Circle() {
   const navigate = useNavigate()
   const [status, setStatus] = useState(null)
   const [circle, setCircle] = useState(null)
-  const [tab, setTab] = useState('circle')
+  const [tab, setTab] = useState('discover')
   const [error, setError] = useState('')
-  const [busy, setBusy] = useState(false)
+  const [unlockFor, setUnlockFor] = useState(null)
 
-  const loadStatus = useCallback(async () => {
+  const reload = useCallback(async () => {
     try {
-      setStatus(await getCircleStatus({ token }))
-    } catch (err) {
-      setError(err.message)
-    }
-  }, [token])
-
-  const loadCircle = useCallback(async () => {
-    try {
-      setCircle(await getCircle({ token }))
+      const [nextStatus, nextCircle] = await Promise.all([getCircleStatus({ token }), getCircle({ token })])
+      setStatus(nextStatus)
+      setCircle(nextCircle)
+      if (nextStatus.access === 'approved') setUnlockFor(null)
     } catch (err) {
       setError(err.message)
     }
   }, [token])
 
   useEffect(() => {
-    if (token) loadStatus()
-  }, [token, loadStatus])
+    if (!token) return undefined
+    let live = true
+    Promise.all([getCircleStatus({ token }), getCircle({ token })])
+      .then(([nextStatus, nextCircle]) => {
+        if (!live) return
+        setStatus(nextStatus)
+        setCircle(nextCircle)
+      })
+      .catch((err) => { if (live) setError(err.message) })
+    return () => { live = false }
+  }, [token])
 
-  useEffect(() => {
-    if (status?.access === 'approved') loadCircle()
-  }, [status?.access, loadCircle])
-
-  const toggleSharing = async () => {
-    setBusy(true)
+  const accept = async (person) => {
+    if (status?.access !== 'approved') {
+      setUnlockFor(person)
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+      return
+    }
     try {
-      setStatus(await setCircleSharing({ token, enabled: !status.shareAttendance }))
-      if (status.access === 'approved') loadCircle()
+      await respondToRequest({ token, rollNumber: person.rollNumber, accept: true })
+      await reload()
     } catch (err) {
-      setError(err.message)
-    } finally {
-      setBusy(false)
+      if (err.status === 403) setUnlockFor(person)
+      else setError(err.message)
     }
   }
+
+  const decline = async (person) => {
+    try {
+      await respondToRequest({ token, rollNumber: person.rollNumber, accept: false })
+      await reload()
+    } catch (err) {
+      setError(err.message)
+    }
+  }
+
+  const incoming = circle?.incoming || []
 
   return (
     <section className="space-y-3 pb-24">
@@ -379,30 +416,39 @@ export default function Circle() {
         </button>
       )}
 
-      {!status ? <Spinner /> : status.access !== 'approved' ? (
+      {!status || !circle ? <Spinner /> : (
         <>
-          <Paywall status={status} token={token} onChanged={loadStatus} />
-          <SharingSwitch enabled={status.shareAttendance} busy={busy} onToggle={toggleSharing} />
-        </>
-      ) : (
-        <>
-          <SharingSwitch enabled={status.shareAttendance} busy={busy} onToggle={toggleSharing} />
+          {unlockFor && (
+            <Paywall status={status} token={token} onChanged={reload} onClose={() => setUnlockFor(null)}
+              reason={`Unlock Attendance Circle to accept ${unlockFor.name}'s request.`} />
+          )}
+
+          {incoming.length > 0 && (
+            <>
+              <SectionTitle>REQUESTS · {incoming.length}</SectionTitle>
+              {incoming.map((p) => (
+                <RequestRow key={p.rollNumber} person={p} onAccept={accept} onDecline={decline} />
+              ))}
+            </>
+          )}
+
           <div className="flex gap-2">
-            {TABS.map((t) => (
-              <button key={t.id} type="button" onClick={() => setTab(t.id)}
-                className={`a75-sticker rounded-full px-4 py-1.5 text-[13px] font-bold ${tab === t.id ? 'bg-[#FFE27A]' : 'bg-white/10 text-[#F7F4FF]'}`}
-                style={tab === t.id ? { color: INK } : undefined}>
-                {t.label}
-                {t.id === 'circle' && circle?.incoming.length > 0 && (
-                  <span className="ml-1.5 rounded-full bg-[#FF4FA3] px-1.5 text-[10px] text-white">{circle.incoming.length}</span>
+            {[['discover', 'Discover'], ['circle', 'My circle']].map(([id, text]) => (
+              <button key={id} type="button" onClick={() => setTab(id)}
+                className={`a75-sticker rounded-full px-4 py-1.5 text-[13px] font-bold ${tab === id ? 'bg-[#FFE27A]' : 'bg-white/10 text-[#F7F4FF]'}`}
+                style={tab === id ? { color: INK } : undefined}>
+                {text}
+                {id === 'circle' && circle.friendCount > 0 && (
+                  <span className="ml-1.5 rounded-full bg-black/20 px-1.5 text-[10px]">{circle.friendCount}</span>
                 )}
               </button>
             ))}
           </div>
-          {tab === 'circle' ? (
-            circle ? <CircleTab token={token} data={circle} reload={loadCircle} setError={setError} /> : <Spinner />
+
+          {tab === 'discover' ? (
+            <DiscoverTab token={token} setError={setError} onChanged={reload} onAccept={accept} />
           ) : (
-            <DiscoverTab token={token} sharing={status.shareAttendance} setError={setError} reloadCircle={loadCircle} />
+            <CircleTab token={token} data={circle} status={status} onChanged={reload} setError={setError} />
           )}
         </>
       )}

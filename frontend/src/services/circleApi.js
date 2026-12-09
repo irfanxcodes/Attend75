@@ -31,7 +31,6 @@ const get = (path, params) => request(`${path}?${new URLSearchParams(params)}`)
 export const getCircleStatus = ({ token }) => get('/circle/status', { token })
 export const requestCircleAccess = ({ token, payerName, utrReference }) =>
   post('/circle/request-access', { token, payer_name: payerName, utr_reference: utrReference || null })
-export const setCircleSharing = ({ token, enabled }) => post('/circle/sharing', { token, enabled })
 export const discoverClassmates = ({ token, q = '' }) => get('/circle/discover', { token, q }).then((d) => d.people)
 export const getCircle = ({ token }) => get('/circle/friends', { token })
 export const getCircleRequests = ({ token }) => get('/circle/requests', { token }).then((d) => d.requests)
