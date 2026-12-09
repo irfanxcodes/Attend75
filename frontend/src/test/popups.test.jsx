@@ -1,6 +1,7 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { __resetAttentionQueue, setTourActive } from '../pwa/attentionQueue'
 import StickerSheet, { SheetTitle } from '../components/common/StickerSheet'
 import { FollowCreatorCard } from '../components/common/FollowCreatorBanner'
 import GuestLoginPrompt from '../components/common/GuestLoginPrompt'
@@ -45,15 +46,35 @@ describe('GuestLoginPrompt', () => {
 })
 
 describe('FollowCreatorCard', () => {
-  beforeEach(() => localStorage.clear())
+  beforeEach(() => {
+    localStorage.clear()
+    localStorage.setItem('attend75.walkthrough.completed', 'true')
+    __resetAttentionQueue()
+    vi.useFakeTimers()
+  })
+  afterEach(() => vi.useRealTimers())
 
-  it('links to Instagram and stays hidden after "Hide"', () => {
+  const waitForTurn = () => act(() => { vi.advanceTimersByTime(4000) })
+
+  it('waits for its turn, links to Instagram and stays hidden after "Hide"', () => {
     const { unmount } = render(<FollowCreatorCard />)
+    expect(screen.queryByRole('link', { name: /open instagram/i })).toBeNull()
+    waitForTurn()
     expect(screen.getByRole('link', { name: /open instagram/i })).toHaveAttribute('href', 'https://www.instagram.com/attend.75/')
     fireEvent.click(screen.getByRole('button', { name: 'Hide' }))
     expect(screen.queryByRole('link', { name: /open instagram/i })).toBeNull()
     unmount()
+    __resetAttentionQueue()
     render(<FollowCreatorCard />)
+    waitForTurn()
     expect(screen.queryByRole('link', { name: /open instagram/i })).toBeNull()
+  })
+
+  it('stays away while the tour is running', () => {
+    setTourActive(true)
+    render(<FollowCreatorCard />)
+    waitForTurn()
+    expect(screen.queryByRole('link', { name: /open instagram/i })).toBeNull()
+    setTourActive(false)
   })
 })

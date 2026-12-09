@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { AnimatePresence, MotionConfig, motion as Motion } from 'framer-motion'
 import { notifyWalkthroughDone } from '../../pwa/installCoordinator'
+import { setTourActive } from '../../pwa/attentionQueue'
 import useAppStore from '../../hooks/useAppStore'
 import { calculatePrediction } from '../../utils/calculations'
 import Bunky from './bunky/Bunky'
@@ -15,6 +16,8 @@ const MASCOT = 64
 const GAP = 10
 const EDGE = 12
 const SPOT_PAD = 6
+const FADE_MS = 280
+const HOLE_SPRING = { type: 'spring', stiffness: 260, damping: 30 }
 
 function isDesktopViewport() {
   return typeof window !== 'undefined' && window.innerWidth >= 768
@@ -72,6 +75,7 @@ function Walkthrough({ onComplete }) {
   // False while the page scrolls to the next target; the bubble and timer wait for it.
   const [ready, setReady] = useState(false)
   const finishedRef = useRef(false)
+  const [closing, setClosing] = useState(false)
 
   const steps = useMemo(() => {
     const subjects = attendance.subjects || []
@@ -95,8 +99,13 @@ function Walkthrough({ onComplete }) {
     if (finishedRef.current) return
     finishedRef.current = true
     try { window.localStorage.setItem(WALKTHROUGH_STORAGE_KEY, 'true') } catch { /* storage unavailable */ }
-    notifyWalkthroughDone()
-    onComplete?.()
+    // Fade out first, then hand the page back. Un-pausing the dashboard
+    // happens after the fade, so its cost lands when nothing is moving.
+    setClosing(true)
+    window.setTimeout(() => {
+      notifyWalkthroughDone()
+      onComplete?.()
+    }, FADE_MS)
   }, [onComplete])
 
   const indexRef = useRef(0)
@@ -109,13 +118,34 @@ function Walkthrough({ onComplete }) {
     setIndex(indexRef.current)
   }, [steps.length, finish])
 
+  // Hold every other popup back while Bunky is on screen.
+  // Also pause the dashboard's own looping animations (arcade, support card,
+  // rings) so the page underneath doesn't compete with Bunky for frames.
+  useEffect(() => {
+    setTourActive(true)
+    document.documentElement.classList.add('a75-touring')
+    return () => {
+      setTourActive(false)
+      document.documentElement.classList.remove('a75-touring')
+    }
+  }, [])
+
   // Start once the dashboard has painted and the student's attendance is in,
   // so Bunky quotes real numbers. Don't wait more than a few seconds.
   const hasData = (attendance.subjects || []).length > 0
   useEffect(() => {
     if (started) return undefined
-    const id = window.setTimeout(() => setStarted(true), hasData ? 700 : 4000)
-    return () => window.clearTimeout(id)
+    // Wait for the dashboard's entrance animations to finish and the main
+    // thread to go quiet, so Bunky doesn't arrive while the page still loads.
+    let idle = 0
+    const id = window.setTimeout(() => {
+      if (window.requestIdleCallback) idle = window.requestIdleCallback(() => setStarted(true), { timeout: 800 })
+      else setStarted(true)
+    }, hasData ? 1200 : 4000)
+    return () => {
+      window.clearTimeout(id)
+      if (idle) window.cancelIdleCallback?.(idle)
+    }
   }, [hasData, started])
 
   useEffect(() => {
@@ -134,8 +164,8 @@ function Walkthrough({ onComplete }) {
       // Skip steps whose target isn't on screen (no subjects yet, hidden card).
       const el = document.querySelector(step.target)
       if (!el || !measure(step.target)) {
-        next()
-        return undefined
+        const skip = window.setTimeout(next, 0)
+        return () => window.clearTimeout(skip)
       }
     }
     const el = step.target ? document.querySelector(step.target) : null
@@ -167,10 +197,10 @@ function Walkthrough({ onComplete }) {
 
   // Auto-advance. Pauses while the app is in the background.
   useEffect(() => {
-    if (!started || paused || !ready) return undefined
+    if (!started || paused || !ready || closing) return undefined
     const id = window.setTimeout(next, STEP_MS)
     return () => window.clearTimeout(id)
-  }, [started, paused, ready, index, next])
+  }, [started, paused, ready, closing, index, next])
 
   useEffect(() => {
     const onVisibility = () => setPaused(document.visibilityState === 'hidden')
@@ -191,27 +221,50 @@ function Walkthrough({ onComplete }) {
   if (step.target && !target && ready) return null
   const { mascot, bubble } = layout(target, viewport.w, viewport.h)
   const bunkyAt = mascot
+  const hole = target
+    ? { x: target.left - SPOT_PAD, y: target.top - SPOT_PAD, width: target.width + SPOT_PAD * 2, height: target.height + SPOT_PAD * 2 }
+    : { x: viewport.w / 2, y: viewport.h / 2, width: 0, height: 0 }
 
   return createPortal(
     <MotionConfig reducedMotion="user">
-      <div
+      <Motion.div
         className="fixed inset-0 z-[200] cursor-pointer select-none"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: closing ? 0 : 1 }}
+        transition={{ duration: FADE_MS / 1000, ease: 'easeOut' }}
+        style={{ pointerEvents: closing ? 'none' : 'auto', willChange: 'opacity' }}
         onClick={next}
         role="dialog"
         aria-modal="true"
         aria-label="Bunky shows you around Attend75"
       >
-        {/* Dim everything except the thing Bunky is talking about */}
-        <Motion.div
-          aria-hidden="true"
-          className="pointer-events-none absolute rounded-2xl"
-          initial={false}
-          animate={target
-            ? { left: target.left - SPOT_PAD, top: target.top - SPOT_PAD, width: target.width + SPOT_PAD * 2, height: target.height + SPOT_PAD * 2, opacity: 1 }
-            : { left: viewport.w / 2, top: viewport.h / 2, width: 0, height: 0, opacity: 1 }}
-          transition={{ type: 'spring', stiffness: 260, damping: 30 }}
-          style={{ boxShadow: `0 0 0 9999px rgba(10, 8, 24, 0.62)${target ? ', 0 0 0 3px #FF916C, 0 0 24px rgba(255,145,108,0.45)' : ''}` }}
-        />
+        {/* Dim everything except the thing Bunky is talking about. One SVG
+            layer with a mask: moving the hole only repaints this layer, unlike
+            a giant box-shadow, which repaints the whole screen each frame. */}
+        <svg aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full" style={{ willChange: 'transform' }}>
+          <defs>
+            <mask id="a75-bunky-hole">
+              <rect width="100%" height="100%" fill="white" />
+              <Motion.rect
+                initial={false}
+                animate={hole}
+                transition={HOLE_SPRING}
+                rx="16"
+                fill="black"
+              />
+            </mask>
+          </defs>
+          <rect width="100%" height="100%" fill="rgba(10, 8, 24, 0.62)" mask="url(#a75-bunky-hole)" />
+          <Motion.rect
+            initial={false}
+            animate={{ ...hole, opacity: target ? 1 : 0 }}
+            transition={HOLE_SPRING}
+            rx="16"
+            fill="none"
+            stroke="#FF916C"
+            strokeWidth="3"
+          />
+        </svg>
 
         {/* Skip */}
         <button
@@ -274,7 +327,7 @@ function Walkthrough({ onComplete }) {
           </Motion.div>
           ) : null}
         </AnimatePresence>
-      </div>
+      </Motion.div>
     </MotionConfig>,
     document.body,
   )
