@@ -26,6 +26,7 @@ import StorageCapPage from '../../components/admin/StorageCapPage'
 import StudyMeAnalyticsPage from '../../components/admin/StudyMeAnalyticsPage'
 import ProxyMonitorPage from '../../components/admin/ProxyMonitorPage'
 import SupportContributionsPage from '../../components/admin/SupportContributionsPage'
+import CircleAccessPage from '../../components/admin/CircleAccessPage'
 
 function AdminDashboard() {
   const navigate = useNavigate()
@@ -188,6 +189,8 @@ function AdminDashboard() {
             <PremiumAnalyticsPage />
           ) : activeSection === 'support-contributions' ? (
             <SupportContributionsPage />
+          ) : activeSection === 'circle-access' ? (
+            <CircleAccessPage />
           ) : activeSection === 'subject-requests' ? (
             <SubjectRequestsPage
               analytics={analytics}

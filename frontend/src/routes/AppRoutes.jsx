@@ -33,6 +33,7 @@ const AdminDashboard = lazy(() => import('../pages/admin/AdminDashboard'))
 const NotificationSettings = lazy(() => import('../pages/NotificationSettings'))
 const NotificationHistory = lazy(() => import('../pages/NotificationHistory'))
 const Premium = lazy(() => import('../pages/Premium'))
+const Circle = lazy(() => import('../pages/Circle'))
 const ArcadeHome = lazy(() => import('../pages/ArcadeHome'))
 const ArcadeGamePage = lazy(() => import('../pages/ArcadeGamePage'))
 const Terms = lazy(() => import('../pages/Terms'))
@@ -358,6 +359,7 @@ function AppRoutes() {
           <Route path="study/:subjectId/upload" element={<ChapterUpload />} />
           <Route path="profile" element={<Profile />} />
           <Route path="premium" element={<Premium />} />
+          <Route path="circle" element={<Circle />} />
           <Route path="arcade" element={<ArcadeHome />} />
           <Route path="arcade/:gameSlug" element={<ArcadeGamePage />} />
           <Route path="notification-settings" element={<NotificationSettings />} />

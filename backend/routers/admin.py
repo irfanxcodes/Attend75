@@ -1138,3 +1138,39 @@ async def admin_update_contribution(
 		logger.exception("Failed to update contribution")
 		return JSONResponse(status_code=500, content={"status": "error", "message": "Unable to update contribution"})
 
+
+# ═══════════════════════════════════════════════════════════════════════════
+# Attendance Circle access (manual PhonePe check)
+# ═══════════════════════════════════════════════════════════════════════════
+
+@router.get("/circle/requests", response_model=ApiResponse)
+async def admin_circle_requests(
+	_: dict = Depends(require_admin_user),
+	status: str | None = Query(None, pattern="^(pending|approved|rejected)$"),
+):
+	"""List Attendance Circle access requests with the payer name and UTR."""
+	from services import circle_service
+
+	try:
+		rows = await run_in_threadpool(circle_service.admin_list, status)
+		return ApiResponse(status="success", message="Circle requests fetched", data={"requests": rows})
+	except Exception:
+		logger.exception("Failed to fetch circle requests")
+		return JSONResponse(status_code=500, content={"status": "error", "message": "Unable to fetch requests"})
+
+
+@router.patch("/circle/requests/{roll_number}", response_model=ApiResponse)
+async def admin_circle_decide(roll_number: str, payload: dict, _: dict = Depends(require_admin_user)):
+	"""Approve, reject, or reset a request. Payload: { status: approved|rejected|pending }"""
+	from services import circle_service
+
+	try:
+		result = await run_in_threadpool(circle_service.admin_decide, roll_number, str(payload.get("status") or ""))
+	except circle_service.CircleError as exc:
+		return JSONResponse(status_code=exc.status_code, content={"status": "error", "message": str(exc)})
+	except Exception:
+		logger.exception("Failed to update circle request")
+		return JSONResponse(status_code=500, content={"status": "error", "message": "Unable to update request"})
+	if result is None:
+		return JSONResponse(status_code=404, content={"status": "error", "message": "Request not found"})
+	return ApiResponse(status="success", message="Request updated", data=result)

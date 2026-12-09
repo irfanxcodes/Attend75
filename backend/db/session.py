@@ -69,6 +69,7 @@ def init_database() -> None:
     from db.models import notice  # noqa: F401
     from db.models import user_notice  # noqa: F401
     from db.models import notice_baseline  # noqa: F401
+    from db.models import circle  # noqa: F401
     from db.models import student_registry  # noqa: F401
     from db.models import attendance_alert_state  # noqa: F401
     from db.models import background_fetch_state  # noqa: F401

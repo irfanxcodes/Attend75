@@ -217,3 +217,21 @@ export async function queueAdminBroadcast(sessionToken, {
     }),
   })
 }
+
+// ── Attendance Circle access ──────────────────────────────────────────────────
+export async function getCircleRequests(status) {
+  const session = parseAdminSession()
+  const query = status ? `?status=${encodeURIComponent(status)}` : ''
+  return requestAdminJson(`${API_BASE_URL}/admin/circle/requests${query}`, {
+    headers: authHeaders(session?.sessionToken),
+  })
+}
+
+export async function decideCircleRequest(rollNumber, status) {
+  const session = parseAdminSession()
+  return requestAdminJson(`${API_BASE_URL}/admin/circle/requests/${encodeURIComponent(rollNumber)}`, {
+    method: 'PATCH',
+    headers: authHeaders(session?.sessionToken),
+    body: JSON.stringify({ status }),
+  })
+}

@@ -20,6 +20,7 @@ from db.models import feedback_entry  # noqa: F401
 from db.models import game_score  # noqa: F401
 from db.models import notice  # noqa: F401
 from db.models import notice_baseline  # noqa: F401
+from db.models import circle  # noqa: F401
 from db.models import notification_history  # noqa: F401
 from db.models import notification_job  # noqa: F401
 from db.models import notification_preference  # noqa: F401

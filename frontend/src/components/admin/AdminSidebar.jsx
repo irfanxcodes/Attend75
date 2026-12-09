@@ -25,6 +25,7 @@ const NAV_SECTIONS = [
       { id: 'feedback', label: 'Feedback', icon: 'message-square', badge: null },
       { id: 'premium-analytics', label: 'Notifications', icon: 'crown' },
       { id: 'support-contributions', label: 'Contributions', icon: 'heart' },
+      { id: 'circle-access', label: 'Circle Access', icon: 'users' },
     ],
   },
   {
