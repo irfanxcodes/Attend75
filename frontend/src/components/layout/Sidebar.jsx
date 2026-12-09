@@ -1,10 +1,8 @@
-import { useEffect, useMemo, useState } from 'react'
-import { BookOpen, CheckCircle2, Gamepad2, Users } from 'lucide-react'
+import { CheckCircle2, Gamepad2, Users } from 'lucide-react'
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import useAppStore from '../../hooks/useAppStore'
 import useCircleWaiting from '../../hooks/useCircleWaiting'
 
-const STUDYME_BETA_NOTICE_KEY = 'attend75.studyme.betaNotice.v2'
 
 const navItems = [
   { label: 'Dashboard', to: '/app/dashboard', icon: '/dashboard-icon.png' },
@@ -23,65 +21,9 @@ function Sidebar({ isCollapsed, onToggleCollapse }) {
   const { state: { session, user } } = useAppStore()
   const isDemo = user?.authProvider === 'demo'   // demo visitors have no real session
   const circleWaiting = useCircleWaiting(session?.token, location.pathname, !isDemo)
-  const [showStudyMeModal, setShowStudyMeModal] = useState(false)
 
-  const isStudyRouteActive = useMemo(() => {
-    return (
-      location.pathname === '/study' ||
-      location.pathname.startsWith('/study/') ||
-      location.pathname === '/app/study' ||
-      location.pathname.startsWith('/app/study/')
-    )
-  }, [location.pathname])
 
-  const [hasSeenStudyMeNotice, setHasSeenStudyMeNotice] = useState(() => {
-    try {
-      return window.localStorage.getItem(STUDYME_BETA_NOTICE_KEY) === 'seen'
-    } catch {
-      return false
-    }
-  })
 
-  useEffect(() => {
-    if (!showStudyMeModal) {
-      return undefined
-    }
-
-    const previousOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-
-    return () => {
-      document.body.style.overflow = previousOverflow
-    }
-  }, [showStudyMeModal])
-
-  const markStudyMeNoticeSeen = () => {
-    try {
-      window.localStorage.setItem(STUDYME_BETA_NOTICE_KEY, 'seen')
-    } catch {
-      // Ignore storage failures and keep navigation usable.
-    }
-    setHasSeenStudyMeNotice(true)
-  }
-
-  const closeStudyMeModal = () => {
-    setShowStudyMeModal(false)
-    markStudyMeNoticeSeen()
-  }
-
-  const continueToStudyMe = () => {
-    closeStudyMeModal()
-    navigate(location.pathname.startsWith('/app') ? '/app/study' : '/study')
-  }
-
-  const handleStudyMeClick = () => {
-    if (hasSeenStudyMeNotice) {
-      navigate(location.pathname.startsWith('/app') ? '/app/study' : '/study')
-      return
-    }
-
-    setShowStudyMeModal(true)
-  }
 
   const widthClass = isCollapsed ? 'md:w-16 lg:w-56' : 'md:w-56 lg:w-56'
   const labelClass = isCollapsed ? 'md:hidden lg:inline' : 'inline'
@@ -120,26 +62,6 @@ function Sidebar({ isCollapsed, onToggleCollapse }) {
           <ul className="space-y-1">
             {navItems.filter((item) => !(isDemo && item.useInlineSvg === 'circle')).map((item) => (
               <li key={item.to} data-walkthrough={item.to.endsWith('/history') ? 'sidebar-history' : item.to.endsWith('/study') ? 'sidebar-study' : item.to.endsWith('/notices') ? 'sidebar-notices' : item.to.endsWith('/marks') ? 'sidebar-marks' : undefined}>
-                {item.to.endsWith('/study') ? (
-                  <button
-                    type="button"
-                    onClick={handleStudyMeClick}
-                    className={`flex w-full items-center gap-3 rounded-lg border border-transparent py-2 text-sm font-semibold transition ${itemPadding} ${
-                      isStudyRouteActive
-                        ? 'bg-[#746177] text-[#FF916C]'
-                        : 'text-[#C8C4D8] hover:bg-white/5 hover:text-[#FF916C]'
-                    }`}
-                  >
-                    <BookOpen
-                      className={`shrink-0 ${
-                        isStudyRouteActive ? 'drop-shadow-[0_0_8px_rgba(255,145,108,0.45)]' : 'opacity-70'
-                      }`}
-                      style={{ width: '18px', height: '18px' }}
-                      aria-hidden="true"
-                    />
-                    <span className={labelClass}>{item.label}</span>
-                  </button>
-                ) : (
                   <NavLink
                     to={item.to}
                     className={({ isActive }) =>
@@ -194,7 +116,6 @@ function Sidebar({ isCollapsed, onToggleCollapse }) {
                       </>
                     )}
                   </NavLink>
-                )}
               </li>
             ))}
           </ul>
@@ -215,58 +136,6 @@ function Sidebar({ isCollapsed, onToggleCollapse }) {
         </div>
       </aside>
 
-      {showStudyMeModal ? (
-        <div
-          className="fixed inset-0 z-[60] hidden items-end justify-center bg-black/55 px-4 pb-4 pt-10 backdrop-blur-sm md:flex md:items-center md:py-6"
-          role="presentation"
-          onClick={closeStudyMeModal}
-        >
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="studyme-beta-title"
-            className="w-full max-w-md rounded-2xl border border-white/10 bg-[#4A466A] p-4 shadow-2xl ring-1 ring-white/10"
-            onClick={(event) => event.stopPropagation()}
-          >
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <p className="text-[10px] uppercase tracking-[0.14em] text-[#C8C4D8]">StudyMe</p>
-                <h2 id="studyme-beta-title" className="mt-0.5 text-base font-semibold text-[#F7F4FF]">
-                  StudyMe (Beta)
-                </h2>
-              </div>
-              <button
-                type="button"
-                onClick={closeStudyMeModal}
-                className="rounded-full border border-white/15 bg-white/5 px-2 py-0.5 text-[11px] font-semibold text-[#F7F4FF] hover:bg-white/10"
-                aria-label="Close StudyMe beta notice"
-              >
-                Close
-              </button>
-            </div>
-
-            <p className="mt-2.5 text-xs leading-relaxed text-[#D8D3E8]">
-              For the best experience, we recommend using StudyMe on a <span className="font-semibold text-[#F7F4FF]">laptop or larger screen</span>.
-            </p>
-            <p className="mt-1.5 text-xs leading-relaxed text-[#D8D3E8]">
-              This content is designed to help you revise quickly and focus on important concepts. It is based on <span className="font-semibold text-[#F7F4FF]">course PPTs and available study materials</span>, but may not cover every possible exam question.
-            </p>
-            <p className="mt-1.5 text-xs leading-relaxed text-[#D8D3E8]">
-              Use it as a <span className="font-semibold text-[#F7F4FF]">guide to understand topics and prepare efficiently</span>, not as the only source of study.
-            </p>
-
-            <div className="mt-3 flex flex-col gap-2 sm:flex-row">
-              <button
-                type="button"
-                onClick={continueToStudyMe}
-                className="inline-flex items-center justify-center rounded-full bg-[#FF916C] px-4 py-1.5 text-xs font-semibold text-[#201C31] transition hover:bg-[#FFAA8D]"
-              >
-                Got it
-              </button>
-            </div>
-          </div>
-        </div>
-      ) : null}
     </>
   )
 }
