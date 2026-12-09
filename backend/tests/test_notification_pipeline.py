@@ -58,7 +58,7 @@ def _subscription(roll: str, endpoint: str = "https://push.example/device") -> P
     )
 
 
-def _notice(notice_id: int, *, status="done", sent_at=None, version=2) -> Notice:
+def _notice(notice_id: int, *, status="done", sent_at=None, version=2, text="Notice text") -> Notice:
     return Notice(
         notice_id=notice_id,
         title=f"Notice {notice_id}",
@@ -68,6 +68,7 @@ def _notice(notice_id: int, *, status="done", sent_at=None, version=2) -> Notice
         processing_version=version,
         notification_sent_at=sent_at,
         pdf_url_path=f"Notice/{notice_id}.pdf",
+        cleaned_text=text,
         created_at=datetime.now(timezone.utc),
         updated_at=datetime.now(timezone.utc),
     )
@@ -92,6 +93,26 @@ def test_notice_filter_retries_failed_and_version_2_undispatched_notices():
 
     selected = _filter_new_notices([{"notice_id": notice_id} for notice_id in (1, 2, 3, 4, 5)])
     assert [notice["notice_id"] for notice in selected] == [3, 4]
+
+
+def test_notice_filter_rereads_textless_notices_from_before_pdf_decoding_fix():
+    stamped = datetime.now(timezone.utc)
+    notices = [
+        # Saved empty from base64 text before version 3: read once more.
+        _notice(20, status="done", sent_at=stamped, version=2, text=""),
+        _notice(21, status="done", sent_at=stamped, version=2, text=None),
+        # Has text, or already read by the fixed pipeline: leave alone.
+        _notice(22, status="done", sent_at=stamped, version=2),
+        _notice(23, status="done", sent_at=stamped, version=3, text=""),
+    ]
+    old = _notice(24, status="done", sent_at=stamped, version=2, text="")
+    old.portal_date = date.today() - timedelta(days=45)
+    with SessionLocal() as session:
+        session.add_all([*notices, old])
+        session.commit()
+
+    selected = _filter_new_notices([{"notice_id": notice_id} for notice_id in (20, 21, 22, 23, 24)])
+    assert [notice["notice_id"] for notice in selected] == [20, 21]
 
 
 def test_atomic_dispatch_rolls_back_stamp_on_failure(monkeypatch):

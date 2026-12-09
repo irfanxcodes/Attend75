@@ -75,7 +75,8 @@ def _notice(nid, title, program=BBA, target=None, status="done"):
     from db.models.notice import Notice
     return Notice(notice_id=nid, title=title, portal_date=date(2026, 11, 20),
                   processing_status=status, source_program=program,
-                  target_semesters=target, pdf_url_path=f"Notice/{nid}.pdf")
+                  target_semesters=target, pdf_url_path=f"Notice/{nid}.pdf",
+                  cleaned_text="Notice text")
 
 
 def _student(roll, semester, program=BBA, subscribed=True):

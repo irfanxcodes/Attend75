@@ -7,9 +7,11 @@ import threading
 import time
 from datetime import date, datetime, timedelta, timezone
 
+from sqlalchemy import func
+
 from db.models.notice import Notice
 from db.session import SessionLocal
-from services.notice_processor import process_batch
+from services.notice_processor import PROCESSING_VERSION, process_batch
 from services.notice_scraper import scrape_notice_list
 from services.session_store import session_store
 
@@ -223,6 +225,7 @@ def _filter_new_notices(notices: list[dict]) -> list[dict]:
             Notice.processing_version,
             Notice.updated_at,
             Notice.portal_date,
+            func.coalesce(func.length(Notice.cleaned_text), 0).label("text_length"),
         ).filter(Notice.notice_id.in_(notice_ids)).all()
 
     failed_retry_cutoff = datetime.now(timezone.utc) - timedelta(
@@ -246,6 +249,16 @@ def _filter_new_notices(notices: list[dict]) -> list[dict]:
                 selected.append(n)
             continue
         if row.notification_sent_at is None and (row.processing_version or 1) >= 2:
+            selected.append(n)
+            continue
+        # Stored with no text before PDFs from the Lambda tier were decoded:
+        # re-read it once. The push was already sent, so none is re-sent.
+        if (
+            row.processing_status == "done"
+            and (row.processing_version or 1) < PROCESSING_VERSION
+            and not row.text_length
+            and (row.portal_date is None or row.portal_date >= oldest_retry_date)
+        ):
             selected.append(n)
     return selected
 

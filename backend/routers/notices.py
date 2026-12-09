@@ -6,7 +6,7 @@ import logging
 
 from fastapi import APIRouter, Query, UploadFile, File, Form
 from fastapi.concurrency import run_in_threadpool
-from fastapi.responses import JSONResponse, StreamingResponse
+from fastapi.responses import JSONResponse, Response
 
 from models.schemas import ApiResponse
 from pydantic import BaseModel, Field
@@ -722,30 +722,31 @@ async def notice_pdf_proxy(notice_id: int, token: str = Query(..., description="
             return JSONResponse(status_code=404, content={"status": "error", "message": "Notice not found"})
         pdf_url_path = notice.pdf_url_path
 
-    # Stream PDF from portal
-    try:
-        scraper = record.scraper
-        pdf_url = f"{scraper.base_url.rstrip('/')}/{pdf_url_path}"
+    from services.portal_files import PortalPdfError, download_notice_pdf
 
+    def _download() -> bytes:
         with record.scraper_lock:
-            response = scraper.session.get(pdf_url, timeout=30, stream=True)
+            return download_notice_pdf(record.scraper, pdf_url_path, timeout=30)
 
-        if response.status_code != 200:
+    try:
+        pdf_data = await run_in_threadpool(_download)
+    except PortalPdfError as exc:
+        logger.warning("Notice %d PDF unavailable: %s", notice_id, exc)
+        if exc.reason == "not_found":
             return JSONResponse(status_code=404, content={"status": "error", "message": "PDF not available on portal"})
-
-        def generate():
-            for chunk in response.iter_content(chunk_size=8192):
-                if chunk:
-                    yield chunk
-
-        return StreamingResponse(
-            generate(),
-            media_type="application/pdf",
-            headers={"Content-Disposition": f"inline; filename=notice_{notice_id}.pdf"},
-        )
-    except Exception:
-        logger.exception("Failed to stream PDF for notice %d", notice_id)
         return JSONResponse(status_code=502, content={"status": "error", "message": "Unable to fetch PDF from portal"})
+    except Exception:
+        logger.exception("Failed to fetch PDF for notice %d", notice_id)
+        return JSONResponse(status_code=502, content={"status": "error", "message": "Unable to fetch PDF from portal"})
+
+    return Response(
+        content=pdf_data,
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": f'inline; filename="notice_{notice_id}.pdf"',
+            "Cache-Control": "private, max-age=3600",
+        },
+    )
 
 
 # POST /notices/{id}/bookmark

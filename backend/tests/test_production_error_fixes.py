@@ -110,7 +110,7 @@ def _notice(nid, status="done", updated=None, portal_date=None):
     from db.models.notice import Notice
     return Notice(notice_id=nid, title=f"Notice {nid}", portal_date=portal_date or date.today(),
                   processing_status=status, source_program="BBA", pdf_url_path=f"Notice/{nid}.pdf",
-                  updated_at=updated or datetime.utcnow())
+                  cleaned_text="Notice text", updated_at=updated or datetime.utcnow())
 
 
 def test_failed_notices_are_retried_after_six_hours(db):

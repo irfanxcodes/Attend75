@@ -22,8 +22,14 @@ from services.notice_classifier import (
     generate_summary,
     score_priority,
 )
+from services.portal_files import PortalPdfError, download_notice_pdf
 
 logger = logging.getLogger(__name__)
+
+# 2: atomic push dispatch gate. 3: PDFs fetched through the Lambda tier are
+# base64-decoded before extraction. Notices stored below 3 with no text were
+# likely read from base64 text, so the scheduler gives them one more try.
+PROCESSING_VERSION = 3
 
 
 def _extract_page_with_tables(page) -> str:
@@ -129,6 +135,12 @@ def _rows_to_ascii_table(rows: list[list[str | None]]) -> str:
     return "\n".join(lines)
 
 
+def _already_done(notice_id: int) -> bool:
+    with SessionLocal() as session:
+        status = session.query(Notice.processing_status).filter(Notice.notice_id == notice_id).scalar()
+    return status == "done"
+
+
 def process_notice(notice_id: int, title: str, portal_date, pdf_url_path: str, scraper: PortalScraper, source_program: str | None = None) -> bool:
     """
     Full processing pipeline for a single notice.
@@ -136,21 +148,24 @@ def process_notice(notice_id: int, title: str, portal_date, pdf_url_path: str, s
     Returns True on success, False on failure.
     """
     try:
-        # Step 1: Download PDF to memory
-        pdf_url = f"{scraper.base_url.rstrip('/')}/{pdf_url_path}"
-        response = scraper.session.get(pdf_url, timeout=15)
-        if response.status_code != 200:
-            logger.warning("PDF download failed for notice %d: HTTP %d", notice_id, response.status_code)
-            _mark_failed(notice_id, title, portal_date, pdf_url_path, source_program)
+        # Step 1: Download PDF to memory (decodes the Lambda tier's base64 bodies)
+        try:
+            pdf_data = download_notice_pdf(scraper, pdf_url_path, timeout=15)
+        except PortalPdfError as exc:
+            logger.warning("PDF download failed for notice %d: %s", notice_id, exc)
+            # A notice that was already stored keeps its row as is and is
+            # retried on the next scrape; marking it failed would make a
+            # later success re-send its push notification.
+            if not _already_done(notice_id):
+                _mark_failed(notice_id, title, portal_date, pdf_url_path, source_program)
             return False
 
         # Skip PDFs larger than 5MB to avoid OOM on small servers
-        if len(response.content) > 5 * 1024 * 1024:
-            logger.warning("PDF too large for notice %d: %d bytes, skipping extraction", notice_id, len(response.content))
+        if len(pdf_data) > 5 * 1024 * 1024:
+            logger.warning("PDF too large for notice %d: %d bytes, skipping extraction", notice_id, len(pdf_data))
             extracted_text = ""
         else:
-            pdf_bytes = io.BytesIO(response.content)
-
+            pdf_bytes = io.BytesIO(pdf_data)
             # Step 2: Extract text via pdfplumber (with table detection)
             import pdfplumber
             extracted_text = ""
@@ -163,12 +178,9 @@ def process_notice(notice_id: int, title: str, portal_date, pdf_url_path: str, s
                             extracted_text += page_text + "\n"
             except Exception as exc:
                 logger.warning("pdfplumber failed for notice %d: %s", notice_id, exc)
-
             # Step 3: Discard PDF bytes
             del pdf_bytes
-
-        # Free the response body
-        del response
+        del pdf_data
 
         # Step 4: Clean text
         cleaned = clean_text(extracted_text)
@@ -280,8 +292,10 @@ def _store_notice(*, notice_id, title, portal_date, category, category_confidenc
             existing.target_semesters = target_semesters
             existing.confidence_score = confidence_score
             existing.processing_status = "done"
-            existing.source_program = source_program
-            existing.processing_version = 2
+            # Re-reading a stored notice must not move it to another program.
+            if was_failed or not existing.source_program:
+                existing.source_program = source_program
+            existing.processing_version = PROCESSING_VERSION
             existing.updated_at = now
             # A successful retry is a newly dispatchable notice. Preserve stamps
             # for any other update, but clear legacy failed-notice stamps.
@@ -308,7 +322,7 @@ def _store_notice(*, notice_id, title, portal_date, category, category_confidenc
                 viewed_count=0,
                 pdf_url_path=pdf_url_path,
                 processing_status="done",
-                processing_version=2,
+                processing_version=PROCESSING_VERSION,
                 source_program=source_program,
                 created_at=now,
                 updated_at=now,
