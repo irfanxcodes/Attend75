@@ -12,14 +12,15 @@ const HIDDEN_ON = ['/app/circle', '/app/arcade']
  * request. Tapping it opens the page.
  */
 export default function CircleEdgeTab() {
-  const { state: { session } } = useAppStore()
+  const { state: { session, user } } = useAppStore()
   const token = session?.token
+  const isDemo = user?.authProvider === 'demo'   // demo visitors have no real session
   const navigate = useNavigate()
   const { pathname } = useLocation()
   const hidden = HIDDEN_ON.some((path) => pathname.startsWith(path))
-  const waiting = useCircleWaiting(token, pathname, !hidden)
+  const waiting = useCircleWaiting(token, pathname, !hidden && !isDemo)
 
-  if (!token || hidden) return null
+  if (!token || hidden || isDemo) return null
 
   return (
     <button

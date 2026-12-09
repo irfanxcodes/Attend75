@@ -2,8 +2,9 @@ import { render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
+const store = vi.hoisted(() => ({ user: { authProvider: 'guest' } }))
 vi.mock('../hooks/useAppStore', () => ({
-  default: () => ({ state: { session: { token: 'tok' } } }),
+  default: () => ({ state: { session: { token: 'tok' }, user: store.user } }),
 }))
 const api = vi.hoisted(() => ({ getCircleStatus: vi.fn() }))
 vi.mock('../services/circleApi', () => api)
@@ -13,7 +14,10 @@ import CircleEdgeTab from '../components/circle/CircleEdgeTab'
 const at = (path) => render(<MemoryRouter initialEntries={[path]}><CircleEdgeTab /></MemoryRouter>)
 
 describe('Friend Circle side tab', () => {
-  beforeEach(() => api.getCircleStatus.mockReset())
+  beforeEach(() => {
+    api.getCircleStatus.mockReset()
+    store.user = { authProvider: 'guest' }
+  })
 
   it('shows a request count to a free student', async () => {
     api.getCircleStatus.mockResolvedValue({ access: 'none', incomingRequests: 2 })
@@ -35,5 +39,13 @@ describe('Friend Circle side tab', () => {
     first.unmount()
     at('/app/circle')
     expect(screen.queryByLabelText('Friend Circle')).toBeNull()
+  })
+
+  it('is hidden for demo visitors and never asks the server', async () => {
+    store.user = { authProvider: 'demo' }
+    at('/app/dashboard')
+    await new Promise((r) => setTimeout(r, 50))
+    expect(screen.queryByLabelText('Friend Circle')).toBeNull()
+    expect(api.getCircleStatus).not.toHaveBeenCalled()
   })
 })

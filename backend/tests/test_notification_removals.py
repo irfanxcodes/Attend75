@@ -1,7 +1,8 @@
 """
-Only two push notifications exist (Dec 2026): class reminders for students
-with a timetable, and the Monday weekly summary. These tests keep it that way
-and check that class reminders are queued at the right time, once.
+Only three push notifications exist: class reminders for students with a
+timetable, the Monday weekly summary, and a Friend Circle request alert. These
+tests keep it that way and check that class reminders are queued at the right
+time, once.
 """
 import ast
 import json
@@ -10,6 +11,7 @@ from pathlib import Path
 
 import pytest
 
+from db.models.circle import CircleFriendship, CircleMember
 from db.models.notice import Notice
 from db.models.notification_job import NotificationJob
 from db.models.notification_preference import NotificationPreference
@@ -21,7 +23,7 @@ from services.notification_policy import CLASS_REMINDER, WEEKLY_SUMMARY, is_enab
 from services.payload_builder import build_payload
 
 IST = timezone(timedelta(hours=5, minutes=30))
-TABLES = (NotificationJob, NotificationPreference, PushSubscription, StudentRegistry, Notice)
+TABLES = (NotificationJob, NotificationPreference, PushSubscription, StudentRegistry, Notice, CircleMember, CircleFriendship)
 
 
 @pytest.fixture(autouse=True)
@@ -359,3 +361,43 @@ def test_new_timetable_refresh_keeps_uploaded_and_non_bba_timetables(monkeypatch
     with SessionLocal() as session:
         flags = {row.roll_number: row.has_timetable for row in session.query(PushSubscription)}
     assert flags == {"law1": True, "BTECH1": True, "NONE1": False}
+
+
+def test_friend_request_push_reaches_only_the_person_asked_on_every_device(monkeypatch):
+    """A real request from a paid student queues one push that the worker delivers."""
+    from services import push_worker, circle_service
+    import services.fcm_service as fcm
+    from services.notification_policy import CIRCLE_REQUEST
+    now = datetime.utcnow()
+    with SessionLocal() as session:
+        for roll, name in (("A1", "Asha"), ("B1", "Bilal")):
+            session.add(StudentRegistry(roll_number=roll, display_name=name, program="BBA", current_semester="Semester - V",
+                                        last_login_method="guest", created_via="guest", first_seen_at=now, last_seen_at=now))
+        session.add(CircleMember(roll_number="A1", access_status="approved", requested_at=now))
+        phone = _subscription("B1", "https://push.example/b-phone", fcm="b-token")
+        laptop = _subscription("B1", "https://push.example/b-laptop")
+        asha = _subscription("A1", "https://push.example/asha")
+        session.add_all([phone, laptop, asha])
+        session.commit()
+        owners = {phone.id: "b-phone", laptop.id: "b-laptop", asha.id: "asha"}
+
+    circle_service.send_request("A1", "B1")
+
+    (job, payload), = _jobs()
+    assert job.job_type == "push_send" and job.target_roll == "B1"
+    notification = payload["notification"]
+    assert notification["kind"] == CIRCLE_REQUEST and notification["deepLink"] == "/app/circle"
+    assert notification["body"] == "Asha wants to add you to their Friend Circle."
+
+    monkeypatch.setattr(push_worker.subscription_manager, "get_decrypted_subscription_info", lambda sid: {
+        "id": sid, "roll_number": "B1" if owners[sid] != "asha" else "A1",
+        "endpoint": f"https://push.example/{owners[sid]}", "keys": {"p256dh": "k", "auth": "a"}})
+    fcm_sent, webpush_sent = [], []
+    monkeypatch.setattr(fcm, "send_fcm_notification", lambda token, *a, **k: fcm_sent.append(token) or True)
+    monkeypatch.setattr(push_worker, "_send_webpush", lambda sub, *a, **k: webpush_sent.append(sub["endpoint"]) or 201)
+    push_worker._process_job({"id": job.id, "target_roll": "B1", "attempts": 1, "max_attempts": 3, "payload": payload})
+    assert fcm_sent == ["b-token"]
+    assert webpush_sent == ["https://push.example/b-laptop"]   # never Asha's own device
+
+    circle_service.send_request("A1", "B1")                      # asking twice does not ping twice
+    assert len(_jobs()) == 1

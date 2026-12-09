@@ -147,6 +147,12 @@ def discover(roll: str, query: str | None) -> list[dict]:
             StudentRegistry.program == me.program,
             StudentRegistry.roll_number != roll,
         ).all()
+        # One query for all of this student's pairs, instead of one per match.
+        pairs = {}
+        for pair in session.query(CircleFriendship).filter(
+            or_(CircleFriendship.requester == roll, CircleFriendship.addressee == roll)
+        ):
+            pairs[pair.addressee if pair.requester == roll else pair.requester] = pair
         results = []
         for other in candidates:
             if not _same_class(me, other):
@@ -154,7 +160,7 @@ def discover(roll: str, query: str | None) -> list[dict]:
             name = _display_name(other)
             if q not in name.lower():
                 continue
-            relation = _relation(_pair(session, roll, other.roll_number), roll)
+            relation = _relation(pairs.get(other.roll_number), roll)
             results.append({"rollNumber": other.roll_number, "name": name, "relation": relation})
         results.sort(key=lambda r: r["name"].lower())
         return results[:DISCOVER_LIMIT]

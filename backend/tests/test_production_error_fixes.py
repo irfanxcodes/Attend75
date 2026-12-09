@@ -187,4 +187,6 @@ def test_alembic_single_head():
     root = Path(__file__).resolve().parent.parent
     cfg = Config(str(root / "alembic.ini"))
     cfg.set_main_option("script_location", str(root / "alembic"))
-    assert ScriptDirectory.from_config(cfg).get_heads() == ["20261208_0029"]
+    # One head, so a new migration never forks the chain. The head itself moves
+    # with every migration, so it is not pinned here.
+    assert len(ScriptDirectory.from_config(cfg).get_heads()) == 1

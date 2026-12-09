@@ -20,8 +20,9 @@ const navItems = [
 function Sidebar({ isCollapsed, onToggleCollapse }) {
   const navigate = useNavigate()
   const location = useLocation()
-  const { state: { session } } = useAppStore()
-  const circleWaiting = useCircleWaiting(session?.token, location.pathname)
+  const { state: { session, user } } = useAppStore()
+  const isDemo = user?.authProvider === 'demo'   // demo visitors have no real session
+  const circleWaiting = useCircleWaiting(session?.token, location.pathname, !isDemo)
   const [showStudyMeModal, setShowStudyMeModal] = useState(false)
 
   const isStudyRouteActive = useMemo(() => {
@@ -117,7 +118,7 @@ function Sidebar({ isCollapsed, onToggleCollapse }) {
 
         <nav className="flex-1 px-3 pb-3 pt-3">
           <ul className="space-y-1">
-            {navItems.map((item) => (
+            {navItems.filter((item) => !(isDemo && item.useInlineSvg === 'circle')).map((item) => (
               <li key={item.to} data-walkthrough={item.to.endsWith('/history') ? 'sidebar-history' : item.to.endsWith('/study') ? 'sidebar-study' : item.to.endsWith('/notices') ? 'sidebar-notices' : item.to.endsWith('/marks') ? 'sidebar-marks' : undefined}>
                 {item.to.endsWith('/study') ? (
                   <button
