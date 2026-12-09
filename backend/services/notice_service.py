@@ -12,6 +12,7 @@ from sqlalchemy import func
 from sqlalchemy.exc import IntegrityError
 
 from db.models.notice import Notice
+from db.models.notice_baseline import NoticeBaseline
 from db.models.student_registry import StudentRegistry
 from db.models.user_notice import UserNotice
 from db.session import SessionLocal
@@ -33,12 +34,51 @@ def _is_student_upload(title: str | None) -> bool:
     return upper.startswith("[STUDENT_TIMETABLE]") or upper.startswith("[STUDENT_UPLOAD]")
 
 
-def remember_portal_notice_list(record, notices: list[dict]) -> None:
-    """Store the notice IDs listed on this student's own portal notice board."""
+# One-time fresh start: each student begins with their newest 5 portal notices.
+# Anything newer is added without a limit.
+_FRESH_START_COUNT = 5
+
+
+def apply_notice_baseline(roll_number: str, notices: list[dict]) -> list[dict]:
+    """
+    Drop notices older than the student's starting point.
+
+    The first read stores the id of the student's 5th newest notice. Later
+    reads keep that point, so notices published afterwards all come through.
+    """
+    ids = sorted((int(n["notice_id"]) for n in notices), reverse=True)
+    if not ids:
+        return notices
+    newest = ids[:_FRESH_START_COUNT]
+    try:
+        with SessionLocal() as session:
+            row = session.get(NoticeBaseline, roll_number)
+            if row is None:
+                row = NoticeBaseline(roll_number=roll_number, baseline_notice_id=newest[-1])
+                try:
+                    with session.begin_nested():
+                        session.add(row)
+                except IntegrityError:
+                    row = session.get(NoticeBaseline, roll_number)
+                session.commit()
+            baseline = row.baseline_notice_id
+    except Exception:
+        logger.warning("Notices: baseline lookup failed for %s", roll_number, exc_info=True)
+        baseline = newest[-1]  # fail closed to the newest 5
+    return [n for n in notices if int(n["notice_id"]) >= baseline]
+
+
+def remember_portal_notice_list(record, notices: list[dict]) -> list[dict]:
+    """
+    Store the notice IDs listed on this student's own portal notice board.
+    Returns the notices after the fresh-start cut-off.
+    """
     if not notices:
-        return  # an empty list means the page could not be read, not "no notices"
+        return notices  # an empty list means the page could not be read, not "no notices"
+    notices = apply_notice_baseline(record.roll_number, notices)
     record.portal_notice_ids = {int(n["notice_id"]) for n in notices}
     record.portal_notices_checked_at = time.time()
+    return notices
 
 
 def refresh_portal_notice_list(record, force: bool = False) -> bool:
@@ -77,7 +117,7 @@ def refresh_portal_notice_list(record, force: bool = False) -> bool:
         logger.warning("Notices: could not read portal notice list for %s", record.roll_number)
         return record.portal_notice_ids is not None
 
-    remember_portal_notice_list(record, notices)
+    notices = remember_portal_notice_list(record, notices)
     _queue_discovered_notices(record, notices)
     return True
 

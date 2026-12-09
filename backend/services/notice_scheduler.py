@@ -114,7 +114,7 @@ class NoticeScheduler:
                     if not notices:
                         continue
                     from services.notice_service import remember_portal_notice_list
-                    remember_portal_notice_list(record, notices)
+                    notices = remember_portal_notice_list(record, notices)
 
                     new_notices = _filter_new_notices(notices)
                     if not new_notices:
@@ -149,7 +149,7 @@ class NoticeScheduler:
                 return {"status": "done", "new_count": 0, "message": "No notices found"}
             if record is not None:
                 from services.notice_service import remember_portal_notice_list
-                remember_portal_notice_list(record, notices)
+                notices = remember_portal_notice_list(record, notices)
 
             new_notices = _filter_new_notices(notices)
             if not new_notices:

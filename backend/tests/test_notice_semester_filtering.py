@@ -51,10 +51,11 @@ def db(monkeypatch, tmp_path):
     from db.models.user_notice import UserNotice
     from db.models.student_registry import StudentRegistry
     from db.models.push_subscription import PushSubscription
+    from db.models.notice_baseline import NoticeBaseline
 
     engine = create_engine(f"sqlite:///{tmp_path / 'notices.db'}",
                            connect_args={"check_same_thread": False})
-    for model in (Notice, UserNotice, StudentRegistry, PushSubscription):
+    for model in (Notice, UserNotice, StudentRegistry, PushSubscription, NoticeBaseline):
         model.__table__.create(engine, checkfirst=True)
     Session = sessionmaker(bind=engine)
 
@@ -252,3 +253,33 @@ def test_login_keeps_newest_when_previous_is_also_empty():
     scraper, _ = _scraper({})
     newest = {"attendance": [], "selected_semester": "11"}
     assert scraper._prefer_previous_semester_with_attendance(newest, "html-11", SEMESTERS, "11") is newest
+
+
+# ── One-time fresh start ────────────────────────────────────────────────────
+def test_fresh_start_keeps_newest_five_then_allows_new_notices(db):
+    import services.notice_service as notice_service
+    record = _record(roll="S5")
+    first = [{"notice_id": i} for i in range(1, 21)]
+    kept = notice_service.remember_portal_notice_list(record, first)
+    assert sorted(n["notice_id"] for n in kept) == [16, 17, 18, 19, 20]
+    assert record.portal_notice_ids == {16, 17, 18, 19, 20}
+    # Later reads: old notices stay out, new ones are added with no limit.
+    later = first + [{"notice_id": i} for i in range(21, 31)]
+    kept = notice_service.remember_portal_notice_list(record, later)
+    assert sorted(n["notice_id"] for n in kept) == list(range(16, 31))
+
+
+def test_fresh_start_is_per_student(db):
+    import services.notice_service as notice_service
+    sem5 = [{"notice_id": i} for i in (2, 4, 6, 8, 10, 12, 14)]
+    sem1 = [{"notice_id": i} for i in (1, 3, 5, 7, 9, 11, 13)]
+    a = notice_service.remember_portal_notice_list(_record(roll="A"), sem5)
+    b = notice_service.remember_portal_notice_list(_record(roll="B"), sem1)
+    assert sorted(n["notice_id"] for n in a) == [6, 8, 10, 12, 14]
+    assert sorted(n["notice_id"] for n in b) == [5, 7, 9, 11, 13]
+
+
+def test_fresh_start_with_fewer_than_five_keeps_all(db):
+    import services.notice_service as notice_service
+    kept = notice_service.remember_portal_notice_list(_record(roll="C"), [{"notice_id": 3}, {"notice_id": 9}])
+    assert sorted(n["notice_id"] for n in kept) == [3, 9]
