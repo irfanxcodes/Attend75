@@ -65,7 +65,12 @@ export function IdSticker({ initials, icon: FallbackIcon, name, roll, program, s
  * A setting as a sticker. Tapping flips it over (like turning a card) and the
  * other face shows the new state: colour + ON, or grey + OFF.
  */
-export function FlipSticker({ label, desc, icon: StickerIcon, color, on, onToggle, disabled = false, tilt = 0, children }) {
+/**
+ * On/off sticker. `disabled` blocks taps while saving. `locked` means the
+ * switch can't be used yet (for example, notifications are off): it looks
+ * dimmed but a tap calls `onLockedTap` so the page can explain why or fix it.
+ */
+export function FlipSticker({ label, desc, icon: StickerIcon, color, on, onToggle, disabled = false, locked = false, onLockedTap, tilt = 0, children }) {
   const Icon = StickerIcon
   return (
     <div style={{ perspective: 800, transform: `rotate(${tilt}deg)` }}>
@@ -77,13 +82,14 @@ export function FlipSticker({ label, desc, icon: StickerIcon, color, on, onToggl
           aria-checked={on}
           aria-label={label}
           disabled={disabled}
-          onClick={() => onToggle(!on)}
+          aria-disabled={locked || undefined}
+          onClick={() => (locked ? onLockedTap?.() : onToggle(!on))}
           initial={{ rotateX: -90, opacity: 0.6 }}
           animate={{ rotateX: 0, opacity: 1 }}
           exit={{ rotateX: 90, opacity: 0.6 }}
           transition={{ duration: 0.16, ease: 'easeOut' }}
           whileTap={{ scale: 0.97 }}
-          className="a75-sticker flex w-full items-center gap-3 rounded-xl px-3.5 py-3 text-left disabled:opacity-60"
+          className={`a75-sticker flex w-full items-center gap-3 rounded-xl px-3.5 py-3 text-left disabled:opacity-60 ${locked ? 'opacity-60' : ''}`}
           style={{ background: on ? color : '#615B89', color: on ? INK : '#F7F4FF', transformOrigin: 'center' }}
         >
           <Icon className="h-4 w-4 shrink-0" strokeWidth={2.2} />

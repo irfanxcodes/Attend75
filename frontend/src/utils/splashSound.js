@@ -4,14 +4,13 @@
 //
 // Browsers only allow sound before a user gesture in some cases: an installed
 // PWA on Android or desktop Chrome, or after the user has already interacted
-// with the page. iOS never allows it. canAutoplaySplashSound() checks for those
+// with the page. iOS never allows it, installed or not. canAutoplaySplashSound() checks for those
 // cases, because creating an AudioContext is not free: on a cold start
 // Chrome blocks the main thread for a few hundred ms inside the constructor.
 //
 // Users can turn it off with localStorage 'attend75.sound' = 'off'.
 
 const SOUND_PREF_KEY = 'attend75.sound'
-const RESUME_TIMEOUT_MS = 200
 
 export function isSplashSoundEnabled() {
   try {
@@ -93,14 +92,32 @@ export function scheduleSplashSound(ctx, start, hitIn, withTicks = true) {
   return hit + 0.35 // when everything has died out
 }
 
+function isIOS() {
+  return /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+}
+
+// Any installed-app display mode, not only "standalone": desktop Chrome
+// reports "window-controls-overlay" when the title bar is hidden.
+function isInstalledApp() {
+  const modes = ['standalone', 'fullscreen', 'minimal-ui', 'window-controls-overlay']
+  return modes.some((mode) => window.matchMedia?.(`(display-mode: ${mode})`).matches) || window.navigator.standalone === true
+}
+
+/**
+ * Where the splash sound can play on this device:
+ * 'yes' (installed app on Android / desktop), 'install' (browser tab, would
+ * work once installed), 'never' (iPhone / iPad block sound before a tap).
+ */
+export function splashSoundSupport() {
+  if (typeof window === 'undefined') return 'never'
+  if (isIOS()) return 'never'
+  return isInstalledApp() ? 'yes' : 'install'
+}
+
 export function canAutoplaySplashSound() {
   if (typeof window === 'undefined' || !isSplashSoundEnabled()) return false
   if (navigator.userActivation?.hasBeenActive) return true
-  const isStandalone =
-    window.matchMedia?.('(display-mode: standalone)').matches || window.navigator.standalone === true
-  const isIOS =
-    /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
-  return isStandalone && !isIOS
+  return splashSoundSupport() === 'yes'
 }
 
 /** Creates the AudioContext up front (synchronous and possibly slow). */
@@ -131,7 +148,7 @@ export function playSplashSound(ctx, { hitAtMs, startedAt = performance.now(), w
   }
 
   const start = () => {
-    if (closed || ctx.state !== 'running') return
+    if (closed || started || ctx.state !== 'running') return
     const elapsedS = (performance.now() - startedAt) / 1000
     if (elapsedS >= hitAtMs / 1000) {
       close() // too late for the beep; stay silent rather than play off-beat
@@ -145,10 +162,16 @@ export function playSplashSound(ctx, { hitAtMs, startedAt = performance.now(), w
   // Start from a microtask so a synchronous cancel (React StrictMode's double
   // effect in development) wins before anything is scheduled.
   ctx.resume().then(start).catch(() => {})
-  // Autoplay blocked after all: give up quietly instead of playing late.
+  // Some browsers resolve resume() before the state flips; catch that too.
+  ctx.onstatechange = () => { if (ctx.state === 'running') start() }
+  // A cold start can take a few hundred ms to get the audio device running.
+  // Keep waiting until the beep is due; start() skips anything already past,
+  // so a late start drops the early ticks but still plays the beep on time.
+  // Autoplay blocked after all: give up quietly then.
+  const waitMs = Math.max(0, hitAtMs - (performance.now() - startedAt))
   window.setTimeout(() => {
     if (!started && ctx.state !== 'running') close()
-  }, RESUME_TIMEOUT_MS)
+  }, waitMs)
 
   return () => {
     if (!started) close()

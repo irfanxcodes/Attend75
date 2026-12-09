@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { BellRing, CalendarClock, Download, Music2, User } from 'lucide-react'
 import { MotionConfig, motion as Motion } from 'framer-motion'
 import { useNavigate } from 'react-router-dom'
@@ -9,9 +9,9 @@ import useAppStore from '../hooks/useAppStore'
 import { fetchUserRating, submitFeedback, submitRating } from '../services/attendanceApi'
 import { useInstallPrompt } from '../pwa/useInstallPrompt'
 import { getPreferences, updatePreferences } from '../services/pushApi'
-import { requestPushSubscription, isPushSubscribed, getNotificationPermission, ensurePushRegistered } from '../pwa/push/subscribe'
+import { requestPushSubscription, isPushSubscribed, getNotificationPermission, ensurePushRegistered, isIOSDevice, isStandalonePWA } from '../pwa/push/subscribe'
 import { calculatePrediction } from '../utils/calculations'
-import { isSplashSoundEnabled } from '../utils/splashSound'
+import { isSplashSoundEnabled, splashSoundSupport } from '../utils/splashSound'
 
 const GRAPH_PAPER = {
   backgroundImage:
@@ -19,7 +19,21 @@ const GRAPH_PAPER = {
   backgroundSize: '18px 18px',
 }
 const LEAD_TIME_OPTIONS = [10, 15, 30, 60]
+const SOUND_DESC = {
+  yes: 'Plays when the app opens',
+  install: 'Plays only in the installed app, not the browser',
+  never: 'Not available on iPhone or iPad',
+}
 const SOUND_PREF_KEY = 'attend75.sound'
+
+/** How to allow notifications again on this device, once they are blocked. */
+function unblockSteps() {
+  const ua = navigator.userAgent || ''
+  if (isIOSDevice()) return ['Open the iPhone Settings app', 'Notifications → Attend75', 'Turn on Allow Notifications']
+  if (/Android/i.test(ua) && isStandalonePWA()) return ['Long-press the Attend75 icon → App info', 'Notifications → turn them on', 'Come back here']
+  if (/Android/i.test(ua)) return ['Tap the icon left of the web address', 'Permissions → Notifications → Allow', 'Come back here']
+  return ['Click the icon left of the web address', 'Site settings → Notifications → Allow', 'Come back here']
+}
 
 function getInitials(name) {
   const parts = String(name || '').trim().split(/\s+/).filter(Boolean)
@@ -71,20 +85,48 @@ function Profile() {
 
   // ── Splash sound (local only) ────────────────────────────────────────────
   const [soundOn, setSoundOn] = useState(() => isSplashSoundEnabled())
+  const soundSupport = useMemo(() => splashSoundSupport(), [])
 
   // ── Log out ──────────────────────────────────────────────────────────────
   const [confirmLogout, setConfirmLogout] = useState(false)
   const [isLoggingOut, setIsLoggingOut] = useState(false)
 
+  const blockedCardRef = useRef(null)
+  const [nudge, setNudge] = useState(0)
+
+  const refreshPushState = useCallback(() => {
+    setPermissionState(getNotificationPermission())
+    return isPushSubscribed().then((subscribed) => {
+      setIsSubscribed(subscribed)
+      if (subscribed && session.token) ensurePushRegistered(session.token)
+      return subscribed
+    }).catch(() => { setIsSubscribed(false); return false })
+  }, [session.token])
+
   useEffect(() => {
     if (!session.token || isDemo) return
     getPreferences({ token: session.token }).then(setPrefs).catch(() => {})
-    isPushSubscribed().then((subscribed) => {
-      setIsSubscribed(subscribed)
-      if (subscribed) ensurePushRegistered(session.token)
-    }).catch(() => setIsSubscribed(false))
-    setPermissionState(getNotificationPermission())
-  }, [session.token, isDemo])
+    refreshPushState()
+  }, [session.token, isDemo, refreshPushState])
+
+  // Students fix a block in the phone's settings, then come back. Re-read the
+  // permission when the page is shown again or the browser reports a change.
+  useEffect(() => {
+    if (isDemo) return undefined
+    const onVisible = () => { if (document.visibilityState === 'visible') refreshPushState() }
+    document.addEventListener('visibilitychange', onVisible)
+    window.addEventListener('focus', onVisible)
+    let status = null
+    navigator.permissions?.query({ name: 'notifications' }).then((s) => {
+      status = s
+      status.onchange = () => refreshPushState()
+    }).catch(() => {})
+    return () => {
+      document.removeEventListener('visibilitychange', onVisible)
+      window.removeEventListener('focus', onVisible)
+      if (status) status.onchange = null
+    }
+  }, [isDemo, refreshPushState])
 
   useEffect(() => {
     if (!session.token || isDemo) return
@@ -112,7 +154,9 @@ function Profile() {
     }
   }
 
-  const handleEnablePush = async () => {
+  // `thenEnable` is a preference key to switch on once notifications work,
+  // so tapping "Class reminders" does the whole job in one go.
+  const handleEnablePush = async (thenEnable = null) => {
     if (!session.token || isEnabling) return
     setIsEnabling(true)
     setPushMessage(null)
@@ -120,9 +164,14 @@ function Profile() {
       await requestPushSubscription(session.token)
       setIsSubscribed(true)
       setPermissionState(getNotificationPermission())
-      getPreferences({ token: session.token }).then(setPrefs).catch(() => {})
+      let latest = await getPreferences({ token: session.token }).catch(() => null)
+      if (thenEnable && latest && !latest[thenEnable]) {
+        latest = await updatePreferences({ token: session.token, [thenEnable]: true }).catch(() => latest)
+      }
+      if (latest) setPrefs(latest)
       setPushMessage({ ok: true, text: 'Notifications are on for this phone.' })
     } catch (err) {
+      setPermissionState(getNotificationPermission())
       const code = err?.code || ''
       const text = {
         SESSION_EXPIRED: 'Your session has expired. Log in again, then turn notifications on.',
@@ -134,6 +183,30 @@ function Profile() {
     } finally {
       setIsEnabling(false)
     }
+  }
+
+  // Coming back from the phone's settings with notifications now allowed:
+  // finish turning them on without another tap.
+  const lastPermission = useRef(permissionState)
+  useEffect(() => {
+    const was = lastPermission.current
+    lastPermission.current = permissionState
+    if (was === 'denied' && permissionState === 'granted' && !isSubscribed) handleEnablePush()
+  }, [permissionState]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Tapping a reminder switch before notifications work: ask for permission
+  // if we still can, otherwise point at the steps to unblock them.
+  const handleLockedAlert = (key) => {
+    if (permissionState === 'denied') {
+      blockedCardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      setNudge((n) => n + 1)
+      return
+    }
+    if (permissionState === 'unsupported' || (isIOSDevice() && !isStandalonePWA())) {
+      setPushMessage({ ok: false, text: 'On iPhone, install the app first: Safari → Share → “Add to Home Screen”, then open it from your home screen.' })
+      return
+    }
+    handleEnablePush(key)
   }
 
   const handleSound = (on) => {
@@ -210,20 +283,39 @@ function Profile() {
         <SectionTitle right={<SavedPill tick={savedTick} error={saveError} />}>ALERTS · TAP TO FLIP</SectionTitle>
 
         {!isDemo && !isSubscribed ? (
-          <div className="a75-sticker rounded-xl bg-white px-3.5 py-3" style={{ color: INK }}>
+          <Motion.div
+            key={nudge}
+            ref={blockedCardRef}
+            animate={nudge ? { x: [0, -8, 7, -5, 3, 0] } : undefined}
+            transition={{ duration: 0.4 }}
+            className="a75-sticker rounded-xl bg-white px-3.5 py-3"
+            style={{ color: INK }}
+          >
             <div className="flex items-center gap-3">
               <BellRing className="h-5 w-5 shrink-0" strokeWidth={2.2} />
               <div className="min-w-0 flex-1">
                 <p className="font-['Space_Grotesk'] text-[14px] font-bold leading-tight">{pushBlocked ? 'Notifications are blocked' : 'Turn on notifications'}</p>
-                <p className="text-[11px] opacity-70">{pushBlocked ? 'Allow them in your phone settings for this site.' : 'Needed for class reminders and the weekly summary.'}</p>
+                <p className="text-[11px] opacity-70">{pushBlocked ? 'Your phone is blocking Attend75. Only you can allow it again:' : 'Needed for class reminders and the weekly summary.'}</p>
               </div>
               {!pushBlocked ? (
-                <button type="button" onClick={handleEnablePush} disabled={isEnabling} className="a75-sticker shrink-0 rounded-lg px-3 py-1.5 text-[12px] font-bold text-[#FFB45E] disabled:opacity-60" style={{ background: INK }}>
+                <button type="button" onClick={() => handleEnablePush()} disabled={isEnabling} className="a75-sticker shrink-0 rounded-lg px-3 py-1.5 text-[12px] font-bold text-[#FFB45E] disabled:opacity-60" style={{ background: INK }}>
                   {isEnabling ? 'Turning on…' : 'Turn on'}
                 </button>
               ) : null}
             </div>
-          </div>
+            {pushBlocked ? (
+              <>
+                <ol className="mt-2.5 space-y-1 rounded-lg bg-[#FFF6E0] px-3 py-2 text-[12px]">
+                  {unblockSteps().map((step, i) => (
+                    <li key={step} className="flex gap-2"><b className="font-mono">{i + 1}</b><span>{step}</span></li>
+                  ))}
+                </ol>
+                <button type="button" onClick={refreshPushState} className="a75-sticker mt-2.5 w-full rounded-lg py-2 text-[12px] font-bold text-white" style={{ background: INK }}>
+                  I&apos;ve allowed it, check again
+                </button>
+              </>
+            ) : null}
+          </Motion.div>
         ) : null}
         {pushMessage ? (
           <p className={`rounded-xl px-3 py-2 text-[12px] ring-1 ${pushMessage.ok ? 'bg-[#4EF0A0]/10 text-[#9DF7C9] ring-[#4EF0A0]/25' : 'bg-[#6CB4FF]/10 text-[#B8DAFF] ring-[#6CB4FF]/25'}`}>{pushMessage.text}</p>
@@ -236,7 +328,9 @@ function Profile() {
             icon={CalendarClock}
             color="#8EC5FF"
             on={Boolean(canUseAlerts && prefs.timetableEnabled)}
-            disabled={!canUseAlerts || isSaving}
+            disabled={isDemo || isSaving || isEnabling}
+            locked={!canUseAlerts && !isDemo}
+            onLockedTap={() => handleLockedAlert('timetableEnabled')}
             onToggle={(v) => savePref('timetableEnabled', v)}
             tilt={-0.6}
           >
@@ -267,16 +361,20 @@ function Profile() {
             icon={BellRing}
             color="#C4B0FF"
             on={Boolean(canUseAlerts && prefs.weeklySummaryEnabled)}
-            disabled={!canUseAlerts || isSaving}
+            disabled={isDemo || isSaving || isEnabling}
+            locked={!canUseAlerts && !isDemo}
+            onLockedTap={() => handleLockedAlert('weeklySummaryEnabled')}
             onToggle={(v) => savePref('weeklySummaryEnabled', v)}
             tilt={0.5}
           />
           <FlipSticker
             label="Splash sound"
-            desc="Plays when the installed app opens"
+            desc={SOUND_DESC[soundSupport]}
             icon={Music2}
             color="#FFE14D"
-            on={soundOn}
+            on={soundOn && soundSupport !== 'never'}
+            locked={soundSupport === 'never'}
+            onLockedTap={() => setPushMessage({ ok: false, text: 'iPhone and iPad never let a web app play sound before you tap, so the splash stays silent there. It plays in the installed app on Android and computers.' })}
             onToggle={handleSound}
             tilt={-0.4}
           />
