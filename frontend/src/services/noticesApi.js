@@ -78,6 +78,25 @@ export function getNoticePdfUrl(noticeId, token) {
   return `${API_BASE_URL}/notices/${noticeId}/pdf?${params.toString()}`
 }
 
+/**
+ * Download a notice PDF and check it really is one before showing it.
+ * The backend answers errors with JSON; an iframe would render that (or a
+ * broken body) as the browser's "Failed to load PDF document" page.
+ */
+export async function fetchNoticePdf({ noticeId, token, signal }) {
+  const response = await fetch(getNoticePdfUrl(noticeId, token), { signal })
+  if (!response.ok) {
+    const data = await response.json().catch(() => ({}))
+    throw new NoticesApiError(data.message || 'Unable to load PDF', { status: response.status })
+  }
+  const blob = await response.blob()
+  const head = new TextDecoder().decode(await blob.slice(0, 1024).arrayBuffer())
+  if (!head.includes('%PDF-')) {
+    throw new NoticesApiError('The portal sent a file that is not a PDF', { status: 502 })
+  }
+  return blob.type === 'application/pdf' ? blob : new Blob([blob], { type: 'application/pdf' })
+}
+
 export function isSessionExpired(error) {
   return error?.status === 401
 }

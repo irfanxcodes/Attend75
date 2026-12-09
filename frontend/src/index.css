@@ -244,4 +244,120 @@
       transform: none;
     }
   }
+
+  /* ---------- Popups: inline peel card, install home screen, iOS demo, notification preview ---------- */
+  /* Card flips down from its top edge, like a sticker pressed onto paper. */
+  @keyframes a75Peel {
+    from { opacity: 0; transform: perspective(600px) rotateX(-70deg) rotate(-3deg); }
+    to { opacity: 1; transform: none; }
+  }
+  .a75-peel {
+    transform-origin: top left;
+    animation: a75Peel 600ms cubic-bezier(0.22, 1, 0.36, 1) 250ms backwards;
+  }
+  /* App icon drops into a free home-screen slot. */
+  @keyframes a75IconDrop {
+    from { opacity: 0; transform: translateY(-140%) scale(1.2); }
+    60% { opacity: 1; }
+    to { opacity: 1; transform: none; }
+  }
+  .a75-icon-drop {
+    animation: a75IconDrop 700ms cubic-bezier(0.34, 1.56, 0.64, 1) 500ms backwards;
+  }
+  /* iOS install demo: 6s loop. Finger taps Share, share sheet rises,
+     "Add to Home Screen" lights up, confirm screen slides in. */
+  @keyframes a75DemoFinger {
+    0%, 30% { left: 46%; top: var(--a75-share-y); transform: scale(1); }
+    8% { transform: scale(0.7); }
+    12% { transform: scale(1); }
+    40%, 50% { left: 30%; top: var(--a75-row-y); transform: scale(1); }
+    46% { transform: scale(0.7); }
+    70%, 100% { left: 80%; top: var(--a75-add-y); transform: scale(1); }
+    76% { transform: scale(0.7); }
+    80% { transform: scale(1); }
+  }
+  @keyframes a75DemoSheet {
+    0%, 12% { transform: translateY(110%); }
+    18%, 62% { transform: none; }
+    68%, 100% { transform: translateY(110%); }
+  }
+  @keyframes a75DemoRow {
+    0%, 44% { background: transparent; }
+    48%, 62% { background: #FFE6DC; }
+    66%, 100% { background: transparent; }
+  }
+  @keyframes a75DemoConfirm {
+    0%, 64% { transform: translateX(105%); }
+    68%, 96% { transform: none; }
+    100% { transform: translateX(105%); }
+  }
+  .a75-demo { --a75-share-y: calc(100% - 34px); --a75-row-y: calc(100% - 92px); --a75-add-y: 8px; }
+  .a75-demo[data-bar='top'] { --a75-share-y: 8px; }
+  .a75-demo-finger { animation: a75DemoFinger 6s ease-in-out infinite; }
+  .a75-demo-sheet { animation: a75DemoSheet 6s ease-in-out infinite; }
+  .a75-demo-row { animation: a75DemoRow 6s ease-in-out infinite; }
+  .a75-demo-confirm { animation: a75DemoConfirm 6s ease-in-out infinite; }
+  /* Notification preview: two banners take turns on a mini lock screen. */
+  @keyframes a75NotifCycle {
+    0% { opacity: 0; transform: translateY(-16px) scale(0.96); }
+    8%, 45% { opacity: 1; transform: none; }
+    52%, 100% { opacity: 0; transform: translateY(8px) scale(0.96); }
+  }
+  .a75-notif { animation: a75NotifCycle 7s cubic-bezier(0.22, 1, 0.36, 1) infinite backwards; }
+  .a75-notif-2 { animation-delay: 3.5s; }
+  @media (prefers-reduced-motion: reduce) {
+    .a75-peel, .a75-icon-drop { animation: none; }
+    .a75-demo-finger, .a75-demo-sheet, .a75-demo-row, .a75-demo-confirm { animation: none; }
+    /* Show the step that matters most instead of the loop. */
+    .a75-demo-finger, .a75-demo-confirm { display: none; }
+    .a75-demo-sheet { transform: none; }
+    .a75-demo-row { background: #FFE6DC; }
+    .a75-notif { animation: none; }
+    .a75-notif-2 { display: none; }
+  }
+
+  /* ---------- Notice sheet: pinned paper, highlighter, PDF reader ---------- */
+  /* Paper unfolds from its top edge onto the desk, then a pin pops in. */
+  @keyframes a75Unfold {
+    0% { opacity: 0; transform: perspective(900px) rotateX(-80deg); }
+    60% { opacity: 1; }
+    100% { opacity: 1; transform: perspective(900px) rotate(-1deg); }
+  }
+  .a75-unfold { transform-origin: top center; animation: a75Unfold 800ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+  @keyframes a75Pop {
+    0% { opacity: 0; transform: scale(0.4); }
+    70% { opacity: 1; transform: scale(1.12); }
+    100% { opacity: 1; transform: none; }
+  }
+  .a75-pin { animation: a75Pop 400ms cubic-bezier(0.34, 1.56, 0.64, 1) 700ms backwards; }
+  /* Highlighter sweeps left to right across the student's row. */
+  @keyframes a75Highlight { from { transform: scaleX(0); } to { transform: none; } }
+  .a75-highlighter {
+    background: rgba(255, 214, 90, 0.55);
+    mix-blend-mode: multiply;
+    transform-origin: left center;
+    animation: a75Highlight 700ms cubic-bezier(0.22, 1, 0.36, 1) 1000ms backwards;
+  }
+  /* Sticky note slaps on last. */
+  @keyframes a75StickySlap {
+    0% { opacity: 0; transform: scale(1.3) rotate(-8deg); }
+    60% { opacity: 1; transform: scale(0.96) rotate(5deg); }
+    100% { opacity: 1; transform: rotate(3deg); }
+  }
+  .a75-sticky { transform: rotate(3deg); animation: a75StickySlap 550ms cubic-bezier(0.34, 1.56, 0.64, 1) 1600ms backwards; }
+  /* The student's row inside the pdf.js text layer. */
+  .a75-pdf-hit {
+    color: transparent;
+    background: rgba(255, 214, 90, 0.55);
+    border-radius: 2px;
+    padding: 0 1px;
+  }
+  @keyframes a75PdfFind {
+    0% { box-shadow: 0 0 0 0 rgba(255, 145, 108, 0.9); }
+    100% { box-shadow: 0 0 0 14px rgba(255, 145, 108, 0); }
+  }
+  .a75-pdf-find { animation: a75PdfFind 900ms ease-out 2; }
+  @media (prefers-reduced-motion: reduce) {
+    .a75-unfold, .a75-pin, .a75-highlighter, .a75-sticky, .a75-pdf-find { animation: none; }
+  }
 }

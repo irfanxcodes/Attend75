@@ -250,7 +250,7 @@ function Notices() {
 
       {/* Detail modal */}
       {expandedNotice ? (
-        <NoticeDetail notice={expandedNotice} token={token} onClose={() => setExpandedNotice(null)} />
+        <NoticeDetail notice={expandedNotice} token={token} onClose={() => setExpandedNotice(null)} onBookmark={handleBookmark} />
       ) : null}
     </section>
   )

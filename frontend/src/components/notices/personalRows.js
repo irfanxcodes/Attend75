@@ -138,6 +138,38 @@ export function findPersonalRows(text, { rollNumber, name } = {}) {
   return { matches, tableCount: tables.length, rowCount }
 }
 
+/**
+ * The table around the student's first matching row, for showing it in
+ * context: up to `around` rows above and below, plus the header.
+ * @returns {{ header: string[]|null, rows: string[][], matchIndex: number } | null}
+ */
+export function findRowContext(text, { rollNumber, name } = {}, around = 3) {
+  let lastHeader = null
+  let nameHit = null
+  for (const table of parseAsciiTables(text)) {
+    let header = null
+    let dataRows = table.rows
+    if ((table.headerSeparated || table.rows.length === 1) && looksLikeHeader(table.rows[0])) {
+      header = table.rows[0]
+      dataRows = table.rows.slice(1)
+      lastHeader = header
+    } else if (lastHeader && lastHeader.length === table.rows[0].length) {
+      header = lastHeader
+    }
+    const slice = (index) => {
+      const start = Math.max(0, index - around)
+      return { header, rows: dataRows.slice(start, index + around + 1), matchIndex: index - start }
+    }
+    const byRoll = rollNumber ? dataRows.findIndex((row) => row.some((cell) => cellMatchesRoll(cell, rollNumber))) : -1
+    if (byRoll >= 0) return slice(byRoll)
+    if (!nameHit && name) {
+      const byName = dataRows.findIndex((row) => row.some((cell) => cellMatchesName(cell, name)))
+      if (byName >= 0) nameHit = slice(byName)
+    }
+  }
+  return nameHit
+}
+
 /** Notices that are usually lists of students (seating, allotments, etc.). */
 export function looksLikeStudentList(title) {
   return /seat|sitting|room\s*allot|allotment|hall\s*ticket|venue|roll\s*no|list of students|detained|eligib/i.test(String(title || ''))

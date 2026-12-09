@@ -4,6 +4,7 @@
  */
 import { useEffect, useRef, useState } from 'react'
 import useAppStore from '../../hooks/useAppStore'
+import StickerSheet, { SheetButton, SheetEmoji, SheetTitle } from '../common/StickerSheet'
 import { getSupportStats, markThanked, trackSupportEvent } from '../../services/supportApi'
 
 const UPI_ID      = '7780615656@ybl'
@@ -15,24 +16,16 @@ function getCardStyleForToday() {
 }
 
 // ── Thank You Modal ───────────────────────────────────────────────────────────
-function ThankYouModal({ onClose }) {
+function ThankYouModal({ open, onClose }) {
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center px-4 pb-8"
-      style={{ background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(4px)' }}
-      onClick={onClose}>
-      <div className="w-full max-w-sm rounded-3xl bg-[#2D2845] p-6 ring-1 ring-white/10 animate-[slideUp_0.35s_cubic-bezier(0.34,1.56,0.64,1)]"
-        onClick={e => e.stopPropagation()}>
-        <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-[#4EF0A0]/15 text-3xl mx-auto">🙏</div>
-        <h2 className="text-center text-[18px] font-bold text-[#F7F4FF] mb-2">Thank you for your support!</h2>
-        <p className="text-center text-[13px] text-[#9F9AB5] leading-relaxed">
-          If you've completed the payment, it helps keep Attend75 free and running for everyone.
-        </p>
-        <button type="button" onClick={onClose}
-          className="mt-6 w-full rounded-2xl bg-[#4EF0A0] py-3.5 text-[14px] font-bold text-[#1D183E] transition active:scale-[0.97]">
-          Done
-        </button>
-      </div>
-    </div>
+    <StickerSheet open={open} onClose={onClose} tone="mint" labelledBy="support-thanks-title">
+      <SheetEmoji>🙏</SheetEmoji>
+      <SheetTitle id="support-thanks-title">Thank you for your support!</SheetTitle>
+      <p className="mt-1 text-[13px] leading-relaxed opacity-75">
+        If you&apos;ve completed the payment, it helps keep Attend75 free and running for everyone.
+      </p>
+      <SheetButton variant="ink" className="mt-5" onClick={onClose}>Done</SheetButton>
+    </StickerSheet>
   )
 }
 
@@ -466,7 +459,7 @@ export default function SupportCard() {
       {cardStyle === 'arcade'    && <ArcadeCard   {...p} />}
       {cardStyle === 'holo'      && <HoloCard     {...p} />}
       {cardStyle === 'receipt'   && <ReceiptCard  {...p} />}
-      {showThankYou && <ThankYouModal onClose={handleClose} />}
+      <ThankYouModal open={showThankYou} onClose={handleClose} />
     </>
   )
 }

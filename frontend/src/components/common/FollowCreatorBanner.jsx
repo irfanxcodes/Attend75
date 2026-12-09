@@ -1,64 +1,72 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 
 const DISMISSED_KEY = 'attend75.followCreator.dismissed'
 
 const INSTAGRAM_URL = 'https://www.instagram.com/attend.75/'
 
-function FollowCreatorBanner() {
-  const [show, setShow] = useState(false)
+const INK = '#16131F'
 
-  useEffect(() => {
-    try {
-      if (sessionStorage.getItem(DISMISSED_KEY)) return
-      if (localStorage.getItem(DISMISSED_KEY)) return
-    } catch { /* */ }
+function InstagramGlyph({ className = 'h-5 w-5' }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="3" y="3" width="18" height="18" rx="5" ry="5" />
+      <circle cx="12" cy="12" r="4" />
+      <circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" />
+    </svg>
+  )
+}
 
-    // Show after a short delay so it doesn't compete with other popups
-    const timer = setTimeout(() => setShow(true), 3000)
-    return () => clearTimeout(timer)
-  }, [])
+/**
+ * Inline "Follow @attend.75" card for the mobile Dashboard feed.
+ * Not a popup: it sits between cards, so it never overlaps install or
+ * notification prompts. "Hide" removes it for good on this device.
+ */
+function FollowCreatorCard() {
+  const [hidden, setHidden] = useState(() => {
+    try { return Boolean(localStorage.getItem(DISMISSED_KEY)) } catch { return false }
+  })
 
-  const handleDismiss = () => {
-    setShow(false)
+  if (hidden) return null
+
+  const handleHide = () => {
+    setHidden(true)
     try { localStorage.setItem(DISMISSED_KEY, '1') } catch { /* */ }
   }
 
-  if (!show) return null
-
   return (
-    <div className="fixed inset-x-3 bottom-[88px] z-30 mx-auto max-w-md animate-[slideUp_0.3s_ease-out] md:hidden">
-      <div className="flex items-center gap-3 rounded-2xl border border-[#FF916C]/20 bg-gradient-to-r from-[#3D2845]/95 to-[#2D2845]/95 px-4 py-3 shadow-[0_8px_32px_rgba(0,0,0,0.4)] backdrop-blur-lg">
-        {/* Arrow icon on pink-purple gradient */}
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#FF6B9D] to-[#C084FC]">
-          <svg viewBox="0 0 24 24" className="h-5 w-5 text-[#1D183E]" fill="currentColor" stroke="none">
-            <path d="M4 20c2-4 5-8 8-10l-2-2 8-4-4 8-2-2c-2 3-6 6-10 8l2 2z" />
-          </svg>
+    <div>
+      <div className="a75-peel relative overflow-hidden rounded-2xl border-2 bg-[#FFE08A] p-3" style={{ color: INK, borderColor: INK, boxShadow: `4px 4px 0 ${INK}` }}>
+        {/* Peeled corner */}
+        <span
+          aria-hidden="true"
+          className="absolute right-0 top-0 h-8 w-8 rounded-bl-[10px] border-b-2 border-l-2"
+          style={{ borderColor: INK, background: 'linear-gradient(225deg, #1D183E 50%, #E8C565 50%)' }}
+        />
+        <div className="flex items-center gap-3 pr-6">
+          <span
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-2 text-white"
+            style={{ borderColor: INK, background: 'linear-gradient(45deg,#FEDA75,#FA7E1E,#D62976,#962FBF,#4F5BD5)' }}
+          >
+            <InstagramGlyph />
+          </span>
+          <div className="min-w-0">
+            <p className="font-['Space_Grotesk'] text-sm font-bold">Like Attend75?</p>
+            <p className="text-xs opacity-70">Follow @attend.75 to hear about new features first</p>
+          </div>
         </div>
-
-        <span className="flex-1 text-sm font-semibold text-[#F7F4FF]">Follow the creator</span>
-
-        {/* Instagram */}
-        <a
-          href={INSTAGRAM_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#E1306C]/20 to-[#F56040]/20 border border-[#E1306C]/30 transition active:scale-95"
-        >
-          <svg viewBox="0 0 24 24" className="h-5 w-5 text-[#E1306C]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <rect x="3" y="3" width="18" height="18" rx="5" ry="5" />
-            <circle cx="12" cy="12" r="4" />
-            <circle cx="17.5" cy="6.5" r="1.2" />
-          </svg>
-        </a>
-
-        {/* Dismiss */}
-        <button
-          type="button"
-          onClick={handleDismiss}
-          className="flex h-8 w-8 items-center justify-center rounded-full text-[#9F9AB5] transition hover:text-[#F7F4FF]"
-        >
-          ✕
-        </button>
+        <div className="mt-3 flex items-center gap-2">
+          <button type="button" onClick={handleHide} className="a75-btn rounded-xl px-3 py-2 text-xs font-bold opacity-70 hover:opacity-100">
+            Hide
+          </button>
+          <a
+            href={INSTAGRAM_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="a75-sticker flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-white py-2 text-xs font-bold"
+          >
+            Open Instagram <span aria-hidden="true">↗</span>
+          </a>
+        </div>
       </div>
     </div>
   )
@@ -88,5 +96,5 @@ function FollowCreatorSection({ className = '' }) {
   )
 }
 
-export { FollowCreatorBanner, FollowCreatorSection, INSTAGRAM_URL }
-export default FollowCreatorBanner
+export { FollowCreatorCard, FollowCreatorSection, INSTAGRAM_URL }
+export default FollowCreatorCard

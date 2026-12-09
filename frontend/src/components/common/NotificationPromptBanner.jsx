@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Bell } from 'lucide-react'
 import { isIOSDevice, isStandalonePWA, requestPushSubscription } from '../../pwa/push/subscribe'
 import useAppStore from '../../hooks/useAppStore'
+import { INK } from './stickerTokens'
+import StickerSheet, { SheetButton, SheetTitle } from './StickerSheet'
 
 const DISMISS_KEY = 'attend75.notifBanner.dismissed'
 
 function NotificationPromptBanner() {
-  const { state: { session, user } } = useAppStore()
+  const { state: { session, user, attendance, selectedTarget } } = useAppStore()
   const [show, setShow] = useState(false)
   const [isEnabling, setIsEnabling] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
@@ -61,31 +62,71 @@ function NotificationPromptBanner() {
     setShow(false)
   }
 
-  if (!show) return null
-
   return (
-    <div className="fixed bottom-20 left-4 right-4 z-40 animate-slide-up">
-      <div className="mx-auto max-w-md overflow-hidden rounded-2xl bg-[#2E2A3A] shadow-2xl shadow-black/40 ring-1 ring-white/10">
-        <div className="flex items-start gap-3 p-4">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#FF916C]/15">
-            <Bell className="h-5 w-5 text-[#FF916C]" />
+    <StickerSheet open={show} onClose={handleNotNow} tone="mint" zIndex={125} labelledBy="notif-title" describedBy="notif-desc">
+      <SheetTitle id="notif-title">Never walk in late again</SheetTitle>
+      <p id="notif-desc" className="mt-1 text-[13px] opacity-75">Reminders before your classes and a weekly attendance summary, like these:</p>
+      <LockScreenPreview subjects={attendance.subjects} target={selectedTarget} />
+      {errorMessage ? (
+        <p role="alert" className="mb-3 rounded-lg border-2 bg-[#FF8A8A] px-3 py-2 text-xs font-bold" style={{ borderColor: INK }}>{errorMessage}</p>
+      ) : null}
+      <SheetButton onClick={handleAllow} disabled={isEnabling}>
+        {isEnabling ? 'Turning on…' : 'Turn on reminders'}
+      </SheetButton>
+      <SheetButton variant="plain" className="mt-1" onClick={handleNotNow}>Not now</SheetButton>
+    </StickerSheet>
+  )
+}
+
+function formatPercent(value) {
+  return `${Math.round(value)}%`
+}
+
+/** Builds the two sample notifications from the student's own attendance. */
+function buildPreview(subjects = [], target = 75) {
+  const tracked = subjects.filter((subject) => Number(subject.totalClasses) > 0)
+  if (!tracked.length) {
+    return [
+      { title: 'Class starts in 15 min', body: 'Tap to see where your attendance stands.' },
+      { title: 'Weekly summary', body: 'How every subject did this week, in one place.' },
+    ]
+  }
+  const riskiest = tracked.reduce((low, subject) => (subject.percentage < low.percentage ? subject : low), tracked[0])
+  const afterSkip = (Number(riskiest.attendedClasses) / (Number(riskiest.totalClasses) + 1)) * 100
+  const safe = tracked.filter((subject) => subject.percentage >= target).length
+  return [
+    {
+      title: `${riskiest.name} starts in 15 min`,
+      body: `You're at ${formatPercent(riskiest.percentage)}. Skipping drops you to ${formatPercent(afterSkip)}.`,
+    },
+    {
+      title: 'Weekly summary',
+      body: `${safe} of ${tracked.length} subjects are at ${target}% or above.`,
+    },
+  ]
+}
+
+function LockScreenPreview({ subjects, target }) {
+  const notifications = buildPreview(subjects, target)
+  return (
+    <div
+      aria-hidden="true"
+      className="relative my-4 h-40 overflow-hidden rounded-2xl border-2 px-3 pt-3"
+      style={{ borderColor: INK, background: 'linear-gradient(170deg, #3B2F7A, #1D183E)' }}
+    >
+      <p className="text-center font-sans text-3xl font-bold tracking-tight text-white/90">9:45</p>
+      {notifications.map((item, index) => (
+        <div
+          key={item.title}
+          className={`a75-notif ${index === 1 ? 'a75-notif-2' : ''} absolute inset-x-3 top-[60px] flex gap-2 rounded-2xl bg-white/90 px-3 py-2 font-sans text-[#111]`}
+        >
+          <img src="/icons/icon-192.png" alt="" className="h-7 w-7 shrink-0 rounded-[22%]" />
+          <div className="min-w-0">
+            <p className="truncate text-xs font-semibold">{item.title}</p>
+            <p className="text-[11px] leading-snug opacity-80">{item.body}</p>
           </div>
-          <div className="min-w-0 flex-1">
-            <p className="text-[13px] font-bold text-[#F7F4FF]">Stay in the loop</p>
-            <p className="mt-0.5 text-[11px] leading-relaxed text-[#9F9AB5]">Get reminders before your classes and a weekly attendance summary.</p>
-            {errorMessage && <p className="mt-2 text-[10px] text-[#FF5B5B]">{errorMessage}</p>}
-          </div>
-          <button type="button" onClick={() => setShow(false)} aria-label="Close notification prompt" className="shrink-0 p-1 text-[#9F9AB5] hover:text-[#F7F4FF]">
-            <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-          </button>
         </div>
-        <div className="flex items-center justify-end gap-2 border-t border-white/[0.06] px-4 py-2.5">
-          <button type="button" onClick={handleNotNow} className="rounded-lg px-3 py-1.5 text-[11px] font-semibold text-[#9F9AB5] transition hover:bg-white/5">Not now</button>
-          <button type="button" onClick={handleAllow} disabled={isEnabling} className="rounded-lg bg-[#FF916C] px-4 py-1.5 text-[11px] font-bold text-[#1D183E] transition active:scale-95 disabled:opacity-60">
-            {isEnabling ? 'Enabling…' : 'Allow notifications'}
-          </button>
-        </div>
-      </div>
+      ))}
     </div>
   )
 }

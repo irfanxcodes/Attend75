@@ -11,7 +11,7 @@ import SubjectRow from '../components/dashboard/SubjectRow'
 import TargetCard from '../components/dashboard/TargetCard'
 import TermPicker from '../components/dashboard/TermPicker'
 import InstagramButton from '../components/common/InstagramButton'
-import { FollowCreatorBanner } from '../components/common/FollowCreatorBanner'
+import { FollowCreatorCard } from '../components/common/FollowCreatorBanner'
 import Walkthrough, { hasCompletedWalkthrough } from '../components/common/Walkthrough'
 import DemoWalkthrough, { hasDemoWalkthroughCompleted } from '../components/common/DemoWalkthrough'
 import useAppStore from '../hooks/useAppStore'
@@ -390,6 +390,8 @@ function Dashboard() {
             </button>
           ) : null}
         </div>
+        {/* Follow the creator - inline card, hidden for good once dismissed */}
+        <FollowCreatorCard />
         </div>
       </div>
       </MotionConfig>
@@ -488,8 +490,6 @@ function Dashboard() {
         </div>
       </div>
 
-      {/* Follow the creator - mobile popup (first time only) */}
-      <FollowCreatorBanner />
 
       {/* Interactive walkthrough for first-time users */}
       {showWalkthrough ? (
