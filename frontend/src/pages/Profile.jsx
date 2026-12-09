@@ -51,9 +51,15 @@ function Profile() {
   const isDemo = user.authProvider === 'demo'
 
   const isFirebaseUser = user.authProvider === 'firebase'
-  const userName = isFirebaseUser
-    ? (user.name || user.portalName || user.rollNumber || user.id || 'Student')
-    : (user.portalName || user.name || user.rollNumber || user.id || 'Student')
+  // Never show the roll number as the name: it is already on the line below.
+  const roll = String(user.rollNumber || user.id || '').trim().toUpperCase()
+  const realName = (value) => {
+    const text = String(value || '').trim()
+    return text && text.toUpperCase() !== roll ? text : ''
+  }
+  const userName = (isFirebaseUser
+    ? realName(user.name) || realName(user.portalName)
+    : realName(user.portalName) || realName(user.name)) || 'Student'
   const rollNumber = user.rollNumber || user.id || '--'
   const programLabel = session.programFull || session.programSn || null
   const semesterLabel = (session.semesters || []).find((s) => s.id === session.selectedSemester)?.label?.split('—')[0]?.trim() || null
@@ -269,7 +275,7 @@ function Profile() {
           <p className="mt-0.5 text-[11px] text-[#CFC5E8]">Your sticker sheet</p>
         </header>
 
-        <IdSticker initials={getInitials(userName)} icon={User} name={userName} roll={rollNumber} program={programLabel} semester={semesterLabel} />
+        <IdSticker initials={userName === 'Student' ? null : getInitials(userName)} icon={User} name={userName} roll={rollNumber} program={programLabel} semester={semesterLabel} />
 
         <div className="flex gap-2.5 px-0.5">
           <StatSticker label="OVERALL" value={`${overallPercentage.toFixed(1)}%`} tone={aboveTarget ? '#4EF0A0' : overallPercentage >= 60 ? '#FFB23E' : '#FF8A8A'} tilt={-1.5} />

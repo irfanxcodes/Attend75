@@ -87,6 +87,24 @@ def register_student_login(roll_number: str, method: str = "guest", display_name
         session.commit()
 
 
+def get_known_display_name(roll_number: str) -> str | None:
+    """The real name stored for this student, or None if we only know the roll number."""
+    normalized_roll = (roll_number or "").strip().upper()
+    if not normalized_roll:
+        return None
+    try:
+        with SessionLocal() as session:
+            name = session.query(StudentRegistry.display_name).filter(
+                StudentRegistry.roll_number == normalized_roll
+            ).scalar()
+    except Exception:
+        return None
+    name = (name or "").strip()
+    if not name or name.upper() == normalized_roll:
+        return None
+    return name
+
+
 def _parse_device(ua: str | None) -> str | None:
     """Extract a short device label from user-agent string."""
     if not ua:

@@ -440,6 +440,7 @@ export async function fetchSessionStatus(token) {
     return {
       status: data?.session_status || 'unknown',
       expiresAt: data?.session_expires_at || null,
+      name: data?.student_name || null,
     }
   })
 }

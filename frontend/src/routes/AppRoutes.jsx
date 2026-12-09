@@ -3,6 +3,8 @@ import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom'
 import useAppStore from '../hooks/useAppStore'
 // Eager: the splash is the first screen, so it must not wait for a lazy chunk.
 import Splash from '../pages/Splash'
+
+const isRollNumber = (value, roll) => !value || String(value).trim().toUpperCase() === String(roll || '').trim().toUpperCase()
 import DashboardSkeleton from '../components/skeleton/DashboardSkeleton'
 import { parseAdminSession } from '../services/adminApi'
 import { fetchSessionStatus, loginWithFirebase } from '../services/attendanceApi'
@@ -200,7 +202,7 @@ function AppRoutes() {
     if (persistedSession && persistedSession.token) {
       // Validate the token with the server in the background
       fetchSessionStatus(persistedSession.token)
-        .then(({ status, expiresAt }) => {
+        .then(({ status, expiresAt, name: serverName }) => {
           if (!isActive) return
 
           if (status === 'linked' || status === 'unknown') {
@@ -208,10 +210,13 @@ function AppRoutes() {
             // Only reuse cached attendance saved for this roll number, semester and program.
             const cachedAttendance = loadAttendanceSnapshot(persistedSession)
 
+            // Older sessions saved the roll number as the name; the server
+            // now sends the real one.
+            const savedName = isRollNumber(persistedSession.portalName, persistedSession.rollNumber) ? '' : persistedSession.portalName
             actions.setAuthSession({
               id: persistedSession.rollNumber,
-              name: persistedSession.name,
-              portalName: persistedSession.portalName,
+              name: isRollNumber(persistedSession.name, persistedSession.rollNumber) && serverName ? serverName : persistedSession.name,
+              portalName: savedName || serverName || persistedSession.portalName,
               rollNumber: persistedSession.rollNumber,
               authProvider: persistedSession.authProvider,
               token: persistedSession.token,

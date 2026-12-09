@@ -11,7 +11,7 @@ from services.feature_usage_event_service import get_user_mails_sent_count, reco
 from services.feature_usage_metrics import observe_history_open, observe_marks_open, observe_sync_attendance
 from services.scraper_metrics import observe_scrape
 from services.session_store import session_store
-from services.student_registry_service import register_student_login
+from services.student_registry_service import get_known_display_name, register_student_login
 from services.crypto_service import credential_crypto_service
 from db.models.portal_credential import PortalCredential
 from db.session import SessionLocal
@@ -381,6 +381,14 @@ def _login_user_impl(
 
     try:
         resolved_user_name = str(data.get("student_name") or roll_number).strip() or roll_number.strip().upper()
+        # The portal sometimes gives no name (Index.aspx timed out or changed,
+        # no Name cookie), and the scraper falls back to the roll number. Use
+        # the name saved from an earlier login instead.
+        if resolved_user_name.upper() == roll_number.strip().upper():
+            known_name = get_known_display_name(roll_number)
+            if known_name:
+                resolved_user_name = known_name
+                data["student_name"] = known_name
         resolved_photo_url = data.get("student_photo_url")
 
         attendance_rows = data.get("attendance") or []
@@ -673,6 +681,19 @@ def fetch_grade_list(token: str, force_refresh: bool = False) -> dict:
         raise
 
 
+def _name_payload(record) -> dict:
+    """The student's display name for a restored session. Sessions created
+    while the portal gave no name hold the roll number; fix them from the
+    registry so the app can show the real name without a new login."""
+    roll = (record.roll_number or "").strip().upper()
+    name = (record.user_name or "").strip()
+    if not name or name.upper() == roll:
+        name = get_known_display_name(roll) or ""
+        if name:
+            record.user_name = name
+    return {"student_name": name} if name and name.upper() != roll else {}
+
+
 def get_session_status(token: str) -> dict:
     record = session_store.get(token)
     if record is None:
@@ -689,12 +710,12 @@ def get_session_status(token: str) -> dict:
             ),
         )
         observe_scrape(success=True, duration_ms=(time.perf_counter() - started) * 1000)
-        return {"session_status": "linked", **session_store.expiry_payload(record)}
+        return {"session_status": "linked", **_name_payload(record), **session_store.expiry_payload(record)}
     except PortalNetworkError as exc:
         observe_scrape(success=False, duration_ms=(time.perf_counter() - started) * 1000,
                        failure_kind="network", failure_code=getattr(exc, "code", None),
                        failure_stage=getattr(exc, "stage", None), retriable=getattr(exc, "retriable", None))
-        return {"session_status": "unknown", **session_store.expiry_payload(record)}
+        return {"session_status": "unknown", **_name_payload(record), **session_store.expiry_payload(record)}
     except PortalAuthenticationError as exc:
         observe_scrape(success=False, duration_ms=(time.perf_counter() - started) * 1000,
                        failure_kind="auth", failure_code=getattr(exc, "code", None))
@@ -702,7 +723,7 @@ def get_session_status(token: str) -> dict:
         return {"session_status": "expired"}
     except Exception:
         observe_scrape(success=False, duration_ms=(time.perf_counter() - started) * 1000, failure_kind="unknown")
-        return {"session_status": "unknown", **session_store.expiry_payload(record)}
+        return {"session_status": "unknown", **_name_payload(record), **session_store.expiry_payload(record)}
 
 
 def logout_user(token: str) -> dict:
