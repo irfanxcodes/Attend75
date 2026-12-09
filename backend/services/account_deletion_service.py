@@ -1,16 +1,18 @@
 """
 Account Deletion Service — Cascade delete all notification-related data for a student.
 Removes: push_subscriptions, notification_history, notification_preferences,
-attendance_alert_states.
+attendance_alert_states, and Friend Circle access and friendships (so friends
+stop seeing the deleted student).
 
 Roll numbers are matched case-insensitively because older rows were stored
 with lowercase rolls while newer rows use uppercase.
 """
 import logging
 
-from sqlalchemy import func
+from sqlalchemy import func, or_
 
 from db.models.attendance_alert_state import AttendanceAlertState
+from db.models.circle import CircleFriendship, CircleMember
 from db.models.notification_history import NotificationHistory
 from db.models.notification_preference import NotificationPreference
 from db.models.push_subscription import PushSubscription
@@ -54,6 +56,16 @@ def delete_notification_data_for_student(roll_number: str) -> dict:
             .filter(func.upper(AttendanceAlertState.roll_number) == roll)
             .delete(synchronize_session=False)
         )
+        circle_members_deleted = (
+            session.query(CircleMember)
+            .filter(func.upper(CircleMember.roll_number) == roll)
+            .delete(synchronize_session=False)
+        )
+        circle_friendships_deleted = (
+            session.query(CircleFriendship)
+            .filter(or_(func.upper(CircleFriendship.requester) == roll, func.upper(CircleFriendship.addressee) == roll))
+            .delete(synchronize_session=False)
+        )
         session.commit()
 
     result = {
@@ -61,6 +73,8 @@ def delete_notification_data_for_student(roll_number: str) -> dict:
         "notification_history": history_deleted,
         "notification_preferences": prefs_deleted,
         "attendance_alert_states": alerts_deleted,
+        "circle_members": circle_members_deleted,
+        "circle_friendships": circle_friendships_deleted,
     }
     logger.info("Account deletion cascade for %s: %s", roll, result)
     return result

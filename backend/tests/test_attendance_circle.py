@@ -496,3 +496,26 @@ def test_admin_http_summary_search_and_grant(circle):
     assert client.post("/admin/circle/grant", json={"roll_number": "GHOST"}).status_code == 404
     ok = client.post("/admin/circle/grant", json={"roll_number": "B", "payer_name": "Bilal"})
     assert ok.status_code == 200 and circle.get_status("B")["access"] == "approved"
+
+
+def test_deleting_an_account_removes_them_from_friend_circle(circle, monkeypatch):
+    import services.account_deletion_service as deletion
+    from db.models.circle import CircleFriendship, CircleMember
+    monkeypatch.setattr(deletion, "SessionLocal", circle.SessionLocal)
+    for model in (deletion.PushSubscription, deletion.NotificationHistory, deletion.NotificationPreference, deletion.AttendanceAlertState):
+        model.__table__.create(circle.SessionLocal().get_bind(), checkfirst=True)
+    for roll in ("A", "B"):
+        _unlock(circle, roll)
+    circle.send_request("A", "B")
+    circle.respond("B", "A", True)
+    circle.send_request("B", "E")
+    assert circle.circle_overview("A")["friendCount"] == 1
+
+    result = deletion.delete_notification_data_for_student("b")   # lowercase on purpose
+    assert result["circle_members"] == 1 and result["circle_friendships"] == 2
+    assert circle.circle_overview("A")["friendCount"] == 0
+    assert circle.get_status("E")["incomingRequests"] == 0
+    with circle.SessionLocal() as s:
+        assert s.get(CircleMember, "B") is None
+        assert s.get(CircleMember, "A") is not None                       # other students untouched
+        assert s.query(CircleFriendship).count() == 0
