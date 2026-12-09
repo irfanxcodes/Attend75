@@ -125,9 +125,14 @@ function Paywall({ status, token, onChanged, reason, onClose }) {
       </div>
 
       {rejected && (
-        <p className="rounded-lg bg-[#FF7A7A]/15 px-3 py-2 text-[12px] text-[#FF9C9C]">
-          We could not find your payment. Check the name and try again.
-        </p>
+        <div className="space-y-1 rounded-lg bg-[#FF7A7A]/15 px-3 py-2 text-[12px] text-[#FF9C9C]">
+          <p>We could not find your payment. Check the name and try again.</p>
+          <p>
+            If you did make the payment, reach out to us on{' '}
+            <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="font-bold text-white underline">Instagram</a>
+            {' '}and we will sort it out together, even if it was a technical glitch.
+          </p>
+        </div>
       )}
 
       <div className="a75-sticker rounded-2xl bg-white p-4" style={{ color: INK }}>

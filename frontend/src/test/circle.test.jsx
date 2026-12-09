@@ -102,3 +102,17 @@ describe('Friend Circle help line', () => {
     expect(link.parentElement.textContent).toContain('if you need a personal assistant')
   })
 })
+
+describe('Friend Circle rejection and request alerts', () => {
+  it('tells a rejected student to message Instagram if they really paid', async () => {
+    api.getCircleStatus.mockResolvedValue({ access: 'rejected', incomingRequests: 0, priceInr: 49 })
+    api.getCircle.mockResolvedValue({ locked: true, friendCount: 0, friends: [], incoming: [], outgoing: [] })
+    window.localStorage.setItem('attend75.circleIntroSeen', '1')
+    render(<MemoryRouter><Circle /></MemoryRouter>)
+    fireEvent.click(await screen.findByText('My circle'))
+    expect(await screen.findByText(/We could not find your payment/)).toBeTruthy()
+    expect(screen.getByText(/If you did make the payment, reach out to us on/)).toBeTruthy()
+    expect(screen.getAllByText('Instagram')[0].getAttribute('href')).toContain('instagram.com')
+    expect(screen.getByText('Yeah, I have made the payment')).toBeTruthy()   // can submit again
+  })
+})

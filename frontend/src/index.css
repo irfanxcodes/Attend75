@@ -363,4 +363,18 @@
   @media (prefers-reduced-motion: reduce) {
     .a75-unfold, .a75-pin, .a75-highlighter, .a75-sticky, .a75-pdf-find, .a75-row-flash { animation: none; }
   }
+
+  /* ---------- Bunky, the walkthrough mascot ---------- */
+  @keyframes a75BunkyBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+  .a75-bunky-bob { animation: a75BunkyBob 1.6s ease-in-out infinite; }
+  @keyframes a75BunkyBlink { 0%, 92%, 100% { transform: scaleY(1); } 96% { transform: scaleY(0.1); } }
+  .a75-bunky-blink { animation: a75BunkyBlink 3.8s ease-in-out infinite; }
+  @keyframes a75BunkyWave { 0%, 100% { transform: rotate(0deg); } 25% { transform: rotate(-18deg); } 75% { transform: rotate(18deg); } }
+  .a75-bunky-wave { transform-origin: 70% 80%; animation: a75BunkyWave 0.7s ease-in-out 4; }
+  /* Fills the current step's segment while Bunky waits to move on. */
+  @keyframes a75BunkyTimer { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  .a75-bunky-timer { animation-name: a75BunkyTimer; animation-timing-function: linear; animation-fill-mode: both; }
+  @media (prefers-reduced-motion: reduce) {
+    .a75-bunky-bob, .a75-bunky-blink, .a75-bunky-wave { animation: none; }
+  }
 }

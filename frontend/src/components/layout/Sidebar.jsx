@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
-import { BookOpen, CheckCircle2, Gamepad2 } from 'lucide-react'
+import { BookOpen, CheckCircle2, Gamepad2, Users } from 'lucide-react'
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
+import useAppStore from '../../hooks/useAppStore'
+import useCircleWaiting from '../../hooks/useCircleWaiting'
 
 const STUDYME_BETA_NOTICE_KEY = 'attend75.studyme.betaNotice.v2'
 
@@ -11,12 +13,15 @@ const navItems = [
   { label: 'Study', to: '/app/study', icon: '/studyme-icon.svg' },
   { label: 'Marks', to: '/app/marks', icon: '/marks.png' },
   { label: 'Arcade', to: '/app/arcade', icon: null, useInlineSvg: 'arcade' },
+  { label: 'Friend Circle', to: '/app/circle', icon: null, useInlineSvg: 'circle' },
   { label: 'Profile', to: '/app/profile', icon: '/profile-icon.svg' },
 ]
 
 function Sidebar({ isCollapsed, onToggleCollapse }) {
   const navigate = useNavigate()
   const location = useLocation()
+  const { state: { session } } = useAppStore()
+  const circleWaiting = useCircleWaiting(session?.token, location.pathname)
   const [showStudyMeModal, setShowStudyMeModal] = useState(false)
 
   const isStudyRouteActive = useMemo(() => {
@@ -146,7 +151,18 @@ function Sidebar({ isCollapsed, onToggleCollapse }) {
                   >
                     {({ isActive }) => (
                       <>
-                        {item.useInlineSvg === 'arcade' ? (
+                        {item.useInlineSvg === 'circle' ? (
+                          <span className="relative shrink-0">
+                            <Users
+                              className={isActive ? 'drop-shadow-[0_0_8px_rgba(255,145,108,0.45)]' : 'opacity-70'}
+                              style={{ width: '18px', height: '18px' }}
+                              aria-hidden="true"
+                            />
+                            {circleWaiting > 0 && (
+                              <span className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full bg-[#3F5BDB] ring-2 ring-[#4B496B] motion-safe:animate-pulse" aria-hidden="true" />
+                            )}
+                          </span>
+                        ) : item.useInlineSvg === 'arcade' ? (
                           <Gamepad2
                             className={`shrink-0 ${
                               isActive ? 'drop-shadow-[0_0_8px_rgba(255,145,108,0.45)]' : 'opacity-70'
@@ -166,6 +182,14 @@ function Sidebar({ isCollapsed, onToggleCollapse }) {
                           />
                         )}
                         <span className={labelClass}>{item.label}</span>
+                        {item.useInlineSvg === 'circle' && circleWaiting > 0 && (
+                          <span
+                            className={`ml-auto rounded-full bg-[#3F5BDB] px-1.5 py-0.5 text-[10px] font-bold text-white ${labelClass}`}
+                            aria-label={`${circleWaiting} request${circleWaiting === 1 ? '' : 's'} waiting`}
+                          >
+                            {circleWaiting}
+                          </span>
+                        )}
                       </>
                     )}
                   </NavLink>
