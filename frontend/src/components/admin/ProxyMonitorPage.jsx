@@ -274,7 +274,7 @@ function LambdaSection({ lambda, isActiveTier }) {
                   : 'border-white/5 bg-[#2a2440]'
               } ${disabled ? 'opacity-60' : ''}`}
             >
-              <div className="flex items-center justify-between gap-4">
+              <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     {isActive && (
@@ -292,7 +292,7 @@ function LambdaSection({ lambda, isActiveTier }) {
                   </div>
                   {ep.last_error && <p className="mt-1 truncate text-[10px] text-[#FF5B5B]">{ep.last_error}</p>}
                 </div>
-                <div className="flex shrink-0 gap-5">
+                <div className="flex shrink-0 flex-wrap gap-3 sm:gap-5">
                   <MetricCell
                     label="Success"
                     value={total > 0 ? `${Math.round((ep.success_count / total) * 100)}%` : '—'}
@@ -351,7 +351,7 @@ function ApiGatewaySection({ gateway, isActiveTier }) {
                 isEndpointActive ? 'border-[#6CB4FF]/30 bg-[#6CB4FF]/5' : 'border-white/5 bg-[#2a2440]'
               }`}
             >
-              <div className="flex items-center justify-between gap-4">
+              <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     {isEndpointActive && (
@@ -369,7 +369,7 @@ function ApiGatewaySection({ gateway, isActiveTier }) {
                   </div>
                   {ep.last_error && <p className="mt-1 truncate text-[10px] text-[#FF5B5B]">{ep.last_error}</p>}
                 </div>
-                <div className="flex shrink-0 gap-5">
+                <div className="flex shrink-0 flex-wrap gap-3 sm:gap-5">
                   <MetricCell
                     label="Success"
                     value={total > 0 ? `${Math.round((ep.success_count / total) * 100)}%` : '—'}
@@ -411,7 +411,7 @@ function BlockedSection({ blocked }) {
               </div>
               {item.last_error && <p className="mt-0.5 truncate text-[10px] text-[#FF5B5B]/70">{item.last_error}</p>}
             </div>
-            <div className="flex shrink-0 gap-5">
+            <div className="flex shrink-0 flex-wrap gap-3 sm:gap-5">
               <MetricCell label="Failures" value={item.failure_count} valueClass="text-[#FF5B5B]" />
               <MetricCell label="Last fail" value={formatTimeAgo(item.last_failure)} valueClass="text-[#9F9AB5]" />
             </div>
@@ -456,7 +456,7 @@ function HttpProxiesSection({ activeProxies, isActiveTier }) {
                     <StatusBadge item={proxy} />
                   </div>
                 </div>
-                <div className="flex shrink-0 gap-5">
+                <div className="flex shrink-0 flex-wrap gap-3 sm:gap-5">
                   <MetricCell
                     label="Success"
                     value={`${Math.round((proxy.success_count / total) * 100)}%`}
@@ -570,7 +570,6 @@ function ProxyMonitorPage({ sessionToken }) {
         headers: { Authorization: `Bearer ${sessionToken}` },
       })
       if (!res.ok) throw new Error(`HTTP ${res.status}`)
-      const json = await res.json()
       // Show success message briefly
       setError('')
       await fetchProxyStatus()
@@ -614,14 +613,14 @@ function ProxyMonitorPage({ sessionToken }) {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
+      <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
+        <div className="min-w-0">
           <h2 className="text-lg font-bold text-[#f0ece4]">Proxy &amp; IP Monitor</h2>
           <p className="mt-0.5 text-[11px] text-[#6E6A88]">
             Live view of all egress tiers — Lambda · API Gateway · HTTP Proxies
           </p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
           <label className="flex items-center gap-1.5 text-[11px] text-[#9F9AB5]">
             <input
               type="checkbox"

@@ -1,19 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
-import { fetchAdminFeedbackLog, updateAdminFeedbackStatus, parseAdminSession } from '../../services/adminApi'
-
-const configuredApiBaseUrl = String(import.meta.env.VITE_API_BASE_URL || '').trim()
-function resolveApiBaseUrl() {
-  if (import.meta.env.DEV) return 'http://127.0.0.1:8000'
-  if (configuredApiBaseUrl) return configuredApiBaseUrl
-  if (typeof window !== 'undefined' && window.location.hostname !== 'localhost') return '/api'
-  return 'http://127.0.0.1:8000'
-}
-const API_BASE = resolveApiBaseUrl()
-
-function formatNumber(num) {
-  if (num >= 1000) return `${(num / 1000).toFixed(1)}k`
-  return String(num)
-}
+import { useCallback, useEffect, useState } from 'react'
+import { parseAdminSession, replyToAdminFeedback, updateAdminFeedbackStatus } from '../../services/adminApi'
 
 function computeTimeAgo(timestamp) {
   if (!timestamp) return ''
@@ -105,14 +91,8 @@ function FeedbackPage({ feedback: initialFeedback, totalCount, unreadCount: unre
     setReplySending(true)
     setReplyResult(null)
     try {
-      const res = await fetch(`${API_BASE}/admin/feedback/${feedbackId}/reply`, {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${sessionToken}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: replyText.trim() }),
-      })
-      const data = await res.json()
-      if (!res.ok) throw new Error(data.message || 'Failed')
-      setReplyResult({ success: true, message: data.data?.message || 'Reply sent' })
+      const data = await replyToAdminFeedback(sessionToken, feedbackId, replyText.trim())
+      setReplyResult({ success: true, message: data?.message || 'Reply queued' })
       setReplyText('')
       setReplyingId(null)
       // Mark as reviewed in UI
@@ -125,7 +105,7 @@ function FeedbackPage({ feedback: initialFeedback, totalCount, unreadCount: unre
     } finally {
       setReplySending(false)
     }
-  }, [sessionToken, replyText])
+  }, [sessionToken, replyText, onRefresh])
 
   const filters = [
     { id: 'all', label: 'All' },
@@ -138,18 +118,17 @@ function FeedbackPage({ feedback: initialFeedback, totalCount, unreadCount: unre
   return (
     <div className="space-y-4">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-[#f0ece4]">Feedback Management</h1>
-          <div className="mt-1 flex items-center gap-3 text-[11px] text-[#7a6f94]">
+      <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
+        <div className="min-w-0">
+          <h1 className="text-xl font-bold text-[#f0ece4] sm:text-2xl">Feedback Management</h1>
+          <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-[#7a6f94]">
             <span className="flex items-center gap-1.5">
               <span className="h-2 w-2 rounded-full bg-[#4EF0A0]" />
-              Live · synced {isLoading ? '...' : '12s ago'}
+              {isLoading ? 'Refreshing feedback…' : 'Incoming user feedback'}
             </span>
-            <span>Incoming user feedback · triage, reply, archive</span>
           </div>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {filters.map((f) => (
             <button
               key={f.id}
@@ -164,18 +143,14 @@ function FeedbackPage({ feedback: initialFeedback, totalCount, unreadCount: unre
               {f.label}
             </button>
           ))}
-          <button type="button" className="rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-[10px] font-semibold text-[#d8d4e7] transition hover:bg-white/10">
-            ↓ Export
-          </button>
         </div>
       </div>
 
       {/* KPI Row */}
-      <div className="grid grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <div className="rounded-2xl border border-white/[0.06] bg-[#2a2440] p-5">
           <p className="text-[9px] font-bold uppercase tracking-[0.12em] text-[#7a6f94]">Today</p>
           <span className="mt-2 block text-[28px] font-bold text-[#f0ece4]">{todayCount}</span>
-          <p className="mt-1 text-[10px] text-[#4EF0A0]">▲ 9%</p>
         </div>
         <div className="rounded-2xl border border-white/[0.06] bg-[#2a2440] p-5">
           <p className="text-[9px] font-bold uppercase tracking-[0.12em] text-[#7a6f94]">Unread</p>
@@ -183,30 +158,19 @@ function FeedbackPage({ feedback: initialFeedback, totalCount, unreadCount: unre
           <p className="mt-1 text-[10px] text-[#7a6f94]">— needs triage</p>
         </div>
         <div className="rounded-2xl border border-white/[0.06] bg-[#2a2440] p-5">
-          <p className="text-[9px] font-bold uppercase tracking-[0.12em] text-[#7a6f94]">Avg Response</p>
-          <span className="mt-2 block text-[28px] font-bold text-[#f0ece4]">—</span>
-          <p className="mt-1 text-[10px] text-[#7a6f94]">Reply feature coming soon</p>
-        </div>
-        <div className="rounded-2xl border border-white/[0.06] bg-[#2a2440] p-5">
           <p className="text-[9px] font-bold uppercase tracking-[0.12em] text-[#7a6f94]">Bug Ratio</p>
           <span className="mt-2 block text-[28px] font-bold text-[#f0ece4]">{items.length > 0 ? Math.round((bugsCount / items.length) * 100) : 0}<span className="text-sm text-[#7a6f94]">%</span></span>
-          <p className="mt-1 text-[10px] text-[#FF5B5B]">▼ 3%</p>
         </div>
       </div>
 
       {/* Action bar */}
-      <div className="flex items-center justify-between rounded-xl bg-[#2a2440] px-4 py-2.5 border border-white/[0.06]">
+      <div className="flex flex-col gap-2 rounded-xl border border-white/[0.06] bg-[#2a2440] px-4 py-2.5 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-[11px] text-[#9F9AB5]">
           ■ Showing {filteredItems.length}{typeof totalCount === 'number' && totalCount > items.length ? ` of ${totalCount} total` : ''} · {unreadCount} unread
         </p>
-        <div className="flex items-center gap-2">
-          <button type="button" onClick={onRefresh} className="flex items-center gap-1.5 rounded-lg border border-white/10 px-2.5 py-1.5 text-[10px] font-semibold text-[#9F9AB5] transition hover:bg-white/5">
-            ✓ Mark read
-          </button>
-          <button type="button" className="flex items-center gap-1.5 rounded-lg border border-white/10 px-2.5 py-1.5 text-[10px] font-semibold text-[#9F9AB5] transition hover:bg-white/5">
-            ⊘ Archive
-          </button>
-        </div>
+        <button type="button" onClick={onRefresh} className="w-fit rounded-lg border border-white/10 px-2.5 py-1.5 text-[10px] font-semibold text-[#9F9AB5] transition hover:bg-white/5">
+          ↻ Refresh
+        </button>
       </div>
 
       {/* Feedback list */}
@@ -216,7 +180,7 @@ function FeedbackPage({ feedback: initialFeedback, totalCount, unreadCount: unre
           const isUpdating = updatingId === item.id
           return (
             <div key={item.id || i} className="rounded-2xl border border-white/[0.06] bg-[#2a2440] p-4">
-              <div className="flex items-start gap-3">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
               {/* Avatar */}
               <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[10px] font-bold text-[#1e1932]" style={{ backgroundColor: avatarColors[i % avatarColors.length] }}>
                 {getInitials(item.user_name)}
@@ -226,8 +190,6 @@ function FeedbackPage({ feedback: initialFeedback, totalCount, unreadCount: unre
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
                   <span className="text-[12px] font-semibold text-[#d8d4e7]">{item.user_name || 'Anonymous'}</span>
-                  {/* Stars placeholder */}
-                  <span className="text-[10px] text-[#FFB23E]">★★★★★</span>
                   {tag ? <span className={`rounded-full px-1.5 py-0.5 text-[8px] font-bold ${tag.color}`}>{tag.label}</span> : null}
                   <span className="text-[9px] text-[#7a6f94]">· {computeTimeAgo(item.timestamp)}</span>
                 </div>
@@ -235,7 +197,7 @@ function FeedbackPage({ feedback: initialFeedback, totalCount, unreadCount: unre
               </div>
 
               {/* Actions */}
-              <div className="flex shrink-0 items-center gap-1.5">
+              <div className="flex shrink-0 items-center gap-1.5 sm:justify-end">
                 {/* Reply */}
                 <button
                   type="button"
@@ -270,7 +232,7 @@ function FeedbackPage({ feedback: initialFeedback, totalCount, unreadCount: unre
 
               {/* Reply form */}
               {replyingId === item.id && (
-                <div className="mt-3 flex items-center gap-2 border-t border-white/[0.06] pt-3">
+                <div className="mt-3 flex flex-col gap-2 border-t border-white/[0.06] pt-3 sm:flex-row sm:items-center">
                   <input
                     type="text"
                     value={replyText}

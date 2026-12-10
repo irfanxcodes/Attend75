@@ -131,13 +131,13 @@ function PremiumAnalyticsPage() {
       {/* Overview Tab */}
       {activeTab === 'overview' && (
         <div className="space-y-5">
-          <div className="grid grid-cols-4 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
             <StatCard label="Subscribers" value={pushSubscriptions?.uniqueStudents || 0} icon="👥" color="#6CB4FF" />
             <StatCard label="Total Devices" value={pushSubscriptions?.totalDevices || 0} icon="📱" color="#4EF0A0" />
             <StatCard label="Sent (24h)" value={history?.sentLast24h || 0} icon="📤" color="#FF916C" />
             <StatCard label="Queue Pending" value={queue?.pending || 0} icon="🔄" color="#FFB23E" />
           </div>
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
             <StatCard label="Total Sent" value={history?.totalSent || 0} icon="📊" color="#A78BFA" />
             <StatCard label="Opened" value={history?.totalRead || 0} icon="👁" color="#4EF0A0" />
             <StatCard label="Failed" value={queue?.failed || 0} icon="⚠️" color="#FF5B5B" />
@@ -184,7 +184,7 @@ function PremiumAnalyticsPage() {
               </div>
             </div>
             <form onSubmit={handleBroadcast} className="p-6 space-y-4">
-              <div className="flex gap-3">
+              <div className="flex flex-col gap-3 sm:flex-row">
                 <input type="text" value={bcTitle} onChange={(e) => setBcTitle(e.target.value)} placeholder="Notification title"
                   className="flex-1 rounded-xl border border-white/[0.08] bg-[#1e1932] px-4 py-3 text-[12px] text-[#f0ece4] placeholder:text-[#5a5570] outline-none focus:border-[#FF916C]/30" />
                 <select value={bcPriority} onChange={(e) => setBcPriority(e.target.value)}
@@ -195,7 +195,7 @@ function PremiumAnalyticsPage() {
               </div>
               <textarea value={bcBody} onChange={(e) => setBcBody(e.target.value)} placeholder="Notification body" rows={3}
                 className="w-full rounded-xl border border-white/[0.08] bg-[#1e1932] px-4 py-3 text-[12px] text-[#f0ece4] placeholder:text-[#5a5570] outline-none resize-none focus:border-[#FF916C]/30" />
-              <div className="flex gap-3">
+              <div className="flex flex-col gap-3 sm:flex-row">
                 <select value={bcAudience} onChange={(e) => setBcAudience(e.target.value)}
                   className="rounded-xl border border-white/[0.08] bg-[#1e1932] px-4 py-3 text-[11px] text-[#d8d4e7] outline-none w-44">
                   <option value="all">👥 All Subscribers</option>

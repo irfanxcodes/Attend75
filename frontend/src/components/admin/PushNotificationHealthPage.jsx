@@ -90,7 +90,7 @@ function StatusRow({ worker, config, subscriptions }) {
   const fcmOk = !!config?.fcm?.service_account_path
 
   return (
-    <div className="grid grid-cols-3 gap-4">
+    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
       {/* Worker */}
       <div className="rounded-2xl border border-white/[0.06] bg-[#2a2440] p-5">
         <div className="flex items-center justify-between">
@@ -373,7 +373,7 @@ function PushNotificationHealthPage() {
       <SystemStatusBanner worker={worker} config={config} delivery={delivery} queue={queue} />
 
       {/* 2. Four quick numbers */}
-      <div className="grid grid-cols-4 gap-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <MetricTile
           label="Delivered today"
           value={formatNumber(delivery?.done_last_24h || 0)}

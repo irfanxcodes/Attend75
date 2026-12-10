@@ -9,7 +9,7 @@ function formatNumber(num) {
 // parsing, so this reads correctly regardless of the admin's timezone.
 const computeTimeAgo = compactTimeAgo
 
-function CollegeInterestPage({ data, analytics, onRefresh, isLoading }) {
+function CollegeInterestPage({ analytics, onRefresh, isLoading }) {
   const collegeInterests = analytics?.collegeInterests || {}
   const totalSignups = collegeInterests.totalSignups || 0
   const collegeBreakdown = collegeInterests.collegeBreakdown || []
@@ -21,38 +21,30 @@ function CollegeInterestPage({ data, analytics, onRefresh, isLoading }) {
   return (
     <div className="space-y-4">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-[#f0ece4]">College Interest</h1>
-          <div className="mt-1 flex items-center gap-3 text-[11px] text-[#7a6f94]">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0">
+          <h1 className="text-xl font-bold text-[#f0ece4] sm:text-2xl">College Interest</h1>
+          <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-[#7a6f94]">
             <span className="flex items-center gap-1.5">
               <span className="h-2 w-2 rounded-full bg-[#4EF0A0]" />
-              Live · synced {isLoading ? '...' : '12s ago'}
+              {isLoading ? 'Refreshing interest data…' : 'Prospective college signups'}
             </span>
-            <span>Signups and interest from prospective colleges</span>
           </div>
         </div>
-        <div className="flex items-center gap-2">
-          <button type="button" onClick={onRefresh} disabled={isLoading} className="rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-[10px] font-semibold text-[#d8d4e7] transition hover:bg-white/10 disabled:opacity-50">
-            ↻ Refresh
-          </button>
-          <button type="button" className="rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-[10px] font-semibold text-[#d8d4e7] transition hover:bg-white/10">
-            ↓ CSV
-          </button>
-        </div>
+        <button type="button" onClick={onRefresh} disabled={isLoading} className="w-fit rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-[10px] font-semibold text-[#d8d4e7] transition hover:bg-white/10 disabled:opacity-50">
+          ↻ Refresh
+        </button>
       </div>
 
       {/* KPI Row */}
-      <div className="grid grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <div className="rounded-2xl border border-white/[0.06] bg-[#2a2440] p-5">
           <p className="text-[9px] font-bold uppercase tracking-[0.12em] text-[#7a6f94]">Colleges Tracked</p>
           <span className="mt-2 block text-[28px] font-bold text-[#f0ece4]">{uniqueColleges}</span>
-          <p className="mt-1 text-[10px] text-[#4EF0A0]">{uniqueColleges > 0 ? '▲ 3%' : '—'}</p>
         </div>
         <div className="rounded-2xl border border-white/[0.06] bg-[#2a2440] p-5">
           <p className="text-[9px] font-bold uppercase tracking-[0.12em] text-[#7a6f94]">Total Signups</p>
           <span className="mt-2 block text-[28px] font-bold text-[#f0ece4]">{formatNumber(totalSignups)}</span>
-          <p className="mt-1 text-[10px] text-[#4EF0A0]">{totalSignups > 0 ? '▲ 14%' : '—'}</p>
         </div>
         <div className="rounded-2xl border border-white/[0.06] bg-[#2a2440] p-5">
           <p className="text-[9px] font-bold uppercase tracking-[0.12em] text-[#7a6f94]">Guest StudyMe Events</p>

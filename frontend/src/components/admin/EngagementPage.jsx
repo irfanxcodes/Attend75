@@ -62,9 +62,7 @@ function PeakUsageChart({ hourlySeries }) {
           <p className="text-sm font-semibold text-[#f0ece4]">Peak usage hours</p>
           <p className="text-[9px] text-[#7a6f94]">Events grouped by hour of day · last 7 days</p>
         </div>
-        <span className="rounded-full bg-[#4EF0A0]/15 px-2.5 py-1 text-[9px] font-bold text-[#4EF0A0]">
-          Maintenance window 02:00 – 05:00
-        </span>
+
       </div>
 
       {/* Bar chart */}
@@ -113,39 +111,27 @@ function EngagementPage({ data, analytics, onRefresh, isLoading }) {
   const historyCount = featureUsage?.historyOpenCount || 0
   const marksCount = featureUsage?.marksOpenCount || 0
   const mailsSent = featureUsage?.mailFacultySendConfirmedCount || 0
-  const studyMeUsers = data?.studyMeAnalytics?.overview?.totalStudyMeUsers || 0
 
   return (
     <div className="space-y-4">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-[#f0ece4]">Engagement</h1>
-          <div className="mt-1 flex items-center gap-3 text-[11px] text-[#7a6f94]">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0">
+          <h1 className="text-xl font-bold text-[#f0ece4] sm:text-2xl">Engagement</h1>
+          <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-[#7a6f94]">
             <span className="flex items-center gap-1.5">
               <span className="h-2 w-2 rounded-full bg-[#4EF0A0]" />
-              Live · synced {isLoading ? '...' : '12s ago'}
+              {isLoading ? 'Refreshing engagement data…' : 'Behavioral patterns and feature usage'}
             </span>
-            <span>Behavioral patterns across the day, week, and product surfaces</span>
           </div>
         </div>
-        <div className="flex items-center gap-2">
-          {['24h', '7d', '30d', '90d'].map((range) => (
-            <button key={range} type="button" className="rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-1.5 text-[10px] font-semibold text-[#9F9AB5] transition hover:bg-white/10">
-              {range}
-            </button>
-          ))}
-          <button type="button" onClick={onRefresh} disabled={isLoading} className="rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-[10px] font-semibold text-[#d8d4e7] transition hover:bg-white/10 disabled:opacity-50">
-            ↻ Refresh
-          </button>
-          <button type="button" className="rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-[10px] font-semibold text-[#d8d4e7] transition hover:bg-white/10">
-            ↓ Export
-          </button>
-        </div>
+        <button type="button" onClick={onRefresh} disabled={isLoading} className="w-fit rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-[10px] font-semibold text-[#d8d4e7] transition hover:bg-white/10 disabled:opacity-50">
+          ↻ Refresh
+        </button>
       </div>
 
       {/* KPI Row */}
-      <div className="grid grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <KPICard label="Peak Hour" value={`${peakHour}:00`} subtitle={`${formatNumber(eventsPerHour)} events/h`} sparkData={hourlyValues.slice(0, 7)} sparkColor="#FF916C" />
         <KPICard label="History Views" value={formatNumber(historyCount)} sparkData={hourlyValues.slice(4, 11)} sparkColor="#6CB4FF" />
         <KPICard label="Total Faculty Mails" value={formatNumber(mailsSent)} sparkData={hourlyValues.slice(8, 15)} sparkColor="#4EF0A0" />
@@ -170,7 +156,7 @@ function EngagementPage({ data, analytics, onRefresh, isLoading }) {
         </div>
 
         {/* KPI grid */}
-        <div className="mt-4 grid grid-cols-4 gap-3">
+        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
           <div className="rounded-xl bg-white/[0.03] p-3">
             <p className="text-[8px] font-bold uppercase tracking-[0.1em] text-[#7a6f94]">Total Notices</p>
             <p className="mt-1 text-xl font-bold text-[#f0ece4]">{formatNumber(notices.totalNotices || 0)}</p>
@@ -190,7 +176,7 @@ function EngagementPage({ data, analytics, onRefresh, isLoading }) {
         </div>
 
         {/* Category breakdown + secondary stats */}
-        <div className="mt-4 grid grid-cols-2 gap-4">
+        <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
           {/* Category bars */}
           <div>
             <p className="mb-2 text-[9px] font-bold uppercase tracking-[0.1em] text-[#7a6f94]">By Category</p>

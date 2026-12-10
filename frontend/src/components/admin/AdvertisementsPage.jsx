@@ -11,7 +11,7 @@ const MAX_IMAGE_MB = 5
 const MAX_VIDEO_MB = 20
 
 function resolveMediaUrl(filePath) {
-  const base = import.meta.env.DEV ? 'http://127.0.0.1:8000' : (String(import.meta.env.VITE_API_BASE_URL || '').trim() || '/api')
+  const base = import.meta.env.DEV ? 'http://127.0.0.1:8000' : (String(import.meta.env.VITE_API_BASE_URL || '').trim() || 'https://api.attend75.xyz')
   return `${base}/uploads/ads/${filePath}`
 }
 

@@ -262,3 +262,13 @@ export async function decideCircleRequest(rollNumber, status) {
     body: JSON.stringify({ status }),
   })
 }
+
+export async function replyToAdminFeedback(sessionToken, feedbackId, message) {
+  const id = String(feedbackId || '').trim()
+  if (!id) throw new AdminApiError('Feedback id is required.')
+  return requestAdminJson(`${API_BASE_URL}/admin/feedback/${encodeURIComponent(id)}/reply`, {
+    method: 'POST',
+    headers: authHeaders(sessionToken),
+    body: JSON.stringify({ message }),
+  })
+}

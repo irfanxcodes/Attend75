@@ -7,7 +7,7 @@ import { fetchStudyMeAdminAnalytics, parseAdminSession } from '../../services/ad
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
-function pct(n, total) {
+function _pct(n, total) {
   if (!total) return 0
   return Math.min(100, Math.round((n / total) * 100))
 }
@@ -128,7 +128,7 @@ export default function StudyMeAnalyticsPage() {
       ══════════════════════════════════════════════════════════════════ */}
       <div>
         <SectionHeader title="1 · Upload Counts" sub="Course handouts, chapter lessons, and notes uploads" />
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4 mb-4">
           <Stat label="Total uploads"       value={totalUploads}          accent="#FF916C" />
           <Stat label="Handouts (syllabus)" value={handouts.total || 0}   accent="#4EF0A0"
                 sub={`${handouts.ready || 0} ready · ${handouts.failed || 0} failed`} />
@@ -222,7 +222,7 @@ export default function StudyMeAnalyticsPage() {
       ══════════════════════════════════════════════════════════════════ */}
       <div>
         <SectionHeader title="3 · Slide Script Feedback" sub="Student thumbs up/down on AI teaching scripts" />
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4 mb-3">
           <Stat label="Total ratings"   value={sf?.total || 0} />
           <Stat label="👍 Thumbs up"    value={sf?.thumbs_up || 0}   accent="#4EF0A0" />
           <Stat label="👎 Thumbs down"  value={sf?.thumbs_down || 0} accent="#FF5B5B" />
@@ -334,7 +334,7 @@ export default function StudyMeAnalyticsPage() {
         )}
 
         {/* Quick stats */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4 mb-3">
           <Stat label="Total calls"      value={llm?.total_calls || 0} />
           <Stat label="Last 24h"         value={llm?.total_calls_24h || 0} accent="#6CB4FF" />
           <Stat label="Exhausted models" value={(llm?.exhausted_models || []).length}
@@ -393,7 +393,7 @@ export default function StudyMeAnalyticsPage() {
         {/* Provider key status */}
         <Card className="mb-3">
           <p className="text-[10px] font-bold uppercase tracking-widest text-[#6E6A88] mb-3">API key status</p>
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
             {Object.entries(llm?.key_status || {}).map(([provider, configured]) => (
               <div key={provider} className="flex items-center gap-2 rounded-lg bg-white/4 px-3 py-2">
                 <span className="capitalize text-[12px] font-medium text-[#F4F1FF] flex-1">{provider}</span>

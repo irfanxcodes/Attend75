@@ -13,7 +13,6 @@ const NAV_SECTIONS = [
     items: [
       { id: 'users-analytics', label: 'Users & Analytics', icon: 'users' },
       { id: 'growth', label: 'Growth (DAU/WAU/MAU)', icon: 'trending-up' },
-      { id: 'retention', label: 'Retention & Cohorts', icon: 'repeat' },
     ],
   },
   {
@@ -74,16 +73,41 @@ function NavIcon({ name, className = 'h-4 w-4' }) {
   )
 }
 
-function AdminSidebar({ activeSection, onNavigate, feedbackCount = 0, circleCount = 0, onLogout }) {
+function AdminSidebar({ activeSection, onNavigate, feedbackCount = 0, circleCount = 0, onLogout, isOpen = false, onClose }) {
   return (
-    <aside className="fixed inset-y-0 left-0 z-30 flex w-56 flex-col border-r border-white/5 bg-[#241e38]">
+    <>
+      {isOpen ? (
+        <button
+          type="button"
+          aria-label="Close admin navigation"
+          onClick={onClose}
+          className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm lg:hidden"
+        />
+      ) : null}
+      <aside
+        className={`fixed inset-y-0 left-0 z-50 flex w-72 max-w-[86vw] flex-col border-r border-white/5 bg-[#241e38] transition-transform duration-200 lg:w-56 lg:translate-x-0 ${
+          isOpen ? 'translate-x-0' : '-translate-x-full'
+        }`}
+      >
       {/* Logo */}
-      <div className="flex items-center gap-2.5 px-5 py-5">
-        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#FF916C]/15 text-sm font-bold text-[#FF916C]">A</div>
-        <div>
-          <p className="text-sm font-bold text-[#F4F1FF]">Attend75</p>
-          <p className="text-[9px] uppercase tracking-wider text-[#6E6A88]">Admin Console</p>
+      <div className="flex items-center justify-between gap-2.5 px-5 py-5">
+        <div className="flex items-center gap-2.5">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#FF916C]/15 text-sm font-bold text-[#FF916C]">A</div>
+          <div>
+            <p className="text-sm font-bold text-[#F4F1FF]">Attend75</p>
+            <p className="text-[9px] uppercase tracking-wider text-[#6E6A88]">Admin Console</p>
+          </div>
         </div>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close admin navigation"
+          className="rounded-lg p-2 text-[#9F9AB5] hover:bg-white/5 hover:text-[#F4F1FF] lg:hidden"
+        >
+          <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+            <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
       </div>
 
       {/* Nav */}
@@ -135,7 +159,8 @@ function AdminSidebar({ activeSection, onNavigate, feedbackCount = 0, circleCoun
           Logout
         </button>
       </div>
-    </aside>
+      </aside>
+    </>
   )
 }
 

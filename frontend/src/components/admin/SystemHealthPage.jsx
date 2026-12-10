@@ -24,7 +24,6 @@ function StatusCard({ label, detail, isDown }) {
 function ScraperEventsChart({ scraperPerformance, dailyActivity }) {
   const consecutiveFails = scraperPerformance?.consecutiveNetworkFailures || 0
   const isDown = scraperPerformance?.portalDowntimeDetected
-  const lastFailure = scraperPerformance?.lastFailureTimestamp
 
   // Use real daily activity data for the chart
   const dailySeries = dailyActivity?.dailySeries || []
@@ -119,7 +118,7 @@ function ScraperAvailabilityCard({ scraperPerformance }) {
   const lastFailure = scraperPerformance?.lastFailureTimestamp
   const lastFailCode = scraperPerformance?.lastFailureCode || 'timeout'
 
-  const uptimeDisplay = successRate > 99 ? '99.21' : successRate.toFixed(2)
+  const uptimeDisplay = successRate.toFixed(2)
 
   return (
     <div className="rounded-2xl border border-white/[0.06] bg-[#2a2440] p-5">
@@ -152,9 +151,6 @@ function ScraperAvailabilityCard({ scraperPerformance }) {
           <span className="font-semibold text-[#f0ece4]">{scraperPerformance?.consecutiveNetworkFailures || 0}</span>
         </div>
       </div>
-      <button type="button" className="mt-5 w-full rounded-xl bg-[#FF916C] py-2.5 text-xs font-bold text-[#1e1932] transition hover:bg-[#FFAA8D] active:scale-[0.98]">
-        Trigger manual scrape
-      </button>
     </div>
   )
 }
@@ -297,41 +293,30 @@ function SystemHealthPage({ data, analytics, onRefresh, isLoading }) {
   return (
     <div className="space-y-4">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-[#f0ece4]">System Health</h1>
-          <div className="mt-1 flex items-center gap-3 text-[11px] text-[#7a6f94]">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0">
+          <h1 className="text-xl font-bold text-[#f0ece4] sm:text-2xl">System Health</h1>
+          <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-[#7a6f94] sm:gap-3">
             <span className="flex items-center gap-1.5">
               <span className="h-2 w-2 rounded-full bg-[#4EF0A0]" />
-              Live · synced {isLoading ? '...' : '12s ago'}
+              {isLoading ? 'Refreshing infrastructure data…' : 'Live infrastructure status'}
             </span>
-            <span>Live infrastructure status across services and integrations</span>
           </div>
         </div>
-        <div className="flex items-center gap-2">
-          {['24h', '7d', '30d', '90d'].map((range) => (
-            <button key={range} type="button" className="rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-1.5 text-[10px] font-semibold text-[#9F9AB5] transition hover:bg-white/10">
-              {range}
-            </button>
-          ))}
-          <button type="button" onClick={onRefresh} disabled={isLoading} className="rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-[10px] font-semibold text-[#d8d4e7] transition hover:bg-white/10 disabled:opacity-50">
-            ↻ Refresh
-          </button>
-          <button type="button" className="rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-[10px] font-semibold text-[#d8d4e7] transition hover:bg-white/10">
-            ↓ Export
-          </button>
-        </div>
+        <button type="button" onClick={onRefresh} disabled={isLoading} className="w-fit rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-[10px] font-semibold text-[#d8d4e7] transition hover:bg-white/10 disabled:opacity-50">
+          ↻ Refresh
+        </button>
       </div>
 
       {/* Status Cards Row */}
-      <div className="grid grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
         <StatusCard label="Portal Scraper" detail={portalDown ? `${scraperPerformance.consecutiveNetworkFailures} consecutive failures` : 'All scrapes passing'} isDown={portalDown} />
         <StatusCard label="API Gateway" detail={`${apiErrorRate.toFixed(2)}% error rate · p95 ${p95.toFixed(0)}ms`} isDown={apiErrorRate > 5} />
         <StatusCard label="Database (Postgres)" detail={dbStatus === 'connected' ? 'Connected · operational' : 'Connection issues detected'} isDown={dbStatus !== 'connected'} />
       </div>
 
       {/* Middle Row: Platform Activity + Availability */}
-      <div className="grid grid-cols-[1.8fr_1fr] gap-4">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[1.8fr_1fr]">
         <ScraperEventsChart scraperPerformance={scraperPerformance} dailyActivity={dailyActivity} />
         <ScraperAvailabilityCard scraperPerformance={scraperPerformance} />
       </div>

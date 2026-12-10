@@ -40,6 +40,7 @@ function AdminDashboard() {
   const [feedbackUnreadCount, setFeedbackUnreadCount] = useState(0)
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState('')
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false)
 
   const session = parseAdminSession()
   const sessionToken = session?.sessionToken
@@ -98,7 +99,17 @@ function AdminDashboard() {
 
   const handleNavigate = (sectionId) => {
     setActiveSection(sectionId)
+    setIsSidebarOpen(false)
   }
+
+  useEffect(() => {
+    if (!isSidebarOpen) return undefined
+    const closeOnEscape = (event) => {
+      if (event.key === 'Escape') setIsSidebarOpen(false)
+    }
+    window.addEventListener('keydown', closeOnEscape)
+    return () => window.removeEventListener('keydown', closeOnEscape)
+  }, [isSidebarOpen])
 
   // The sidebar badge is meant to read as "needs triage": the true unread
   // count across the whole table, not the length of whatever page the
@@ -127,29 +138,33 @@ function AdminDashboard() {
         feedbackCount={feedbackCount}
         circleCount={circlePending}
         onLogout={handleLogout}
+        isOpen={isSidebarOpen}
+        onClose={() => setIsSidebarOpen(false)}
       />
 
       {/* Main content */}
-      <main className="pl-56">
+      <main className="min-w-0 lg:pl-56">
         {/* Top bar */}
-        <header className="sticky top-0 z-20 flex items-center justify-between border-b border-white/5 bg-[#1e1932]/80 px-6 py-3 backdrop-blur-lg">
-          <div className="flex items-center gap-2 text-[11px] text-[#6E6A88]">
-            <span>Admin</span>
+        <header className="sticky top-0 z-20 flex items-center gap-3 border-b border-white/5 bg-[#1e1932]/80 px-3 py-3 backdrop-blur-lg sm:px-6">
+          <button
+            type="button"
+            onClick={() => setIsSidebarOpen(true)}
+            aria-label="Open admin navigation"
+            className="rounded-lg border border-white/10 bg-white/5 p-2 text-[#D8D4E7] transition hover:bg-white/10 lg:hidden"
+          >
+            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+              <line x1="3" y1="6" x2="21" y2="6" /><line x1="3" y1="12" x2="21" y2="12" /><line x1="3" y1="18" x2="21" y2="18" />
+            </svg>
+          </button>
+          <div className="flex min-w-0 items-center gap-2 text-[11px] text-[#6E6A88]">
+            <span className="shrink-0">Admin</span>
             <span>/</span>
-            <span className="text-[#D8D4E7]">Overview</span>
-          </div>
-          <div className="flex items-center gap-3">
-            <div className="flex items-center gap-2 rounded-lg border border-white/10 bg-white/5 px-3 py-1.5">
-              <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 text-[#6E6A88]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" />
-              </svg>
-              <span className="text-[10px] text-[#6E6A88]">Search users, lessons, colleges...</span>
-            </div>
+            <span className="truncate text-[#D8D4E7]">{activeSection.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())}</span>
           </div>
         </header>
 
         {/* Page content */}
-        <div className="px-6 py-5">
+        <div className="px-3 py-4 sm:px-6 sm:py-5">
           {error ? (
             <div className="mb-4 rounded-lg border border-[#FF5B5B]/30 bg-[#FF5B5B]/10 px-4 py-2.5 text-xs text-[#FF5B5B]">
               {error}
@@ -249,7 +264,7 @@ function AdminDashboard() {
             <div className="flex h-64 items-center justify-center rounded-xl border border-white/5 bg-[#252136]">
               <div className="text-center">
                 <p className="text-lg font-semibold text-[#F4F1FF]">{activeSection.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())}</p>
-                <p className="mt-1 text-xs text-[#6E6A88]">This section is coming soon</p>
+                <p className="mt-1 text-xs text-[#6E6A88]">This section is not available.</p>
               </div>
             </div>
           )}

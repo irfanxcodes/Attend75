@@ -112,7 +112,7 @@ function GuardCard({ icon, title, used, cap, usedLabel, capLabel, remaining, rem
       <ProgressBar value={pctVal} accent={c.accent} height={10} />
 
       {/* Used / remaining */}
-      <div className="mt-3 grid grid-cols-3 gap-2">
+      <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-3">
         <div className="rounded-lg bg-white/5 px-3 py-2 text-center">
           <p className="text-[9px] uppercase tracking-wide text-[#6E6A88]">{usedLabel || 'Used'}</p>
           <p className="mt-0.5 text-sm font-bold text-[#F4F1FF]">{used}</p>
@@ -351,7 +351,7 @@ export default function StorageCapPage() {
         <p className="text-[10px] font-bold uppercase tracking-widest text-[#6E6A88] mb-3">
           Cloudflare R2 Free Tier — what you get at $0/month
         </p>
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
           {[
             { label: '💾 Storage',   free: '10 GB',    cap: fmtBytes(allCaps.bytes),   used: fmtBytes(bytes.reserved_bytes),   pctVal: bPct, hit: bytes.cap_hit },
             { label: '✍️ Writes',    free: '1M / mo',  cap: fmtN(allCaps.class_a)+'/mo', used: fmtN(classA.reserved_ops)+' PUTs', pctVal: aPct, hit: classA.cap_hit },
@@ -474,7 +474,7 @@ export default function StorageCapPage() {
         <p className="text-[10px] font-bold uppercase tracking-widest text-[#6E6A88] mb-3">
           Push alerts sent to your device
         </p>
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-4">
           {[
             { pctLabel: '50%', label: 'Notice',  accent: '#6CB4FF' },
             { pctLabel: '75%', label: 'Warning', accent: '#FFD06B' },

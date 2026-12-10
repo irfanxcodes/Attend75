@@ -55,7 +55,7 @@ function WaitlistPage({ analytics, onRefresh, isLoading }) {
       </div>
 
       {/* KPI Row */}
-      <div className="grid grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
         <div className="rounded-2xl border border-white/[0.06] bg-[#2a2440] p-5">
           <p className="text-[9px] font-bold uppercase tracking-[0.12em] text-[#7a6f94]">Total on Waitlist</p>
           <span className="mt-2 block text-[32px] font-bold text-[#f0ece4]">{formatNumber(total)}</span>

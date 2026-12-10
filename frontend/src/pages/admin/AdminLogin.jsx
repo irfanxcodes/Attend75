@@ -4,7 +4,7 @@ import { loginAdminWithPassword, parseAdminSession } from '../../services/adminA
 
 function AdminLogin() {
   const navigate = useNavigate()
-  const [username, setUsername] = useState('admin')
+  const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [error, setError] = useState('')

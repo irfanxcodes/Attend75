@@ -196,7 +196,7 @@ function UsersTable({ usersTable, sessionToken, onRefresh }) {
       </div>
 
       {/* Search + sort controls */}
-      <div className="flex items-center gap-2 mb-4">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center mb-4">
         <div className="relative flex-1">
           <svg className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#7a6f94]" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
             <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
@@ -394,34 +394,23 @@ function GrowthMetricsPage({ data, analytics, onRefresh, isLoading, sessionToken
   return (
     <div className="space-y-4">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-[#f0ece4]">Growth Metrics</h1>
-          <div className="mt-1 flex items-center gap-3 text-[11px] text-[#7a6f94]">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0">
+          <h1 className="text-xl font-bold text-[#f0ece4] sm:text-2xl">Growth Metrics</h1>
+          <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-[#7a6f94] sm:gap-3">
             <span className="flex items-center gap-1.5">
               <span className="h-2 w-2 rounded-full bg-[#4EF0A0]" />
-              Live · synced {isLoading ? '...' : '12s ago'}
+              {isLoading ? 'Refreshing growth data…' : 'Daily, weekly, and monthly active users'}
             </span>
-            <span>Distinct user identifiers per day across event tables</span>
           </div>
         </div>
-        <div className="flex items-center gap-2">
-          {['24h', '7d', '30d', '90d'].map((range) => (
-            <button key={range} type="button" className="rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-1.5 text-[10px] font-semibold text-[#9F9AB5] transition hover:bg-white/10">
-              {range}
-            </button>
-          ))}
-          <button type="button" onClick={onRefresh} disabled={isLoading} className="rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-[10px] font-semibold text-[#d8d4e7] transition hover:bg-white/10 disabled:opacity-50">
-            ↻ Refresh
-          </button>
-          <button type="button" className="rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-[10px] font-semibold text-[#d8d4e7] transition hover:bg-white/10">
-            ↓ Export
-          </button>
-        </div>
+        <button type="button" onClick={onRefresh} disabled={isLoading} className="w-fit rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-[10px] font-semibold text-[#d8d4e7] transition hover:bg-white/10 disabled:opacity-50">
+          ↻ Refresh
+        </button>
       </div>
 
       {/* KPI Row - 3 cards */}
-      <div className="grid grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
         <KPICard label="DAU · Daily Active" value={formatNumber(engagement?.dau || 0)} trend={`${engagement?.dauPercent || 0}%`} trendUp={(engagement?.dau || 0) > 0} sparkData={dauSparkData} sparkColor="#FF916C" />
         <KPICard label="WAU · Weekly Active" value={formatNumber(engagement?.wau || 0)} trend={`${engagement?.wauPercent || 0}%`} trendUp={(engagement?.wau || 0) > 0} sparkData={wauSparkData} sparkColor="#6CB4FF" />
         <KPICard label="MAU · Monthly Active" value={formatNumber(engagement?.mau || 0)} trend={`${engagement?.mauPercent || 0}%`} trendUp={(engagement?.mau || 0) > 0} sparkData={mauSparkData} sparkColor="#A78BFA" />

@@ -96,7 +96,7 @@ function PortalHealthCard({ scraperPerformance }) {
   const isDown = scraperPerformance?.portalDowntimeDetected
   const consecutiveFails = scraperPerformance?.consecutiveNetworkFailures || 0
   const successRate = scraperPerformance?.successRatePercent || 0
-  const uptime = successRate > 99 ? '99.21' : successRate.toFixed(1)
+  const uptime = successRate.toFixed(1)
   const statusLabel = isDown ? 'Down' : successRate < 95 ? 'Degraded' : 'Healthy'
   const statusColor = isDown ? 'bg-[#FF5B5B]/15 text-[#FF5B5B]' : successRate < 95 ? 'bg-[#FFB23E]/15 text-[#FFB23E]' : 'bg-[#4EF0A0]/15 text-[#4EF0A0]'
 
@@ -132,7 +132,6 @@ function PortalHealthCard({ scraperPerformance }) {
 function APIErrorRateCard({ healthStatus }) {
   const errorRate = healthStatus?.errorRatePercent || 0
   const isGood = errorRate < 1
-  const peakHour = '19:00'
   // Static bar distribution based on error rate (deterministic)
   const bars = Array.from({ length: 24 }, (_, i) => {
     const seed = (i * 7 + 13) % 24
@@ -157,7 +156,7 @@ function APIErrorRateCard({ healthStatus }) {
       </div>
       <div className="mt-2 flex items-center justify-between text-[9px] text-[#7a6f94]">
         <span>Target &lt; 1.0%</span>
-        <span>peak {errorRate.toFixed(2)}% @ {peakHour}</span>
+        <span>Current {errorRate.toFixed(2)}%</span>
       </div>
     </div>
   )
@@ -324,7 +323,6 @@ function OverviewDashboard({ data, analytics, feedback, onRefresh, isLoading, on
   const engagement = analytics?.engagement || {}
   const ratings = analytics?.ratings || {}
   const pwaInstalls = analytics?.pwaInstalls || {}
-  const waitlist = analytics?.waitlist || {}
   const arcade = analytics?.arcade || {}
 
   const growthSeries = useMemo(() => {
@@ -345,35 +343,25 @@ function OverviewDashboard({ data, analytics, feedback, onRefresh, isLoading, on
   return (
     <div className="space-y-4">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-[#f0ece4]">Welcome back, Admin</h1>
-          <div className="mt-1 flex items-center gap-3 text-[11px] text-[#7a6f94]">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0">
+          <h1 className="text-xl font-bold text-[#f0ece4] sm:text-2xl">Welcome back, Admin</h1>
+          <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-[#7a6f94] sm:gap-3">
             <span className="flex items-center gap-1.5">
               <span className="h-2 w-2 rounded-full bg-[#4EF0A0]" />
-              Live · synced {isLoading ? '...' : 'just now'}
+              {isLoading ? 'Refreshing live data…' : 'Live backend data'}
             </span>
             <span>All systems {scraperPerformance?.portalDowntimeDetected ? 'degraded' : 'nominal'}</span>
-            <span>· {activeSessions} students online right now</span>
+            <span>· {activeSessions} students online</span>
           </div>
         </div>
-        <div className="flex items-center gap-2">
-          {['24h', '7d', '30d', '90d'].map((range) => (
-            <button key={range} type="button" className="rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-1.5 text-[10px] font-semibold text-[#9F9AB5] transition hover:bg-white/10 hover:text-[#f0ece4]">
-              {range}
-            </button>
-          ))}
-          <button type="button" onClick={onRefresh} disabled={isLoading} className="rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-[10px] font-semibold text-[#d8d4e7] transition hover:bg-white/10 disabled:opacity-50">
-            ↻ Refresh
-          </button>
-          <button type="button" className="rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-[10px] font-semibold text-[#d8d4e7] transition hover:bg-white/10">
-            ↓ Export
-          </button>
-        </div>
+        <button type="button" onClick={onRefresh} disabled={isLoading} className="w-fit rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-[10px] font-semibold text-[#d8d4e7] transition hover:bg-white/10 disabled:opacity-50">
+          ↻ Refresh
+        </button>
       </div>
 
       {/* KPI Row */}
-      <div className="grid grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <KPICard label="Total Registered Users" value={formatNumber(homepage.totalUsers || 0)} trend={`${engagement?.dauPercent ?? 0}%`} trendUp sparkData={growthSeries.slice(-7)} sparkColor="#FF916C" />
         <KPICard label="Active Sessions" value={formatNumber(activeSessions)} suffix="/live" trend={`${Math.min(activeSessions * 14, 100)}%`} trendUp sparkData={dauSeries.slice(-7)} sparkColor="#6CB4FF" />
         <KPICard label="DAU (Today)" value={formatNumber(engagement?.dau || 0)} trend={`${engagement?.dauPercent || 0}%`} trendUp={(engagement?.dau || 0) > 0} sparkData={dauSeries} sparkColor="#4EF0A0" />
@@ -382,8 +370,8 @@ function OverviewDashboard({ data, analytics, feedback, onRefresh, isLoading, on
 
       {/* PWA Installs mini row */}
       <div className="rounded-2xl border border-white/[0.06] bg-[#2a2440] px-5 py-3">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex min-w-0 items-center gap-3">
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#A78BFA]/15">
               <svg viewBox="0 0 24 24" className="h-4 w-4 text-[#A78BFA]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" />
@@ -394,7 +382,7 @@ function OverviewDashboard({ data, analytics, feedback, onRefresh, isLoading, on
               <p className="text-[9px] text-[#7a6f94]">Students who installed Attend75 on their device</p>
             </div>
           </div>
-          <div className="flex items-center gap-6">
+          <div className="flex flex-wrap items-center gap-4 sm:gap-6">
             <div className="text-center">
               <p className="text-lg font-bold text-[#f0ece4]">{pwaInstalls.total}</p>
               <p className="text-[8px] font-semibold uppercase text-[#7a6f94]">Total</p>
@@ -417,8 +405,8 @@ function OverviewDashboard({ data, analytics, feedback, onRefresh, isLoading, on
 
       {/* Arcade mini row */}
       <div className="rounded-2xl border border-white/[0.06] bg-[#2a2440] px-5 py-3">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex min-w-0 items-center gap-3">
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#4EF0A0]/15">
               <svg viewBox="0 0 24 24" className="h-4 w-4 text-[#4EF0A0]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <rect x="2" y="6" width="20" height="12" rx="3" /><path d="M6 12h4M8 10v4" /><circle cx="15" cy="11" r="1" fill="currentColor" stroke="none" /><circle cx="18" cy="13" r="1" fill="currentColor" stroke="none" />
@@ -429,7 +417,7 @@ function OverviewDashboard({ data, analytics, feedback, onRefresh, isLoading, on
               <p className="text-[9px] text-[#7a6f94]">Students playing arcade games on Attend75</p>
             </div>
           </div>
-          <div className="flex items-center gap-6">
+          <div className="flex flex-wrap items-center gap-4 sm:gap-6">
             <div className="text-center">
               <p className="text-lg font-bold text-[#f0ece4]">{arcade.totalPlayers ?? '—'}</p>
               <p className="text-[8px] font-semibold uppercase text-[#7a6f94]">Total Players</p>
@@ -454,7 +442,7 @@ function OverviewDashboard({ data, analytics, feedback, onRefresh, isLoading, on
       </div>
 
       {/* Middle Row - 4 cards, Auth providers wider */}
-      <div className="grid grid-cols-[1fr_1fr_1fr_1.4fr] gap-4 [&>*]:min-h-[320px]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-[1fr_1fr_1fr_1.4fr] [&>*]:min-h-[320px]">
         {/* New Users Chart */}
         <div className="rounded-2xl border border-white/[0.06] bg-[#2a2440] p-5">
           <div className="flex items-center justify-between">
@@ -475,7 +463,7 @@ function OverviewDashboard({ data, analytics, feedback, onRefresh, isLoading, on
       </div>
 
       {/* Bottom Row - 3 cards */}
-      <div className="grid grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
         <TopLessonsCard studyMeAnalytics={studyMeAnalytics} />
         <FeatureAdoptionCard featureAdoption={featureAdoption} />
         <RecentFeedbackCard feedback={feedback} onViewAll={() => onNavigate('feedback')} />
