@@ -467,9 +467,15 @@ def get_admin_overview() -> dict:
             "program": student.program,
         })
 
+    # Match the KPI to what the live feed actually lists: recently-active,
+    # deduplicated-by-student sessions. The raw session-store count includes
+    # stale sessions (within the 24h TTL but idle past the 10h display
+    # threshold) and duplicate logins from the same student (multiple tabs
+    # or devices), so it reads higher than the feed below it.
+    active_sessions_count = len(active_sessions_list)
     user_analytics = {
         "totalUsers": total_users,
-        "activeSessions": int(session_stats.get("active_sessions", 0)),
+        "activeSessions": active_sessions_count,
         "userGrowth": {
             "windowDays": growth_window_days,
             "series": growth_series,
@@ -499,7 +505,7 @@ def get_admin_overview() -> dict:
         "homepage": {
             "totalUsers": total_users,
             "activeUsersToday": active_users_today,
-            "activeSessions": int(session_stats.get("active_sessions", 0)),
+            "activeSessions": active_sessions_count,
             "feedbackCount": total_feedback_count,
             "failedRequestCount": int(request_metrics.get("failedRequestCount", 0)),
             "failedRequestInsights": failed_request_insights,

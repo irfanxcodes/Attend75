@@ -347,7 +347,7 @@ function UsersAnalyticsPage({ data, analytics, onRefresh, isLoading }) {
     return growthSeries.slice(-7).map(d => d.newUsers || 0)
   }, [growthSeries])
 
-  const activeSessions = homepage.activeSessions || data?.sessions?.active_sessions || 0
+  const activeSessions = homepage.activeSessions ?? data?.sessions?.active_sessions ?? 0
   const totalStudents = studentMetrics?.totalStudents || 0
   const newToday = studentMetrics?.newToday || 0
 

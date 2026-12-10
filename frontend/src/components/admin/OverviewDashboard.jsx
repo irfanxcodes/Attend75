@@ -340,7 +340,7 @@ function OverviewDashboard({ data, analytics, feedback, onRefresh, isLoading, on
     return (ratings?.trend || []).map((d) => d.count || 0)
   }, [ratings])
 
-  const activeSessions = homepage.activeSessions || data?.sessions?.active_sessions || 0
+  const activeSessions = homepage.activeSessions ?? data?.sessions?.active_sessions ?? 0
 
   return (
     <div className="space-y-4">
