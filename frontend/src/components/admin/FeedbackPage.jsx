@@ -45,7 +45,7 @@ function getInitials(name) {
 
 const avatarColors = ['#FF5B5B', '#FF916C', '#6CB4FF', '#4EF0A0', '#A78BFA', '#FFB23E', '#F472B6', '#34D399']
 
-function FeedbackPage({ feedback: initialFeedback, onRefresh, isLoading }) {
+function FeedbackPage({ feedback: initialFeedback, totalCount, unreadCount: unreadCountProp, onRefresh, isLoading }) {
   const [items, setItems] = useState(initialFeedback || [])
   const [filter, setFilter] = useState('all')
   const [updatingId, setUpdatingId] = useState(null)
@@ -70,7 +70,9 @@ function FeedbackPage({ feedback: initialFeedback, onRefresh, isLoading }) {
     return true
   })
 
-  const unreadCount = items.filter(i => i.status === 'new').length
+  // unreadCountProp is a real count over the whole table (from the API);
+  // fall back to counting the loaded page only if it's genuinely absent.
+  const unreadCount = typeof unreadCountProp === 'number' ? unreadCountProp : items.filter(i => i.status === 'new').length
   const bugsCount = items.filter(i => getTag(i.message)?.label === 'Bug').length
   const todayCount = items.filter(i => {
     if (!i.timestamp) return false
@@ -87,12 +89,16 @@ function FeedbackPage({ feedback: initialFeedback, onRefresh, isLoading }) {
       setItems(prev => prev.map(item =>
         item.id === feedbackId ? { ...item, status: newStatus } : item
       ))
+      // The unread KPI comes from a whole-table count (totalCount/unreadCount
+      // props), so it catches up on the next onRefresh rather than here.
+      onRefresh?.()
     } catch {
-      // Silent fail
+      // Silent fail — status is unchanged if the request failed, and the
+      // user sees that from the item itself not having moved.
     } finally {
       setUpdatingId(null)
     }
-  }, [sessionToken])
+  }, [sessionToken, onRefresh])
 
   const handleReply = useCallback(async (feedbackId) => {
     if (!sessionToken || !replyText.trim()) return
@@ -113,6 +119,7 @@ function FeedbackPage({ feedback: initialFeedback, onRefresh, isLoading }) {
       setItems(prev => prev.map(item =>
         item.id === feedbackId ? { ...item, status: 'reviewed' } : item
       ))
+      onRefresh?.()
     } catch (err) {
       setReplyResult({ success: false, message: err.message })
     } finally {
@@ -190,7 +197,7 @@ function FeedbackPage({ feedback: initialFeedback, onRefresh, isLoading }) {
       {/* Action bar */}
       <div className="flex items-center justify-between rounded-xl bg-[#2a2440] px-4 py-2.5 border border-white/[0.06]">
         <p className="text-[11px] text-[#9F9AB5]">
-          ■ {filteredItems.length} items · {unreadCount} unread
+          ■ Showing {filteredItems.length}{typeof totalCount === 'number' && totalCount > items.length ? ` of ${totalCount} total` : ''} · {unreadCount} unread
         </p>
         <div className="flex items-center gap-2">
           <button type="button" onClick={onRefresh} className="flex items-center gap-1.5 rounded-lg border border-white/10 px-2.5 py-1.5 text-[10px] font-semibold text-[#9F9AB5] transition hover:bg-white/5">

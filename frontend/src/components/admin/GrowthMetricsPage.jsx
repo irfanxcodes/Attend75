@@ -369,7 +369,7 @@ function GrowthMetricsPage({ data, analytics, onRefresh, isLoading, sessionToken
   const studentMetrics = analytics?.studentMetrics || {}
   const usersTable = userAnalytics?.usersTable || []
   const programBreakdown = studentMetrics?.programBreakdown || []
-  const totalStudents = studentMetrics?.totalStudents || usersTable.length
+  const totalStudents = studentMetrics?.totalStudents ?? usersTable.length
 
   const dauTrend = useMemo(() => {
     return engagement?.dauTrend || []

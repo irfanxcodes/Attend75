@@ -73,13 +73,20 @@ def mark_as_thanked(roll_number: str) -> bool:
 def get_contribution_stats() -> dict:
     """
     Get aggregate contribution stats for display on cards.
-    Returns total contributors count (unique students who submitted).
+    Returns total contributors count (unique students who submitted this
+    calendar month — the field is named contributors_this_month).
     """
     with SessionLocal() as session:
         # Count unique students who have submitted (clicked amount or submitted custom)
+        # this calendar month. The filter used to be missing, so this was
+        # actually an all-time count despite the field's name.
+        month_start = datetime.utcnow().replace(day=1, hour=0, minute=0, second=0, microsecond=0)
         contributor_count = int(
             session.query(func.count(func.distinct(SupportContribution.roll_number)))
-            .filter(SupportContribution.action_type.in_(["click_amount", "submit"]))
+            .filter(
+                SupportContribution.action_type.in_(["click_amount", "submit"]),
+                SupportContribution.created_at >= month_start,
+            )
             .scalar() or 0
         )
         
@@ -145,21 +152,27 @@ def get_all_contributions(limit: int = 100, offset: int = 0) -> list[dict]:
         ]
 
 
-def update_contribution_status(contribution_id: int, status: str, utr_reference: str | None = None) -> dict | None:
+def update_contribution_status(contribution_id: int, status: str | None = None, utr_reference: str | None = None) -> dict | None:
     """
-    Admin: Update contribution status (confirm payment, add UTR).
+    Admin: Update contribution status (confirm payment), add a UTR, or both.
+
+    `status` is optional: a request that only sends a UTR reference must not
+    silently reset an already-confirmed row back to "pending" — the caller
+    used to always pass status (defaulting to "pending" when the admin only
+    meant to attach a UTR), which demoted confirmed rows out of the totals.
     """
-    if status not in ["pending", "thanked", "confirmed"]:
+    if status is not None and status not in ["pending", "thanked", "confirmed"]:
         raise ValueError("Invalid status")
-    
+
     with SessionLocal() as session:
         contribution = session.query(SupportContribution).filter(SupportContribution.id == contribution_id).first()
         if not contribution:
             return None
-        
-        contribution.status = status
+
+        if status is not None:
+            contribution.status = status
         contribution.updated_at = datetime.utcnow()
-        
+
         if utr_reference:
             contribution.utr_reference = utr_reference
         

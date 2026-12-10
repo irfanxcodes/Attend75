@@ -271,7 +271,7 @@ function PremiumAnalyticsPage() {
                           {s.program || <span className="text-[#5a5570]">—</span>}
                         </td>
                         <td className="px-5 py-3.5">
-                          <span className="text-[10px] font-semibold text-[#4EF0A0]">{s.pushDevices || 1}</span>
+                          <span className="text-[10px] font-semibold text-[#4EF0A0]">{s.pushDevices ?? 0}</span>
                         </td>
                         <td className="px-5 py-3.5 text-[10px] text-[#9F9AB5]">
                           {s.registeredAt ? new Date(s.registeredAt).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' }) : '—'}

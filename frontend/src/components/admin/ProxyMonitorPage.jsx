@@ -169,9 +169,9 @@ function StatCards({ stats, gwStatus, lambdaStatus, activeTierType }) {
         </p>
         <p className="mt-1 text-2xl font-bold text-[#f0ece4]">
           {lambdaAvailable}
-          <span className="text-base font-normal text-[#6E6A88]"> / {lambdaTotal || 1}</span>
+          <span className="text-base font-normal text-[#6E6A88]"> / {lambdaTotal ?? 0}</span>
         </p>
-        <p className="mt-0.5 text-[10px] text-[#9F9AB5]">{(lambdaTotal || 1) - lambdaAvailable} blocked</p>
+        <p className="mt-0.5 text-[10px] text-[#9F9AB5]">{(lambdaTotal ?? 0) - lambdaAvailable} blocked</p>
       </div>
 
       {/* API Gateway — highlight when active */}

@@ -98,7 +98,15 @@ export async function fetchAdminFeedbackLog(sessionToken, options = {}) {
   if (options.status) params.set('status', String(options.status))
   if (options.sort) params.set('sort', String(options.sort))
   const data = await requestAdminJson(`${API_BASE_URL}/admin/feedback?${params.toString()}`, { method: 'GET', headers: authHeaders(sessionToken) })
-  return Array.isArray(data?.items) ? data.items : []
+  const items = Array.isArray(data?.items) ? data.items : []
+  // totalCount/unreadCount are real SQL counts over the whole table, not
+  // items.length — items is capped at `limit` (default 50), so counting
+  // the array alone undercounts once there are more entries than that.
+  return {
+    items,
+    totalCount: typeof data?.totalCount === 'number' ? data.totalCount : items.length,
+    unreadCount: typeof data?.unreadCount === 'number' ? data.unreadCount : items.filter((i) => i.status === 'new').length,
+  }
 }
 
 export async function updateAdminFeedbackStatus(sessionToken, feedbackId, status) {
@@ -174,7 +182,7 @@ export async function getAdminContributions(limit = 100, offset = 0) {
   const session = parseAdminSession()
   return requestAdminJson(
     `${API_BASE_URL}/admin/support/contributions?limit=${limit}&offset=${offset}`,
-    { headers: authHeaders(session?.token) }
+    { headers: authHeaders(session?.sessionToken) }
   )
 }
 
@@ -182,7 +190,7 @@ export async function updateContributionStatus(id, payload) {
   const session = parseAdminSession()
   return requestAdminJson(`${API_BASE_URL}/admin/support/contributions/${id}`, {
     method: 'PATCH',
-    headers: authHeaders(session?.token),
+    headers: authHeaders(session?.sessionToken),
     body: JSON.stringify(payload),
   })
 }

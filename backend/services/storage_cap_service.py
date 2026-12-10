@@ -327,6 +327,12 @@ def admin_reset_cap_block(guard: str = "all") -> dict:
 
     IMPORTANT: Call this only AFTER you have either raised the cap in .env
     and restarted the server, OR deleted old slides to free space.
+
+    `hard_cap_hit` is a single flag shared by all three guards, so it must be
+    recomputed from whichever guards are still tripped — not just cleared
+    when guard=="all". Resetting only "bytes" while "class_a" is still hit
+    must leave uploads blocked; resetting the only tripped guard must
+    actually unblock them.
     """
     caps = get_caps()
     now = datetime.utcnow()
@@ -347,7 +353,9 @@ def admin_reset_cap_block(guard: str = "all") -> dict:
             state.slides_cap_hit    = False
             state.slides_cap_hit_at = None
             state.slides_alert_level = 0
-        if guard == "all":
+
+        # The combined flag reflects whichever individual guards remain hit.
+        if not state.bytes_cap_hit and not state.class_a_cap_hit and not state.slides_cap_hit:
             state.hard_cap_hit    = False
             state.hard_cap_hit_at = None
 
@@ -455,6 +463,11 @@ def _do_reserve(n_slides: int, total_new_bytes: int, caps: dict) -> None:
             state.class_a_alert_level = 0
             state.class_a_month = _month
             state.class_a_year  = _year
+            # The combined block may have been set by Class A alone; lift it
+            # if bytes and slides are not also tripped.
+            if not state.bytes_cap_hit and not state.slides_cap_hit:
+                state.hard_cap_hit    = False
+                state.hard_cap_hit_at = None
 
         # ── Check combined hard-block flag ────────────────────────────────
         if state.hard_cap_hit:
@@ -466,6 +479,8 @@ def _do_reserve(n_slides: int, total_new_bytes: int, caps: dict) -> None:
             )
 
         # ── Guard 1: bytes ────────────────────────────────────────────────
+        # Landing exactly on the cap is allowed; only going over blocks.
+        # (See tests/test_storage_cap.py::test_byte_cap_exactly_at_limit_allowed.)
         projected_bytes = state.reserved_bytes + total_new_bytes
         if projected_bytes > caps["bytes"]:
             state.bytes_cap_hit    = True

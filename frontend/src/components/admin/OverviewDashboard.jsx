@@ -374,7 +374,7 @@ function OverviewDashboard({ data, analytics, feedback, onRefresh, isLoading, on
 
       {/* KPI Row */}
       <div className="grid grid-cols-4 gap-4">
-        <KPICard label="Total Registered Users" value={formatNumber(homepage.totalUsers || 0)} trend={`${engagement?.dauPercent || 1}%`} trendUp sparkData={growthSeries.slice(-7)} sparkColor="#FF916C" />
+        <KPICard label="Total Registered Users" value={formatNumber(homepage.totalUsers || 0)} trend={`${engagement?.dauPercent ?? 0}%`} trendUp sparkData={growthSeries.slice(-7)} sparkColor="#FF916C" />
         <KPICard label="Active Sessions" value={formatNumber(activeSessions)} suffix="/live" trend={`${Math.min(activeSessions * 14, 100)}%`} trendUp sparkData={dauSeries.slice(-7)} sparkColor="#6CB4FF" />
         <KPICard label="DAU (Today)" value={formatNumber(engagement?.dau || 0)} trend={`${engagement?.dauPercent || 0}%`} trendUp={(engagement?.dau || 0) > 0} sparkData={dauSeries} sparkColor="#4EF0A0" />
         <KPICard label="Avg Rating" value={ratings?.averageRating?.toFixed(2) || '0.00'} suffix="/5" trend={`${ratings?.npsProxyPercent || 0}%`} trendUp={(ratings?.npsProxyPercent || 0) > 50} sparkData={ratingSeries} sparkColor="#FFB23E" />

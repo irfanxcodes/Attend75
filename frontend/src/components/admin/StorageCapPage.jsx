@@ -14,11 +14,15 @@ import {
 
 // ── Formatters ────────────────────────────────────────────────────────────────
 
+// Decimal (GB/MB/KB), matching Cloudflare's R2 free-tier numbers (10 GB, not
+// 10 GiB) and the env-configured caps (also plain decimal byte counts).
+// Mixing binary units here previously made "% of free tier" disagree with
+// the guard's own percentage by several points.
 function fmtBytes(b) {
   if (b == null) return '—'
-  if (b >= 1_073_741_824) return (b / 1_073_741_824).toFixed(2) + ' GB'
-  if (b >= 1_048_576)     return (b / 1_048_576).toFixed(1) + ' MB'
-  if (b >= 1024)          return (b / 1024).toFixed(1) + ' KB'
+  if (b >= 1_000_000_000) return (b / 1_000_000_000).toFixed(2) + ' GB'
+  if (b >= 1_000_000)     return (b / 1_000_000).toFixed(1) + ' MB'
+  if (b >= 1000)          return (b / 1000).toFixed(1) + ' KB'
   return b + ' B'
 }
 
@@ -211,6 +215,17 @@ export default function StorageCapPage() {
 
   if (!caps) return null
 
+  // get_status() returns {error, caps, note} with none of the guard keys
+  // when the DB check itself failed. Uploads fail closed (blocked) in that
+  // case, so showing "all safe" here would be actively misleading.
+  if (caps.error) return (
+    <div className="rounded-xl border border-[#FF5B5B]/30 bg-[#FF5B5B]/10 p-4 text-sm text-[#FF5B5B]">
+      <p className="font-semibold">🛑 Storage status unknown — uploads are blocked (fail-closed)</p>
+      <p className="mt-1 text-[11px] text-[#FF5B5B]/80">{caps.note || caps.error}</p>
+      <button onClick={load} className="mt-2 underline">Retry</button>
+    </div>
+  )
+
   const bytes   = caps.storage_bytes || {}
   const classA  = caps.class_a_ops   || {}
   const slides  = caps.slide_count   || {}
@@ -224,7 +239,7 @@ export default function StorageCapPage() {
   const isBlocked = combined.hard_cap_hit
   const overallColors = colors(worstPct, isBlocked)
 
-  const freeUsedPct = pct(bytes.reserved_bytes || 0, 10 * 1024 * 1024 * 1024) // vs actual 10 GB free tier
+  const freeUsedPct = pct(bytes.reserved_bytes || 0, 10_000_000_000) // vs R2's actual 10 GB (decimal) free tier
 
   return (
     <div className="space-y-5 max-w-3xl">

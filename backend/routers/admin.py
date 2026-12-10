@@ -11,6 +11,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 from models.schemas import AdminFeedbackStatusUpdateRequest, AdminPasswordLoginRequest, ApiResponse
 from services.admin_service import (
 	get_admin_overview,
+	get_feedback_counts,
 	get_feedback_log,
 	set_feedback_status,
 	login_admin_with_password,
@@ -160,7 +161,16 @@ async def admin_feedback(
 ):
 	try:
 		items = await run_in_threadpool(get_feedback_log, limit, query, start_date, end_date, status, sort)
-		return ApiResponse(status="success", message="Admin feedback log fetched", data={"items": items})
+		# Total/unread come from SQL counts over the whole table, not from
+		# len(items) — items is capped at `limit` (default 50), which
+		# previously made the dashboard's unread/total badges undercount
+		# once there were more than 50 feedback entries.
+		counts = await run_in_threadpool(get_feedback_counts)
+		return ApiResponse(
+			status="success",
+			message="Admin feedback log fetched",
+			data={"items": items, "totalCount": counts["total"], "unreadCount": counts["unread"]},
+		)
 	except Exception:
 		logger.exception("Failed to fetch admin feedback log")
 		return JSONResponse(
@@ -1125,7 +1135,7 @@ async def admin_update_contribution(
 		result = await run_in_threadpool(
 			support_service.update_contribution_status,
 			contribution_id,
-			status or "pending",
+			status,
 			utr_reference
 		)
 		if result is None:

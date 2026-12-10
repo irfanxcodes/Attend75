@@ -52,7 +52,7 @@ function DistributionHistogram({ distribution, totalRatings, uniqueRaters, avera
   const maxCount = Math.max(...bars.map(b => b.count), 1)
 
   // Count unique raters
-  const uniqueUsers = uniqueRaters || totalRatings
+  const uniqueUsers = uniqueRaters ?? totalRatings
 
   return (
     <div className="rounded-2xl border border-white/[0.06] bg-[#2a2440] p-5">

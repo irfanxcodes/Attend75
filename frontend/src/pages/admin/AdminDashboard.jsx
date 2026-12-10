@@ -36,6 +36,8 @@ function AdminDashboard() {
   const [data, setData] = useState(null)
   const [analytics, setAnalytics] = useState(null)
   const [feedback, setFeedback] = useState([])
+  const [feedbackTotalCount, setFeedbackTotalCount] = useState(0)
+  const [feedbackUnreadCount, setFeedbackUnreadCount] = useState(0)
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState('')
 
@@ -64,7 +66,11 @@ function AdminDashboard() {
 
       if (overviewResult.status === 'fulfilled') setData(overviewResult.value)
       if (analyticsResult.status === 'fulfilled') setAnalytics(analyticsResult.value)
-      if (feedbackResult.status === 'fulfilled') setFeedback(feedbackResult.value)
+      if (feedbackResult.status === 'fulfilled') {
+        setFeedback(feedbackResult.value.items)
+        setFeedbackTotalCount(feedbackResult.value.totalCount)
+        setFeedbackUnreadCount(feedbackResult.value.unreadCount)
+      }
 
       if (overviewResult.status === 'rejected') {
         setError('Failed to load overview data')
@@ -94,7 +100,10 @@ function AdminDashboard() {
     setActiveSection(sectionId)
   }
 
-  const feedbackCount = feedback?.length || 0
+  // The sidebar badge is meant to read as "needs triage": the true unread
+  // count across the whole table, not the length of whatever page the
+  // feedback list happens to have loaded.
+  const feedbackCount = feedbackUnreadCount
 
   // Friend Circle payments waiting for a manual check. Refreshed every 30s so
   // the badge shows up without reloading the console.
@@ -198,6 +207,8 @@ function AdminDashboard() {
           ) : activeSection === 'feedback' ? (
             <FeedbackPage
               feedback={feedback}
+              totalCount={feedbackTotalCount}
+              unreadCount={feedbackUnreadCount}
               onRefresh={fetchAllData}
               isLoading={isLoading}
             />

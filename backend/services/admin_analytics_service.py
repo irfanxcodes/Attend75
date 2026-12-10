@@ -870,8 +870,9 @@ def get_waitlist_analytics() -> dict:
             for row in recent_rows
         ]
 
-        # Joined in the last 7 days
-        week_ago = today - timedelta(days=7)
+        # Joined in the last 7 days (today plus the previous 6 — matches the
+        # 7-day windows used elsewhere, e.g. engagement WAU and notices "this week").
+        week_ago = today - timedelta(days=6)
         last7days = int(
             session.query(func.count(PremiumWaitlist.id))
             .filter(func.date(PremiumWaitlist.joined_at) >= week_ago.isoformat())
@@ -927,8 +928,9 @@ def get_arcade_analytics() -> dict:
             for row in per_game_rows
         ]
 
-        # Players who joined in the last 7 days (first score within window)
-        week_ago = today - timedelta(days=7)
+        # Players who joined in the last 7 days (first score within window;
+        # today plus the previous 6, matching the 7-day window used elsewhere).
+        week_ago = today - timedelta(days=6)
         new_players_7d = int(
             session.query(func.count(func.distinct(GameScore.user_id)))
             .filter(

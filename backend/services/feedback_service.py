@@ -149,3 +149,11 @@ def feedback_count() -> int:
     with _FEEDBACK_LOCK:
         with SessionLocal() as session:
             return int(session.query(FeedbackEntry).count() or 0)
+
+
+def unread_feedback_count() -> int:
+    """Count of status='new' feedback, across the whole table — not capped
+    at whatever page size the admin list happens to be showing."""
+    with _FEEDBACK_LOCK:
+        with SessionLocal() as session:
+            return int(session.query(FeedbackEntry).filter(FeedbackEntry.status == "new").count() or 0)

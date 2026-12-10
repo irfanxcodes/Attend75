@@ -16,7 +16,7 @@ from db.models.user import User
 from db.session import SessionLocal
 from services.feature_usage_event_service import get_mail_faculty_usage_summary
 from services.feature_usage_metrics import get_feature_usage_snapshot
-from services.feedback_service import feedback_count, list_feedback, update_feedback_status
+from services.feedback_service import feedback_count, list_feedback, unread_feedback_count, update_feedback_status
 from services.request_metrics import get_request_metrics_snapshot
 from services.scraper_metrics import get_scraper_metrics_snapshot
 from services.session_store import session_store
@@ -587,3 +587,9 @@ def get_feedback_log(
 
 def set_feedback_status(feedback_id: str, status: str) -> dict[str, str] | None:
     return update_feedback_status(feedback_id=feedback_id, status=status)
+
+
+def get_feedback_counts() -> dict[str, int]:
+    """Totals across the whole feedback table, independent of whatever
+    page size the admin feedback list is currently showing."""
+    return {"total": feedback_count(), "unread": unread_feedback_count()}

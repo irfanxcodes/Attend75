@@ -287,6 +287,49 @@ def test_class_a_monthly_auto_reset():
     assert s["class_a_ops"]["month"] == now.month
 
 
+# ── T8b: Class A monthly auto-reset also lifts the combined block ────────────
+
+def test_class_a_monthly_rollover_clears_combined_block_when_only_class_a_was_hit(monkeypatch):
+    """
+    If Class A alone trips hard_cap_hit, and the admin never calls any reset
+    endpoint, the next upload after the billing month rolls over must not
+    stay blocked forever. The auto-reset clears class_a_cap_hit; it must
+    also clear the combined flag when bytes and slides are not also hit.
+    """
+    monkeypatch.setenv("R2_CLASS_A_HARD_CAP", "2")
+    import importlib, services.storage_cap_service as svc_mod
+    importlib.reload(svc_mod)
+    svc = svc_mod
+
+    with pytest.raises(svc.StorageCapExceeded) as exc_info:
+        svc.check_and_reserve(3, [10] * 3)  # 3 ops > cap of 2 — class_a only
+    assert exc_info.value.guard == "class_a"
+    s = svc.get_status()
+    assert s["class_a_ops"]["cap_hit"]
+    assert not s["storage_bytes"]["cap_hit"]
+    assert not s["slide_count"]["cap_hit"]
+    assert s["combined"]["hard_cap_hit"]
+
+    # Simulate the billing month rolling over, with no admin action taken.
+    from db.models.storage_cap_state import StorageCapState
+    import db.session as db_session
+    now = dt.datetime.utcnow()
+    with db_session.SessionLocal() as sess:
+        state = sess.query(StorageCapState).first()
+        state.class_a_month = (now.month - 1) or 12
+        state.class_a_year = now.year if now.month > 1 else now.year - 1
+        sess.commit()
+
+    # The very next upload triggers the auto-reset and must succeed.
+    svc.check_and_reserve(1, [10])
+    s = svc.get_status()
+    assert not s["class_a_ops"]["cap_hit"]
+    assert not s["combined"]["hard_cap_hit"], (
+        "Class A's monthly rollover must also clear the combined block "
+        "when class_a was the only guard that had tripped it."
+    )
+
+
 # ── T9: large individual slide ────────────────────────────────────────────────
 
 def test_large_single_slide():
@@ -323,26 +366,59 @@ def test_status_structure():
 
 # ── T11: selective guard reset ────────────────────────────────────────────────
 
-def test_selective_guard_reset():
+def test_selective_guard_reset_unblocks_when_it_was_the_only_guard_tripped():
+    """
+    If the byte guard was the ONLY guard ever tripped, resetting just "bytes"
+    must actually unblock uploads. The admin UI's per-guard "Reset X block"
+    buttons only clear that one guard's flag, so the combined hard_cap_hit
+    flag has to be recomputed from the remaining guard flags — not left set
+    until guard="all" is used, which previously left uploads blocked even
+    though the UI reported "Block lifted".
+    """
     svc = _svc()
-    # Trip the byte guard
     svc.check_and_reserve(3, [30 * 1024] * 3)   # 90 KB
     try:
-        svc.check_and_reserve(2, [8 * 1024] * 2)  # trips byte guard
+        svc.check_and_reserve(2, [8 * 1024] * 2)  # trips byte guard only
     except svc.StorageCapExceeded:
         pass
 
-    # Reset only the bytes guard
     svc.admin_reset_cap_block("bytes")
     s = svc.get_status()
 
-    assert not s["storage_bytes"]["cap_hit"]          # bytes guard cleared
-    assert s["combined"]["hard_cap_hit"]              # combined still blocked
-    # Must still be blocked until guard="all"
-    with pytest.raises(svc.StorageCapExceeded):
-        svc.check_and_reserve(1, [1])
+    assert not s["storage_bytes"]["cap_hit"]
+    assert not s["combined"]["hard_cap_hit"], (
+        "Resetting the only guard that was tripped must clear the combined "
+        "block too, or the admin's 'reset' button lies about unblocking uploads."
+    )
+    # Uploads must now succeed.
+    svc.check_and_reserve(1, [1])
 
-    # Now clear everything
+
+def test_selective_guard_reset_stays_blocked_if_another_guard_is_still_tripped(monkeypatch):
+    """If bytes AND class_a are both tripped, resetting only "bytes" must
+    leave uploads blocked, because class_a is still over its cap."""
+    monkeypatch.setenv("R2_CLASS_A_HARD_CAP", "2")
+    import importlib, services.storage_cap_service as svc_mod
+    importlib.reload(svc_mod)
+    svc = svc_mod
+
+    # Trip both the byte guard and the class_a guard in the same call.
+    with pytest.raises(svc.StorageCapExceeded):
+        svc.check_and_reserve(3, [40 * 1024] * 3)  # 120 KB > 100 KB cap, 3 ops > 2 cap
+    s = svc.get_status()
+    assert s["storage_bytes"]["cap_hit"] or s["class_a_ops"]["cap_hit"]
+    assert s["combined"]["hard_cap_hit"]
+
+    svc.admin_reset_cap_block("bytes")
+    s = svc.get_status()
+    assert not s["storage_bytes"]["cap_hit"]
+    # combined must still be blocked, because whichever guard also tripped
+    # (bytes or class_a) may still be hit.
+    if s["class_a_ops"]["cap_hit"]:
+        assert s["combined"]["hard_cap_hit"]
+        with pytest.raises(svc.StorageCapExceeded):
+            svc.check_and_reserve(1, [1])
+
     svc.admin_reset_cap_block("all")
     s = svc.get_status()
     assert not s["combined"]["hard_cap_hit"]

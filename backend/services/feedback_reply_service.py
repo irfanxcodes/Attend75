@@ -29,7 +29,7 @@ def reply_to_feedback(feedback_id: str, reply_message: str) -> dict | None:
             "message": "Feedback replies by notification are turned off. "
                        "Only class reminders and the weekly summary are sent.",
         }
-        user_name = entry.user_name or ""
+    user_name = entry.user_name or ""
 
     roll_number = _resolve_roll_number(user_name)
     if not roll_number:
