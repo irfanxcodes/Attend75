@@ -117,25 +117,27 @@ function ArcadePage({ analytics, onRefresh, isLoading }) {
       {/* Daily plays trend — last 14 days */}
       <div className="rounded-2xl border border-white/[0.06] bg-[#2a2440] p-5">
         <p className="text-sm font-semibold text-[#f0ece4]">Daily activity · last 14 days</p>
-        <p className="mt-0.5 text-[9px] text-[#7a6f94]">Games played and unique players per day</p>
+        <p className="mt-0.5 text-[9px] text-[#7a6f94]">Bars and totals show games played per day</p>
 
         {dailyTrend.length > 0 ? (
-          <div className="mt-4 space-y-2">
+          <div className="mt-4 space-y-2.5">
             {dailyTrend.map((item) => (
               <div key={item.date} className="flex items-center gap-3">
-                <span className="w-20 shrink-0 text-[10px] text-[#7a6f94]">
-                  {new Date(item.date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' })}
-                </span>
-                <div className="flex flex-1 items-center gap-2">
-                  <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/10">
-                    <div
-                      className="h-full rounded-full bg-[#6CB4FF]"
-                      style={{ width: `${maxDailyPlays > 0 ? Math.round((item.plays / maxDailyPlays) * 100) : 0}%` }}
-                    />
-                  </div>
+                <div className="w-20 shrink-0">
+                  <p className="text-[10px] font-medium text-[#d8d4e7]">
+                    {new Date(item.date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' })}
+                  </p>
+                  <p className="text-[9px] text-[#7a6f94]">
+                    {item.players === 1 ? '1 player' : `${item.players || 0} players`}
+                  </p>
                 </div>
-                <span className="w-10 text-right text-[10px] font-semibold text-[#f0ece4]">{item.plays}</span>
-                <span className="w-16 text-right text-[9px] text-[#7a6f94]">{item.players} players</span>
+                <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/10">
+                  <div
+                    className="h-full rounded-full bg-[#6CB4FF]"
+                    style={{ width: `${maxDailyPlays > 0 ? Math.round((item.plays / maxDailyPlays) * 100) : 0}%` }}
+                  />
+                </div>
+                <span className="w-8 shrink-0 text-right text-[11px] font-bold text-[#f0ece4]">{item.plays}</span>
               </div>
             ))}
           </div>
