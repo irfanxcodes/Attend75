@@ -1,12 +1,13 @@
+import { DEFAULT_COLLEGE_ID } from '../colleges/registry'
+import { rememberedProfileKey } from '../colleges/selection'
+
 // What the login screen shows a returning student who chose "Remember login ID":
 // their name and the overall attendance from their last sign-in.
 // Stored only on this device, and only while "Remember login ID" is on.
 
-const REMEMBERED_PROFILE_KEY = 'attend75.rememberedProfile'
-
-export function loadRememberedProfile(loginId) {
+export function loadRememberedProfile(loginId, collegeId = DEFAULT_COLLEGE_ID) {
   try {
-    const raw = window.localStorage.getItem(REMEMBERED_PROFILE_KEY)
+    const raw = window.localStorage.getItem(rememberedProfileKey(collegeId))
     if (!raw) return null
     const profile = JSON.parse(raw)
     const savedId = String(profile?.rollNumber || '').trim().toUpperCase()
@@ -22,10 +23,10 @@ export function loadRememberedProfile(loginId) {
   }
 }
 
-export function saveRememberedProfile({ rollNumber, name, overallPercentage }) {
+export function saveRememberedProfile({ rollNumber, name, overallPercentage, collegeId = DEFAULT_COLLEGE_ID }) {
   try {
     window.localStorage.setItem(
-      REMEMBERED_PROFILE_KEY,
+      rememberedProfileKey(collegeId),
       JSON.stringify({
         rollNumber: String(rollNumber || '').trim().toUpperCase(),
         name: String(name || '').trim(),
@@ -38,9 +39,9 @@ export function saveRememberedProfile({ rollNumber, name, overallPercentage }) {
   }
 }
 
-export function clearRememberedProfile() {
+export function clearRememberedProfile(collegeId = DEFAULT_COLLEGE_ID) {
   try {
-    window.localStorage.removeItem(REMEMBERED_PROFILE_KEY)
+    window.localStorage.removeItem(rememberedProfileKey(collegeId))
   } catch {
     // Ignore unavailable storage
   }

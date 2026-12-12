@@ -2,6 +2,7 @@ import { Users } from 'lucide-react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import useAppStore from '../../hooks/useAppStore'
 import useCircleWaiting from '../../hooks/useCircleWaiting'
+import { collegeSupports } from '../../colleges/registry'
 
 // Pages where the tab would get in the way.
 const HIDDEN_ON = ['/app/circle', '/app/arcade']
@@ -15,12 +16,13 @@ export default function CircleEdgeTab() {
   const { state: { session, user } } = useAppStore()
   const token = session?.token
   const isDemo = user?.authProvider === 'demo'   // demo visitors have no real session
+  const isCircleEnabled = collegeSupports(session?.capabilities, 'friendCircle')
   const navigate = useNavigate()
   const { pathname } = useLocation()
   const hidden = HIDDEN_ON.some((path) => pathname.startsWith(path))
-  const waiting = useCircleWaiting(token, pathname, !hidden && !isDemo)
+  const waiting = useCircleWaiting(token, pathname, isCircleEnabled && !hidden && !isDemo)
 
-  if (!token || hidden || isDemo) return null
+  if (!token || hidden || isDemo || !isCircleEnabled) return null
 
   return (
     <button

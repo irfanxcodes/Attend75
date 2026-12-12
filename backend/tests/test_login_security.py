@@ -178,7 +178,11 @@ def test_login_retries_network_failure_before_creating_one_session(monkeypatch):
     marked = []
     monkeypatch.setattr(tier_module, "mark_current_tier_failed", lambda **kwargs: marked.append(kwargs))
     monkeypatch.setattr(db_module, "SessionLocal", lambda: FakeDb())
-    monkeypatch.setattr(auth_service, "PortalScraper", CandidateScraper)
+    monkeypatch.setattr(
+        auth_service,
+        "create_portal_scraper",
+        lambda _college_id, **kwargs: CandidateScraper(**kwargs),
+    )
     monkeypatch.setattr(auth_service, "session_store", fake_store)
     monkeypatch.setattr(auth_service, "_portal_operation_retry_attempts", lambda: 2)
     monkeypatch.setattr(auth_service, "_portal_operation_retry_backoff_seconds", lambda: 0)

@@ -3,10 +3,16 @@ from typing import Any, Literal
 from pydantic import BaseModel, Field, ValidationInfo, field_validator
 from pydantic import model_validator
 
+from colleges.registry import DEFAULT_COLLEGE_ID, resolve_login_college_id
+
 
 class LoginRequest(BaseModel):
     roll_number: str = Field(..., description="College roll number")
     password: str = Field(..., description="Portal password")
+    college_id: str = Field(
+        default=DEFAULT_COLLEGE_ID,
+        description="College portal identifier; omitted legacy requests use ICFAI",
+    )
 
     @model_validator(mode="before")
     @classmethod
@@ -14,6 +20,7 @@ class LoginRequest(BaseModel):
         if isinstance(values, dict):
             roll_number_aliases = ["roll_number", "username", "rollNumber", "txtLogin", "login_id"]
             password_aliases = ["password", "txtPassword", "passcode"]
+            college_aliases = ["college_id", "collegeId"]
 
             roll_number_value = None
             for alias in roll_number_aliases:
@@ -27,13 +34,27 @@ class LoginRequest(BaseModel):
                     password_value = values.get(alias)
                     break
 
+            college_value = None
+            for alias in college_aliases:
+                if alias in values and values.get(alias) is not None:
+                    college_value = values.get(alias)
+                    break
+
             if "roll_number" not in values and roll_number_value is not None:
                 values["roll_number"] = roll_number_value
 
             if "password" not in values and password_value is not None:
                 values["password"] = password_value
 
+            if "college_id" not in values and college_value is not None:
+                values["college_id"] = college_value
+
         return values
+
+    @field_validator("college_id")
+    @classmethod
+    def validate_college_id(cls, value: str) -> str:
+        return resolve_login_college_id(value)
 
     @field_validator("roll_number", "password")
     @classmethod

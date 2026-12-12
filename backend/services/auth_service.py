@@ -4,7 +4,13 @@ import logging
 import threading
 from concurrent.futures import CancelledError
 
-from scrapers.portal_scraper import PortalAuthenticationError, PortalNetworkError, PortalScraper
+from colleges.contracts import (
+    CollegeUnavailableError,
+    PortalAuthenticationError,
+    PortalNetworkError,
+)
+from colleges.factory import create_portal_scraper
+from colleges.registry import DEFAULT_COLLEGE_ID, resolve_login_college_id
 
 _logger = logging.getLogger(__name__)
 from services.feature_usage_event_service import get_user_mails_sent_count, record_feature_usage_event
@@ -60,6 +66,11 @@ def _try_refresh_portal_session(record):
     - Portal cookies expire (20-60 min) but backend session is still valid (12 hours)
     - User clicks date/marks after being idle for 20+ minutes
     """
+    # Persisted multi-college credentials are a later migration. Never look up
+    # an ICFAI credential by a CMR roll number in the meantime.
+    if getattr(record, "college_id", DEFAULT_COLLEGE_ID) != DEFAULT_COLLEGE_ID:
+        return False
+
     try:
         with SessionLocal() as db_session:
             credential = (
@@ -273,11 +284,19 @@ def login_user(
     user_agent: str | None = None,
     cancel_event: threading.Event | None = None,
     on_authenticated=None,
+    college_id: str | None = None,
 ) -> dict:
     """Run one portal login within the process-wide concurrency bound.
 
     on_authenticated, if given, is called once the portal accepts the credentials.
     """
+    try:
+        resolved_college_id = resolve_login_college_id(college_id)
+    except CollegeUnavailableError as exc:
+        raise PortalAuthenticationError(str(exc), code="COLLEGE_NOT_ENABLED") from exc
+    except ValueError as exc:
+        raise PortalAuthenticationError("Unknown college", code="INVALID_COLLEGE") from exc
+
     if not _login_concurrency.acquire(blocking=False):
         raise PortalNetworkError(
             "Login capacity is currently full",
@@ -287,7 +306,14 @@ def login_user(
             http_status=503,
         )
     try:
-        return _login_user_impl(roll_number, password, user_agent, cancel_event, on_authenticated)
+        return _login_user_impl(
+            roll_number,
+            password,
+            user_agent,
+            cancel_event,
+            on_authenticated,
+            resolved_college_id,
+        )
     finally:
         _login_concurrency.release()
 
@@ -298,6 +324,7 @@ def _login_user_impl(
     user_agent: str | None = None,
     cancel_event: threading.Event | None = None,
     on_authenticated=None,
+    college_id: str = DEFAULT_COLLEGE_ID,
 ) -> dict:
     started = time.perf_counter()
     data = None
@@ -311,56 +338,90 @@ def _login_user_impl(
     from services.stage_preserving_session import StagePreservingSession
     from db.session import SessionLocal
 
-    for attempt in range(1, max_ip_attempts + 1):
+    if college_id == DEFAULT_COLLEGE_ID:
+        for attempt in range(1, max_ip_attempts + 1):
+            _raise_if_cancelled(cancel_event)
+            base_url, stage_prefix = get_scraper_config()
+            session = StagePreservingSession(stage_prefix=stage_prefix)
+            db = SessionLocal()
+            try:
+                candidate = create_portal_scraper(
+                    college_id,
+                    session=session,
+                    base_url=base_url,
+                    db_session=db,
+                )
+                if on_authenticated is not None:
+                    candidate.on_authenticated = on_authenticated
+                data = candidate.login(roll_number=roll_number, password=password)
+                _raise_if_cancelled(cancel_event)
+                scraper = candidate
+                break
+            except PortalNetworkError as exc:
+                session.close()
+                last_retryable_exc = exc
+                error_code = str(getattr(exc, "code", "") or "").upper()
+                is_timeout = error_code.endswith("_TIMEOUT")
+                is_confirmed_block = "_HTTP_403" in error_code or error_code == "PORTAL_BLOCKED"
+
+                if is_confirmed_block:
+                    mark_current_tier_failed(base_url=base_url, is_session_issue=False)
+                elif is_timeout:
+                    _logger.info(
+                        "[login_user] Timeout on attempt %d/%d (portal slow, no tier penalty) [%s]",
+                        attempt, max_ip_attempts, error_code,
+                    )
+                else:
+                    mark_current_tier_failed(base_url=base_url, is_session_issue=True)
+
+                if not getattr(exc, "retriable", True) or attempt >= max_ip_attempts:
+                    break
+                _logger.warning(
+                    "[login_user] Network error attempt %d/%d [%s] — retrying with next tier",
+                    attempt, max_ip_attempts, error_code or type(exc).__name__,
+                )
+                if backoff > 0:
+                    time.sleep(backoff)
+                continue
+            except PortalAuthenticationError as exc:
+                session.close()
+                if exc.code == "LOGIN_FAILED" and attempt < max_ip_attempts:
+                    last_retryable_exc = exc
+                    mark_current_tier_failed(base_url=base_url, is_session_issue=True)
+                    if backoff > 0:
+                        time.sleep(backoff)
+                    continue
+                raise
+            except Exception:
+                session.close()
+                raise
+            finally:
+                db.close()
+    else:
+        # CMR talks directly to DHONDI. It must never inherit ICFAI's Lambda,
+        # API Gateway or proxy rotation because those tiers hold ICFAI state.
         _raise_if_cancelled(cancel_event)
-        base_url, stage_prefix = get_scraper_config()
-        session = StagePreservingSession(stage_prefix=stage_prefix)
         db = SessionLocal()
+        candidate = None
         try:
-            candidate = PortalScraper(session=session, base_url=base_url, db_session=db)
+            candidate = create_portal_scraper(
+                college_id,
+                session=None,
+                base_url=None,
+                db_session=db,
+            )
             if on_authenticated is not None:
                 candidate.on_authenticated = on_authenticated
             data = candidate.login(roll_number=roll_number, password=password)
             _raise_if_cancelled(cancel_event)
             scraper = candidate
-            break
         except PortalNetworkError as exc:
-            session.close()
+            if candidate is not None:
+                candidate.session.close()
             last_retryable_exc = exc
-            error_code = str(getattr(exc, "code", "") or "").upper()
-            is_timeout = error_code.endswith("_TIMEOUT")
-            is_confirmed_block = "_HTTP_403" in error_code or error_code == "PORTAL_BLOCKED"
-
-            if is_confirmed_block:
-                mark_current_tier_failed(base_url=base_url, is_session_issue=False)
-            elif is_timeout:
-                _logger.info(
-                    "[login_user] Timeout on attempt %d/%d (portal slow, no tier penalty) [%s]",
-                    attempt, max_ip_attempts, error_code,
-                )
-            else:
-                mark_current_tier_failed(base_url=base_url, is_session_issue=True)
-
-            if not getattr(exc, "retriable", True) or attempt >= max_ip_attempts:
-                break
-            _logger.warning(
-                "[login_user] Network error attempt %d/%d [%s] — retrying with next tier",
-                attempt, max_ip_attempts, error_code or type(exc).__name__,
-            )
-            if backoff > 0:
-                time.sleep(backoff)
-            continue
-        except PortalAuthenticationError as exc:
-            session.close()
-            if exc.code == "LOGIN_FAILED" and attempt < max_ip_attempts:
-                last_retryable_exc = exc
-                mark_current_tier_failed(base_url=base_url, is_session_issue=True)
-                if backoff > 0:
-                    time.sleep(backoff)
-                continue
-            raise
         except Exception:
-            session.close()
+            if candidate is not None:
+                candidate.session.close()
             raise
         finally:
             db.close()
@@ -380,12 +441,15 @@ def _login_user_impl(
         raise PortalNetworkError("No portal tier completed login", code="PORTAL_UNREACHABLE")
 
     try:
-        resolved_user_name = str(data.get("student_name") or roll_number).strip() or roll_number.strip().upper()
-        # The portal sometimes gives no name (Index.aspx timed out or changed,
-        # no Name cookie), and the scraper falls back to the roll number. Use
-        # the name saved from an earlier login instead.
-        if resolved_user_name.upper() == roll_number.strip().upper():
-            known_name = get_known_display_name(roll_number)
+        canonical_roll = str(data.get("student_roll_number") or roll_number).strip().upper()
+        resolved_user_name = str(data.get("student_name") or canonical_roll).strip() or canonical_roll
+        # The ICFAI portal sometimes gives no name. Preserve its existing
+        # registry fallback; CMR guest sessions intentionally make no DB lookup.
+        if (
+            college_id == DEFAULT_COLLEGE_ID
+            and resolved_user_name.upper() == canonical_roll
+        ):
+            known_name = get_known_display_name(canonical_roll)
             if known_name:
                 resolved_user_name = known_name
                 data["student_name"] = known_name
@@ -398,7 +462,7 @@ def _login_user_impl(
 
         _raise_if_cancelled(cancel_event)
         record = session_store.create(
-            roll_number=roll_number,
+            roll_number=canonical_roll,
             scraper=scraper,
             user_name=resolved_user_name,
             photo_url=resolved_photo_url,
@@ -407,10 +471,28 @@ def _login_user_impl(
             program_sn=data.get("program_sn"),
             program_full=data.get("program_full"),
             selected_semester_label=_resolve_semester_label(data),
+            college_id=college_id,
+            portal_login_id=roll_number,
         )
         if cancel_event is not None and cancel_event.is_set():
             session_store.revoke(record.token)
             raise CancelledError("Login was cancelled")
+
+        if college_id == "cmr":
+            try:
+                from colleges.cmr.student_service import register_student_login as register_cmr_student
+                register_cmr_student(
+                    canonical_roll,
+                    display_name=resolved_user_name,
+                    program=data.get("program_full"),
+                    current_semester=data.get("current_term") or _resolve_semester_label(data),
+                    section=data.get("section") or data.get("program_sn"),
+                    attendance_percent=overall_percent,
+                )
+            except Exception:
+                # Social registration must never break attendance login. The
+                # migration can be applied independently before CMR is enabled.
+                _logger.warning("Could not update CMR social registry", exc_info=True)
 
         if attendance_rows:
             subjects = []
@@ -423,12 +505,13 @@ def _login_user_impl(
                 record.cached_subjects = subjects
             record.cached_attendance_rows = list(attendance_rows)
 
-            threading.Thread(
-                target=_persist_subjects_from_login,
-                args=(roll_number.strip().upper(), list(attendance_rows)),
-                daemon=True,
-                name=f"subj-cache-{roll_number}",
-            ).start()
+            if college_id == DEFAULT_COLLEGE_ID:
+                threading.Thread(
+                    target=_persist_subjects_from_login,
+                    args=(canonical_roll, list(attendance_rows)),
+                    daemon=True,
+                    name=f"subj-cache-{canonical_roll}",
+                ).start()
 
 
         if _prefetch_marks_after_login_enabled():
@@ -440,19 +523,21 @@ def _login_user_impl(
 
         observe_scrape(success=True, duration_ms=(time.perf_counter() - started) * 1000)
 
-        register_student_login(
-            roll_number.strip().upper(), "guest",
-            display_name=resolved_user_name,
-            attendance_percent=overall_percent,
-            user_agent=user_agent,
-            program=data.get("program_full"),
-            current_semester=_resolve_semester_label(data),
-        )
+        if college_id == DEFAULT_COLLEGE_ID:
+            register_student_login(
+                canonical_roll, "guest",
+                display_name=resolved_user_name,
+                attendance_percent=overall_percent,
+                user_agent=user_agent,
+                program=data.get("program_full"),
+                current_semester=_resolve_semester_label(data),
+            )
 
         return {
             **data,
             "token": record.token,
-            "roll_number": roll_number.strip().upper(),
+            "roll_number": canonical_roll,
+            "college_id": college_id,
             **session_store.expiry_payload(record),
         }
     except PortalNetworkError as exc:
@@ -479,6 +564,14 @@ def _save_student_snapshot(record, attendance_items: list[dict]) -> None:
         attended = sum(int(row.get("attended") or 0) for row in attendance_items)
         sessions = sum(int(row.get("sessions") or 0) for row in attendance_items)
         percent = round((attended / sessions) * 100, 1) if sessions > 0 else None
+        if getattr(record, "college_id", DEFAULT_COLLEGE_ID) == "cmr":
+            from colleges.cmr.student_service import refresh_attendance_snapshot
+            refresh_attendance_snapshot(
+                record.roll_number,
+                attendance_percent=percent,
+                display_name=record.user_name,
+            )
+            return
         refresh_student_snapshot(
             record.roll_number,
             attendance_percent=percent,
@@ -709,7 +802,10 @@ def _name_payload(record) -> dict:
     registry so the app can show the real name without a new login."""
     roll = (record.roll_number or "").strip().upper()
     name = (record.user_name or "").strip()
-    if not name or name.upper() == roll:
+    if (
+        (not name or name.upper() == roll)
+        and getattr(record, "college_id", DEFAULT_COLLEGE_ID) == DEFAULT_COLLEGE_ID
+    ):
         name = get_known_display_name(roll) or ""
         if name:
             record.user_name = name
@@ -732,12 +828,22 @@ def get_session_status(token: str) -> dict:
             ),
         )
         observe_scrape(success=True, duration_ms=(time.perf_counter() - started) * 1000)
-        return {"session_status": "linked", **_name_payload(record), **session_store.expiry_payload(record)}
+        return {
+            "session_status": "linked",
+            "college_id": record.college_id,
+            **_name_payload(record),
+            **session_store.expiry_payload(record),
+        }
     except PortalNetworkError as exc:
         observe_scrape(success=False, duration_ms=(time.perf_counter() - started) * 1000,
                        failure_kind="network", failure_code=getattr(exc, "code", None),
                        failure_stage=getattr(exc, "stage", None), retriable=getattr(exc, "retriable", None))
-        return {"session_status": "unknown", **_name_payload(record), **session_store.expiry_payload(record)}
+        return {
+            "session_status": "unknown",
+            "college_id": record.college_id,
+            **_name_payload(record),
+            **session_store.expiry_payload(record),
+        }
     except PortalAuthenticationError as exc:
         observe_scrape(success=False, duration_ms=(time.perf_counter() - started) * 1000,
                        failure_kind="auth", failure_code=getattr(exc, "code", None))
@@ -745,7 +851,12 @@ def get_session_status(token: str) -> dict:
         return {"session_status": "expired"}
     except Exception:
         observe_scrape(success=False, duration_ms=(time.perf_counter() - started) * 1000, failure_kind="unknown")
-        return {"session_status": "unknown", **_name_payload(record), **session_store.expiry_payload(record)}
+        return {
+            "session_status": "unknown",
+            "college_id": record.college_id,
+            **_name_payload(record),
+            **session_store.expiry_payload(record),
+        }
 
 
 def logout_user(token: str) -> dict:

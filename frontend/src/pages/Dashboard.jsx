@@ -23,6 +23,7 @@ import StaleDataBadge from '../components/common/StaleDataBadge'
 import ArcadeBanner from '../components/arcade/ArcadeBanner'
 import SupportCard from '../components/support/SupportCard'
 import { fetchActiveAdvertisement } from '../services/advertisementApi'
+import { collegeSupports } from '../colleges/registry'
 
 const AD_MEDIA_BASE = import.meta.env.DEV
   ? 'http://127.0.0.1:8000'
@@ -43,8 +44,12 @@ function Dashboard() {
   } = useAppStore()
 
   const isDemo = user.authProvider === 'demo'
+  const facultyEnabled = collegeSupports(session.capabilities, 'facultyContacts')
+  const arcadeEnabled = collegeSupports(session.capabilities, 'arcade')
+  const walkthroughEnabled = ['attendanceHistory', 'studyTools', 'notices', 'marks']
+    .every((feature) => collegeSupports(session.capabilities, feature))
   const [showWalkthrough, setShowWalkthrough] = useState(() => {
-    if (user.authProvider === 'demo') return false
+    if (user.authProvider === 'demo' || !walkthroughEnabled) return false
     // ?tour in the address replays it (for trying it out or showing a friend).
     const replay = typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('tour')
     // Otherwise only first-time users see it.
@@ -85,9 +90,9 @@ function Dashboard() {
   )
 
   useEffect(() => {
-    if (!session.token || isDemo) { setMailsSent(0); return }
+    if (!session.token || isDemo || !facultyEnabled) { setMailsSent(0); return }
     fetchMailsSentCount(session.token).then(setMailsSent)
-  }, [session.token, subjects, isDemo])
+  }, [session.token, subjects, isDemo, facultyEnabled])
 
   // Fetch active advertisement — silently falls back to null if none
   useEffect(() => {
@@ -106,7 +111,7 @@ function Dashboard() {
       actions.setLoading(true); actions.setError('')
       const result = await fetchAttendance({ token: session.token, semesterId: session.selectedSemester, programId: session.selectedProgram, forceRefresh: true })
       // Tag the cached snapshot with the semester/program setSessionSemesters stores below
-      actions.setAttendanceData(result.attendanceData, { rollNumber: user.rollNumber, selectedSemester: result.selectedSemester, selectedProgram: result.selectedProgram })
+      actions.setAttendanceData(result.attendanceData, { rollNumber: user.rollNumber, collegeId: session.collegeId, selectedSemester: result.selectedSemester, selectedProgram: result.selectedProgram })
       actions.setSessionSemesters(result.semesters, result.selectedSemester, result.programs, result.selectedProgram)
       if (result.selectedSemester) window.localStorage.setItem('attend75.selectedSemester', result.selectedSemester)
       if (result.selectedProgram) window.localStorage.setItem('attend75.selectedProgram', result.selectedProgram)
@@ -114,7 +119,7 @@ function Dashboard() {
       if (isSessionExpiredError(error)) { actions.logout(); window.localStorage.removeItem('attend75.selectedSemester'); window.localStorage.removeItem('attend75.selectedProgram'); navigate('/login', { replace: true }); return }
       actions.setError(error.message)
     } finally { actions.setLoading(false) }
-  }, [actions, isDemo, navigate, session.selectedProgram, session.selectedSemester, session.token, user.rollNumber])
+  }, [actions, isDemo, navigate, session.collegeId, session.selectedProgram, session.selectedSemester, session.token, user.rollNumber])
 
   const handleSemesterChange = useCallback(async (semesterId) => {
     actions.setSelectedSemester(semesterId)
@@ -122,13 +127,13 @@ function Dashboard() {
     try {
       actions.setLoading(true); actions.setError('')
       const result = await fetchAttendance({ token: session.token, semesterId, programId: session.selectedProgram })
-      actions.setAttendanceData(result.attendanceData, { rollNumber: user.rollNumber, selectedSemester: result.selectedSemester || semesterId, selectedProgram: result.selectedProgram })
+      actions.setAttendanceData(result.attendanceData, { rollNumber: user.rollNumber, collegeId: session.collegeId, selectedSemester: result.selectedSemester || semesterId, selectedProgram: result.selectedProgram })
       actions.setSessionSemesters(result.semesters, result.selectedSemester || semesterId, result.programs, result.selectedProgram)
     } catch (error) {
       if (isSessionExpiredError(error)) { actions.logout(); window.localStorage.removeItem('attend75.selectedSemester'); window.localStorage.removeItem('attend75.selectedProgram'); navigate('/login', { replace: true }); return }
       actions.setError(error.message)
     } finally { actions.setLoading(false) }
-  }, [actions, navigate, session.selectedProgram, session.token, user.rollNumber])
+  }, [actions, navigate, session.collegeId, session.selectedProgram, session.token, user.rollNumber])
 
   const handleProgramChange = useCallback(async (programId) => {
     actions.setSelectedProgram(programId)
@@ -136,13 +141,13 @@ function Dashboard() {
     try {
       actions.setLoading(true); actions.setError('')
       const result = await fetchAttendance({ token: session.token, semesterId: session.selectedSemester, programId })
-      actions.setAttendanceData(result.attendanceData, { rollNumber: user.rollNumber, selectedSemester: result.selectedSemester, selectedProgram: result.selectedProgram || programId })
+      actions.setAttendanceData(result.attendanceData, { rollNumber: user.rollNumber, collegeId: session.collegeId, selectedSemester: result.selectedSemester, selectedProgram: result.selectedProgram || programId })
       actions.setSessionSemesters(result.semesters, result.selectedSemester, result.programs, result.selectedProgram || programId)
     } catch (error) {
       if (isSessionExpiredError(error)) { actions.logout(); window.localStorage.removeItem('attend75.selectedSemester'); window.localStorage.removeItem('attend75.selectedProgram'); navigate('/login', { replace: true }); return }
       actions.setError(error.message)
     } finally { actions.setLoading(false) }
-  }, [actions, navigate, session.selectedSemester, session.token, user.rollNumber])
+  }, [actions, navigate, session.collegeId, session.selectedSemester, session.token, user.rollNumber])
 
   useEffect(() => {
     if (hasSyncedSavedSemester.current) return
@@ -169,7 +174,7 @@ function Dashboard() {
         const result = await fetchAttendance({ token: session.token, semesterId: nextSemesterId, programId: nextProgramId })
         const syncedSemesterId = result.selectedSemester || session.selectedSemester || nextSemesterId
         const syncedProgramId = result.selectedProgram || session.selectedProgram || nextProgramId
-        actions.setAttendanceData(result.attendanceData, { rollNumber: user.rollNumber, selectedSemester: syncedSemesterId, selectedProgram: syncedProgramId })
+        actions.setAttendanceData(result.attendanceData, { rollNumber: user.rollNumber, collegeId: session.collegeId, selectedSemester: syncedSemesterId, selectedProgram: syncedProgramId })
         actions.setSessionSemesters(
           result.semesters,
           syncedSemesterId,
@@ -181,7 +186,7 @@ function Dashboard() {
         actions.setError(error.message)
       } finally { actions.setLoading(false) }
     })()
-  }, [actions, isDemo, navigate, session.programs, session.selectedProgram, session.selectedSemester, session.semesters, session.token, user.rollNumber])
+  }, [actions, isDemo, navigate, session.collegeId, session.programs, session.selectedProgram, session.selectedSemester, session.semesters, session.token, user.rollNumber])
 
   // Recovery for sessions saved with an empty semester list (an older bug when
   // picking a semester with no data): ask the backend for the semester list once
@@ -196,13 +201,13 @@ function Dashboard() {
         const result = await fetchAttendance({ token: session.token, programId: session.selectedProgram })
         if (!result.semesters?.length) return
         if (result.selectedSemester) window.localStorage.setItem('attend75.selectedSemester', result.selectedSemester)
-        actions.setAttendanceData(result.attendanceData, { rollNumber: user.rollNumber, selectedSemester: result.selectedSemester, selectedProgram: result.selectedProgram })
+        actions.setAttendanceData(result.attendanceData, { rollNumber: user.rollNumber, collegeId: session.collegeId, selectedSemester: result.selectedSemester, selectedProgram: result.selectedProgram })
         actions.setSessionSemesters(result.semesters, result.selectedSemester, result.programs, result.selectedProgram)
       } catch {
         // Leave the screen as it is; normal fetches still show their own errors.
       }
     })()
-  }, [actions, isDemo, session.selectedProgram, session.semesters.length, session.token, user.rollNumber])
+  }, [actions, isDemo, session.collegeId, session.selectedProgram, session.semesters.length, session.token, user.rollNumber])
 
   // Mobile attendance card: percentage clamped to 0–100
   const bounded = Math.max(0, Math.min(100, overallPercentage))
@@ -243,7 +248,7 @@ function Dashboard() {
         {/* Header */}
         <div className="flex items-baseline justify-between gap-3">
           <h1 className="text-2xl font-extrabold text-[#F7F4FF]">Dashboard</h1>
-          <p className="text-[10px] text-[#C7C0E2]"><StaleDataBadge cachedAt={loadAttendanceSnapshot({ rollNumber: user.rollNumber, selectedSemester: session.selectedSemester, selectedProgram: session.selectedProgram })?.cachedAt} isRefreshing={ui.isLoading} /></p>
+          <p className="text-[10px] text-[#C7C0E2]"><StaleDataBadge cachedAt={loadAttendanceSnapshot({ rollNumber: user.rollNumber, collegeId: session.collegeId, selectedSemester: session.selectedSemester, selectedProgram: session.selectedProgram })?.cachedAt} isRefreshing={ui.isLoading} /></p>
         </div>
 
         {ui.error ? (
@@ -345,7 +350,7 @@ function Dashboard() {
         />
 
         {/* Arcade banner */}
-        <ArcadeBanner />
+        {arcadeEnabled ? <ArcadeBanner /> : null}
 
         {/* Subjects - mobile compact */}
         <div ref={subjectsListRef} data-walkthrough="subjects-list" className="a75-card scroll-mt-4 rounded-2xl p-3">
@@ -439,7 +444,7 @@ function Dashboard() {
             </select>
           </div>
 
-          <div data-walkthrough="desktop-quick-stats" className="grid flex-1 grid-cols-3 gap-2.5">
+          <div data-walkthrough="desktop-quick-stats" className={`grid flex-1 gap-2.5 ${facultyEnabled ? 'grid-cols-3' : 'grid-cols-2'}`}>
             <div className="flex items-center gap-2.5 rounded-xl bg-[#4A466A] px-3 py-2 shadow-sm ring-1 ring-black/5">
               <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#6B4A4A] text-[#FF9E6C]"><AlertTriangle className="h-4 w-4" strokeWidth={2.4} /></span>
               <div className="min-w-0"><p className="text-lg font-extrabold leading-tight text-[#F7F4FF]">{subjectsBelowTarget}</p><p className="truncate text-[10px] font-medium text-[#9F9AB5]">below target</p></div>
@@ -448,10 +453,12 @@ function Dashboard() {
               <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#7E4A68] text-[#FF695E]"><Flag className="h-4 w-4" strokeWidth={2.2} /></span>
               <div className="min-w-0"><p className="text-lg font-extrabold leading-tight text-[#F7F4FF]">{totalAbsents}</p><p className="truncate text-[10px] font-medium text-[#9F9AB5]">total absents</p></div>
             </div>
-            <div className="flex items-center gap-2.5 rounded-xl bg-[#4A466A] px-3 py-2 shadow-sm ring-1 ring-black/5">
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#4A5C78] text-[#6CB4FF]"><Send className="h-4 w-4" strokeWidth={2.2} /></span>
-              <div className="min-w-0"><p className="text-lg font-extrabold leading-tight text-[#F7F4FF]">{mailsSent}</p><p className="truncate text-[10px] font-medium text-[#9F9AB5]">emails sent</p></div>
-            </div>
+            {facultyEnabled ? (
+              <div className="flex items-center gap-2.5 rounded-xl bg-[#4A466A] px-3 py-2 shadow-sm ring-1 ring-black/5">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#4A5C78] text-[#6CB4FF]"><Send className="h-4 w-4" strokeWidth={2.2} /></span>
+                <div className="min-w-0"><p className="text-lg font-extrabold leading-tight text-[#F7F4FF]">{mailsSent}</p><p className="truncate text-[10px] font-medium text-[#9F9AB5]">emails sent</p></div>
+              </div>
+            ) : null}
           </div>
         </div>
 
@@ -481,7 +488,7 @@ function Dashboard() {
         </div>
 
         {/* Arcade banner - desktop */}
-        <ArcadeBanner />
+        {arcadeEnabled ? <ArcadeBanner /> : null}
 
         <div data-walkthrough="desktop-subjects-list">
           <SubjectList subjects={subjects} target={selectedTarget} />

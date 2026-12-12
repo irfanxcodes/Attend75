@@ -227,9 +227,10 @@ export async function queueAdminBroadcast(sessionToken, {
 }
 
 // ── Friend Circle access ──────────────────────────────────────────────────
-export async function getCircleRequests(status, q) {
+export async function getCircleRequests(status, q, collegeId = 'icfai') {
   const session = parseAdminSession()
   const params = new URLSearchParams()
+  params.set('college_id', collegeId)
   if (status) params.set('status', status)
   if (q) params.set('q', q)
   const query = params.toString() ? `?${params}` : ''
@@ -238,25 +239,25 @@ export async function getCircleRequests(status, q) {
   })
 }
 
-export async function getCircleSummary() {
+export async function getCircleSummary(collegeId = 'icfai') {
   const session = parseAdminSession()
-  return requestAdminJson(`${API_BASE_URL}/admin/circle/summary`, {
+  return requestAdminJson(`${API_BASE_URL}/admin/circle/summary?college_id=${encodeURIComponent(collegeId)}`, {
     headers: authHeaders(session?.sessionToken),
   })
 }
 
-export async function grantCircleAccess(rollNumber, payerName) {
+export async function grantCircleAccess(rollNumber, payerName, collegeId = 'icfai') {
   const session = parseAdminSession()
   return requestAdminJson(`${API_BASE_URL}/admin/circle/grant`, {
     method: 'POST',
     headers: authHeaders(session?.sessionToken),
-    body: JSON.stringify({ roll_number: rollNumber, payer_name: payerName || null }),
+    body: JSON.stringify({ roll_number: rollNumber, payer_name: payerName || null, college_id: collegeId }),
   })
 }
 
-export async function decideCircleRequest(rollNumber, status) {
+export async function decideCircleRequest(rollNumber, status, collegeId = 'icfai') {
   const session = parseAdminSession()
-  return requestAdminJson(`${API_BASE_URL}/admin/circle/requests/${encodeURIComponent(rollNumber)}`, {
+  return requestAdminJson(`${API_BASE_URL}/admin/circle/requests/${encodeURIComponent(rollNumber)}?college_id=${encodeURIComponent(collegeId)}`, {
     method: 'PATCH',
     headers: authHeaders(session?.sessionToken),
     body: JSON.stringify({ status }),

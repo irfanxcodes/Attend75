@@ -9,6 +9,7 @@ import {
   trackFeatureUsageEvent,
 } from '../../services/attendanceApi'
 import { formatPercentage } from '../../utils/calculations'
+import { collegeSupports } from '../../colleges/registry'
 
 const REASON_OPTIONS = [
   'Sick / Medical Reason',
@@ -158,11 +159,14 @@ function SubjectItem({ subject, target = 75 }) {
   const shortName = subject.shortName || subject.name || subject.id?.toUpperCase?.() || 'Subject'
   const maxPossible = subject.maxPossiblePercentage
   const isUnreachable = maxPossible !== null && maxPossible !== undefined && maxPossible < target
+  const facultyEnabled = collegeSupports(session?.capabilities, 'facultyContacts')
   const canComposeWithCollegeEmail = isCollegeEmailEligible(user)
   const userName = String(user.portalName || user.name || user.rollNumber || user.id || 'Student').trim()
   const rollNumber = String(user.rollNumber || user.id || '').trim()
 
-  const advisory = getAdvisoryText({ percentage: subject.percentage, canMiss, toAttend, leftClasses, maxPossible, target })
+  const advisory = !facultyEnabled && isUnreachable
+    ? `${target}% is unreachable. Best case is ${maxPossible.toFixed(1)}%.`
+    : getAdvisoryText({ percentage: subject.percentage, canMiss, toAttend, leftClasses, maxPossible, target })
 
   let fourthLabel, fourthValue, fourthColor
   if (isUnreachable) {
@@ -421,7 +425,7 @@ function SubjectItem({ subject, target = 75 }) {
               </p>
 
               {/* Mail faculty button */}
-              {(isUnreachable || subject.percentage < target) ? (
+              {facultyEnabled && (isUnreachable || subject.percentage < target) ? (
                 <button
                   type="button"
                   onClick={(e) => {

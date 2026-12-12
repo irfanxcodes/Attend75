@@ -140,12 +140,19 @@ def _login_error_response(error_code: str) -> JSONResponse:
         "PORTAL_UNREACHABLE": "Unable to connect to the college portal. Please check your internet connection.",
         "PORTAL_TIMEOUT": "The college portal is taking too long to respond. It might be under heavy load. Please try again in a few minutes.",
         "LOGIN_QUEUE_FULL": "Too many login attempts are in progress. Please wait and try again.",
+        "COLLEGE_NOT_ENABLED": "This college is not available yet.",
+        "INVALID_COLLEGE": "The selected college is not recognized.",
     }
     network_error_codes = (
         "PORTAL_DOWN", "PORTAL_OFFLINE", "PORTAL_BLOCKED",
         "PORTAL_UNREACHABLE", "PORTAL_TIMEOUT", "LOGIN_QUEUE_FULL",
     )
-    status_code = 503 if error_code == "LOGIN_QUEUE_FULL" else (502 if error_code in network_error_codes else 401)
+    if error_code in {"LOGIN_QUEUE_FULL", "COLLEGE_NOT_ENABLED"}:
+        status_code = 503
+    elif error_code == "INVALID_COLLEGE":
+        status_code = 400
+    else:
+        status_code = 502 if error_code in network_error_codes else 401
     return JSONResponse(
         status_code=status_code,
         content={
@@ -183,6 +190,7 @@ def _data_error_response(error_code: str, status_code: int = 502) -> JSONRespons
         "FACULTY_TABLE_NOT_FOUND": "Faculty details are not available right now.",
         "FEATURE_USAGE_TRACK_FAILED": "Unable to track feature usage right now.",
         "SEMESTER_SWITCH_MISMATCH": "Unable to switch semester on portal. Please retry.",
+        "FEATURE_NOT_SUPPORTED": "This feature is not available for your college.",
     }
     return JSONResponse(
         status_code=status_code,
@@ -237,6 +245,7 @@ async def login_start(payload: LoginRequest, request: Request):
             payload.password,
             ua,
             client_key,
+            college_id=payload.college_id,
         )
     except LoginAdmissionError as exc:
         return JSONResponse(

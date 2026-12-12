@@ -3,6 +3,8 @@ import { AnimatePresence, motion as Motion } from 'framer-motion'
 import { ChevronDown, Mail } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import GuestLoginPrompt from '../common/GuestLoginPrompt'
+import useAppStore from '../../hooks/useAppStore'
+import { collegeSupports } from '../../colleges/registry'
 import { formatPercentage } from '../../utils/calculations'
 
 const SPRING = { type: 'spring', stiffness: 420, damping: 36 }
@@ -46,6 +48,8 @@ function MiniRing({ percentage, color }) {
  * in the stats, a "skip the next one" preview and the Mail faculty button.
  */
 function SubjectRow({ subject, selectedTarget, isDemo }) {
+  const { state: { session } } = useAppStore()
+  const facultyEnabled = collegeSupports(session?.capabilities, 'facultyContacts')
   const [isExpanded, setExpanded] = useState(false)
   const [showGuestPrompt, setShowGuestPrompt] = useState(false)
   const navigate = useNavigate()
@@ -163,7 +167,7 @@ function SubjectRow({ subject, selectedTarget, isDemo }) {
                 </Motion.p>
               ) : null}
 
-              {isBelowTarget ? (
+              {isBelowTarget && facultyEnabled ? (
                 <Motion.button
                   variants={detailVariants}
                   type="button"

@@ -15,7 +15,8 @@ from collections import defaultdict, deque
 from concurrent.futures import CancelledError, Future, ThreadPoolExecutor
 from dataclasses import dataclass, field
 
-from scrapers.portal_scraper import PortalAuthenticationError, PortalNetworkError
+from colleges.contracts import PortalAuthenticationError, PortalNetworkError
+from colleges.registry import resolve_login_college_id
 from services.auth_service import login_user
 from services.session_store import session_store
 
@@ -76,9 +77,18 @@ class AsyncLoginJobManager:
         client_bucket.append(now)
         roll_bucket.append(now)
 
-    def start(self, roll_number: str, password: str, user_agent: str, client_key: str) -> str:
+    def start(
+        self,
+        roll_number: str,
+        password: str,
+        user_agent: str,
+        client_key: str,
+        college_id: str | None = None,
+    ) -> str:
         now = time.time()
         normalized_roll = (roll_number or "").strip().upper()
+        normalized_college = resolve_login_college_id(college_id)
+        rate_limit_identity = f"{normalized_college}:{normalized_roll}"
         with self._lock:
             if self._shutdown:
                 raise LoginAdmissionError("LOGIN_UNAVAILABLE", 503, 5)
@@ -86,7 +96,7 @@ class AsyncLoginJobManager:
             if not self._capacity.acquire(blocking=False):
                 raise LoginAdmissionError("LOGIN_QUEUE_FULL", 503, 5)
             try:
-                self._enforce_rate_limits(client_key or "unknown", normalized_roll, now)
+                self._enforce_rate_limits(client_key or "unknown", rate_limit_identity, now)
             except Exception:
                 self._capacity.release()
                 raise
@@ -100,6 +110,7 @@ class AsyncLoginJobManager:
                     normalized_roll,
                     password,
                     user_agent,
+                    normalized_college,
                 )
                 job.future.add_done_callback(self._release_cancelled_slot)
             except Exception:
@@ -113,7 +124,14 @@ class AsyncLoginJobManager:
         if future.cancelled():
             self._capacity.release()
 
-    def _run_job(self, job: LoginJob, roll_number: str, password: str, user_agent: str) -> None:
+    def _run_job(
+        self,
+        job: LoginJob,
+        roll_number: str,
+        password: str,
+        user_agent: str,
+        college_id: str,
+    ) -> None:
         try:
             if job.cancel_event.is_set():
                 raise CancelledError()
@@ -121,6 +139,7 @@ class AsyncLoginJobManager:
                 roll_number,
                 password,
                 user_agent,
+                college_id=college_id,
                 cancel_event=job.cancel_event,
                 on_authenticated=lambda: self._set_stage(job, "authenticated"),
             )

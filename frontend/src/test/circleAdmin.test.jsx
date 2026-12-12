@@ -34,7 +34,7 @@ describe('Admin Friend Circle page', () => {
     expect(screen.getByText('T2612090001')).toBeTruthy()
     expect(await screen.findByText('₹245')).toBeTruthy()
     expect(screen.getByText('Waiting for you')).toBeTruthy()
-    expect(api.getCircleRequests).toHaveBeenCalledWith('pending', '')
+    expect(api.getCircleRequests).toHaveBeenCalledWith('pending', '', 'icfai')
   })
 
   it('warns when another student used the same transaction id', async () => {
@@ -47,7 +47,7 @@ describe('Admin Friend Circle page', () => {
     api.decideCircleRequest.mockResolvedValue({})
     render(<CircleAccessPage />)
     fireEvent.click(await screen.findByText('Approve'))
-    await waitFor(() => expect(api.decideCircleRequest).toHaveBeenCalledWith('24BBA001', 'approved'))
+    await waitFor(() => expect(api.decideCircleRequest).toHaveBeenCalledWith('24BBA001', 'approved', 'icfai'))
     await waitFor(() => expect(api.getCircleRequests.mock.calls.length).toBeGreaterThan(1))
   })
 
@@ -55,7 +55,7 @@ describe('Admin Friend Circle page', () => {
     render(<CircleAccessPage />)
     await screen.findByText('ASHA R RAO')
     fireEvent.change(screen.getByPlaceholderText('Search name, roll number or UTR'), { target: { value: 'T2612' } })
-    await waitFor(() => expect(api.getCircleRequests).toHaveBeenCalledWith('pending', 'T2612'))
+    await waitFor(() => expect(api.getCircleRequests).toHaveBeenCalledWith('pending', 'T2612', 'icfai'))
   })
 
   it('grants access by roll number for someone who paid on Instagram', async () => {
@@ -65,8 +65,17 @@ describe('Admin Friend Circle page', () => {
     fireEvent.change(screen.getByPlaceholderText('Roll number'), { target: { value: '24bba002' } })
     fireEvent.change(screen.getByPlaceholderText('Name on payment (optional)'), { target: { value: 'Bilal' } })
     fireEvent.click(screen.getByText('Grant access'))
-    await waitFor(() => expect(api.grantCircleAccess).toHaveBeenCalledWith('24bba002', 'Bilal'))
+    await waitFor(() => expect(api.grantCircleAccess).toHaveBeenCalledWith('24bba002', 'Bilal', 'icfai'))
     expect(await screen.findByText('Access granted to 24BBA002.')).toBeTruthy()
+  })
+
+  it('switches the admin view to the isolated CMR queue', async () => {
+    render(<CircleAccessPage />)
+    await screen.findByText('ASHA R RAO')
+    fireEvent.change(screen.getByLabelText('College'), { target: { value: 'cmr' } })
+
+    await waitFor(() => expect(api.getCircleSummary).toHaveBeenCalledWith('cmr'))
+    await waitFor(() => expect(api.getCircleRequests).toHaveBeenCalledWith('pending', '', 'cmr'))
   })
 
   it('shows the server message when a grant fails', async () => {

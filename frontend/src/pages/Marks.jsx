@@ -7,6 +7,7 @@ import { formatMark, rankSubjects, weightedAverage } from '../components/marks/m
 import useAppStore from '../hooks/useAppStore'
 import { fetchConsolidatedMarks, fetchGradeList, isSessionExpiredError } from '../services/attendanceApi'
 import { loadMarksSnapshot, persistMarksSnapshot } from '../services/sessionPersistence'
+import { collegeSupports } from '../colleges/registry'
 
 function normalizeCode(value) {
   return String(value || '').toUpperCase().replace(/[^A-Z0-9]/g, '')
@@ -107,6 +108,7 @@ function Marks() {
   const navigate = useNavigate()
   const { state: { attendance, session, user }, actions } = useAppStore()
   const isDemo = user.authProvider === 'demo'
+  const gradesEnabled = collegeSupports(session.capabilities, 'grades')
   const [openCode, setOpenCode] = useState('')
   const [marksRows, setMarksRows] = useState([])
   const [hasFetchedMarks, setHasFetchedMarks] = useState(false)
@@ -160,6 +162,7 @@ function Marks() {
 
     const snapshotOwner = {
       rollNumber: user.rollNumber,
+      collegeId: session.collegeId,
       selectedSemester: session.selectedSemester,
       selectedProgram: session.selectedProgram,
     }
@@ -168,7 +171,9 @@ function Marks() {
       setIsLoadingMarks(true)
       const [response, gradeData] = await Promise.allSettled([
         fetchConsolidatedMarks({ token: session.token, semesterId: session.selectedSemester, programId: session.selectedProgram, forceRefresh }),
-        fetchGradeList({ token: session.token, forceRefresh }),
+        gradesEnabled
+          ? fetchGradeList({ token: session.token, forceRefresh })
+          : Promise.resolve(null),
       ])
 
       // Apply CGPA if available
@@ -232,7 +237,7 @@ function Marks() {
     } finally {
       setIsLoadingMarks(false)
     }
-  }, [actions, hasFetchedMarks, isDemo, navigate, session.selectedProgram, session.selectedSemester, session.token, user.rollNumber])
+  }, [actions, gradesEnabled, hasFetchedMarks, isDemo, navigate, session.collegeId, session.selectedProgram, session.selectedSemester, session.token, user.rollNumber])
 
   // Refetch when the semester, program or session changes (e.g. the saved
   // session or semester is restored after this page has already loaded).
@@ -286,7 +291,7 @@ function Marks() {
         ) : null}
         {stats ? (
           <div className="flex gap-2.5 px-0.5">
-            <StatSticker label="CGPA" value={cgpa != null ? Number(cgpa).toFixed(2) : '–'} tone="#4EF0A0" tilt={-1.5} />
+            {gradesEnabled ? <StatSticker label="CGPA" value={cgpa != null ? Number(cgpa).toFixed(2) : '–'} tone="#4EF0A0" tilt={-1.5} /> : null}
             <StatSticker label="AVERAGE" value={stats.average != null ? `${Math.round(stats.average)}%` : '–'} tone="#FFFFFF" tilt={1} />
             <StatSticker label="CREDITS" value={formatMark(stats.credits)} tone="#FF916C" tilt={-0.5} />
           </div>

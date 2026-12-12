@@ -1,3 +1,9 @@
+import {
+  DEFAULT_COLLEGE_ID,
+  normalizeCollegeId,
+  resolveCollegeCapabilities,
+} from '../colleges/registry'
+
 const configuredApiBaseUrl = String(import.meta.env.VITE_API_BASE_URL || '').trim()
 
 function resolveApiBaseUrl() {
@@ -303,6 +309,7 @@ export function isPortalCredentialError(error) {
 export async function login(credentials, { signal, onAuthenticated } = {}) {
   const username = credentials?.username?.trim()
   const password = credentials?.password ?? ''
+  const collegeId = normalizeCollegeId(credentials?.collegeId || DEFAULT_COLLEGE_ID)
 
   if (!username || !password) {
     throw new Error('Enter both username and password to continue.')
@@ -316,7 +323,7 @@ export async function login(credentials, { signal, onAuthenticated } = {}) {
       startResp = await fetchWithTimeout(`${API_BASE_URL}/login/start`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ roll_number: username, password }),
+        body: JSON.stringify({ roll_number: username, password, college_id: collegeId }),
       }, 10000, signal)
     } catch (error) {
       if (signal?.aborted) throw error
@@ -373,7 +380,7 @@ export async function login(credentials, { signal, onAuthenticated } = {}) {
       }
       terminalResultConsumed = true
       if (pollData.status === 'success') {
-        return _buildLoginResult(pollData.data || {}, username)
+        return _buildLoginResult(pollData.data || {}, username, collegeId)
       }
 
       const errorCode = (pollData?.error_code || 'PORTAL_UNREACHABLE').toUpperCase()
@@ -396,8 +403,9 @@ export async function login(credentials, { signal, onAuthenticated } = {}) {
   }
 }
 
-function _buildLoginResult(data, username) {
+function _buildLoginResult(data, username, requestedCollegeId = DEFAULT_COLLEGE_ID) {
   const normalized = normalizeAttendancePayload(data)
+  const collegeId = normalizeCollegeId(data.college_id || requestedCollegeId)
   const rollNumber = (data.roll_number || username || '').toUpperCase()
   const studentName = (data.student_name || '').trim() || rollNumber
   return {
@@ -406,6 +414,8 @@ function _buildLoginResult(data, username) {
     portalName: studentName,
     rollNumber,
     authProvider: 'guest',
+    collegeId,
+    capabilities: resolveCollegeCapabilities(collegeId, data.capabilities),
     token: data.token,
     expiresAt: data.session_expires_at || null,
     semesters: normalized.semesters,
@@ -441,6 +451,7 @@ export async function fetchSessionStatus(token) {
       status: data?.session_status || 'unknown',
       expiresAt: data?.session_expires_at || null,
       name: data?.student_name || null,
+      collegeId: normalizeCollegeId(data?.college_id || DEFAULT_COLLEGE_ID),
     }
   })
 }
@@ -731,6 +742,7 @@ function buildSessionFromAuthPayload(data, fallbackRollNumber = '') {
   const firebaseDisplayName = (data?.display_name || '').trim()
   const studentName = (data?.student_name || '').trim()
   const email = (data?.email || '').trim()
+  const collegeId = normalizeCollegeId(data?.college_id || DEFAULT_COLLEGE_ID)
 
   return {
     id: rollNumber,
@@ -739,6 +751,8 @@ function buildSessionFromAuthPayload(data, fallbackRollNumber = '') {
     email: email || null,
     rollNumber,
     authProvider: 'firebase',
+    collegeId,
+    capabilities: resolveCollegeCapabilities(collegeId, data?.capabilities),
     token: data?.token || null,
     expiresAt: data?.session_expires_at || null,
     semesters: normalized.semesters,

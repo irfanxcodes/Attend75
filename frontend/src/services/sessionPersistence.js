@@ -11,6 +11,8 @@
  * - Firebase users don't need this — Firebase SDK handles its own persistence.
  */
 
+import { DEFAULT_COLLEGE_ID, normalizeCollegeId, resolveCollegeCapabilities } from '../colleges/registry'
+
 const SESSION_KEY = 'attend75.persistedSession'
 const ATTENDANCE_CACHE_KEY = 'attend75.cachedAttendance'
 const MARKS_CACHE_KEY = 'attend75.cachedMarks'
@@ -22,7 +24,7 @@ const STREAK_CACHE_PREFIX = 'attend75.streak.'
  * Persist a guest session after successful login.
  * Only stores the token + non-sensitive user info.
  */
-export function persistSession({ token, expiresAt, rollNumber, name, portalName, authProvider, semesters, selectedSemester, programs, selectedProgram, programFull, programSn }) {
+export function persistSession({ token, expiresAt, rollNumber, name, portalName, authProvider, collegeId = DEFAULT_COLLEGE_ID, capabilities, semesters, selectedSemester, programs, selectedProgram, programFull, programSn }) {
   const expiresAtMs = Date.parse(expiresAt || '')
   if (!token || authProvider === 'firebase' || !Number.isFinite(expiresAtMs)) {
     // Firebase sessions are handled by Firebase SDK — no need to persist here.
@@ -35,6 +37,8 @@ export function persistSession({ token, expiresAt, rollNumber, name, portalName,
     name: name || '',
     portalName: portalName || '',
     authProvider: authProvider || 'guest',
+    collegeId: normalizeCollegeId(collegeId),
+    capabilities: resolveCollegeCapabilities(collegeId, capabilities),
     semesters: semesters || [],
     selectedSemester: selectedSemester || null,
     programs: programs || [],
@@ -73,6 +77,11 @@ export function loadPersistedSession() {
       name: payload.name || '',
       portalName: payload.portalName || '',
       authProvider: payload.authProvider || 'guest',
+      collegeId: normalizeCollegeId(payload.collegeId || DEFAULT_COLLEGE_ID),
+      capabilities: resolveCollegeCapabilities(
+        payload.collegeId || DEFAULT_COLLEGE_ID,
+        payload.capabilities,
+      ),
       expiresAt: payload.expiresAt,
       semesters: payload.semesters || [],
       selectedSemester: payload.selectedSemester || null,
@@ -103,11 +112,12 @@ export function clearPersistedSession() {
  * Owner fields stored with each cached snapshot: which student, semester and program
  * the data was fetched for. Empty semester/program ids normalise to null.
  */
-function buildSnapshotOwner({ rollNumber, selectedSemester, selectedProgram } = {}) {
+function buildSnapshotOwner({ rollNumber, selectedSemester, selectedProgram, collegeId = DEFAULT_COLLEGE_ID } = {}) {
   return {
     rollNumber: String(rollNumber || '').trim().toUpperCase(),
     selectedSemester: selectedSemester ? String(selectedSemester) : null,
     selectedProgram: selectedProgram ? String(selectedProgram) : null,
+    collegeId: normalizeCollegeId(collegeId),
   }
 }
 
@@ -125,6 +135,7 @@ function isSnapshotForSession(payload, session) {
     && stored.rollNumber === current.rollNumber
     && stored.selectedSemester === current.selectedSemester
     && stored.selectedProgram === current.selectedProgram
+    && stored.collegeId === current.collegeId
 }
 
 /**

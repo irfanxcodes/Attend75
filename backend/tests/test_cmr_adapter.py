@@ -1,0 +1,416 @@
+import base64
+import json
+from collections import deque
+from pathlib import Path
+
+import pytest
+import requests
+from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
+from cryptography.hazmat.primitives.padding import PKCS7
+
+from colleges.cmr.authentication import DhondiAuthenticationResult, DhondiAuthenticator
+from colleges.cmr.crypto import REQUEST_KEY, RESPONSE_KEY, decode_response_body, encode_request_payload
+from colleges.cmr.parsers.attendance import parse_profile, parse_profile_identity
+from colleges.cmr.parsers.marks import parse_marks
+from colleges.cmr.scraper import CmrPortalScraper
+from colleges.contracts import (
+    PortalAuthenticationError,
+    PortalFeatureNotSupportedError,
+    PortalNetworkError,
+)
+
+
+FIXTURES = Path(__file__).parent / "fixtures" / "cmr"
+
+
+def fixture(name):
+    return FIXTURES.joinpath(name).read_text()
+
+
+class FakeResponse:
+    def __init__(self, text="", *, status=200, url="https://app.dhondi.ai/", headers=None):
+        self.text = text
+        self.status_code = status
+        self.url = url
+        self.headers = headers or {}
+
+    def raise_for_status(self):
+        if self.status_code >= 400:
+            error = requests.HTTPError(f"status {self.status_code}")
+            error.response = self
+            raise error
+
+
+class ScriptedSession:
+    def __init__(self, *, gets=(), posts=()):
+        self.headers = {}
+        self.get_responses = deque(gets)
+        self.post_responses = deque(posts)
+        self.get_calls = []
+        self.post_calls = []
+
+    def get(self, url, **kwargs):
+        self.get_calls.append((url, kwargs))
+        if not self.get_responses:
+            raise AssertionError(f"Unexpected GET {url}")
+        return self.get_responses.popleft()
+
+    def post(self, url, **kwargs):
+        self.post_calls.append((url, kwargs))
+        if not self.post_responses:
+            raise AssertionError(f"Unexpected POST {url}")
+        return self.post_responses.popleft()
+
+
+def decrypt_request_body(body):
+    wrapped = json.loads(body)
+    encoded_ciphertext = bytes.fromhex(wrapped["data"]).decode("ascii")
+    ciphertext = base64.b64decode(encoded_ciphertext)
+    decryptor = Cipher(algorithms.AES(REQUEST_KEY), modes.ECB()).decryptor()
+    padded = decryptor.update(ciphertext) + decryptor.finalize()
+    unpadder = PKCS7(128).unpadder()
+    plaintext = unpadder.update(padded) + unpadder.finalize()
+    return json.loads(plaintext)
+
+
+def encrypted_response(plaintext):
+    padder = PKCS7(128).padder()
+    padded = padder.update(plaintext.encode()) + padder.finalize()
+    encryptor = Cipher(algorithms.AES(RESPONSE_KEY), modes.ECB()).encryptor()
+    ciphertext = encryptor.update(padded) + encryptor.finalize()
+    return json.dumps({"response": base64.b64encode(ciphertext).hex()})
+
+
+def authentication_session(*, second_response=None):
+    first_response = (
+        'Please enter your password!<script>window.location.href = '
+        '"https://app.dhondi.ai/session.php?ticket=test";</script>'
+    )
+    successful_second = (
+        '<script>window.location.href = "https://app.dhondi.ai/";</script>'
+    )
+    return ScriptedSession(
+        gets=[
+            FakeResponse(fixture("entry.html"), url="https://dhondi.cmrec.ac.in/"),
+            FakeResponse(
+                status=302,
+                url="https://app.dhondi.ai/session.php?ticket=test",
+                headers={"Location": "/"},
+            ),
+            FakeResponse(fixture("password.html"), url="https://app.dhondi.ai/"),
+            FakeResponse(fixture("dashboard.html"), url="https://app.dhondi.ai/"),
+        ],
+        posts=[
+            FakeResponse(first_response, url="https://dhondi.cmrec.ac.in/helper.php"),
+            FakeResponse(
+                successful_second if second_response is None else second_response,
+                url="https://app.dhondi.ai/helper.php",
+            ),
+        ],
+    )
+
+
+def test_dhondi_request_and_response_crypto_matches_wire_shape():
+    body = encode_request_payload({"mobile": "9000000000", "gamaOne": "test"})
+
+    assert set(json.loads(body)) == {"data"}
+    assert decrypt_request_body(body) == {"mobile": "9000000000", "gamaOne": "test"}
+    assert decode_response_body("<p>plain response</p>") == "<p>plain response</p>"
+    assert decode_response_body(encrypted_response("<p>encrypted response</p>")) == "<p>encrypted response</p>"
+
+
+def test_authentication_completes_both_domains_without_browser_or_automatic_redirects():
+    session = authentication_session()
+    authenticator = DhondiAuthenticator(
+        session,
+        entry_url="https://dhondi.cmrec.ac.in/",
+        app_base_url="https://app.dhondi.ai/",
+        timeout=(1, 2),
+    )
+
+    result = authenticator.authenticate("9000000000", "test-password")
+
+    assert result.app_base_url == "https://app.dhondi.ai/"
+    assert "Student Dashboard" in result.landing_html
+    assert [call[0] for call in session.get_calls] == [
+        "https://dhondi.cmrec.ac.in/",
+        "https://app.dhondi.ai/session.php?ticket=test",
+        "https://app.dhondi.ai/",
+        "https://app.dhondi.ai/",
+    ]
+    assert all(call[1]["allow_redirects"] is False for call in session.get_calls)
+    assert all(call[1]["allow_redirects"] is False for call in session.post_calls)
+
+    first_url, first_call = session.post_calls[0]
+    assert first_url == "https://dhondi.cmrec.ac.in/helper.php?a=institutionUserLogin"
+    assert first_call["headers"]["Authorization"] == "Bearer ENTRY_BEARER_TOKEN_1234567890"
+    assert decrypt_request_body(first_call["data"]) == {
+        "uri": "/",
+        "mobile": "9000000000",
+        "gamaOne": "institutionUserLogin",
+    }
+
+    second_url, second_call = session.post_calls[1]
+    assert second_url == "https://app.dhondi.ai/helper.php?a=loginRedirect"
+    assert second_call["headers"]["Authorization"] == "Bearer PASSWORD_BEARER_TOKEN_1234567890"
+    assert decrypt_request_body(second_call["data"]) == {
+        "uri": "/",
+        "mobile": "9000000000",
+        "verificationCode": "",
+        "password": "test-password",
+        "gamaOne": "loginRedirect",
+    }
+
+
+def test_authentication_refuses_a_handoff_to_any_unapproved_host():
+    session = ScriptedSession(
+        gets=[FakeResponse(fixture("entry.html"), url="https://dhondi.cmrec.ac.in/")],
+        posts=[
+            FakeResponse(
+                '<script>window.location.href="https://evil.example/session";</script>',
+                url="https://dhondi.cmrec.ac.in/helper.php",
+            )
+        ],
+    )
+    authenticator = DhondiAuthenticator(
+        session,
+        entry_url="https://dhondi.cmrec.ac.in/",
+        app_base_url="https://app.dhondi.ai/",
+        timeout=2,
+    )
+
+    with pytest.raises(PortalNetworkError) as error:
+        authenticator.authenticate("9000000000", "test-password")
+
+    assert error.value.code == "CMR_UNSAFE_REDIRECT"
+    assert len(session.get_calls) == 1
+
+
+def test_authentication_maps_a_missing_password_redirect_to_incorrect_password():
+    session = authentication_session(second_response="Incorrect password")
+    # The failed password response means the dashboard GET must never be used.
+    session.get_responses.pop()
+    authenticator = DhondiAuthenticator(
+        session,
+        entry_url="https://dhondi.cmrec.ac.in/",
+        app_base_url="https://app.dhondi.ai/",
+        timeout=2,
+    )
+
+    with pytest.raises(PortalAuthenticationError) as error:
+        authenticator.authenticate("9000000000", "wrong-password")
+
+    assert error.value.code == "INCORRECT_PASSWORD"
+    assert len(session.get_calls) == 3
+
+
+def test_profile_parser_normalizes_subject_and_cumulative_attendance():
+    parsed = parse_profile(fixture("profile.html"))
+
+    assert parsed.student_name == "Test Student"
+    assert parsed.roll_number == "24CMR0001"
+    assert parsed.program == "B.Tech CSE R22 [2024-2028]"
+    assert parsed.current_term == "III Year II Semester"
+    assert parsed.section == "CSE-A"
+    assert parsed.selected_semester == "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    assert parsed.semesters == [
+        {"id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "label": "I Year I Semester"},
+        {"id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "label": "II Year I Semester"},
+    ]
+    assert parsed.attendance == [
+        {
+            "subject": "Data Structures",
+            "course_abbr": "CS301",
+            "attendance": "75%",
+            "code": "CS301",
+            "history_link": None,
+            "section": "Theory",
+            "type": "Theory",
+            "sessions": "40",
+            "attended": "30",
+            "absent": 10,
+        },
+        {
+            "subject": "Operating Systems",
+            "course_abbr": "CS302",
+            "attendance": "90%",
+            "code": "CS302",
+            "history_link": None,
+            "section": "Lab",
+            "type": "Lab",
+            "sessions": "20",
+            "attended": "18",
+            "absent": 2,
+        },
+    ]
+    assert parsed.cumulative == {
+        "sessions": 60,
+        "attended": 48,
+        "absent": 12,
+        "percentage": 80.0,
+    }
+
+
+def test_profile_identity_parser_handles_live_split_title_structure():
+    html = """
+    <div class="pageTitle pageTitleProfile">
+      Example Student |
+      <br>
+      <span class="smallProfileHtno">24CMR0001</span>
+      <span class="smallProfileHtno">DOB: Mon 1, Jan 2001</span>
+      <div>Other profile content must not become part of the name</div>
+    </div>
+    """
+
+    assert parse_profile_identity(html) == ("Example Student", "24CMR0001")
+
+
+def test_marks_parser_normalizes_mid_and_assignment_components():
+    subjects = parse_marks(fixture("semester_marks.html"))
+
+    assert subjects[0] == {
+        "code": "MA101",
+        "name": "Engineering Mathematics",
+        "subject_code": "MA101",
+        "subject_name": "Engineering Mathematics",
+        "units": None,
+        "components": [
+            {"name": "Mid I", "value": "18/30", "numeric_value": 18, "max_value": 30},
+            {"name": "Assign. I", "value": "5", "numeric_value": 5, "max_value": None},
+            {"name": "Mid II", "value": "21/30", "numeric_value": 21, "max_value": 30},
+            {"name": "Assign. II", "value": "4.5", "numeric_value": 4.5, "max_value": None},
+        ],
+        "total": 48.5,
+        "max_total": 60,
+    }
+    assert subjects[1]["components"][0]["numeric_value"] is None
+    assert subjects[1]["components"][2]["numeric_value"] == 0
+    assert subjects[1]["total"] == 5
+    assert subjects[1]["max_total"] == 30
+
+
+class StubAuthenticator:
+    def authenticate(self, mobile, password):
+        assert mobile == "9000000000"
+        assert password == "test-password"
+        return DhondiAuthenticationResult(
+            app_base_url="https://app.dhondi.ai/",
+            landing_html=fixture("dashboard.html"),
+        )
+
+
+def test_scraper_login_and_semester_switch_share_normalized_attendance_contract():
+    session = ScriptedSession(
+        gets=[FakeResponse(fixture("profile.html"), url="https://app.dhondi.ai/profile")],
+        posts=[
+            FakeResponse(
+                fixture("semester_attendance.html"),
+                url="https://app.dhondi.ai/helper.php?a=getStudentAttendanceForBatchYearTermOnProfile",
+            )
+        ],
+    )
+    scraper = CmrPortalScraper(session=session)
+    scraper._authenticator = StubAuthenticator()
+    authenticated = []
+    scraper.on_authenticated = lambda: authenticated.append(True)
+
+    login = scraper.login("9000000000", "test-password")
+
+    assert authenticated == [True]
+    assert login["college_id"] == "cmr"
+    assert login["student_name"] == "Test Student"
+    assert login["student_roll_number"] == "24CMR0001"
+    assert len(login["attendance"]) == 2
+    assert login["capabilities"]["attendance_history"] is False
+
+    previous = scraper.fetch_attendance_for_semester("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")
+
+    assert previous["selected_semester"] == "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    assert previous["attendance"] == [
+        {
+            "subject": "Engineering Mathematics",
+            "course_abbr": "MA101",
+            "attendance": "70%",
+            "code": "MA101",
+            "history_link": None,
+            "section": "Theory",
+            "type": "Theory",
+            "sessions": "50",
+            "attended": "35",
+            "absent": 15,
+        }
+    ]
+    post_url, post_call = session.post_calls[0]
+    assert post_url == (
+        "https://app.dhondi.ai/"
+        "helper.php?a=getStudentAttendanceForBatchYearTermOnProfile"
+    )
+    assert post_call["headers"]["Authorization"] == "Bearer ATTENDANCE_BEARER_TOKEN_1234567890"
+    assert decrypt_request_body(post_call["data"]) == {
+        "batchYearTerm": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "gamaOne": "getStudentAttendanceForBatchYearTermOnProfile",
+    }
+
+
+def test_scraper_fetches_and_caches_marks_for_a_selected_semester():
+    session = ScriptedSession(
+        gets=[FakeResponse(fixture("profile.html"), url="https://app.dhondi.ai/profile")],
+        posts=[
+            FakeResponse(
+                fixture("semester_marks.html"),
+                url="https://app.dhondi.ai/helper.php?a=getStudentMidExamsForBatchYearTermOnProfile",
+            )
+        ],
+    )
+    scraper = CmrPortalScraper(session=session)
+    scraper._authenticator = StubAuthenticator()
+    scraper.login("9000000000", "test-password")
+
+    marks = scraper.fetch_consolidated_marks("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")
+    cached = scraper.fetch_consolidated_marks("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")
+
+    assert marks == cached
+    assert marks["college_id"] == "cmr"
+    assert marks["selected_semester"] == "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    assert [subject["subject_code"] for subject in marks["subjects"]] == ["MA101", "CS101"]
+    assert len(session.post_calls) == 1
+    post_url, post_call = session.post_calls[0]
+    assert post_url.endswith("helper.php?a=getStudentMidExamsForBatchYearTermOnProfile")
+    assert post_call["headers"]["Authorization"] == "Bearer MARKS_BEARER_TOKEN_1234567890"
+    assert decrypt_request_body(post_call["data"]) == {
+        "batchYearTerm": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "gamaOne": "getStudentMidExamsForBatchYearTermOnProfile",
+    }
+
+
+def test_scraper_rejects_invalid_mobile_unknown_semester_and_unsupported_features():
+    scraper = CmrPortalScraper(session=ScriptedSession())
+    with pytest.raises(PortalAuthenticationError, match="registered mobile") as login_error:
+        scraper.login("not-a-mobile", "password")
+    assert login_error.value.code == "INVALID_USERNAME"
+
+    session = ScriptedSession(
+        gets=[FakeResponse(fixture("profile.html"), url="https://app.dhondi.ai/profile")]
+    )
+    scraper = CmrPortalScraper(session=session)
+    scraper._authenticator = StubAuthenticator()
+    scraper.login("9000000000", "test-password")
+
+    with pytest.raises(PortalNetworkError) as semester_error:
+        scraper.fetch_attendance_for_semester("not-a-real-semester")
+    assert semester_error.value.code == "SEMESTER_SWITCH_MISMATCH"
+
+    with pytest.raises(PortalFeatureNotSupportedError) as history_error:
+        scraper.fetch_subject_attendance_history()
+    assert history_error.value.code == "FEATURE_NOT_SUPPORTED"
+
+    with pytest.raises(PortalFeatureNotSupportedError):
+        scraper.fetch_faculty_contacts()
+
+
+def test_cmr_adapter_has_no_dependency_on_icfai_implementation():
+    cmr_root = Path(__file__).parents[1] / "colleges" / "cmr"
+    sources = "\n".join(path.read_text() for path in cmr_root.rglob("*.py"))
+
+    assert "colleges.icfai" not in sources
+    assert "scrapers.portal_scraper" not in sources

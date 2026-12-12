@@ -254,6 +254,7 @@ function CircleTab({ token, data, status, onChanged, setError }) {
 }
 
 const INTRO_KEY = 'attend75.circleIntroSeen'
+const introKey = (collegeId) => collegeId === 'cmr' ? `${INTRO_KEY}:cmr` : INTRO_KEY
 
 function Intro({ onDismiss }) {
   const steps = [
@@ -282,11 +283,11 @@ function Intro({ onDismiss }) {
   )
 }
 
-function DiscoverTab({ token, canSend, setError, onChanged, onAccept, onNeedPay }) {
+function DiscoverTab({ token, collegeId, canSend, setError, onChanged, onAccept, onNeedPay }) {
   const [query, setQuery] = useState('')
   const [people, setPeople] = useState(null)
   const [showIntro, setShowIntro] = useState(() => {
-    try { return !window.localStorage.getItem(INTRO_KEY) } catch { return true }
+    try { return !window.localStorage.getItem(introKey(collegeId)) } catch { return true }
   })
   const timer = useRef(null)
   const ready = query.trim().length >= 2
@@ -309,7 +310,7 @@ function DiscoverTab({ token, canSend, setError, onChanged, onAccept, onNeedPay 
 
   const dismissIntro = () => {
     setShowIntro(false)
-    try { window.localStorage.setItem(INTRO_KEY, '1') } catch { /* private mode */ }
+    try { window.localStorage.setItem(introKey(collegeId), '1') } catch { /* private mode */ }
   }
 
   const add = async (person) => {
@@ -477,7 +478,7 @@ export default function Circle() {
           </div>
 
           {tab === 'discover' ? (
-            <DiscoverTab token={token} canSend={status.access === 'approved'} setError={setError} onChanged={reload} onAccept={accept} onNeedPay={needPay} />
+            <DiscoverTab token={token} collegeId={session.collegeId} canSend={status.access === 'approved'} setError={setError} onChanged={reload} onAccept={accept} onNeedPay={needPay} />
           ) : (
             <CircleTab token={token} data={circle} status={status} onChanged={reload} setError={setError} />
           )}

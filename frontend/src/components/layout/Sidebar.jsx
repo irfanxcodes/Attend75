@@ -2,16 +2,17 @@ import { CheckCircle2, Gamepad2, Users } from 'lucide-react'
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import useAppStore from '../../hooks/useAppStore'
 import useCircleWaiting from '../../hooks/useCircleWaiting'
+import { collegeSupports, getCollegeConfig } from '../../colleges/registry'
 
 
 const navItems = [
   { label: 'Dashboard', to: '/app/dashboard', icon: '/dashboard-icon.png' },
-  { label: 'History', to: '/app/history', icon: '/history-icon.svg' },
-  { label: 'Notices', to: '/app/notices', icon: '/notices-icon.svg' },
-  { label: 'Study', to: '/app/study', icon: '/studyme-icon.svg' },
-  { label: 'Marks', to: '/app/marks', icon: '/marks.png' },
-  { label: 'Arcade', to: '/app/arcade', icon: null, useInlineSvg: 'arcade' },
-  { label: 'Friend Circle', to: '/app/circle', icon: null, useInlineSvg: 'circle' },
+  { label: 'History', to: '/app/history', icon: '/history-icon.svg', capability: 'attendanceHistory' },
+  { label: 'Notices', to: '/app/notices', icon: '/notices-icon.svg', capability: 'notices' },
+  { label: 'Study', to: '/app/study', icon: '/studyme-icon.svg', capability: 'studyTools' },
+  { label: 'Marks', to: '/app/marks', icon: '/marks.png', capability: 'marks' },
+  { label: 'Arcade', to: '/app/arcade', icon: null, useInlineSvg: 'arcade', capability: 'arcade' },
+  { label: 'Friend Circle', to: '/app/circle', icon: null, useInlineSvg: 'circle', capability: 'friendCircle' },
   { label: 'Profile', to: '/app/profile', icon: '/profile-icon.svg' },
 ]
 
@@ -20,7 +21,13 @@ function Sidebar({ isCollapsed, onToggleCollapse }) {
   const location = useLocation()
   const { state: { session, user } } = useAppStore()
   const isDemo = user?.authProvider === 'demo'   // demo visitors have no real session
-  const circleWaiting = useCircleWaiting(session?.token, location.pathname, !isDemo)
+  const circleEnabled = collegeSupports(session?.capabilities, 'friendCircle')
+  const college = getCollegeConfig(session?.collegeId)
+  const visibleNavItems = navItems.filter((item) => (
+    (!item.capability || collegeSupports(session?.capabilities, item.capability))
+    && !(isDemo && item.useInlineSvg === 'circle')
+  ))
+  const circleWaiting = useCircleWaiting(session?.token, location.pathname, circleEnabled && !isDemo)
 
 
 
@@ -46,7 +53,13 @@ function Sidebar({ isCollapsed, onToggleCollapse }) {
             <span className="flex h-6 w-6 items-center justify-center rounded-full text-[#FF916C]">
               <CheckCircle2 className="h-6 w-6" strokeWidth={2.4} />
             </span>
-            <span className={labelClass}>Attend<span className="text-[#FF916C]">75</span></span>
+            <span className={labelClass}>
+              {college.id === 'icfai' ? (
+                <>Attend<span className="text-[#FF916C]">75</span></>
+              ) : (
+                <>A<span className="text-[#FF916C]">75</span> × {college.partnerLabel}</>
+              )}
+            </span>
           </button>
           <button
             type="button"
@@ -60,7 +73,7 @@ function Sidebar({ isCollapsed, onToggleCollapse }) {
 
         <nav className="flex-1 px-3 pb-3 pt-3">
           <ul className="space-y-1">
-            {navItems.filter((item) => !(isDemo && item.useInlineSvg === 'circle')).map((item) => (
+            {visibleNavItems.map((item) => (
               <li key={item.to} data-walkthrough={item.to.endsWith('/history') ? 'sidebar-history' : item.to.endsWith('/study') ? 'sidebar-study' : item.to.endsWith('/notices') ? 'sidebar-notices' : item.to.endsWith('/marks') ? 'sidebar-marks' : undefined}>
                   <NavLink
                     to={item.to}

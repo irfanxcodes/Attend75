@@ -31,7 +31,7 @@ def _wait_for(predicate, timeout=2.0):
 def test_job_reports_authenticated_stage_while_still_pending(monkeypatch):
     release = threading.Event()
 
-    def fake_login(_roll, _password, _ua, cancel_event=None, on_authenticated=None):
+    def fake_login(_roll, _password, _ua, cancel_event=None, on_authenticated=None, college_id=None):
         on_authenticated()
         release.wait(timeout=2)
         return {"token": "t"}
@@ -55,7 +55,7 @@ def test_job_reports_authenticated_stage_while_still_pending(monkeypatch):
 
 
 def test_rejected_credentials_never_report_authenticated(monkeypatch):
-    def fake_login(_roll, _password, _ua, cancel_event=None, on_authenticated=None):
+    def fake_login(_roll, _password, _ua, cancel_event=None, on_authenticated=None, college_id=None):
         raise PortalAuthenticationError("wrong password", code="INCORRECT_PASSWORD")
 
     monkeypatch.setattr(jobs_module, "login_user", fake_login)
