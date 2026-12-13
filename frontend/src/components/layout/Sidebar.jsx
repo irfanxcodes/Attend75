@@ -117,7 +117,9 @@ function Sidebar({ isCollapsed, onToggleCollapse }) {
                             style={{ width: '18px', height: '18px' }}
                           />
                         )}
-                        <span className={labelClass}>{item.label}</span>
+                        <span className={labelClass}>
+                          {college.id === 'cmr' && item.to.endsWith('/notices') ? 'Feed' : item.label}
+                        </span>
                         {item.useInlineSvg === 'circle' && circleWaiting > 0 && (
                           <span
                             className={`ml-auto rounded-full bg-[#3F5BDB] px-1.5 py-0.5 text-[10px] font-bold text-white ${labelClass}`}

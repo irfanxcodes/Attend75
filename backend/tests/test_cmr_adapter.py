@@ -13,6 +13,11 @@ from colleges.cmr.crypto import REQUEST_KEY, RESPONSE_KEY, decode_response_body,
 from colleges.cmr.parsers.attendance import parse_profile, parse_profile_identity
 from colleges.cmr.parsers.calendar import parse_calendar
 from colleges.cmr.parsers.exams import parse_exam_list, parse_mid_exam_detail
+from colleges.cmr.parsers.feed import (
+    parse_feed,
+    parse_feed_document_tokens,
+    parse_feed_document_url,
+)
 from colleges.cmr.parsers.marks import parse_marks
 from colleges.cmr.scraper import CmrPortalScraper
 from colleges.contracts import (
@@ -353,6 +358,36 @@ def test_calendar_parser_normalizes_status_schedule_and_missing_fields():
     assert events[5]["status"] == "Status Not Available"
 
 
+def test_feed_parser_normalizes_posts_and_keeps_only_safe_attachments():
+    posts = parse_feed(fixture("feed.html"))
+    tokens = parse_feed_document_tokens(fixture("feed.html"))
+
+    assert len(posts) == 3
+    assert posts[0] == {
+        "id": posts[0]["id"],
+        "author": "Exam Cell",
+        "category": "Notification",
+        "time_label": "3 hours ago",
+        "body": "Hall tickets are available from Monday.",
+        "images": [],
+        "documents": [],
+        "media": [],
+    }
+    assert posts[1]["category"] == "Events"
+    assert posts[1]["images"] == [
+        {"url": "https://fdn.dhondi.ai/feedLoad/test/annual-day.jpg", "name": "Annual day.jpg"}
+    ]
+    assert posts[2]["documents"] == [
+        {"hash": "a" * 32, "name": "Academic_Circular.pdf"}
+    ]
+    assert tokens == {"a" * 32: "FEED_BEARER_TOKEN"}
+    assert parse_feed_document_url(
+        '<a href="https://fdn.dhondi.ai/feedLoad/test/Academic_Circular.pdf"></a>'
+    ) == "https://fdn.dhondi.ai/feedLoad/test/Academic_Circular.pdf"
+    with pytest.raises(ValueError, match="unsafe"):
+        parse_feed_document_url('<a href="https://evil.example/file.pdf"></a>')
+
+
 class StubAuthenticator:
     def authenticate(self, mobile, password):
         assert mobile == "9000000000"
@@ -469,6 +504,42 @@ def test_scraper_fetches_and_caches_calendar_history_for_all_dates_and_one_day()
         "https://app.dhondi.ai/profile",
         "https://app.dhondi.ai/calendar",
     ]
+
+
+def test_scraper_fetches_caches_feed_and_resolves_listed_document():
+    document_response = encrypted_response(
+        '<a href="https://fdn.dhondi.ai/feedLoad/test/Academic_Circular.pdf"></a>'
+    )
+    session = ScriptedSession(
+        gets=[
+            FakeResponse(fixture("profile.html"), url="https://app.dhondi.ai/profile"),
+            FakeResponse(fixture("feed.html"), url="https://app.dhondi.ai/feed"),
+        ],
+        posts=[FakeResponse(document_response, url="https://app.dhondi.ai/helper.php")],
+    )
+    scraper = CmrPortalScraper(session=session)
+    scraper._authenticator = StubAuthenticator()
+    scraper.login("9000000000", "test-password")
+
+    feed = scraper.fetch_feed()
+    cached = scraper.fetch_feed()
+    document = scraper.fetch_feed_document("a" * 32)
+
+    assert feed == cached
+    assert feed["total"] == 3
+    assert feed["categories"] == ["Circular", "Events", "Notification"]
+    assert document["url"] == "https://fdn.dhondi.ai/feedLoad/test/Academic_Circular.pdf"
+    assert [call[0] for call in session.get_calls] == [
+        "https://app.dhondi.ai/profile",
+        "https://app.dhondi.ai/feed",
+    ]
+    post_url, post_call = session.post_calls[0]
+    assert post_url == "https://app.dhondi.ai/helper.php"
+    assert post_call["headers"]["Authorization"] == "Bearer FEED_BEARER_TOKEN"
+    assert decrypt_request_body(post_call["data"]) == {
+        "hash": "a" * 32,
+        "gamaOne": "downloadFeedPostDocument",
+    }
 
 
 def test_scraper_rejects_invalid_mobile_unknown_semester_and_unsupported_features():

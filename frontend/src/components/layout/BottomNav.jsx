@@ -41,6 +41,7 @@ function BottomNav() {
   const isProfileActive = location.pathname.startsWith('/app/profile')
   const isOnNotices = location.pathname.startsWith('/app/notices')
   const noticesEnabled = collegeSupports(session?.capabilities, 'notices')
+  const noticeStatsEnabled = noticesEnabled && session?.collegeId !== 'cmr'
   const visibleNavItems = useMemo(
     () => navItems.filter((item) => !item.capability || collegeSupports(session?.capabilities, item.capability)),
     [session?.capabilities],
@@ -53,13 +54,13 @@ function BottomNav() {
 
   // Unread badge on Notices: refresh on open and whenever you leave the Notices page
   useEffect(() => {
-    if (!session?.token || user?.authProvider === 'demo' || isOnNotices || !noticesEnabled) return undefined
+    if (!session?.token || user?.authProvider === 'demo' || isOnNotices || !noticeStatsEnabled) return undefined
     let cancelled = false
     fetchNoticeStats({ token: session.token })
       .then((stats) => { if (!cancelled) setUnreadNotices(Number(stats?.unread) || 0) })
       .catch(() => {})
     return () => { cancelled = true }
-  }, [session?.token, user?.authProvider, isOnNotices, noticesEnabled])
+  }, [session?.token, user?.authProvider, isOnNotices, noticeStatsEnabled])
 
   // Tapping the tab you're already on scrolls that page back to the top
   const handleSameTab = (event, active) => {
@@ -80,6 +81,7 @@ function BottomNav() {
 
   const tabItems = visibleNavItems.map((item) => ({
     ...item,
+    label: session?.collegeId === 'cmr' && item.to.endsWith('/notices') ? 'Feed' : item.label,
     walkthrough: walkthroughId(item.to),
     badge: item.to.endsWith('/notices') && unreadNotices > 0 && !isOnNotices ? (unreadNotices > 9 ? '9+' : String(unreadNotices)) : null,
   }))

@@ -754,6 +754,48 @@ def fetch_mid_examinations(
     )
 
 
+def fetch_cmr_feed(token: str, force_refresh: bool = False) -> dict:
+    record = session_store.get(token)
+    if record is None:
+        raise PortalAuthenticationError(
+            "Session token not found while fetching CMR feed",
+            code="SESSION_EXPIRED",
+        )
+    if getattr(record, "college_id", DEFAULT_COLLEGE_ID) != "cmr":
+        raise PortalFeatureNotSupportedError("cmr_feed")
+    return _run_with_session_lock(
+        record,
+        lambda: _run_with_portal_session_refresh(
+            record,
+            lambda: _run_with_network_retry(
+                lambda: record.scraper.fetch_feed(force_refresh=force_refresh)
+            ),
+            operation_name="fetch_cmr_feed",
+        ),
+    )
+
+
+def fetch_cmr_feed_document(token: str, document_hash: str) -> dict:
+    record = session_store.get(token)
+    if record is None:
+        raise PortalAuthenticationError(
+            "Session token not found while fetching CMR feed document",
+            code="SESSION_EXPIRED",
+        )
+    if getattr(record, "college_id", DEFAULT_COLLEGE_ID) != "cmr":
+        raise PortalFeatureNotSupportedError("cmr_feed")
+    return _run_with_session_lock(
+        record,
+        lambda: _run_with_portal_session_refresh(
+            record,
+            lambda: _run_with_network_retry(
+                lambda: record.scraper.fetch_feed_document(document_hash)
+            ),
+            operation_name="fetch_cmr_feed_document",
+        ),
+    )
+
+
 def fetch_faculty_contacts(token: str, semester_id: str | None, force_refresh: bool = False, program_id: str | None = None) -> dict:
     record = session_store.get(token)
     if record is None:
