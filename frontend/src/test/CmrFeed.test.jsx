@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { getCollegeConfig } from '../colleges/registry'
@@ -62,7 +62,7 @@ describe('CMR portal feed', () => {
     })
   })
 
-  it('renders CMR feed posts and never calls the ICFAI notice APIs', async () => {
+  it('uses the notice-board experience without calling ICFAI notice APIs', async () => {
     render(
       <AppStateProvider initialSession={CMR_SESSION}>
         <MemoryRouter><Notices /></MemoryRouter>
@@ -72,18 +72,26 @@ describe('CMR portal feed', () => {
     await waitFor(() => expect(fetchCmrFeed).toHaveBeenCalledWith({ token: 'cmr-token', forceRefresh: false }))
     expect(fetchNotices).not.toHaveBeenCalled()
     expect(fetchNoticeStats).not.toHaveBeenCalled()
-    expect(screen.getByText('CMR Feed')).toBeInTheDocument()
-    expect(screen.getByText('Hall tickets are available from Monday.')).toBeInTheDocument()
-    expect(screen.getByText('Academic_Circular.pdf')).toBeInTheDocument()
-    expect(screen.getByRole('img', { name: 'Annual day' })).toHaveAttribute('src', 'https://fdn.dhondi.ai/feedLoad/test/annual.jpg')
-    expect(screen.getByRole('link', { name: /Academic_Circular\.pdf/i })).toHaveAttribute(
+
+    expect(screen.getByRole('heading', { name: 'Notices' })).toBeInTheDocument()
+    expect(screen.getByText(/CMR feed · Synced/i)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'All 2' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('button', { name: 'Hall tickets are available from Monday.' })).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Hall tickets are available from Monday.' }))
+    const documentDialog = screen.getByRole('dialog')
+    expect(within(documentDialog).getByText('Posted by Exam Cell')).toBeInTheDocument()
+    expect(within(documentDialog).getByRole('link', { name: /Academic_Circular\.pdf/i })).toHaveAttribute(
       'href',
       `https://api.attend75.xyz/notices/cmr-feed/documents/${'a'.repeat(32)}?token=cmr-token`,
     )
+    fireEvent.click(within(documentDialog).getByRole('button', { name: 'Close CMR update' }))
 
-    fireEvent.click(screen.getByRole('button', { name: 'Events' }))
-    expect(screen.queryByText('Hall tickets are available from Monday.')).not.toBeInTheDocument()
-    expect(screen.getByText('Annual day registrations are open.')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Events 1' }))
+    expect(screen.queryByRole('button', { name: 'Hall tickets are available from Monday.' })).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Annual day registrations are open.' }))
+    expect(within(screen.getByRole('dialog')).getByRole('img', { name: 'Annual day' })).toHaveAttribute('src', 'https://fdn.dhondi.ai/feedLoad/test/annual.jpg')
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Done' }))
 
     fireEvent.click(screen.getByRole('button', { name: 'Refresh CMR feed' }))
     await waitFor(() => expect(fetchCmrFeed).toHaveBeenLastCalledWith({ token: 'cmr-token', forceRefresh: true }))
