@@ -36,7 +36,7 @@ function AttendanceOverviewCard({ percentage, target, status, headline, stats, s
   return (
     <div
       data-walkthrough="attendance-ring"
-      className={`a75-card overflow-hidden rounded-2xl border ${tone.border} p-4 transition-[border-color] duration-500`}
+      className={`a75-card overflow-hidden rounded-2xl border ${tone.border} p-4 transition-[border-color] duration-500 md:p-5`}
       style={{ background: `radial-gradient(ellipse at 15% 20%, ${tone.glow} 0%, transparent 55%), linear-gradient(160deg, #635D8C 0%, #555080 100%)` }}
     >
       {topRight ? (
@@ -46,7 +46,7 @@ function AttendanceOverviewCard({ percentage, target, status, headline, stats, s
         </div>
       ) : null}
       <div className="flex items-center gap-4">
-        <div className="relative h-[110px] w-[110px] shrink-0">
+        <div className="relative h-[110px] w-[110px] shrink-0 md:h-[136px] md:w-[136px]">
           <svg viewBox="0 0 100 100" className="h-full w-full" aria-hidden="true">
             <defs>
               <linearGradient id={gradientId} x1="0" y1="0" x2="1" y2="1">
@@ -78,8 +78,8 @@ function AttendanceOverviewCard({ percentage, target, status, headline, stats, s
             ) : null}
           </svg>
           <div className="absolute inset-0 flex flex-col items-center justify-center">
-            <span className="text-2xl font-extrabold leading-none text-[#F7F4FF] tabular-nums">{formatPercentage(shown)}</span>
-            <span className="mt-1 text-[9px] text-[#CFC5E8]">of {target}% target</span>
+            <span className="text-2xl font-extrabold leading-none text-[#F7F4FF] tabular-nums md:text-[28px]">{formatPercentage(shown)}</span>
+            <span className="mt-1 text-[9px] text-[#CFC5E8] md:text-[10px]">of {target}% target</span>
           </div>
         </div>
 
@@ -90,7 +90,7 @@ function AttendanceOverviewCard({ percentage, target, status, headline, stats, s
           >
             {status}
           </span>
-          <p className="mt-2 text-sm font-bold leading-snug text-[#F7F4FF]">{headline}</p>
+          <p className="mt-2 text-sm font-bold leading-snug text-[#F7F4FF] md:text-base">{headline}</p>
           {subjectsBelowTarget > 0 ? (
             <button
               type="button"
@@ -115,7 +115,7 @@ function AttendanceOverviewCard({ percentage, target, status, headline, stats, s
             style={{ animationDelay: `${300 + index * 60}ms` }}
           >
             <p className="text-[8px] font-bold uppercase tracking-widest text-[#CFC5E8]">{stat.label}</p>
-            <p className="mt-0.5 text-lg font-extrabold tabular-nums" style={{ color: stat.color }}>{stat.value}</p>
+            <p className="mt-0.5 text-lg font-extrabold tabular-nums md:text-xl" style={{ color: stat.color }}>{stat.value}</p>
           </div>
         ))}
       </div>

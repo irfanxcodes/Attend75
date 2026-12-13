@@ -414,15 +414,30 @@ function Login() {
   return (
     <section className="login-doodle relative min-h-dvh px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-6 sm:px-6">
       <div
-        className={`mx-auto flex min-h-[calc(100dvh-2rem)] w-full max-w-5xl flex-col sm:min-h-[calc(100dvh-3rem)] ${
+        className={`mx-auto flex min-h-[calc(100dvh-2rem)] w-full max-w-5xl flex-col sm:min-h-[calc(100dvh-3rem)] lg:flex-row lg:items-center lg:gap-12 ${
           isAuthLoading ? 'pointer-events-none select-none blur-[2px] brightness-75' : ''
         }`}
       >
-        <header className="w-full shrink-0">
+        <header className="w-full shrink-0 lg:hidden">
           <h1>
             <BrandLockup />
           </h1>
         </header>
+
+        {/* Large screens: the brand gets its own half, the form sits in the other */}
+        <div className="hidden lg:flex lg:flex-1 lg:flex-col lg:justify-center">
+          <p aria-hidden="true" className="font-['Doto'] text-[120px] font-black leading-[0.8] text-[#F2F2F2]">
+            A<span className="text-[#FF6B3D]">75</span>
+          </p>
+          <p aria-hidden="true" className="mt-6 flex items-center gap-3">
+            <span className="text-2xl font-medium leading-none text-[#B7AECF]">×</span>
+            <span className="font-['Times_New_Roman',Times,'Noto_Serif',Georgia,serif] text-[44px] leading-none tracking-[0.02em] text-[#F5F5F5]">ICFAI</span>
+          </p>
+          <h1 className="mt-8 max-w-sm text-lg font-semibold leading-snug text-[#E6E1F5]">
+            <span className="sr-only">Attend75 × ICFAI. </span>
+            Attendance, marks and notices from your college portal.
+          </h1>
+        </div>
 
         <div className="flex flex-1 flex-col items-center justify-center gap-6 py-6">
 

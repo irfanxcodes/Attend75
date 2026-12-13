@@ -33,7 +33,7 @@ export function buildBunkySteps({ overall = 0, target = 75, canMiss = 0, toAtten
     },
     {
       id: 'overall',
-      target: t('[data-walkthrough="attendance-ring"]', '[data-walkthrough="desktop-attendance-ring"]'),
+      target: '[data-walkthrough="attendance-ring"]',
       mood: safe ? 'happy' : 'worried',
       title: safe ? `${fmt(overall)}! You're safe 😎` : `${fmt(overall)}… below ${target}% 😬`,
       text: safe
@@ -42,28 +42,25 @@ export function buildBunkySteps({ overall = 0, target = 75, canMiss = 0, toAtten
     },
     {
       id: 'semester',
-      target: t('[data-walkthrough="semester-selector"]', '[data-walkthrough="desktop-semester-selector"]'),
+      target: '[data-walkthrough="semester-selector"]',
       mood: 'happy',
       title: 'Switch semesters up here',
       text: 'Old semesters keep their attendance and marks.',
     },
-  ]
-
-  if (!isDesktop) {
-    steps.push({
+    {
       id: 'target',
       target: '[data-walkthrough="target-card"]',
       mood: 'happy',
       title: `Need more than ${target}%?`,
       text: 'Set your own target here. Every number updates.',
-    })
-  }
+    },
+  ]
 
   if (riskiest && Number.isFinite(Number(riskiest.percentage))) {
     const risky = Number(riskiest.percentage) < Number(target)
     steps.push({
       id: 'subjects',
-      target: t('[data-walkthrough="subjects-list"]', '[data-walkthrough="desktop-subjects-list"]'),
+      target: '[data-walkthrough="subjects-list"]',
       mood: risky ? 'worried' : 'happy',
       title: risky ? `${riskiest.name} is at ${fmt(riskiest.percentage)}… 👀` : 'Every subject looks fine 👌',
       text: risky ? "Riskiest subjects sit on top. I'd go to that class next." : 'Riskiest subjects always sit on top. Tap one for details.',
@@ -73,9 +70,9 @@ export function buildBunkySteps({ overall = 0, target = 75, canMiss = 0, toAtten
   steps.push(
     {
       id: 'tabs',
-      target: t('[data-walkthrough^="nav-"]', '[data-walkthrough^="sidebar-"]'),
+      target: t('[data-walkthrough^="nav-"]', '[data-walkthrough^="desktop-nav-"]'),
       mood: 'happy',
-      title: t('Everything else lives down here', 'Everything else lives here'),
+      title: t('Everything else lives down here', 'Everything else lives up here'),
       text: 'History, Notices (with your exam seat), Marks and StudyMe.',
     },
     {

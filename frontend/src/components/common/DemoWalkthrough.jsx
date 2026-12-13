@@ -52,48 +52,44 @@ const STEPS_MOBILE = [
   },
 ]
 
+// Desktop shows the same dashboard cards as the phone; only the tab bar
+// differs (top bar instead of bottom bar).
 const STEPS_DESKTOP = [
   {
-    target: '[data-walkthrough="desktop-attendance-ring"]',
+    target: '[data-walkthrough="attendance-ring"]',
     title: 'Track Your Attendance',
     description: 'See your real-time attendance percentage. The app syncs directly with your college portal.',
     position: 'bottom',
   },
   {
-    target: '[data-walkthrough="desktop-quick-stats"]',
-    title: 'Know Your Status',
-    description: 'Instantly see subjects at risk, total absences, and how many classes you can miss.',
-    position: 'bottom',
-  },
-  {
-    target: '[data-walkthrough="desktop-subjects-list"]',
+    target: '[data-walkthrough="subjects-list"]',
     title: 'Subject-wise Breakdown',
     description: 'Every subject ranked by risk. Click to expand details and email your faculty directly.',
     position: 'top',
   },
   {
-    target: '[data-walkthrough="sidebar-history"]',
+    target: '[data-walkthrough="desktop-nav-history"]',
     title: 'Attendance History',
     description: 'Calendar view of your attendance. See which days you were absent and mail faculty.',
-    position: 'right',
+    position: 'bottom',
   },
   {
-    target: '[data-walkthrough="sidebar-notices"]',
+    target: '[data-walkthrough="desktop-nav-notices"]',
     title: 'College Notices',
     description: 'Never miss an important notice. View timetables, fee deadlines, exam schedules, and more.',
-    position: 'right',
+    position: 'bottom',
   },
   {
-    target: '[data-walkthrough="sidebar-marks"]',
+    target: '[data-walkthrough="desktop-nav-marks"]',
     title: 'Your Marks',
     description: 'Consolidated internal marks with radar chart comparison across subjects.',
-    position: 'right',
+    position: 'bottom',
   },
   {
-    target: '[data-walkthrough="sidebar-study"]',
+    target: '[data-walkthrough="desktop-nav-study"]',
     title: 'StudyMe — Learn Smarter',
     description: 'Lessons, formulas, practice questions, and AI-powered study tools for your subjects.',
-    position: 'right',
+    position: 'bottom',
   },
 ]
 

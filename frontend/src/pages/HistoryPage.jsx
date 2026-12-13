@@ -4,7 +4,6 @@ import CalendarGrid from '../components/history/CalendarGrid'
 import CalendarHeader from '../components/history/CalendarHeader'
 import CalendarHint from '../components/history/CalendarHint'
 import DayDetailCard from '../components/history/DayDetailCard'
-import HistorySidebar from '../components/history/HistorySidebar'
 import TimetableView from '../components/history/TimetableView'
 import GuestLoginPrompt, { useGuestPrompt } from '../components/common/GuestLoginPrompt'
 import useAppStore from '../hooks/useAppStore'
@@ -161,7 +160,7 @@ function buildMailSendConfirmedStorageKey({ date, code, subject }) {
 function HistoryPage() {
   const navigate = useNavigate()
   const {
-    state: { user, session, attendance, selectedTarget },
+    state: { user, session, attendance },
     actions,
   } = useAppStore()
 
@@ -792,13 +791,13 @@ function HistoryPage() {
 
   return (
     <section className="pb-2">
-      {/* ===== MOBILE LAYOUT ===== */}
-      <div className="space-y-2.5 md:hidden">
+      {/* One layout: a single column on phones; from lg up the calendar and the day sit side by side */}
+      <div className="space-y-2.5 md:space-y-4">
         {/* Header */}
         <div className="flex items-end justify-between">
           <div>
-            <h1 className="text-2xl font-extrabold text-[#F7F4FF]">History</h1>
-            <p className="text-[10px] text-[#9F9AB5]">Attendance records by date</p>
+            <h1 className="text-2xl font-extrabold text-[#F7F4FF] md:text-3xl">History</h1>
+            <p className="text-[10px] text-[#9F9AB5] md:text-[11px]">Attendance records by date</p>
           </div>
           {/* Month pill */}
           <span className="rounded-full border border-white/15 bg-[#3D3660] px-2.5 py-1 text-[10px] font-bold text-[#D8D4E7]">
@@ -807,22 +806,22 @@ function HistoryPage() {
         </div>
 
         {/* Summary stats - flat row with dividers */}
-        <div className="flex items-center rounded-xl bg-[#4A466A] ring-1 ring-white/5">
-          <div className="flex-1 py-3 text-center">
-            <p className="text-2xl font-extrabold text-[#4EF0A0]">{presentCount}</p>
+        <div className="flex items-center rounded-xl bg-[#4A466A] ring-1 ring-white/5 md:rounded-2xl">
+          <div className="flex-1 py-3 text-center md:py-4">
+            <p className="text-2xl font-extrabold text-[#4EF0A0] md:text-3xl">{presentCount}</p>
             <p className="mt-0.5 text-[9px] font-bold uppercase tracking-widest text-[#9F9AB5]">Present</p>
           </div>
           <div className="h-10 w-px bg-white/10" />
-          <div className="flex-1 py-3 text-center">
-            <p className="text-2xl font-extrabold text-[#FF5B5B]">{absentCount}</p>
+          <div className="flex-1 py-3 text-center md:py-4">
+            <p className="text-2xl font-extrabold text-[#FF5B5B] md:text-3xl">{absentCount}</p>
             <p className="mt-0.5 text-[9px] font-bold uppercase tracking-widest text-[#9F9AB5]">Absent</p>
           </div>
           <div className="h-10 w-px bg-white/10" />
-          <div className="flex-1 py-3 text-center">
+          <div className="flex-1 py-3 text-center md:py-4">
             {isStreakLoading ? (
               <p className="text-2xl font-extrabold text-[#FFB23E]"><span className="inline-block h-7 w-10 animate-pulse rounded bg-[#FFB23E]/20" /></p>
             ) : (
-              <p className="text-2xl font-extrabold text-[#FFB23E]">{currentStreak === null ? '—' : <>{currentStreak} <span className="text-base">days</span></>}</p>
+              <p className="text-2xl font-extrabold text-[#FFB23E] md:text-3xl">{currentStreak === null ? '—' : <>{currentStreak} <span className="text-base">days</span></>}</p>
             )}
             <p className="mt-0.5 text-[9px] font-bold uppercase tracking-widest text-[#9F9AB5]">Streak</p>
           </div>
@@ -871,16 +870,16 @@ function HistoryPage() {
 
         {/* Calendar View */}
         {mobileViewMode === 'calendar' ? (
-          <div className="space-y-2.5">
+          <div className="space-y-2.5 lg:grid lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-start lg:gap-4 lg:space-y-0">
             {/* Calendar */}
-            <div className="rounded-2xl bg-[#4A466A] p-3 ring-1 ring-white/5">
+            <div className="rounded-2xl bg-[#4A466A] p-3 ring-1 ring-white/5 md:p-5">
               <CalendarHeader
                 currentDate={currentDate}
                 onPreviousMonth={handlePreviousMonth}
                 onNextMonth={handleNextMonth}
                 onResetToToday={handleResetToToday}
               />
-              <div className="mt-3">
+              <div className="mt-3 md:mt-4">
                 <CalendarGrid
                   currentDate={currentDate}
                   selectedDate={selectedDate}
@@ -890,133 +889,35 @@ function HistoryPage() {
               </div>
             </div>
 
-            {/* Day detail */}
-            {historyError ? (
-              <div className="rounded-xl border border-[#FF5B5B]/40 bg-[#FF5B5B]/10 px-3 py-2 text-xs text-[#FFD4D4]">{historyError}</div>
-            ) : null}
+            {/* Day detail (one of these always shows, so the column is never empty) */}
+            <div className="space-y-2.5 lg:sticky lg:top-24">
+              {historyError ? (
+                <div className="rounded-xl border border-[#FF5B5B]/40 bg-[#FF5B5B]/10 px-3 py-2 text-xs text-[#FFD4D4]">{historyError}</div>
+              ) : null}
 
-            {isLoadingHistory && selectedDateKey ? (
-              <div className="rounded-xl bg-[#3D3660] px-3 py-3 text-xs text-[#9F9AB5]">Loading...</div>
-            ) : null}
+              {isLoadingHistory && selectedDateKey ? (
+                <div className="rounded-xl bg-[#3D3660] px-3 py-3 text-xs text-[#9F9AB5]">Loading...</div>
+              ) : null}
 
-            {!selectedDateKey && !historyError ? <CalendarHint subjectCodes={hintSubjectCodes} onTryToday={handleResetToToday} /> : null}
+              {!selectedDateKey && !historyError ? <CalendarHint subjectCodes={hintSubjectCodes} onTryToday={handleResetToToday} /> : null}
 
-            {selectedDateKey && !isLoadingHistory ? (
-              <DayDetailCard
-                displayDate={selectedDisplayDate}
-                attendanceItems={selectedItems}
-                emptyMessage={isFutureSelectedDate ? 'Yet to attend' : 'No classes on this day 🎉'}
-                onMailFaculty={handleMailFaculty}
-                getMailFacultyStatus={getMailFacultyStatus}
-                onConfirmMailSent={handleConfirmMailSentFromCard}
-                onMarkMailNotYet={handleMarkMailNotYet}
-              />
-            ) : null}
+              {selectedDateKey && !isLoadingHistory ? (
+                <DayDetailCard
+                  displayDate={selectedDisplayDate}
+                  attendanceItems={selectedItems}
+                  emptyMessage={isFutureSelectedDate ? 'Yet to attend' : 'No classes on this day 🎉'}
+                  onMailFaculty={handleMailFaculty}
+                  getMailFacultyStatus={getMailFacultyStatus}
+                  onConfirmMailSent={handleConfirmMailSentFromCard}
+                  onMarkMailNotYet={handleMarkMailNotYet}
+                />
+              ) : null}
+            </div>
           </div>
         ) : null}
 
         {/* Timetable View */}
         {mobileViewMode === 'timetable' ? <TimetableView token={session.token} /> : null}
-      </div>
-
-      {/* ===== DESKTOP LAYOUT (unchanged) ===== */}
-      <div className="hidden space-y-3 md:block">
-        {/* Page header */}
-        <header className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <h1 className="text-2xl font-extrabold text-[#F7F4FF] sm:text-3xl">History</h1>
-            <p className="mt-0.5 text-[11px] text-[#9F9AB5]">Attendance records by date</p>
-          </div>
-          {session.semesters.length > 0 ? (
-            <div className="flex items-center gap-2 rounded-full border border-white/15 bg-[#4A466A] px-3 py-1.5">
-              <span className="h-2 w-2 rounded-full bg-[#FFB23E]" />
-              <select
-                value={session.selectedSemester || ''}
-                onChange={(event) => {
-                  const semesterId = event.target.value
-                  actions.setSelectedSemester(semesterId)
-                  window.localStorage.setItem('attend75.selectedSemester', semesterId)
-                }}
-                className="bg-transparent text-xs font-semibold text-[#F7F4FF] outline-none"
-              >
-                {session.semesters.map((sem) => (
-                  <option key={sem.id} value={sem.id}>{sem.label}</option>
-                ))}
-              </select>
-            </div>
-          ) : null}
-        </header>
-
-        {/* Main layout: sidebar + calendar/detail */}
-        <div className="grid gap-3 lg:grid-cols-[280px_1fr]">
-          <div className="hidden lg:block">
-            <HistorySidebar
-              subjects={attendance?.subjects || []}
-              overallPercentage={attendance?.overallPercentage || 0}
-              currentStreak={currentStreak ?? '—'}
-              target={selectedTarget}
-            />
-          </div>
-
-          <div className="space-y-3">
-            <div className="flex w-fit rounded-full bg-[#2D2845] p-1 ring-1 ring-white/10">
-              {[['calendar', '📅 Calendar'], ['timetable', '🕒 Timetable']].map(([mode, label]) => (
-                <button
-                  key={mode}
-                  type="button"
-                  onClick={() => setMobileViewMode(mode)}
-                  className={`rounded-full px-4 py-1.5 text-xs font-bold transition-colors ${
-                    mobileViewMode === mode ? 'bg-[#FF916C] text-[#1D183E]' : 'text-[#9F9AB5]'
-                  }`}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-            {mobileViewMode === 'timetable' ? <TimetableView token={session.token} /> : (
-            <>
-            <div className="rounded-2xl bg-[#4A466A] p-4 ring-1 ring-white/5 sm:p-5">
-              <CalendarHeader
-                currentDate={currentDate}
-                onPreviousMonth={handlePreviousMonth}
-                onNextMonth={handleNextMonth}
-                onResetToToday={handleResetToToday}
-              />
-              <div className="mt-4">
-                <CalendarGrid
-                  currentDate={currentDate}
-                  selectedDate={selectedDate}
-                  onSelectDate={handleSelectDate}
-                  dayStatusMap={calendarDayStatus}
-                />
-              </div>
-            </div>
-
-            {historyError ? (
-              <div className="rounded-xl border border-[#FF5B5B]/40 bg-[#FF5B5B]/10 px-3 py-2 text-xs text-[#FFD4D4]">{historyError}</div>
-            ) : null}
-
-            {isLoadingHistory && selectedDateKey ? (
-              <div className="rounded-xl bg-[#565275] px-4 py-3 text-sm text-[#D8D4E7]">Loading attendance history...</div>
-            ) : null}
-
-            {!selectedDateKey && !historyError ? <CalendarHint subjectCodes={hintSubjectCodes} onTryToday={handleResetToToday} /> : null}
-
-            {selectedDateKey && !isLoadingHistory ? (
-              <DayDetailCard
-                displayDate={selectedDisplayDate}
-                attendanceItems={selectedItems}
-                emptyMessage={isFutureSelectedDate ? 'Yet to attend' : 'No classes on this day 🎉'}
-                onMailFaculty={handleMailFaculty}
-                getMailFacultyStatus={getMailFacultyStatus}
-                onConfirmMailSent={handleConfirmMailSentFromCard}
-                onMarkMailNotYet={handleMarkMailNotYet}
-              />
-            ) : null}
-            </>
-            )}
-          </div>
-        </div>
       </div>
 
       {showMailModal && selectedAbsentEntry ? (

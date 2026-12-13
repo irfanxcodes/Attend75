@@ -7,7 +7,7 @@ import { END_TERM_PAPER_MAX, formatMark, internalOutOf60, passStatus } from './m
 const INK = '#16131F'
 // Visual order on the podium: 2nd, 1st, 3rd.
 const PODIUM_ORDER = [2, 1, 3]
-const BLOCK_HEIGHT = { 1: 'h-24', 2: 'h-[4.5rem]', 3: 'h-14' }
+const BLOCK_HEIGHT = { 1: 'h-24 md:h-32', 2: 'h-[4.5rem] md:h-24', 3: 'h-14 md:h-[4.5rem]' }
 
 /**
  * PASS ✓ once all five tests are in and internals reach 40; ON TRACK when
@@ -42,8 +42,8 @@ export function Podium({ ranked, onOpen }) {
   const top = PODIUM_ORDER.map((rank) => ranked.find((s) => s.rank === rank)).filter(Boolean)
   if (!top.length) return null
   return (
-    <div className="a75-card rounded-2xl px-3 pb-3 pt-3">
-      <div className="flex items-end gap-2">
+    <div className="a75-card rounded-2xl px-3 pb-3 pt-3 md:px-5 md:pb-4 md:pt-5">
+      <div className="flex items-end gap-2 md:gap-3">
         {top.map((s) => (
           <button
             key={s.subjectCode}
@@ -52,8 +52,8 @@ export function Podium({ ranked, onOpen }) {
             className="flex min-w-0 flex-1 flex-col items-center"
             aria-label={`Rank ${s.rank}, ${s.subjectCode}, ${formatMark(internalOutOf60(s.marks))} out of 60`}
           >
-            <span className="max-w-full truncate font-['Space_Grotesk'] text-xs font-bold text-white">{s.subjectCode}</span>
-            <span className="font-mono text-[11px] text-[#CFC5E8]">{formatMark(internalOutOf60(s.marks))}</span>
+            <span className="max-w-full truncate font-['Space_Grotesk'] text-xs font-bold text-white md:text-sm">{s.subjectCode}</span>
+            <span className="font-mono text-[11px] text-[#CFC5E8] md:text-xs">{formatMark(internalOutOf60(s.marks))}</span>
             <span className="mb-1.5 mt-0.5"><PassChip marks={s.marks} /></span>
             <Motion.span
               initial={{ scaleY: 0 }}
