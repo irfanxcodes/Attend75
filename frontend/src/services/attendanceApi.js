@@ -106,6 +106,14 @@ function buildFriendlyMessage(endpoint, code, fallbackMessage) {
   if (normalizedCode === 'PORTAL_TIMEOUT') {
     return 'The portal is responding slowly right now. Wait a moment and try again.'
   }
+  // The request never reached our server (offline, blocked, or the server is down)
+  if (normalizedCode === 'NETWORK_ERROR') {
+    return "Can't reach Attend75 right now. Check your internet connection and try again."
+  }
+  // The request never reached our server (offline, blocked, or the server is down)
+  if (normalizedCode === 'NETWORK_ERROR') {
+    return "Can't reach Attend75 right now. Check your internet connection and try again."
+  }
 
     if (endpoint === 'login') {
       if (normalizedCode === 'INVALID_USERNAME') {
@@ -288,7 +296,7 @@ export function isSessionExpiredError(error) {
 export function isPortalDownError(error) {
   if (!error) return false
   const code = (error?.code || '').toUpperCase()
-  return code === 'PORTAL_UNREACHABLE' || code === 'PORTAL_TIMEOUT' || code === 'DATA_FETCH_FAILED'
+  return code === 'PORTAL_UNREACHABLE' || code === 'PORTAL_TIMEOUT' || code === 'DATA_FETCH_FAILED' || code === 'NETWORK_ERROR'
 }
 
 export function isFirebaseAuthError(error) {
@@ -327,7 +335,7 @@ export async function login(credentials, { signal, onAuthenticated } = {}) {
       }, 10000, signal)
     } catch (error) {
       if (signal?.aborted) throw error
-      const code = error?.name === 'TimeoutError' ? 'PORTAL_TIMEOUT' : 'PORTAL_UNREACHABLE'
+      const code = error?.name === 'TimeoutError' ? 'PORTAL_TIMEOUT' : 'NETWORK_ERROR'
       throw new ApiError(buildFriendlyMessage('login', code, ''), {
         code,
         status: error?.name === 'TimeoutError' ? 504 : 0,
@@ -487,8 +495,8 @@ export async function fetchAttendance({ token, semesterId, programId, forceRefre
       })
     } catch {
       throw new ApiError(
-        'The portal is busy right now — too many students logging in at once. Give it a minute and try again.',
-        { code: 'PORTAL_UNREACHABLE', status: 0, endpoint: 'attendance' },
+        buildFriendlyMessage('attendance', 'NETWORK_ERROR', ''),
+        { code: 'NETWORK_ERROR', status: 0, endpoint: 'attendance' },
       )
     }
 
