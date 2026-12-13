@@ -22,11 +22,11 @@ describe('college registry foundation', () => {
     expect(cmr.capabilities).toMatchObject({
       attendance: true,
       marks: true,
-      attendanceHistory: false,
+      attendanceHistory: true,
       streak: false,
       facultyContacts: false,
       grades: false,
-      calendar: false,
+      calendar: true,
       notices: false,
       studyTools: false,
       friendCircle: true,

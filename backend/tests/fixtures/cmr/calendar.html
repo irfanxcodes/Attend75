@@ -1,0 +1,23 @@
+<!doctype html>
+<html><head><title>Calendar - CMR Engineering College - DHONDI</title></head><body>
+<div class="leftSideBarContainer"><a href="/calendar">Calendar</a></div>
+<div id="calendar"></div>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  var calendar = new FullCalendar.Calendar(document.getElementById('calendar'), {
+    initialView: 'listWeek',
+    events: [
+      {"title":"DAA - RAMANA REDDY - C-304 <span class='greenBackGroundButton'>PRESENT</span>","start":"2027-01-04 09:10:00","end":"2027-01-04 10:10:00"},
+      {"title":"WT - SRAVANI - C-304 <span class='redBackGroundButton'>ABSENT</span>","start":"2027-01-04 10:10:00","end":"2027-01-04 11:00:00"},
+      {"title":"ML - Dr. Shaik - C-304 <span class='greyBackGroundButton'>SCHEDULED</span>","start":"2027-01-05 11:50:00","end":"2027-01-05 12:40:00"},
+      {"title":"VCT - Vijaya Lakshmi - A-406 <span class='greyBackGroundButton'>RUNNING</span>","start":"2027-01-06 13:20:00","end":"2027-01-06 14:10:00"},
+      {"title":"AP - Nageswar Rao","start":"2027-01-07 14:10:00","end":"2027-01-07 15:00:00","url":"https://meet.google.com/example"},
+      {"title":" -  - B-202 <span class='greyBackGroundButton'>STATUS NOT AVAILABLE</span>","start":"2027-01-08 15:00:00","end":"2027-01-08 15:50:00"},
+      {"title":"DAA - RAMANA REDDY - C-304 <span class='greenBackGroundButton'>PRESENT</span>","start":"2027-01-04 09:10:00","end":"2027-01-04 10:10:00"}
+    ],
+    eventContent: function(info) { return { html: info.event.title }; }
+  });
+  calendar.render();
+});
+</script>
+</body></html>

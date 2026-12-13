@@ -88,9 +88,9 @@ def test_registry_keeps_icfai_enabled_and_cmr_isolated():
     assert CMR.login_enabled is True
     assert CMR.release_env == "CMR_ENABLED"
     assert CMR.capabilities.attendance is True
-    assert CMR.capabilities.attendance_history is False
+    assert CMR.capabilities.attendance_history is True
     assert CMR.capabilities.faculty_contacts is False
-    assert CMR.capabilities.calendar is False
+    assert CMR.capabilities.calendar is True
     assert CMR.capabilities.notices is False
     assert CMR.capabilities.friend_circle is True
     assert CMR.capabilities.arcade is True

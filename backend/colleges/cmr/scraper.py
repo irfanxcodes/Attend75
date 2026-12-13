@@ -7,6 +7,7 @@ import logging
 import os
 import re
 import time
+from datetime import date as date_type
 from urllib.parse import urljoin
 
 import requests
@@ -16,6 +17,7 @@ from colleges.cmr.authentication import DhondiAuthenticator, extract_action_toke
 from colleges.cmr.config import DEFINITION
 from colleges.cmr.crypto import DhondiPayloadError, decode_response_body, encode_request_payload
 from colleges.cmr.parsers.attendance import ParsedProfile, parse_attendance, parse_cumulative, parse_profile
+from colleges.cmr.parsers.calendar import parse_calendar
 from colleges.cmr.parsers.exams import parse_exam_list, parse_mid_exam_detail
 from colleges.contracts import (
     PortalAuthenticationError,
@@ -57,8 +59,10 @@ class CmrPortalScraper:
         self.request_timeout = (connect_timeout, read_timeout)
         self._cache_ttl_seconds = max(float(os.getenv("CMR_ATTENDANCE_CACHE_TTL_SECONDS", "20")), 0.0)
         self._marks_cache_ttl_seconds = max(float(os.getenv("CMR_MARKS_CACHE_TTL_SECONDS", "45")), 0.0)
+        self._calendar_cache_ttl_seconds = max(float(os.getenv("CMR_CALENDAR_CACHE_TTL_SECONDS", "600")), 0.0)
         self._attendance_cache: dict[str, tuple[float, dict]] = {}
         self._marks_cache: dict[str, tuple[float, dict]] = {}
+        self._calendar_cache: dict[str, tuple[float, dict]] = {}
         self._profile_html: str | None = None
         self._profile_fetched_at = 0.0
         self._known_semesters: list[dict[str, str]] = []
@@ -255,6 +259,7 @@ class CmrPortalScraper:
         self._profile_html = None
         self._attendance_cache.clear()
         self._marks_cache.clear()
+        self._calendar_cache.clear()
         self._notify_authenticated()
 
         profile_html = self._get_profile_html(force_refresh=True)
@@ -406,8 +411,68 @@ class CmrPortalScraper:
         date: str | None = None,
         program_id: str | None = None,
     ) -> dict:
-        del semester_id, date, program_id
-        raise PortalFeatureNotSupportedError("attendance_history")
+        del program_id  # CMR calendar covers the student's only academic program.
+        self._ensure_authenticated()
+        requested_date = str(date or "").strip() or None
+        if requested_date:
+            try:
+                date_type.fromisoformat(requested_date)
+            except ValueError as exc:
+                raise PortalNetworkError(
+                    "Requested CMR calendar date is invalid",
+                    code="INVALID_CALENDAR_DATE",
+                    stage="CMR_CALENDAR_FETCH",
+                    retriable=False,
+                    http_status=400,
+                ) from exc
+
+        payload = self._read_cache(
+            self._calendar_cache,
+            "all",
+            self._calendar_cache_ttl_seconds,
+        )
+        if payload is None:
+            calendar_html = self._get_app_html(
+                "calendar",
+                stage="CMR_CALENDAR_FETCH",
+                feature_label="calendar",
+                error_prefix="CMR_CALENDAR",
+            )
+            try:
+                events = parse_calendar(calendar_html)
+            except ValueError as exc:
+                raise PortalNetworkError(
+                    "CMR calendar response could not be parsed",
+                    code="CMR_CALENDAR_BAD_RESPONSE",
+                    stage="CMR_CALENDAR_FETCH",
+                    retriable=False,
+                ) from exc
+
+            history_by_date: dict[str, list[dict]] = {}
+            for event in events:
+                history_by_date.setdefault(event["date"], []).append(event)
+            date_keys = sorted(history_by_date)
+            payload = {
+                "history_by_date": history_by_date,
+                "selected_semester": semester_id or self._selected_semester,
+                "range_start": date_keys[0] if date_keys else None,
+                "range_end": date_keys[-1] if date_keys else None,
+                "total_events": len(events),
+                "college_id": self.college_id,
+            }
+            self._write_cache(self._calendar_cache, "all", payload)
+
+        payload["selected_semester"] = semester_id or self._selected_semester
+        if requested_date:
+            return {
+                "date": requested_date,
+                "entries": list(payload["history_by_date"].get(requested_date, [])),
+                "selected_semester": payload["selected_semester"],
+                "range_start": payload["range_start"],
+                "range_end": payload["range_end"],
+                "college_id": self.college_id,
+            }
+        return payload
 
     def fetch_mid_examinations(
         self,

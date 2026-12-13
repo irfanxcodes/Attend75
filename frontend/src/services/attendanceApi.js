@@ -510,12 +510,22 @@ export async function fetchAttendance({ token, semesterId, programId, forceRefre
 }
 
 function normalizeHistoryEntry(entry, fallbackDate) {
+  const hasAttendanceValue = entry?.attended === true || entry?.attended === false
+  const explicitStatus = String(entry?.status || '').trim()
+  const status = explicitStatus || (entry?.attended === true ? 'Present' : entry?.attended === false ? 'Absent' : 'Not Available')
+
   return {
     date: entry?.date || fallbackDate,
-    subject: entry?.subject_abbr || entry?.subject || entry?.code || 'Subject',
+    subject: entry?.subject_abbr || entry?.subject || entry?.code || 'Class',
     code: entry?.code || null,
-    status: entry?.attended ? 'Present' : 'Absent',
-    attended: Boolean(entry?.attended),
+    faculty: entry?.faculty || null,
+    room: entry?.room || null,
+    status,
+    attended: hasAttendanceValue ? entry.attended : null,
+    start: entry?.start || null,
+    end: entry?.end || null,
+    startTime: entry?.start_time || null,
+    endTime: entry?.end_time || null,
   }
 }
 

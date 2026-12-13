@@ -34,7 +34,7 @@ describe('college capability guards', () => {
   it('shows only supported navigation for CMR', async () => {
     withCollege(<Sidebar isCollapsed={false} onToggleCollapse={() => {}} />)
 
-    await waitFor(() => expect(screen.queryByText('History')).not.toBeInTheDocument())
+    await waitFor(() => expect(screen.getByText('History')).toBeInTheDocument())
     expect(screen.getByText('Dashboard')).toBeInTheDocument()
     expect(screen.getByText('Marks')).toBeInTheDocument()
     expect(screen.getByText('Profile')).toBeInTheDocument()
@@ -45,12 +45,12 @@ describe('college capability guards', () => {
     expect(screen.getByRole('button', { name: /A\s*75\s*×\s*CMR/i })).toBeInTheDocument()
   })
 
-  it('redirects a direct unsupported route back to the dashboard', async () => {
+  it('allows the CMR history route now that its calendar is supported', async () => {
     withCollege(
       <Routes>
         <Route
           path="/app/history"
-          element={<CapabilityRoute capability="attendanceHistory"><div>history-secret</div></CapabilityRoute>}
+          element={<CapabilityRoute capability="attendanceHistory"><div>history-calendar</div></CapabilityRoute>}
         />
         <Route path="/app/dashboard" element={<div>dashboard-safe</div>} />
       </Routes>,
@@ -58,8 +58,8 @@ describe('college capability guards', () => {
       '/app/history',
     )
 
-    await waitFor(() => expect(screen.getByText('dashboard-safe')).toBeInTheDocument())
-    expect(screen.queryByText('history-secret')).not.toBeInTheDocument()
+    await waitFor(() => expect(screen.getByText('history-calendar')).toBeInTheDocument())
+    expect(screen.queryByText('dashboard-safe')).not.toBeInTheDocument()
   })
 
   it('hides faculty-mail actions for CMR subjects', async () => {

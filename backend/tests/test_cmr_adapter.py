@@ -11,6 +11,7 @@ from cryptography.hazmat.primitives.padding import PKCS7
 from colleges.cmr.authentication import DhondiAuthenticationResult, DhondiAuthenticator
 from colleges.cmr.crypto import REQUEST_KEY, RESPONSE_KEY, decode_response_body, encode_request_payload
 from colleges.cmr.parsers.attendance import parse_profile, parse_profile_identity
+from colleges.cmr.parsers.calendar import parse_calendar
 from colleges.cmr.parsers.exams import parse_exam_list, parse_mid_exam_detail
 from colleges.cmr.parsers.marks import parse_marks
 from colleges.cmr.scraper import CmrPortalScraper
@@ -322,6 +323,35 @@ def test_mid_exam_parsers_expose_exam_choices_marks_schedule_and_evaluator():
     assert detail["subjects"][1]["components"][0]["numeric_value"] is None
 
 
+def test_calendar_parser_normalizes_status_schedule_and_missing_fields():
+    events = parse_calendar(fixture("calendar.html"))
+
+    assert len(events) == 6  # Exact portal duplicates are removed.
+    assert events[0] == {
+        "date": "2027-01-04",
+        "subject": "DAA",
+        "subject_abbr": "DAA",
+        "code": "DAA",
+        "faculty": "RAMANA REDDY",
+        "room": "C-304",
+        "status": "Present",
+        "attended": True,
+        "start": "2027-01-04T09:10:00",
+        "end": "2027-01-04T10:10:00",
+        "start_time": "09:10",
+        "end_time": "10:10",
+    }
+    assert events[1]["status"] == "Absent"
+    assert events[1]["attended"] is False
+    assert events[2]["status"] == "Scheduled"
+    assert events[2]["attended"] is None
+    assert events[4]["faculty"] == "Nageswar Rao"
+    assert events[4]["room"] is None
+    assert events[4]["status"] == "Not Available"
+    assert events[5]["subject"] == "Class"
+    assert events[5]["room"] == "B-202"
+    assert events[5]["status"] == "Status Not Available"
+
 
 class StubAuthenticator:
     def authenticate(self, mobile, password):
@@ -355,7 +385,7 @@ def test_scraper_login_and_semester_switch_share_normalized_attendance_contract(
     assert login["student_name"] == "Test Student"
     assert login["student_roll_number"] == "24CMR0001"
     assert len(login["attendance"]) == 2
-    assert login["capabilities"]["attendance_history"] is False
+    assert login["capabilities"]["attendance_history"] is True
 
     previous = scraper.fetch_attendance_for_semester("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")
 
@@ -414,6 +444,32 @@ def test_scraper_fetches_and_caches_latest_mid_exam_marks():
     assert session.post_calls == []
 
 
+def test_scraper_fetches_and_caches_calendar_history_for_all_dates_and_one_day():
+    session = ScriptedSession(
+        gets=[
+            FakeResponse(fixture("profile.html"), url="https://app.dhondi.ai/profile"),
+            FakeResponse(fixture("calendar.html"), url="https://app.dhondi.ai/calendar"),
+        ],
+    )
+    scraper = CmrPortalScraper(session=session)
+    scraper._authenticator = StubAuthenticator()
+    scraper.login("9000000000", "test-password")
+
+    history = scraper.fetch_subject_attendance_history()
+    one_day = scraper.fetch_subject_attendance_history(date="2027-01-04")
+    empty_day = scraper.fetch_subject_attendance_history(date="2027-01-03")
+
+    assert history["college_id"] == "cmr"
+    assert history["range_start"] == "2027-01-04"
+    assert history["range_end"] == "2027-01-08"
+    assert history["total_events"] == 6
+    assert [entry["status"] for entry in one_day["entries"]] == ["Present", "Absent"]
+    assert empty_day["entries"] == []
+    assert [call[0] for call in session.get_calls] == [
+        "https://app.dhondi.ai/profile",
+        "https://app.dhondi.ai/calendar",
+    ]
+
 
 def test_scraper_rejects_invalid_mobile_unknown_semester_and_unsupported_features():
     scraper = CmrPortalScraper(session=ScriptedSession())
@@ -431,10 +487,6 @@ def test_scraper_rejects_invalid_mobile_unknown_semester_and_unsupported_feature
     with pytest.raises(PortalNetworkError) as semester_error:
         scraper.fetch_attendance_for_semester("not-a-real-semester")
     assert semester_error.value.code == "SEMESTER_SWITCH_MISMATCH"
-
-    with pytest.raises(PortalFeatureNotSupportedError) as history_error:
-        scraper.fetch_subject_attendance_history()
-    assert history_error.value.code == "FEATURE_NOT_SUPPORTED"
 
     with pytest.raises(PortalFeatureNotSupportedError):
         scraper.fetch_faculty_contacts()
