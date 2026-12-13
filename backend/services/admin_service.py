@@ -4,6 +4,7 @@ import hashlib
 import secrets
 import time
 import threading
+from services.college_scope import college_of, empty_like, registry_model
 from datetime import date, timedelta
 from typing import Annotated
 
@@ -311,7 +312,15 @@ def _build_client_side_issues(top_failed_paths: list[dict]) -> list[dict[str, st
     return issues
 
 
-def get_admin_overview() -> dict:
+def get_admin_overview(college_id: str = "icfai") -> dict:
+    """
+    Admin overview for one college. Student counts, growth, the users table,
+    active sessions, feedback and feature usage are that college's only.
+    Request, latency and scraper metrics are measured for the whole server.
+    """
+    college_id = college_of(college_id)
+    is_icfai = college_id == "icfai"
+    Registry = registry_model(college_id)
     db_connected = False
 
     with SessionLocal() as session:
@@ -323,33 +332,35 @@ def get_admin_overview() -> dict:
         # ===== Student Registry (source of truth for total users) =====
         # student_registry tracks ALL logins (guest + Google) by unique roll_number
         total_students = int(
-            session.query(func.count(StudentRegistry.roll_number)).scalar() or 0
+            session.query(func.count(Registry.roll_number)).scalar() or 0
         )
+        # Google linking exists only for ICFAI students.
         google_linked_students = int(
             session.query(func.count(StudentRegistry.roll_number))
             .filter(StudentRegistry.has_google_linked == True)
             .scalar() or 0
-        )
+        ) if is_icfai else 0
         guest_only_students = total_students - google_linked_students
 
         # DAU: students who logged in today
         active_users_today = int(
-            session.query(func.count(StudentRegistry.roll_number))
-            .filter(func.date(StudentRegistry.last_seen_at) == date.today().isoformat())
+            session.query(func.count(Registry.roll_number))
+            .filter(func.date(Registry.last_seen_at) == date.today().isoformat())
             .scalar() or 0
         )
 
         # For backward compat: Firebase users table
-        total_user_rows = int(session.query(func.count(User.id)).scalar() or 0)
+        # Firebase users and portal credentials are ICFAI-only tables.
+        total_user_rows = int(session.query(func.count(User.id)).scalar() or 0) if is_icfai else 0
         unique_google_users = int(
             session.query(func.count(func.distinct(User.email)))
             .filter(User.email.isnot(None))
             .scalar() or 0
-        )
+        ) if is_icfai else 0
         unique_roll_numbers = int(
             session.query(func.count(func.distinct(PortalCredential.roll_number)))
             .scalar() or 0
-        )
+        ) if is_icfai else 0
         unique_linked = unique_roll_numbers
 
         # Use total_students as the primary "total users" metric
@@ -357,14 +368,14 @@ def get_admin_overview() -> dict:
 
         # Student registry rows for the users table
         student_rows = (
-            session.query(StudentRegistry)
-            .order_by(StudentRegistry.last_seen_at.desc())
+            session.query(Registry)
+            .order_by(Registry.last_seen_at.desc())
             .all()
         )
 
         # Also get Firebase user info (name, email) for students who have linked Google
         firebase_info_by_roll = {}
-        if student_rows:
+        if student_rows and is_icfai:
             firebase_rows = (
                 session.query(PortalCredential.roll_number, User.display_name, User.email, User.id)
                 .join(User, User.id == PortalCredential.user_id)
@@ -383,9 +394,9 @@ def get_admin_overview() -> dict:
         growth_start_date = date.today() - timedelta(days=growth_window_days - 1)
 
         daily_new_user_rows = (
-            session.query(func.date(StudentRegistry.first_seen_at).label("created_day"), func.count(StudentRegistry.roll_number))
-            .filter(func.date(StudentRegistry.first_seen_at) >= growth_start_date.isoformat())
-            .group_by(func.date(StudentRegistry.first_seen_at))
+            session.query(func.date(Registry.first_seen_at).label("created_day"), func.count(Registry.roll_number))
+            .filter(func.date(Registry.first_seen_at) >= growth_start_date.isoformat())
+            .group_by(func.date(Registry.first_seen_at))
             .all()
         )
 
@@ -395,21 +406,27 @@ def get_admin_overview() -> dict:
         }
 
         users_before_window = int(
-            session.query(func.count(StudentRegistry.roll_number))
-            .filter(func.date(StudentRegistry.first_seen_at) < growth_start_date.isoformat())
+            session.query(func.count(Registry.roll_number))
+            .filter(func.date(Registry.first_seen_at) < growth_start_date.isoformat())
             .scalar()
             or 0
         )
 
-    feedback_items = list_feedback(limit=100)
-    total_feedback_count = feedback_count()
-    session_stats = session_store.stats()
-    active_sessions_list = session_store.active_sessions_list()
+    feedback_items = list_feedback(limit=100, college_id=college_id)
+    total_feedback_count = feedback_count(college_id)
+    session_stats = session_store.stats(college_id)
+    active_sessions_list = [
+        item for item in session_store.active_sessions_list()
+        if (item.get("collegeId") or "icfai") == college_id
+    ]
     request_metrics = get_request_metrics_snapshot()
     scraper_metrics = get_scraper_metrics_snapshot()
-    feature_usage = get_feature_usage_snapshot()
-    mail_faculty_usage = get_mail_faculty_usage_summary(limit_subjects=5)
+    feature_usage = get_feature_usage_snapshot(college_id)
+    mail_faculty_usage = get_mail_faculty_usage_summary(limit_subjects=5, college_id=college_id)
+    # StudyMe is an ICFAI feature; CMR gets the same shape with zeros.
     studyme_analytics = get_studyme_analytics()
+    if not is_icfai:
+        studyme_analytics = empty_like(studyme_analytics)
     request_failure_rate_percent = float(request_metrics.get("requestFailureRatePercent", 0.0))
     app_error_rate_percent = float(request_metrics.get("appErrorRatePercent", 0.0))
     failed_request_insights = _build_failed_request_insights(request_metrics)
@@ -458,12 +475,12 @@ def get_admin_overview() -> dict:
             "name": name,
             "emailId": email,
             "rollNumber": roll,
-            "photoUrl": f"https://api.attend75.xyz/photo/{roll}" if roll else None,
+            "photoUrl": f"https://api.attend75.xyz/photo/{roll}" if roll and is_icfai else None,
             "lastSeen": student.last_seen_at.isoformat() if student.last_seen_at else None,
             "loginCount": student.login_count,
-            "authMethod": "google" if student.has_google_linked else "guest",
+            "authMethod": "google" if getattr(student, "has_google_linked", False) else "guest",
             "attendancePercent": student.last_attendance_percent,
-            "device": student.last_device,
+            "device": getattr(student, "last_device", None),
             "program": student.program,
         })
 
@@ -502,6 +519,12 @@ def get_admin_overview() -> dict:
     }
 
     return {
+        "collegeId": college_id,
+        # Which parts of this payload are not specific to the selected college.
+        "scope": {
+            "serverWide": ["healthStatus", "instrumentation.requestMetrics", "scraperPerformance"],
+            "notTracked": [] if is_icfai else ["googleUsers", "studyMeAnalytics"],
+        },
         "homepage": {
             "totalUsers": total_users,
             "activeUsersToday": active_users_today,
@@ -574,6 +597,7 @@ def get_feedback_log(
     end_date: date | None = None,
     status: str | None = None,
     sort: str = "latest",
+    college_id: str | None = None,
 ) -> list[dict[str, str]]:
     return list_feedback(
         limit=limit,
@@ -582,6 +606,7 @@ def get_feedback_log(
         end_date=end_date,
         status=status,
         sort=sort,
+        college_id=college_id,
     )
 
 
@@ -589,7 +614,7 @@ def set_feedback_status(feedback_id: str, status: str) -> dict[str, str] | None:
     return update_feedback_status(feedback_id=feedback_id, status=status)
 
 
-def get_feedback_counts() -> dict[str, int]:
-    """Totals across the whole feedback table, independent of whatever
-    page size the admin feedback list is currently showing."""
-    return {"total": feedback_count(), "unread": unread_feedback_count()}
+def get_feedback_counts(college_id: str | None = None) -> dict[str, int]:
+    """Totals for one college's feedback (None = every college), independent
+    of whatever page size the admin feedback list is currently showing."""
+    return {"total": feedback_count(college_id), "unread": unread_feedback_count(college_id)}

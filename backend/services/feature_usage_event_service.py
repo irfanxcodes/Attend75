@@ -2,6 +2,7 @@ from sqlalchemy import desc, func
 
 from db.models.feature_usage_event import FeatureUsageEvent
 from db.session import SessionLocal
+from services.college_scope import college_of
 
 
 MAIL_FACULTY_FEATURE = "mail_faculty"
@@ -40,6 +41,7 @@ def record_feature_usage_event(
     semester_id: str | None = None,
     semester_label: str | None = None,
     attendance_date: str | None = None,
+    college_id: str | None = None,
 ) -> None:
     normalized_feature_name = str(feature_name or "").strip().lower()
     normalized_action_type = str(action_type or "").strip().lower()
@@ -63,29 +65,34 @@ def record_feature_usage_event(
             semester_id=normalized_semester_id,
             semester_label=normalized_semester_label,
             attendance_date=normalized_attendance_date,
+            college_id=college_of(college_id),
         )
         session.add(event)
         session.commit()
 
 
-def get_core_feature_usage_summary() -> dict[str, int | str | None]:
+def get_core_feature_usage_summary(college_id: str | None = None) -> dict[str, int | str | None]:
+    """Counts for one college (None = every college)."""
+    def scoped(query):
+        return query.filter(FeatureUsageEvent.college_id == college_of(college_id)) if college_id else query
+
     with SessionLocal() as session:
         sync_attendance_count = int(
-            session.query(func.count(FeatureUsageEvent.id))
+            scoped(session.query(func.count(FeatureUsageEvent.id)))
             .filter(FeatureUsageEvent.feature_name == SYNC_ATTENDANCE_FEATURE)
             .filter(FeatureUsageEvent.action_type == ACTION_VIEWED)
             .scalar()
             or 0
         )
         history_open_count = int(
-            session.query(func.count(FeatureUsageEvent.id))
+            scoped(session.query(func.count(FeatureUsageEvent.id)))
             .filter(FeatureUsageEvent.feature_name == ATTENDANCE_HISTORY_FEATURE)
             .filter(FeatureUsageEvent.action_type == ACTION_VIEWED)
             .scalar()
             or 0
         )
         marks_open_count = int(
-            session.query(func.count(FeatureUsageEvent.id))
+            scoped(session.query(func.count(FeatureUsageEvent.id)))
             .filter(FeatureUsageEvent.feature_name == CONSOLIDATED_MARKS_FEATURE)
             .filter(FeatureUsageEvent.action_type == ACTION_VIEWED)
             .scalar()
@@ -93,11 +100,11 @@ def get_core_feature_usage_summary() -> dict[str, int | str | None]:
         )
 
         semester_rows = (
-            session.query(
+            scoped(session.query(
                 func.nullif(FeatureUsageEvent.semester_id, "").label("semester_id"),
                 func.nullif(FeatureUsageEvent.semester_label, "").label("semester_label"),
                 func.count(FeatureUsageEvent.id).label("count"),
-            )
+            ))
             .filter(FeatureUsageEvent.feature_name.in_([
                 SYNC_ATTENDANCE_FEATURE,
                 ATTENDANCE_HISTORY_FEATURE,
@@ -130,9 +137,13 @@ def get_core_feature_usage_summary() -> dict[str, int | str | None]:
     }
 
 
-def get_mail_faculty_usage_summary(limit_subjects: int = 5) -> dict[str, int | list[dict[str, int | str | None]]]:
+def get_mail_faculty_usage_summary(limit_subjects: int = 5, college_id: str | None = None) -> dict[str, int | list[dict[str, int | str | None]]]:
+    """Mail Faculty usage for one college (None = every college)."""
+    def scoped(query):
+        return query.filter(FeatureUsageEvent.college_id == college_of(college_id)) if college_id else query
+
     with SessionLocal() as session:
-        base_query = session.query(FeatureUsageEvent).filter(FeatureUsageEvent.feature_name == MAIL_FACULTY_FEATURE)
+        base_query = scoped(session.query(FeatureUsageEvent)).filter(FeatureUsageEvent.feature_name == MAIL_FACULTY_FEATURE)
 
         compose_opened_count = int(
             base_query.filter(FeatureUsageEvent.action_type == ACTION_COMPOSE_OPENED).count()
@@ -142,7 +153,7 @@ def get_mail_faculty_usage_summary(limit_subjects: int = 5) -> dict[str, int | l
         )
 
         unique_users_count = int(
-            session.query(func.count(func.distinct(FeatureUsageEvent.user_identifier)))
+            scoped(session.query(func.count(func.distinct(FeatureUsageEvent.user_identifier))))
             .filter(FeatureUsageEvent.feature_name == MAIL_FACULTY_FEATURE)
             .filter(FeatureUsageEvent.user_identifier.isnot(None))
             .scalar()
@@ -150,11 +161,11 @@ def get_mail_faculty_usage_summary(limit_subjects: int = 5) -> dict[str, int | l
         )
 
         top_subject_rows = (
-            session.query(
+            scoped(session.query(
                 func.nullif(FeatureUsageEvent.subject_code, "").label("subject_code"),
                 func.nullif(FeatureUsageEvent.subject_name, "").label("subject_name"),
                 func.count(FeatureUsageEvent.id).label("count"),
-            )
+            ))
             .filter(FeatureUsageEvent.feature_name == MAIL_FACULTY_FEATURE)
             .filter(FeatureUsageEvent.action_type == ACTION_COMPOSE_OPENED)
             .group_by("subject_code", "subject_name")

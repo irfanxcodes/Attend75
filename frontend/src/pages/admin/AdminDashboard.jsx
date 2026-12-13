@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import {
   clearAdminSession,
@@ -28,6 +28,8 @@ import StudyMeAnalyticsPage from '../../components/admin/StudyMeAnalyticsPage'
 import ProxyMonitorPage from '../../components/admin/ProxyMonitorPage'
 import SupportContributionsPage from '../../components/admin/SupportContributionsPage'
 import CircleAccessPage from '../../components/admin/CircleAccessPage'
+import CollegeSwitch from '../../components/admin/CollegeSwitch'
+import { collegeName, loadAdminCollege, saveAdminCollege, sectionNote } from '../../components/admin/adminColleges'
 
 function AdminDashboard() {
   const navigate = useNavigate()
@@ -41,6 +43,11 @@ function AdminDashboard() {
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState('')
   const [isSidebarOpen, setIsSidebarOpen] = useState(false)
+  // Which college every number on the console belongs to (icfai = IBS).
+  const [collegeId, setCollegeId] = useState(loadAdminCollege)
+  // Only the latest request may update the page, so a slow reply for the
+  // previously selected college can never overwrite the current one.
+  const requestIdRef = useRef(0)
 
   const session = parseAdminSession()
   const sessionToken = session?.sessionToken
@@ -54,16 +61,18 @@ function AdminDashboard() {
 
   const fetchAllData = useCallback(async () => {
     if (!sessionToken) return
+    const requestId = ++requestIdRef.current
 
     setIsLoading(true)
     setError('')
 
     try {
       const [overviewResult, analyticsResult, feedbackResult] = await Promise.allSettled([
-        fetchAdminOverview(sessionToken),
-        fetchAdminAnalytics(sessionToken),
-        fetchAdminFeedbackLog(sessionToken, { limit: 50, sort: 'latest' }),
+        fetchAdminOverview(sessionToken, collegeId),
+        fetchAdminAnalytics(sessionToken, collegeId),
+        fetchAdminFeedbackLog(sessionToken, { limit: 50, sort: 'latest', collegeId }),
       ])
+      if (requestId !== requestIdRef.current) return
 
       if (overviewResult.status === 'fulfilled') setData(overviewResult.value)
       if (analyticsResult.status === 'fulfilled') setAnalytics(analyticsResult.value)
@@ -77,11 +86,22 @@ function AdminDashboard() {
         setError('Failed to load overview data')
       }
     } catch (err) {
-      setError(err?.message || 'Failed to load admin data')
+      if (requestId === requestIdRef.current) setError(err?.message || 'Failed to load admin data')
     } finally {
-      setIsLoading(false)
+      if (requestId === requestIdRef.current) setIsLoading(false)
     }
-  }, [sessionToken])
+  }, [sessionToken, collegeId])
+
+  const switchCollege = (nextCollegeId) => {
+    // Clear the old college's numbers at once, so they are never shown under the new label.
+    setData(null)
+    setAnalytics(null)
+    setFeedback([])
+    setFeedbackTotalCount(0)
+    setFeedbackUnreadCount(0)
+    setCollegeId(nextCollegeId)
+    saveAdminCollege(nextCollegeId)
+  }
 
   useEffect(() => {
     fetchAllData()
@@ -118,17 +138,24 @@ function AdminDashboard() {
 
   // Friend Circle payments waiting for a manual check. Refreshed every 30s so
   // the badge shows up without reloading the console.
-  const [circlePending, setCirclePending] = useState(0)
+  // Counted for both colleges: the sidebar badge shows the selected college,
+  // and the switch puts a dot on the other college when it has some waiting.
+  const [circlePending, setCirclePending] = useState({ icfai: 0, cmr: 0 })
   useEffect(() => {
     if (!sessionToken) return undefined
     let live = true
-    const load = () => getCircleRequests('pending')
-      .then((result) => { if (live) setCirclePending((result.requests || []).length) })
-      .catch(() => {})
+    const load = () => {
+      for (const id of ['icfai', 'cmr']) {
+        getCircleRequests('pending', '', id)
+          .then((result) => { if (live) setCirclePending((prev) => ({ ...prev, [id]: (result.requests || []).length })) })
+          .catch(() => {})
+      }
+    }
     load()
     const timer = setInterval(load, 30_000)
     return () => { live = false; clearInterval(timer) }
   }, [sessionToken, activeSection])
+  const note = sectionNote(activeSection, collegeId)
 
   return (
     <div className="min-h-dvh bg-[#1e1932]">
@@ -136,7 +163,7 @@ function AdminDashboard() {
         activeSection={activeSection}
         onNavigate={handleNavigate}
         feedbackCount={feedbackCount}
-        circleCount={circlePending}
+        circleCount={circlePending[collegeId] || 0}
         onLogout={handleLogout}
         isOpen={isSidebarOpen}
         onClose={() => setIsSidebarOpen(false)}
@@ -161,10 +188,19 @@ function AdminDashboard() {
             <span>/</span>
             <span className="truncate text-[#D8D4E7]">{activeSection.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())}</span>
           </div>
+          <div className="ml-auto flex items-center gap-2">
+            <span className="hidden text-[11px] text-[#6E6A88] sm:inline">Showing</span>
+            <CollegeSwitch value={collegeId} onChange={switchCollege} attention={circlePending} />
+          </div>
         </header>
 
         {/* Page content */}
         <div className="px-3 py-4 sm:px-6 sm:py-5">
+          <div className="mb-3 flex flex-wrap items-center gap-2">
+            <span className="rounded-full bg-[#FF916C]/15 px-2.5 py-1 text-[11px] font-bold text-[#FF916C]">{collegeName(collegeId)}</span>
+            {note ? <span className="text-[11px] text-[#D8D4E7]">{note}</span> : null}
+          </div>
+
           {error ? (
             <div className="mb-4 rounded-lg border border-[#FF5B5B]/30 bg-[#FF5B5B]/10 px-4 py-2.5 text-xs text-[#FF5B5B]">
               {error}
@@ -232,7 +268,7 @@ function AdminDashboard() {
           ) : activeSection === 'support-contributions' ? (
             <SupportContributionsPage />
           ) : activeSection === 'circle-access' ? (
-            <CircleAccessPage />
+            <CircleAccessPage collegeId={collegeId} />
           ) : activeSection === 'subject-requests' ? (
             <SubjectRequestsPage
               analytics={analytics}

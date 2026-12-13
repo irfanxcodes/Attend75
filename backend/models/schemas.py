@@ -155,6 +155,7 @@ class FeatureUsageEventRequest(BaseModel):
 class FeedbackRequest(BaseModel):
     message: str = Field(..., description="User feedback text")
     user_name: str | None = Field(default=None, description="Display name of feedback submitter")
+    token: str | None = Field(default=None, description="Optional session token; tags the feedback with the student's college")
 
     @field_validator("message")
     @classmethod

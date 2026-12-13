@@ -233,7 +233,7 @@ function Profile() {
     if (!feedbackMessage.trim()) { setFeedbackError('Write something first.'); return }
     try {
       setIsSubmittingFeedback(true)
-      await submitFeedback(`[${feedbackTopic}] ${feedbackMessage.trim()}`, userName)
+      await submitFeedback(`[${feedbackTopic}] ${feedbackMessage.trim()}`, userName, isDemo ? null : session.token)
       setFeedbackMessage('')
       setFeedbackSent(true)
       setTimeout(() => setFeedbackSent(false), 2600)

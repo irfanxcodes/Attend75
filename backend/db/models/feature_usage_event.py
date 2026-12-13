@@ -19,3 +19,6 @@ class FeatureUsageEvent(Base):
     semester_label: Mapped[str | None] = mapped_column(String(255), nullable=True)
     attendance_date: Mapped[str | None] = mapped_column(String(16), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, nullable=False, index=True)
+    # Which college the row came from ('icfai' or 'cmr'). Lets the admin console
+    # show each college's numbers separately.
+    college_id: Mapped[str] = mapped_column(String(16), nullable=False, default="icfai", server_default="icfai", index=True)

@@ -5,6 +5,7 @@ from uuid import uuid4
 
 from db.models.feedback_entry import FeedbackEntry
 from db.session import SessionLocal
+from services.college_scope import college_of
 
 logger = logging.getLogger(__name__)
 
@@ -42,10 +43,11 @@ def _serialize_feedback_entry(entry: FeedbackEntry) -> dict[str, str]:
         "timestamp": timestamp.isoformat(),
         "user_name": entry.user_name,
         "status": entry.status,
+        "college_id": getattr(entry, "college_id", None) or "icfai",
     }
 
 
-def submit_feedback(message: str, user_name: str | None = None) -> dict[str, str]:
+def submit_feedback(message: str, user_name: str | None = None, college_id: str | None = None) -> dict[str, str]:
     cleaned_message = (message or "").strip()
     if not cleaned_message:
         raise ValueError("message must not be empty")
@@ -59,6 +61,7 @@ def submit_feedback(message: str, user_name: str | None = None) -> dict[str, str
         timestamp=current_timestamp.replace(tzinfo=None),
         user_name=normalized_user_name,
         status="new",
+        college_id=college_of(college_id),
     )
 
     with _FEEDBACK_LOCK:
@@ -79,7 +82,9 @@ def list_feedback(
     end_date: date | None = None,
     status: str | None = None,
     sort: str = "latest",
+    college_id: str | None = None,
 ) -> list[dict[str, str]]:
+    """Feedback entries. college_id=None lists every college."""
     capped_limit = max(1, min(limit, 200))
     normalized_query = (query or "").strip().lower()
     normalized_status = (status or "").strip().lower()
@@ -89,6 +94,9 @@ def list_feedback(
     with _FEEDBACK_LOCK:
         with SessionLocal() as session:
             query_builder = session.query(FeedbackEntry)
+
+            if college_id:
+                query_builder = query_builder.filter(FeedbackEntry.college_id == college_of(college_id))
 
             if normalized_status:
                 query_builder = query_builder.filter(FeedbackEntry.status == normalized_status)
@@ -145,15 +153,21 @@ def update_feedback_status(feedback_id: str, status: str) -> dict[str, str] | No
             return _serialize_feedback_entry(row)
 
 
-def feedback_count() -> int:
+def feedback_count(college_id: str | None = None) -> int:
     with _FEEDBACK_LOCK:
         with SessionLocal() as session:
-            return int(session.query(FeedbackEntry).count() or 0)
+            query = session.query(FeedbackEntry)
+            if college_id:
+                query = query.filter(FeedbackEntry.college_id == college_of(college_id))
+            return int(query.count() or 0)
 
 
-def unread_feedback_count() -> int:
+def unread_feedback_count(college_id: str | None = None) -> int:
     """Count of status='new' feedback, across the whole table — not capped
     at whatever page size the admin list happens to be showing."""
     with _FEEDBACK_LOCK:
         with SessionLocal() as session:
-            return int(session.query(FeedbackEntry).filter(FeedbackEntry.status == "new").count() or 0)
+            query = session.query(FeedbackEntry).filter(FeedbackEntry.status == "new")
+            if college_id:
+                query = query.filter(FeedbackEntry.college_id == college_of(college_id))
+            return int(query.count() or 0)

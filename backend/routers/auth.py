@@ -575,7 +575,7 @@ async def submit_rating_endpoint(payload: RatingRequest):
         if record is None:
             return _data_error_response("SESSION_EXPIRED", status_code=401)
 
-        data = await run_in_threadpool(submit_rating, record.roll_number, payload.rating)
+        data = await run_in_threadpool(submit_rating, record.roll_number, payload.rating, getattr(record, "college_id", None))
         return ApiResponse(status="success", message="Rating submitted", data=data)
     except ValueError as exc:
         return JSONResponse(status_code=422, content={"status": "error", "message": str(exc)})
@@ -594,7 +594,7 @@ async def get_rating_endpoint(payload: SessionStatusRequest):
         if record is None:
             return _data_error_response("SESSION_EXPIRED", status_code=401)
 
-        rating = await run_in_threadpool(get_user_rating, record.roll_number)
+        rating = await run_in_threadpool(get_user_rating, record.roll_number, getattr(record, "college_id", None))
         return ApiResponse(status="success", message="Rating fetched", data={"rating": rating})
     except Exception:
         logger.exception("Unexpected rating fetch error")

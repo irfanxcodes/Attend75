@@ -85,8 +85,10 @@ export async function loginAdminWithPassword(username, password) {
   return session
 }
 
-export async function fetchAdminOverview(sessionToken) {
-  return requestAdminJson(`${API_BASE_URL}/admin/overview`, { method: 'GET', headers: authHeaders(sessionToken) })
+const collegeQuery = (collegeId) => `college_id=${encodeURIComponent(collegeId || 'icfai')}`
+
+export async function fetchAdminOverview(sessionToken, collegeId = 'icfai') {
+  return requestAdminJson(`${API_BASE_URL}/admin/overview?${collegeQuery(collegeId)}`, { method: 'GET', headers: authHeaders(sessionToken) })
 }
 
 export async function fetchAdminFeedbackLog(sessionToken, options = {}) {
@@ -97,6 +99,7 @@ export async function fetchAdminFeedbackLog(sessionToken, options = {}) {
   if (options.endDate) params.set('end_date', String(options.endDate))
   if (options.status) params.set('status', String(options.status))
   if (options.sort) params.set('sort', String(options.sort))
+  params.set('college_id', options.collegeId || 'icfai')
   const data = await requestAdminJson(`${API_BASE_URL}/admin/feedback?${params.toString()}`, { method: 'GET', headers: authHeaders(sessionToken) })
   const items = Array.isArray(data?.items) ? data.items : []
   // totalCount/unreadCount are real SQL counts over the whole table, not
@@ -127,8 +130,8 @@ export async function logoutAdminSession(sessionToken) {
   } catch { /* keep local logout */ }
 }
 
-export async function fetchAdminAnalytics(sessionToken) {
-  return requestAdminJson(`${API_BASE_URL}/admin/analytics`, { method: 'GET', headers: authHeaders(sessionToken) })
+export async function fetchAdminAnalytics(sessionToken, collegeId = 'icfai') {
+  return requestAdminJson(`${API_BASE_URL}/admin/analytics?${collegeQuery(collegeId)}`, { method: 'GET', headers: authHeaders(sessionToken) })
 }
 
 export async function fetchPushNotificationHealth(sessionToken) {

@@ -70,7 +70,7 @@ if (import.meta.hot) import.meta.hot.dispose(() => stopForegroundMessages())
 initOfflineQueueSync(async (type, payload) => {
   switch (type) {
     case 'feedback':
-      await submitFeedback(payload.message, payload.userName)
+      await submitFeedback(payload.message, payload.userName, payload.token)
       break
     case 'rating':
       await submitRating(payload.token, payload.rating)

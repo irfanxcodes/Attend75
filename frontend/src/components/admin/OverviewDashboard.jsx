@@ -448,7 +448,7 @@ function OverviewDashboard({ data, analytics, feedback, onRefresh, isLoading, on
           <div className="flex items-center justify-between">
             <div>
               <p className="text-xs font-semibold text-[#f0ece4]">New users · last 30 days</p>
-              <p className="text-[9px] text-[#7a6f94]">Daily signups across all colleges</p>
+              <p className="text-[9px] text-[#7a6f94]">Daily signups for this college</p>
             </div>
             <span className="rounded-full bg-[#4EF0A0]/15 px-2 py-0.5 text-[9px] font-bold text-[#4EF0A0]">+{growthSeries.reduce((a, b) => a + b, 0)} MoM</span>
           </div>

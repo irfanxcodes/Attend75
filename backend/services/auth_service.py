@@ -608,7 +608,7 @@ def fetch_attendance_for_semester(token: str, semester_id: str | None, program_i
         )
         observe_scrape(success=True, duration_ms=(time.perf_counter() - started) * 1000)
         resolved_id, resolved_label = _resolve_semester_usage_context(payload, semester_id)
-        observe_sync_attendance(semester_id=resolved_id, semester_label=resolved_label)
+        observe_sync_attendance(semester_id=resolved_id, semester_label=resolved_label, college_id=getattr(record, "college_id", None))
 
         attendance_items = payload.get("attendance", [])
         # Timetable subjects always follow the login (current) semester;
@@ -668,7 +668,7 @@ def fetch_subject_history(token: str, semester_id: str | None, date: str | None,
         )
         observe_scrape(success=True, duration_ms=(time.perf_counter() - started) * 1000)
         resolved_id, resolved_label = _resolve_semester_usage_context(payload, semester_id)
-        observe_history_open(semester_id=resolved_id, semester_label=resolved_label)
+        observe_history_open(semester_id=resolved_id, semester_label=resolved_label, college_id=getattr(record, "college_id", None))
         return payload
     except PortalNetworkError as exc:
         observe_scrape(success=False, duration_ms=(time.perf_counter() - started) * 1000,
@@ -708,7 +708,7 @@ def fetch_consolidated_marks(token: str, semester_id: str | None, force_refresh:
         )
         observe_scrape(success=True, duration_ms=(time.perf_counter() - started) * 1000)
         resolved_id, resolved_label = _resolve_semester_usage_context(payload, semester_id)
-        observe_marks_open(semester_id=resolved_id, semester_label=resolved_label)
+        observe_marks_open(semester_id=resolved_id, semester_label=resolved_label, college_id=getattr(record, "college_id", None))
 
 
         return payload
@@ -912,6 +912,7 @@ def track_feature_usage_event(
         subject_code=subject_code,
         subject_name=subject_name,
         attendance_date=attendance_date,
+        college_id=getattr(record, "college_id", None),
     )
 
     return {"tracked": True}

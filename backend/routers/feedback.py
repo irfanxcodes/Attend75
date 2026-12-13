@@ -14,7 +14,12 @@ logger = logging.getLogger(__name__)
 @router.post("/feedback", response_model=ApiResponse)
 async def feedback(payload: FeedbackRequest):
     try:
-        entry = await run_in_threadpool(submit_feedback, payload.message, payload.user_name)
+        from services.college_scope import session_college
+        from services.session_store import session_store
+
+        # The college comes from the student's own session, never from the request body.
+        record = session_store.get(payload.token) if payload.token else None
+        entry = await run_in_threadpool(submit_feedback, payload.message, payload.user_name, session_college(record))
         return ApiResponse(
             status="success",
             message="Feedback submitted",

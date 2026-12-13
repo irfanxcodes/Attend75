@@ -26,19 +26,19 @@ def _stub_everything_else(monkeypatch, *, raw_count, deduped_list):
     import services.admin_service as admin_service
 
     class _StubStore:
-        def stats(self):
+        def stats(self, college_id=None):
             return {"active_sessions": raw_count}
 
         def active_sessions_list(self):
             return deduped_list
 
     monkeypatch.setattr(admin_service, "session_store", _StubStore())
-    monkeypatch.setattr(admin_service, "list_feedback", lambda limit=100: [])
-    monkeypatch.setattr(admin_service, "feedback_count", lambda: 0)
+    monkeypatch.setattr(admin_service, "list_feedback", lambda limit=100, college_id=None: [])
+    monkeypatch.setattr(admin_service, "feedback_count", lambda college_id=None: 0)
     monkeypatch.setattr(admin_service, "get_request_metrics_snapshot", lambda: {})
     monkeypatch.setattr(admin_service, "get_scraper_metrics_snapshot", lambda: {})
-    monkeypatch.setattr(admin_service, "get_feature_usage_snapshot", lambda: {})
-    monkeypatch.setattr(admin_service, "get_mail_faculty_usage_summary", lambda limit_subjects=5: {})
+    monkeypatch.setattr(admin_service, "get_feature_usage_snapshot", lambda college_id=None: {})
+    monkeypatch.setattr(admin_service, "get_mail_faculty_usage_summary", lambda limit_subjects=5, college_id=None: {})
     monkeypatch.setattr(admin_service, "get_studyme_analytics", lambda: {})
 
 

@@ -137,9 +137,13 @@ async def admin_logout(admin_user: dict = Depends(require_admin_user)):
 
 
 @router.get("/overview", response_model=ApiResponse)
-async def admin_overview(_: dict = Depends(require_admin_user)):
+async def admin_overview(
+	_: dict = Depends(require_admin_user),
+	college_id: str = Query(default="icfai", pattern="^(icfai|cmr)$"),
+):
+	"""Overview for one college (icfai = IBS, cmr = CMR College)."""
 	try:
-		data = await run_in_threadpool(get_admin_overview)
+		data = await run_in_threadpool(get_admin_overview, college_id)
 		return ApiResponse(status="success", message="Admin overview fetched", data=data)
 	except Exception:
 		logger.exception("Failed to fetch admin overview")
@@ -158,14 +162,15 @@ async def admin_feedback(
 	end_date: date | None = Query(default=None),
 	status: str | None = Query(default=None),
 	sort: str = Query(default="latest"),
+	college_id: str = Query(default="icfai", pattern="^(icfai|cmr)$"),
 ):
 	try:
-		items = await run_in_threadpool(get_feedback_log, limit, query, start_date, end_date, status, sort)
+		items = await run_in_threadpool(get_feedback_log, limit, query, start_date, end_date, status, sort, college_id)
 		# Total/unread come from SQL counts over the whole table, not from
 		# len(items) — items is capped at `limit` (default 50), which
 		# previously made the dashboard's unread/total badges undercount
 		# once there were more than 50 feedback entries.
-		counts = await run_in_threadpool(get_feedback_counts)
+		counts = await run_in_threadpool(get_feedback_counts, college_id)
 		return ApiResponse(
 			status="success",
 			message="Admin feedback log fetched",
@@ -227,10 +232,13 @@ async def admin_studyme_analytics(_: dict = Depends(require_admin_user)):
 
 
 @router.get("/analytics", response_model=ApiResponse)
-async def admin_analytics(_: dict = Depends(require_admin_user)):
-    """Expanded analytics: ratings, engagement, retention, feature adoption, subject requests, college interests."""
+async def admin_analytics(
+    _: dict = Depends(require_admin_user),
+    college_id: str = Query(default="icfai", pattern="^(icfai|cmr)$"),
+):
+    """Expanded analytics for one college: ratings, engagement, retention, feature adoption, subject requests, college interests."""
     try:
-        data = await run_in_threadpool(get_full_admin_analytics)
+        data = await run_in_threadpool(get_full_admin_analytics, college_id)
         return ApiResponse(status="success", message="Admin analytics fetched", data=data)
     except Exception:
         logger.exception("Failed to fetch admin analytics")

@@ -161,20 +161,25 @@ class SessionStore:
     def ttl_seconds(self) -> int:
         return self._session_ttl_seconds
 
-    def stats(self) -> dict[str, int]:
+    def stats(self, college_id: str | None = None) -> dict[str, int]:
+        """Session counts. college_id limits them to one college (None = all)."""
         now = time.time()
         with self._lock:
             self._prune_expired_locked(now)
-            
+            records = [
+                record for record in self._sessions.values()
+                if college_id is None or getattr(record, "college_id", "icfai") == college_id
+            ]
+
             # Count recently active sessions (within display threshold)
             active_threshold = now - self._active_display_threshold_seconds
             recently_active_count = sum(
-                1 for record in self._sessions.values()
+                1 for record in records
                 if record.last_accessed_at > active_threshold
             )
-            
+
             return {
-                "active_sessions": len(self._sessions),  # All authenticated sessions
+                "active_sessions": len(records),  # All authenticated sessions
                 "recently_active_sessions": recently_active_count,  # Active within threshold
                 "max_sessions": self._max_sessions,
                 "session_ttl_seconds": self._session_ttl_seconds,

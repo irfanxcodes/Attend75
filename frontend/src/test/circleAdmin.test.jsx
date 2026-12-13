@@ -69,13 +69,12 @@ describe('Admin Friend Circle page', () => {
     expect(await screen.findByText('Access granted to 24BBA002.')).toBeTruthy()
   })
 
-  it('switches the admin view to the isolated CMR queue', async () => {
-    render(<CircleAccessPage />)
+  it('shows the isolated CMR queue when the console is on CMR', async () => {
+    render(<CircleAccessPage collegeId="cmr" />)
     await screen.findByText('ASHA R RAO')
-    fireEvent.change(screen.getByLabelText('College'), { target: { value: 'cmr' } })
-
     await waitFor(() => expect(api.getCircleSummary).toHaveBeenCalledWith('cmr'))
     await waitFor(() => expect(api.getCircleRequests).toHaveBeenCalledWith('pending', '', 'cmr'))
+    expect(api.getCircleRequests).not.toHaveBeenCalledWith('pending', '', 'icfai')
   })
 
   it('shows the server message when a grant fails', async () => {

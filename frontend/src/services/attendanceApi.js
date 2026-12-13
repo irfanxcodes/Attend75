@@ -740,7 +740,7 @@ export async function fetchUserRating(token) {
   }
 }
 
-export async function submitFeedback(message, userName = null) {
+export async function submitFeedback(message, userName = null, token = null) {
   const cleanedMessage = (message || '').trim()
   const cleanedUserName = String(userName || '').trim()
 
@@ -751,7 +751,8 @@ export async function submitFeedback(message, userName = null) {
   const response = await fetch(`${API_BASE_URL}/feedback`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ message: cleanedMessage, user_name: cleanedUserName || null }),
+    // The token lets the server file the feedback under the student's college.
+    body: JSON.stringify({ message: cleanedMessage, user_name: cleanedUserName || null, token: token || null }),
   })
 
   const data = await parseApiResponse(response, 'feedback')

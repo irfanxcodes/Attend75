@@ -25,22 +25,26 @@ from db.models.subject_request import SubjectRequest
 from db.models.user import User
 from db.models.user_rating import UserRating
 from db.session import SessionLocal
+from services.college_scope import college_of, empty_like, registry_model
 
 
 # ---------------------------------------------------------------------------
 # 1. App Rating Analytics
 # ---------------------------------------------------------------------------
 
-def get_rating_analytics() -> dict:
+def get_rating_analytics(college_id: str = "icfai") -> dict:
+    def scoped(query):
+        return query.filter(UserRating.college_id == college_id)
+
     """Rating distribution (1-5), average, total count, and daily trend (last 14 days)."""
     with SessionLocal() as session:
-        total_ratings = int(session.query(func.count(UserRating.id)).scalar() or 0)
-        unique_raters = int(session.query(func.count(distinct(UserRating.user_identifier))).scalar() or 0)
-        average_rating = float(session.query(func.avg(UserRating.rating)).scalar() or 0.0)
+        total_ratings = int(scoped(session.query(func.count(UserRating.id))).scalar() or 0)
+        unique_raters = int(scoped(session.query(func.count(distinct(UserRating.user_identifier)))).scalar() or 0)
+        average_rating = float(scoped(session.query(func.avg(UserRating.rating))).scalar() or 0.0)
 
         # Distribution
         distribution_rows = (
-            session.query(UserRating.rating, func.count(UserRating.id))
+            scoped(session.query(UserRating.rating, func.count(UserRating.id)))
             .group_by(UserRating.rating)
             .all()
         )
@@ -55,11 +59,11 @@ def get_rating_analytics() -> dict:
         # Trend: ratings per day (last 14 days)
         trend_start = date.today() - timedelta(days=13)
         trend_rows = (
-            session.query(
+            scoped(session.query(
                 func.date(UserRating.created_at).label("day"),
                 func.count(UserRating.id),
                 func.avg(UserRating.rating),
-            )
+            ))
             .filter(func.date(UserRating.created_at) >= trend_start.isoformat())
             .group_by(func.date(UserRating.created_at))
             .all()
@@ -85,7 +89,8 @@ def get_rating_analytics() -> dict:
 # 2. DAU / WAU / MAU
 # ---------------------------------------------------------------------------
 
-def get_engagement_metrics() -> dict:
+def get_engagement_metrics(college_id: str = "icfai") -> dict:
+    Registry = registry_model(college_id)
     """Daily, Weekly, Monthly Active Users based on logins and event activity."""
     today = date.today()
     week_ago = today - timedelta(days=6)
@@ -96,8 +101,8 @@ def get_engagement_metrics() -> dict:
         def _count_active_users(start_date: date) -> int:
             # Students who logged in during the period
             registry_users = int(
-                session.query(func.count(StudentRegistry.roll_number))
-                .filter(func.date(StudentRegistry.last_seen_at) >= start_date.isoformat())
+                session.query(func.count(Registry.roll_number))
+                .filter(func.date(Registry.last_seen_at) >= start_date.isoformat())
                 .scalar() or 0
             )
             return registry_users
@@ -106,17 +111,17 @@ def get_engagement_metrics() -> dict:
         wau = _count_active_users(week_ago)
         mau = _count_active_users(month_ago)
 
-        total_users = int(session.query(func.count(StudentRegistry.roll_number)).scalar() or 0)
+        total_users = int(session.query(func.count(Registry.roll_number)).scalar() or 0)
 
         # DAU trend (last 14 days) from student_registry
         trend_start = today - timedelta(days=13)
         registry_daily = (
             session.query(
-                func.date(StudentRegistry.last_seen_at).label("day"),
-                func.count(StudentRegistry.roll_number),
+                func.date(Registry.last_seen_at).label("day"),
+                func.count(Registry.roll_number),
             )
-            .filter(func.date(StudentRegistry.last_seen_at) >= trend_start.isoformat())
-            .group_by(func.date(StudentRegistry.last_seen_at))
+            .filter(func.date(Registry.last_seen_at) >= trend_start.isoformat())
+            .group_by(func.date(Registry.last_seen_at))
             .all()
         )
 
@@ -300,16 +305,18 @@ def get_college_interest_analytics() -> dict:
 # 5. Feature Adoption Rates
 # ---------------------------------------------------------------------------
 
-def get_feature_adoption_rates() -> dict:
+def get_feature_adoption_rates(college_id: str = "icfai") -> dict:
+    Registry = registry_model(college_id)
     """What % of total students have used each feature at least once."""
     with SessionLocal() as session:
-        total_users = int(session.query(func.count(StudentRegistry.roll_number)).scalar() or 0)
+        total_users = int(session.query(func.count(Registry.roll_number)).scalar() or 0)
         if total_users == 0:
             return {"totalUsers": 0, "features": []}
 
         # Mail faculty users
         mail_users = int(
             session.query(func.count(distinct(FeatureUsageEvent.user_identifier)))
+            .filter(FeatureUsageEvent.college_id == college_id)
             .filter(FeatureUsageEvent.feature_name == "mail_faculty")
             .filter(FeatureUsageEvent.user_identifier.isnot(None))
             .scalar() or 0
@@ -318,6 +325,7 @@ def get_feature_adoption_rates() -> dict:
         # Marks users
         marks_users = int(
             session.query(func.count(distinct(FeatureUsageEvent.user_identifier)))
+            .filter(FeatureUsageEvent.college_id == college_id)
             .filter(FeatureUsageEvent.feature_name == "consolidated_marks")
             .filter(FeatureUsageEvent.user_identifier.isnot(None))
             .scalar() or 0
@@ -326,21 +334,24 @@ def get_feature_adoption_rates() -> dict:
         # History users
         history_users = int(
             session.query(func.count(distinct(FeatureUsageEvent.user_identifier)))
+            .filter(FeatureUsageEvent.college_id == college_id)
             .filter(FeatureUsageEvent.feature_name == "attendance_history")
             .filter(FeatureUsageEvent.user_identifier.isnot(None))
             .scalar() or 0
         )
 
         # StudyMe users
+        # StudyMe is an ICFAI feature.
         studyme_users = int(
             session.query(func.count(distinct(StudyMeEvent.user_name)))
             .filter(StudyMeEvent.user_name.isnot(None))
             .scalar() or 0
-        )
+        ) if college_id == "icfai" else 0
 
         # Rating users
         rating_users = int(
             session.query(func.count(distinct(UserRating.user_identifier)))
+            .filter(UserRating.college_id == college_id)
             .scalar() or 0
         )
 
@@ -457,7 +468,7 @@ def get_retention_metrics() -> dict:
 # 7. Peak Usage Hours
 # ---------------------------------------------------------------------------
 
-def get_peak_usage_hours() -> dict:
+def get_peak_usage_hours(college_id: str = "icfai") -> dict:
     """Distribution of activity by hour of day (0-23)."""
     with SessionLocal() as session:
         fue_hourly = (
@@ -465,6 +476,7 @@ def get_peak_usage_hours() -> dict:
                 func.to_char(FeatureUsageEvent.created_at, "HH24").label("hour"),
                 func.count(FeatureUsageEvent.id),
             )
+            .filter(FeatureUsageEvent.college_id == college_id)
             .group_by("hour")
             .all()
         )
@@ -476,7 +488,7 @@ def get_peak_usage_hours() -> dict:
             )
             .group_by("hour")
             .all()
-        )
+        ) if college_id == "icfai" else []
 
     hourly_counts = {str(h).zfill(2): 0 for h in range(24)}
     for row in fue_hourly:
@@ -499,17 +511,19 @@ def get_peak_usage_hours() -> dict:
 # 8. Auth Provider Breakdown
 # ---------------------------------------------------------------------------
 
-def get_auth_breakdown() -> dict:
+def get_auth_breakdown(college_id: str = "icfai") -> dict:
+    Registry = registry_model(college_id)
     """Google-linked vs Guest-only users from student_registry."""
     with SessionLocal() as session:
         total_students = int(
-            session.query(func.count(StudentRegistry.roll_number)).scalar() or 0
+            session.query(func.count(Registry.roll_number)).scalar() or 0
         )
+        # Google linking exists only for ICFAI; every CMR student is a guest login.
         google_linked = int(
             session.query(func.count(StudentRegistry.roll_number))
             .filter(StudentRegistry.has_google_linked == True)
             .scalar() or 0
-        )
+        ) if college_id == "icfai" else 0
         guest_only = total_students - google_linked
 
     return {
@@ -596,62 +610,89 @@ def get_notice_analytics() -> dict:
 # Combined analytics endpoint
 # ---------------------------------------------------------------------------
 
-def get_full_admin_analytics() -> dict:
-    """Returns all expanded analytics in one call."""
+# Sections that only exist for ICFAI students (StudyMe, notices, premium
+# waitlist, Firebase-based retention, subject requests). CMR gets the same
+# shape with zeros, never another college's numbers.
+ICFAI_ONLY_SECTIONS = ("subjectRequests", "retention", "guestEngagement", "notices", "waitlist")
+
+# Sections with no student or college attached to the data: prospective-college
+# signups and PWA installs. They are the same for every college.
+SHARED_SECTIONS = ("collegeInterests", "pwaInstalls")
+
+
+def get_full_admin_analytics(college_id: str = "icfai") -> dict:
+    """All expanded analytics for one college."""
+    college_id = college_of(college_id)
+    is_icfai = college_id == "icfai"
+
+    def icfai_only(compute):
+        value = compute()
+        return value if is_icfai else empty_like(value)
+
     return {
-        "ratings": get_rating_analytics(),
-        "engagement": get_engagement_metrics(),
-        "subjectRequests": get_subject_request_analytics(),
+        "collegeId": college_id,
+        "scope": {
+            "shared": list(SHARED_SECTIONS),
+            "notTracked": [] if is_icfai else list(ICFAI_ONLY_SECTIONS),
+        },
+        "ratings": get_rating_analytics(college_id),
+        "engagement": get_engagement_metrics(college_id),
+        "subjectRequests": icfai_only(get_subject_request_analytics),
         "collegeInterests": get_college_interest_analytics(),
-        "featureAdoption": get_feature_adoption_rates(),
-        "retention": get_retention_metrics(),
-        "peakHours": get_peak_usage_hours(),
-        "authBreakdown": get_auth_breakdown(),
-        "dailyActivity": get_daily_activity(),
-        "studentMetrics": get_student_metrics(),
-        "guestEngagement": get_guest_engagement(),
+        "featureAdoption": get_feature_adoption_rates(college_id),
+        "retention": icfai_only(get_retention_metrics),
+        "peakHours": get_peak_usage_hours(college_id),
+        "authBreakdown": get_auth_breakdown(college_id),
+        "dailyActivity": get_daily_activity(college_id),
+        "studentMetrics": get_student_metrics(college_id),
+        "guestEngagement": icfai_only(get_guest_engagement),
         "pwaInstalls": get_pwa_install_metrics(),
-        "notices": get_notice_analytics(),
-        "waitlist": get_waitlist_analytics(),
-        "arcade": get_arcade_analytics(),
+        "notices": icfai_only(get_notice_analytics),
+        "waitlist": icfai_only(get_waitlist_analytics),
+        "arcade": get_arcade_analytics(college_id),
     }
 
 
-def get_student_metrics() -> dict:
+def get_student_metrics(college_id: str = "icfai") -> dict:
+    Registry = registry_model(college_id)
+    is_icfai = college_id == "icfai"
     """Student-centric metrics from the student registry."""
     today = date.today()
 
     with SessionLocal() as session:
-        total_students = int(session.query(func.count(StudentRegistry.roll_number)).scalar() or 0)
-        google_linked = int(
-            session.query(func.count(StudentRegistry.roll_number))
-            .filter(StudentRegistry.has_google_linked == True)
-            .scalar() or 0
-        )
-        guest_only = int(
-            session.query(func.count(StudentRegistry.roll_number))
-            .filter(StudentRegistry.has_google_linked == False)
-            .scalar() or 0
-        )
+        total_students = int(session.query(func.count(Registry.roll_number)).scalar() or 0)
+        if is_icfai:
+            google_linked = int(
+                session.query(func.count(StudentRegistry.roll_number))
+                .filter(StudentRegistry.has_google_linked == True)
+                .scalar() or 0
+            )
+            guest_only = int(
+                session.query(func.count(StudentRegistry.roll_number))
+                .filter(StudentRegistry.has_google_linked == False)
+                .scalar() or 0
+            )
+        else:
+            google_linked, guest_only = 0, total_students
         new_today = int(
-            session.query(func.count(StudentRegistry.roll_number))
-            .filter(func.date(StudentRegistry.first_seen_at) == today.isoformat())
+            session.query(func.count(Registry.roll_number))
+            .filter(func.date(Registry.first_seen_at) == today.isoformat())
             .scalar() or 0
         )
         active_today = int(
-            session.query(func.count(StudentRegistry.roll_number))
-            .filter(func.date(StudentRegistry.last_seen_at) == today.isoformat())
+            session.query(func.count(Registry.roll_number))
+            .filter(func.date(Registry.last_seen_at) == today.isoformat())
             .scalar() or 0
         )
 
         # Program breakdown — count students per program
         program_rows = (
             session.query(
-                StudentRegistry.program,
-                func.count(StudentRegistry.roll_number).label("count"),
+                Registry.program,
+                func.count(Registry.roll_number).label("count"),
             )
-            .group_by(StudentRegistry.program)
-            .order_by(func.count(StudentRegistry.roll_number).desc())
+            .group_by(Registry.program)
+            .order_by(func.count(Registry.roll_number).desc())
             .all()
         )
         program_breakdown = [
@@ -664,18 +705,19 @@ def get_student_metrics() -> dict:
 
         # Data integrity: find actual duplicates — same email registered multiple times
         # (not users without email, which would be wrongly counted as duplicates)
-        total_user_rows = int(session.query(func.count(User.id)).scalar() or 0)
+        # The Firebase users table is ICFAI-only.
+        total_user_rows = int(session.query(func.count(User.id)).scalar() or 0) if is_icfai else 0
         unique_emails = int(
             session.query(func.count(distinct(User.email)))
             .filter(User.email.isnot(None))
             .scalar() or 0
-        )
+        ) if is_icfai else 0
         # Users with no email are guests, not duplicates — count them separately
         no_email_count = int(
             session.query(func.count(User.id))
             .filter(User.email.is_(None))
             .scalar() or 0
-        )
+        ) if is_icfai else 0
         # True duplicates: emails that appear more than once
         from sqlalchemy import text
         dup_result = session.execute(
@@ -686,7 +728,7 @@ def get_student_metrics() -> dict:
                 ") AS dups"
             )
         ).scalar()
-        duplicate_email_count = int(dup_result or 0)
+        duplicate_email_count = int(dup_result or 0) if is_icfai else 0
 
     return {
         "totalStudents": total_students,
@@ -704,7 +746,8 @@ def get_student_metrics() -> dict:
     }
 
 
-def get_daily_activity() -> dict:
+def get_daily_activity(college_id: str = "icfai") -> dict:
+    is_icfai = college_id == "icfai"
     """Daily platform activity (combined events) for the last 30 days — real data for charts."""
     today = date.today()
     start = today - timedelta(days=29)
@@ -715,6 +758,7 @@ def get_daily_activity() -> dict:
                 func.date(FeatureUsageEvent.created_at).label("day"),
                 func.count(FeatureUsageEvent.id),
             )
+            .filter(FeatureUsageEvent.college_id == college_id)
             .filter(func.date(FeatureUsageEvent.created_at) >= start.isoformat())
             .group_by(func.date(FeatureUsageEvent.created_at))
             .all()
@@ -727,7 +771,7 @@ def get_daily_activity() -> dict:
             .filter(StudyMeEvent.event_date >= start)
             .group_by(StudyMeEvent.event_date)
             .all()
-        )
+        ) if is_icfai else []
 
         # Hourly distribution (for API activity chart)
         fue_hourly = (
@@ -735,6 +779,7 @@ def get_daily_activity() -> dict:
                 func.to_char(FeatureUsageEvent.created_at, "HH24").label("hour"),
                 func.count(FeatureUsageEvent.id),
             )
+            .filter(FeatureUsageEvent.college_id == college_id)
             .filter(func.date(FeatureUsageEvent.created_at) >= start.isoformat())
             .group_by("hour")
             .all()
@@ -747,7 +792,7 @@ def get_daily_activity() -> dict:
             .filter(StudyMeEvent.event_date >= start)
             .group_by("hour")
             .all()
-        )
+        ) if is_icfai else []
 
     # Merge daily
     daily_map = {}
@@ -887,7 +932,71 @@ def get_waitlist_analytics() -> dict:
     }
 
 
-def get_arcade_analytics() -> dict:
+def _arcade_analytics_for_cmr() -> dict:
+    """Arcade numbers from cmr_game_scores (players are CMR roll numbers)."""
+    from colleges.cmr.models import CmrGameScore as Score
+
+    today = date.today()
+    window_start = today - timedelta(days=13)
+    week_ago = today - timedelta(days=6)
+    player = Score.roll_number
+    with SessionLocal() as session:
+        total_players = int(session.query(func.count(func.distinct(player))).scalar() or 0)
+        total_games_played = int(session.query(func.count(Score.id)).scalar() or 0)
+        per_game = [
+            {
+                "game": row.game_name,
+                "uniquePlayers": int(row.unique_players),
+                "totalPlays": int(row.total_plays),
+                "topScore": int(row.top_score) if row.top_score is not None else 0,
+            }
+            for row in (
+                session.query(
+                    Score.game_name,
+                    func.count(func.distinct(player)).label("unique_players"),
+                    func.count(Score.id).label("total_plays"),
+                    func.max(Score.score).label("top_score"),
+                )
+                .group_by(Score.game_name)
+                .order_by(func.count(func.distinct(player)).desc())
+                .all()
+            )
+        ]
+        new_players_7d = int(
+            session.query(func.count(func.distinct(player)))
+            .filter(player.in_(
+                session.query(player).group_by(player)
+                .having(func.min(func.date(Score.created_at)) >= week_ago.isoformat())
+            ))
+            .scalar() or 0
+        )
+        daily_rows = (
+            session.query(
+                func.date(Score.created_at).label("day"),
+                func.count(Score.id).label("plays"),
+                func.count(func.distinct(player)).label("players"),
+            )
+            .filter(func.date(Score.created_at) >= window_start.isoformat())
+            .group_by(func.date(Score.created_at))
+            .all()
+        )
+    daily_map = {str(row.day): {"plays": int(row.plays), "players": int(row.players)} for row in daily_rows}
+    daily_trend = []
+    for i in range(14):
+        d = (window_start + timedelta(days=i)).isoformat()
+        daily_trend.append({"date": d, "plays": daily_map.get(d, {}).get("plays", 0), "players": daily_map.get(d, {}).get("players", 0)})
+    return {
+        "totalPlayers": total_players,
+        "totalGamesPlayed": total_games_played,
+        "newPlayers7d": new_players_7d,
+        "perGame": per_game,
+        "dailyTrend": daily_trend,
+    }
+
+
+def get_arcade_analytics(college_id: str = "icfai") -> dict:
+    if college_id == "cmr":
+        return _arcade_analytics_for_cmr()
     """Arcade game analytics — total players, total games played, per-game breakdown, and daily activity (last 14 days)."""
     from db.models.game_score import GameScore
     from db.models.user import User

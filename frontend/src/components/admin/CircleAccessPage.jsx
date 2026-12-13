@@ -83,8 +83,7 @@ function GrantForm({ onGranted, collegeId }) {
   )
 }
 
-export default function CircleAccessPage() {
-  const [collegeId, setCollegeId] = useState('icfai')
+export default function CircleAccessPage({ collegeId = 'icfai' }) {
   const [filter, setFilter] = useState('pending')
   const [search, setSearch] = useState('')
   const [query, setQuery] = useState('')
@@ -143,18 +142,7 @@ export default function CircleAccessPage() {
   return (
     <div className="space-y-4">
       <div>
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-lg font-bold text-[#F7F4FF]">Friend Circle</h2>
-          <select
-            value={collegeId}
-            onChange={(event) => setCollegeId(event.target.value)}
-            className="rounded-lg bg-black/25 px-3 py-1.5 text-[12px] font-semibold text-[#F7F4FF] ring-1 ring-white/10"
-            aria-label="College"
-          >
-            <option value="icfai">ICFAI / IBS</option>
-            <option value="cmr">CMR Engineering College</option>
-          </select>
-        </div>
+        <h2 className="text-lg font-bold text-[#F7F4FF]">Friend Circle</h2>
         <p className="text-[12px] text-[#D8D4E7]">
           A request appears here when a student presses &quot;I have made the payment&quot; and enters their name. Match the name in
           PhonePe (or on Instagram), then approve. This page refreshes every 30 seconds.
