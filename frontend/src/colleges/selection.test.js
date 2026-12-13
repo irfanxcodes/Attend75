@@ -20,13 +20,13 @@ function storageWith(initial = {}) {
 const bothColleges = getAllColleges()
 
 describe('first-time college selection', () => {
-  it('skips selection for all legacy ICFAI browser state', () => {
+  it('keeps legacy ICFAI automatic while offering an optional switch', () => {
     const storage = storageWith({ 'attend75.rememberedLoginId': 'ROLL1' })
 
     expect(resolveInitialCollegeSelection({ storage, enabledColleges: bothColleges })).toEqual({
       collegeId: 'icfai',
       needsSelection: false,
-      canChangeCollege: false,
+      canChangeCollege: true,
     })
   })
 

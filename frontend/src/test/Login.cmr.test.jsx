@@ -31,8 +31,10 @@ describe('CMR first-time login experience', () => {
 
     expect(screen.queryByRole('heading', { name: 'Select your college' })).not.toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Attend75 × ICFAI' })).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Change college' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Change college' })).toBeInTheDocument()
     expect(screen.getByText('ROLL1')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Change college' }))
+    expect(screen.getByRole('heading', { name: 'Select your college' })).toBeInTheDocument()
   })
 
   it('asks once, then shows A75 XCMR with a mobile-number login', async () => {

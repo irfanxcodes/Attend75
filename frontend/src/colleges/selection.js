@@ -52,7 +52,9 @@ export function resolveInitialCollegeSelection({
   }
 
   if (hasLegacyIcfaiState(storage)) {
-    return { collegeId: DEFAULT_COLLEGE_ID, needsSelection: false, canChangeCollege: false }
+    // Existing users stay on ICFAI automatically, but can opt into the new
+    // college chooser without being forced through it.
+    return { collegeId: DEFAULT_COLLEGE_ID, needsSelection: false, canChangeCollege: true }
   }
 
   return { collegeId: null, needsSelection: true, canChangeCollege: true }
