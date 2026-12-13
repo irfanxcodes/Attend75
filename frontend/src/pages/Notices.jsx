@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Bell, RefreshCw, Search, X } from 'lucide-react'
 import { useSearchParams } from 'react-router-dom'
 import useAppStore from '../hooks/useAppStore'
+import CmrFeed from './CmrFeed'
 import StickerNoticeCard from '../components/notices/StickerNoticeCard'
 import NoticeDetail from '../components/notices/NoticeDetail'
 import {
@@ -39,7 +40,7 @@ function StickerSkeleton() {
   )
 }
 
-function Notices() {
+function IcfaiNotices() {
   const { state: { session } } = useAppStore()
   const token = session.token
   const [searchParams, setSearchParams] = useSearchParams()
@@ -257,6 +258,11 @@ function Notices() {
       ) : null}
     </section>
   )
+}
+
+function Notices() {
+  const { state: { session } } = useAppStore()
+  return session.collegeId === 'cmr' ? <CmrFeed /> : <IcfaiNotices />
 }
 
 export default Notices

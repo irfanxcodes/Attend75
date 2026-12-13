@@ -38,6 +38,7 @@ describe('college capability guards', () => {
     expect(screen.getByText('Home')).toBeInTheDocument()
     expect(screen.getByText('Marks')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Me' })).toBeInTheDocument()
+    expect(screen.getByText('Feed')).toBeInTheDocument()
     expect(screen.queryByText('Notices')).not.toBeInTheDocument()
     expect(screen.queryByText('Study')).not.toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Arcade' })).toBeInTheDocument()

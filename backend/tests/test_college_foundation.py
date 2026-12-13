@@ -91,7 +91,7 @@ def test_registry_keeps_icfai_enabled_and_cmr_isolated():
     assert CMR.capabilities.attendance_history is True
     assert CMR.capabilities.faculty_contacts is False
     assert CMR.capabilities.calendar is True
-    assert CMR.capabilities.notices is False
+    assert CMR.capabilities.notices is True
     assert CMR.capabilities.friend_circle is True
     assert CMR.capabilities.arcade is True
 

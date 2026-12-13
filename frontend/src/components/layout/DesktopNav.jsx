@@ -45,6 +45,8 @@ function DesktopNav() {
   const [unreadNotices, setUnreadNotices] = useState(0)
   const college = getCollegeConfig(session?.collegeId)
   const noticesEnabled = collegeSupports(session?.capabilities, 'notices')
+  // CMR's notices tab is its portal feed, which has no unread count
+  const noticeStatsEnabled = noticesEnabled && session?.collegeId !== 'cmr'
   const arcadeEnabled = collegeSupports(session?.capabilities, 'arcade')
   const visibleNavItems = useMemo(
     () => navItems.filter((item) => !item.capability || collegeSupports(session?.capabilities, item.capability)),
@@ -60,13 +62,13 @@ function DesktopNav() {
 
   // Unread badge on Notices: refresh on open and whenever you leave the Notices page
   useEffect(() => {
-    if (!session?.token || user?.authProvider === 'demo' || isOnNotices || !noticesEnabled) return undefined
+    if (!session?.token || user?.authProvider === 'demo' || isOnNotices || !noticeStatsEnabled) return undefined
     let cancelled = false
     fetchNoticeStats({ token: session.token })
       .then((stats) => { if (!cancelled) setUnreadNotices(Number(stats?.unread) || 0) })
       .catch(() => {})
     return () => { cancelled = true }
-  }, [session?.token, user?.authProvider, isOnNotices, noticesEnabled])
+  }, [session?.token, user?.authProvider, isOnNotices, noticeStatsEnabled])
 
   const isStudyRouteActive = useMemo(() => (
     location.pathname === '/app/study' || location.pathname.startsWith('/app/study/')
@@ -74,6 +76,7 @@ function DesktopNav() {
 
   const tabItems = visibleNavItems.map((item) => ({
     ...item,
+    label: session?.collegeId === 'cmr' && item.to.endsWith('/notices') ? 'Feed' : item.label,
     walkthrough: walkthroughId(item.to),
     badge: item.to.endsWith('/notices') && unreadNotices > 0 && !isOnNotices ? (unreadNotices > 9 ? '9+' : String(unreadNotices)) : null,
   }))

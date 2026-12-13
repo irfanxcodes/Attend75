@@ -19,6 +19,11 @@ from colleges.cmr.crypto import DhondiPayloadError, decode_response_body, encode
 from colleges.cmr.parsers.attendance import ParsedProfile, parse_attendance, parse_cumulative, parse_profile
 from colleges.cmr.parsers.calendar import parse_calendar
 from colleges.cmr.parsers.exams import parse_exam_list, parse_mid_exam_detail
+from colleges.cmr.parsers.feed import (
+    parse_feed,
+    parse_feed_document_tokens,
+    parse_feed_document_url,
+)
 from colleges.contracts import (
     PortalAuthenticationError,
     PortalFeatureNotSupportedError,
@@ -60,9 +65,13 @@ class CmrPortalScraper:
         self._cache_ttl_seconds = max(float(os.getenv("CMR_ATTENDANCE_CACHE_TTL_SECONDS", "20")), 0.0)
         self._marks_cache_ttl_seconds = max(float(os.getenv("CMR_MARKS_CACHE_TTL_SECONDS", "45")), 0.0)
         self._calendar_cache_ttl_seconds = max(float(os.getenv("CMR_CALENDAR_CACHE_TTL_SECONDS", "600")), 0.0)
+        self._feed_cache_ttl_seconds = max(float(os.getenv("CMR_FEED_CACHE_TTL_SECONDS", "300")), 0.0)
         self._attendance_cache: dict[str, tuple[float, dict]] = {}
         self._marks_cache: dict[str, tuple[float, dict]] = {}
         self._calendar_cache: dict[str, tuple[float, dict]] = {}
+        self._feed_cache: dict[str, tuple[float, dict]] = {}
+        self._feed_document_tokens: dict[str, str] = {}
+        self._feed_document_urls: dict[str, str] = {}
         self._profile_html: str | None = None
         self._profile_fetched_at = 0.0
         self._known_semesters: list[dict[str, str]] = []
@@ -260,6 +269,9 @@ class CmrPortalScraper:
         self._attendance_cache.clear()
         self._marks_cache.clear()
         self._calendar_cache.clear()
+        self._feed_cache.clear()
+        self._feed_document_tokens.clear()
+        self._feed_document_urls.clear()
         self._notify_authenticated()
 
         profile_html = self._get_profile_html(force_refresh=True)
@@ -473,6 +485,122 @@ class CmrPortalScraper:
                 "college_id": self.college_id,
             }
         return payload
+
+    def fetch_feed(self, force_refresh: bool = False) -> dict:
+        self._ensure_authenticated()
+        if not force_refresh:
+            cached = self._read_cache(
+                self._feed_cache,
+                "feed",
+                self._feed_cache_ttl_seconds,
+            )
+            if cached is not None:
+                return cached
+
+        feed_html = self._get_app_html(
+            "feed",
+            stage="CMR_FEED_FETCH",
+            feature_label="feed",
+            error_prefix="CMR_FEED",
+        )
+        try:
+            posts = parse_feed(feed_html)
+            self._feed_document_tokens = parse_feed_document_tokens(feed_html)
+        except ValueError as exc:
+            raise PortalNetworkError(
+                "CMR feed response could not be parsed",
+                code="CMR_FEED_BAD_RESPONSE",
+                stage="CMR_FEED_FETCH",
+                retriable=False,
+            ) from exc
+
+        payload = {
+            "posts": posts,
+            "categories": sorted({post["category"] for post in posts}),
+            "total": len(posts),
+            "college_id": self.college_id,
+        }
+        self._write_cache(self._feed_cache, "feed", payload)
+        return payload
+
+    def fetch_feed_document(self, document_hash: str) -> dict:
+        self._ensure_authenticated()
+        normalized_hash = str(document_hash or "").strip().lower()
+        if not re.fullmatch(r"[0-9a-f]{32}", normalized_hash):
+            raise PortalNetworkError(
+                "Requested CMR feed document is invalid",
+                code="INVALID_FEED_DOCUMENT",
+                stage="CMR_FEED_DOCUMENT",
+                retriable=False,
+                http_status=400,
+            )
+
+        cached_url = self._feed_document_urls.get(normalized_hash)
+        if cached_url:
+            return {"url": cached_url, "hash": normalized_hash}
+
+        if normalized_hash not in self._feed_document_tokens:
+            self.fetch_feed(force_refresh=True)
+        action_token = self._feed_document_tokens.get(normalized_hash)
+        if not action_token:
+            raise PortalNetworkError(
+                "CMR feed document is not listed for this student",
+                code="FEED_DOCUMENT_NOT_FOUND",
+                stage="CMR_FEED_DOCUMENT",
+                retriable=False,
+                http_status=404,
+            )
+
+        try:
+            response = self.session.post(
+                urljoin(self.app_base_url, "helper.php"),
+                data=encode_request_payload(
+                    {
+                        "hash": normalized_hash,
+                        "gamaOne": "downloadFeedPostDocument",
+                    }
+                ),
+                headers={
+                    "Authorization": f"Bearer {action_token}",
+                    "Content-Type": "application/x-www-form-urlencoded",
+                },
+                timeout=self.request_timeout,
+                allow_redirects=False,
+            )
+        except requests.RequestException as exc:
+            raise PortalNetworkError(
+                "Unable to fetch CMR feed document",
+                code="CMR_FEED_DOCUMENT_UNREACHABLE",
+                stage="CMR_FEED_DOCUMENT",
+                retriable=True,
+            ) from exc
+        if response.status_code in {301, 302, 303, 307, 308}:
+            raise PortalAuthenticationError(
+                "CMR portal session expired while loading a feed document",
+                code="SESSION_EXPIRED",
+            )
+        try:
+            response.raise_for_status()
+            response_html = decode_response_body(response.text)
+            document_url = parse_feed_document_url(response_html)
+        except requests.RequestException as exc:
+            raise PortalNetworkError(
+                "CMR feed document request failed",
+                code="CMR_FEED_DOCUMENT_HTTP_ERROR",
+                stage="CMR_FEED_DOCUMENT",
+                retriable=True,
+                http_status=response.status_code,
+            ) from exc
+        except (DhondiPayloadError, ValueError) as exc:
+            raise PortalNetworkError(
+                "CMR feed document response could not be decoded",
+                code="CMR_FEED_DOCUMENT_BAD_RESPONSE",
+                stage="CMR_FEED_DOCUMENT",
+                retriable=False,
+            ) from exc
+
+        self._feed_document_urls[normalized_hash] = document_url
+        return {"url": document_url, "hash": normalized_hash}
 
     def fetch_mid_examinations(
         self,
