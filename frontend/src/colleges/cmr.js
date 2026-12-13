@@ -1,5 +1,5 @@
 const CMR_LOGIN_ENABLED = ['1', 'true', 'yes', 'on'].includes(
-  String(import.meta.env.VITE_CMR_ENABLED || '').trim().toLowerCase(),
+  String(import.meta.env.VITE_CMR_ENABLED ?? 'true').trim().toLowerCase(),
 )
 
 export const CMR_COLLEGE = Object.freeze({
@@ -8,7 +8,7 @@ export const CMR_COLLEGE = Object.freeze({
   brandLabel: 'A75 XCMR',
   partnerLabel: 'CMR',
   loginLabel: 'Registered mobile number',
-  // Default-off: production must opt in with VITE_CMR_ENABLED=true.
+  // Released by default; set VITE_CMR_ENABLED=false for an emergency frontend rollback.
   loginEnabled: CMR_LOGIN_ENABLED,
   capabilities: Object.freeze({
     attendance: true,
