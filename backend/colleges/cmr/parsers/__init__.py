@@ -7,6 +7,7 @@ from colleges.cmr.parsers.attendance import (
     parse_semesters,
 )
 from colleges.cmr.parsers.marks import parse_marks
+from colleges.cmr.parsers.exams import parse_exam_list, parse_mid_exam_detail
 
 __all__ = [
     "ParsedProfile",
@@ -16,4 +17,6 @@ __all__ = [
     "parse_profile_identity",
     "parse_semesters",
     "parse_marks",
+    "parse_exam_list",
+    "parse_mid_exam_detail",
 ]

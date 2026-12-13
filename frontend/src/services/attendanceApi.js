@@ -577,6 +577,22 @@ export async function fetchConsolidatedMarks({ token, semesterId, programId, for
   })
 }
 
+export async function fetchMidExaminations({ token, examId = null, forceRefresh = false }) {
+  const requestKey = `mid-exams:${token}:${examId || 'latest'}:${forceRefresh ? 'fresh' : 'cache'}`
+  return withInFlightRequest(requestKey, async () => {
+    const response = await fetch(`${API_BASE_URL}/exams/mid`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        token,
+        exam_id: examId || null,
+        force_refresh: Boolean(forceRefresh),
+      }),
+    })
+    return parseApiResponse(response, 'mid-exams')
+  })
+}
+
 export async function fetchGradeList({ token, forceRefresh = false }) {
   const requestKey = `grade-list:${token}:${forceRefresh ? 'fresh' : 'cache'}`
   return withInFlightRequest(requestKey, async () => {

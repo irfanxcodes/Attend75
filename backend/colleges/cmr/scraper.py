@@ -16,7 +16,7 @@ from colleges.cmr.authentication import DhondiAuthenticator, extract_action_toke
 from colleges.cmr.config import DEFINITION
 from colleges.cmr.crypto import DhondiPayloadError, decode_response_body, encode_request_payload
 from colleges.cmr.parsers.attendance import ParsedProfile, parse_attendance, parse_cumulative, parse_profile
-from colleges.cmr.parsers.marks import parse_marks
+from colleges.cmr.parsers.exams import parse_exam_list, parse_mid_exam_detail
 from colleges.contracts import (
     PortalAuthenticationError,
     PortalFeatureNotSupportedError,
@@ -170,6 +170,50 @@ class CmrPortalScraper:
             )
         self._profile_html = response.text
         self._profile_fetched_at = time.monotonic()
+        return response.text
+
+    def _get_app_html(
+        self,
+        path: str,
+        *,
+        stage: str,
+        feature_label: str = "exam data",
+        error_prefix: str = "CMR_EXAMS",
+    ) -> str:
+        self._ensure_authenticated()
+        try:
+            response = self.session.get(
+                urljoin(self.app_base_url, path.lstrip("/")),
+                timeout=self.request_timeout,
+                allow_redirects=False,
+            )
+        except requests.RequestException as exc:
+            raise PortalNetworkError(
+                f"Unable to fetch CMR {feature_label}",
+                code=f"{error_prefix}_UNREACHABLE",
+                stage=stage,
+                retriable=True,
+            ) from exc
+        if response.status_code in {301, 302, 303, 307, 308}:
+            raise PortalAuthenticationError(
+                f"CMR portal session expired while loading {feature_label}",
+                code="SESSION_EXPIRED",
+            )
+        try:
+            response.raise_for_status()
+        except requests.RequestException as exc:
+            raise PortalNetworkError(
+                f"CMR {feature_label} request failed",
+                code=f"{error_prefix}_HTTP_ERROR",
+                stage=stage,
+                retriable=True,
+                http_status=response.status_code,
+            ) from exc
+        if self._looks_like_login_page(response.text):
+            raise PortalAuthenticationError(
+                f"CMR portal returned the login page while loading {feature_label}",
+                code="SESSION_EXPIRED",
+            )
         return response.text
 
     def _profile_payload(
@@ -365,15 +409,14 @@ class CmrPortalScraper:
         del semester_id, date, program_id
         raise PortalFeatureNotSupportedError("attendance_history")
 
-    def fetch_consolidated_marks(
+    def fetch_mid_examinations(
         self,
-        semester_id: str | None = None,
+        exam_id: str | None = None,
         force_refresh: bool = False,
-        program_id: str | None = None,
     ) -> dict:
-        del program_id
         self._ensure_authenticated()
-        cache_key = str(semester_id or self._selected_semester or "default").strip()
+        requested_id = str(exam_id or "").strip().lower() or None
+        cache_key = f"mid-exam:{requested_id or 'latest'}"
         if not force_refresh:
             cached = self._read_cache(
                 self._marks_cache,
@@ -383,37 +426,69 @@ class CmrPortalScraper:
             if cached is not None:
                 return cached
 
-        profile_html = self._get_profile_html(force_refresh=force_refresh)
-        current = parse_profile(profile_html)
-        if current.semesters:
-            self._known_semesters = list(current.semesters)
-        requested = str(semester_id or current.selected_semester or "").strip() or None
-        available = {item["id"] for item in (current.semesters or self._known_semesters)}
-        if requested and requested not in available:
-            raise PortalNetworkError(
-                "Requested CMR semester is not available",
-                code="SEMESTER_SWITCH_MISMATCH",
-                stage="CMR_MARKS_SWITCH",
-                retriable=False,
-            )
+        list_html = self._get_app_html("mid-exams/", stage="CMR_MID_EXAM_LIST")
+        exams = parse_exam_list(list_html, kind="mid")
+        if not exams:
+            payload = {
+                "exams": [],
+                "selected_exam": None,
+                "title": "Mid Examinations",
+                "subjects": [],
+                "hall_ticket_available": False,
+                "college_id": self.college_id,
+            }
+            self._write_cache(self._marks_cache, cache_key, payload)
+            return payload
 
-        if not requested or requested == current.selected_semester:
-            marks_html = profile_html
-        else:
-            marks_html = self._post_semester_operation(
-                profile_html,
-                requested,
-                operation="getStudentMidExamsForBatchYearTermOnProfile",
-                feature="marks",
+        selected = next(
+            (exam for exam in exams if exam["id"] == requested_id),
+            exams[0] if requested_id is None else None,
+        )
+        if selected is None:
+            raise PortalNetworkError(
+                "Requested CMR mid examination is not available",
+                code="EXAM_NOT_FOUND",
+                stage="CMR_MID_EXAM_DETAIL",
+                retriable=False,
+                http_status=404,
             )
+        detail_html = self._get_app_html(
+            f"mid-exam-applied/{selected['id']}",
+            stage="CMR_MID_EXAM_DETAIL",
+        )
+        detail = parse_mid_exam_detail(detail_html, exam_id=selected["id"])
         payload = {
-            "subjects": parse_marks(marks_html),
-            "semesters": list(current.semesters or self._known_semesters),
-            "selected_semester": requested,
+            "exams": exams,
+            "selected_exam": selected["id"],
+            "title": detail["title"] or selected["title"],
+            "subjects": detail["subjects"],
+            "hall_ticket_available": detail["hall_ticket_available"],
             "college_id": self.college_id,
         }
-        self._write_cache(self._marks_cache, requested or "default", payload)
+        self._write_cache(self._marks_cache, cache_key, payload)
+        if requested_id is None:
+            self._write_cache(self._marks_cache, f"mid-exam:{selected['id']}", payload)
         return payload
+
+    def fetch_consolidated_marks(
+        self,
+        semester_id: str | None = None,
+        force_refresh: bool = False,
+        program_id: str | None = None,
+    ) -> dict:
+        del program_id
+        exam_payload = self.fetch_mid_examinations(force_refresh=force_refresh)
+        return {
+            "subjects": exam_payload["subjects"],
+            "semesters": list(self._known_semesters),
+            "selected_semester": semester_id or self._selected_semester,
+            "college_id": self.college_id,
+            "exam_context": {
+                "exams": exam_payload["exams"],
+                "selected_exam": exam_payload["selected_exam"],
+                "title": exam_payload["title"],
+            },
+        }
 
     def fetch_grade_list(self, force_refresh: bool = False) -> dict:
         del force_refresh

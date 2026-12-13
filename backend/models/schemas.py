@@ -86,6 +86,32 @@ class AttendanceRequest(BaseModel):
         return cleaned
 
 
+class MidExamRequest(BaseModel):
+    token: str = Field(..., description="Session token from /login")
+    exam_id: str | None = Field(default=None, description="Opaque CMR mid-exam identifier")
+    force_refresh: bool = Field(default=False)
+
+    @field_validator("token")
+    @classmethod
+    def validate_mid_exam_token(cls, value: str) -> str:
+        cleaned = value.strip()
+        if not cleaned:
+            raise ValueError("token must not be empty")
+        return cleaned
+
+    @field_validator("exam_id")
+    @classmethod
+    def validate_mid_exam_id(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        cleaned = value.strip().lower()
+        if not cleaned:
+            return None
+        if len(cleaned) != 32 or any(char not in "0123456789abcdef" for char in cleaned):
+            raise ValueError("exam_id must be a 32-character hexadecimal identifier")
+        return cleaned
+
+
 class AttendanceHistoryRequest(BaseModel):
     token: str = Field(..., description="Session token from /login")
     semester_id: str | None = Field(default=None, description="Semester id from attendance dropdown")

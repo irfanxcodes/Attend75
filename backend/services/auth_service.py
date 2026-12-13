@@ -7,6 +7,7 @@ from concurrent.futures import CancelledError
 from colleges.contracts import (
     CollegeUnavailableError,
     PortalAuthenticationError,
+    PortalFeatureNotSupportedError,
     PortalNetworkError,
 )
 from colleges.factory import create_portal_scraper
@@ -723,6 +724,34 @@ def fetch_consolidated_marks(token: str, semester_id: str | None, force_refresh:
     except Exception:
         observe_scrape(success=False, duration_ms=(time.perf_counter() - started) * 1000, failure_kind="unknown")
         raise
+
+
+def fetch_mid_examinations(
+    token: str,
+    exam_id: str | None = None,
+    force_refresh: bool = False,
+) -> dict:
+    record = session_store.get(token)
+    if record is None:
+        raise PortalAuthenticationError(
+            "Session token not found while fetching mid examinations",
+            code="SESSION_EXPIRED",
+        )
+    if getattr(record, "college_id", DEFAULT_COLLEGE_ID) != "cmr":
+        raise PortalFeatureNotSupportedError("cmr_mid_examinations")
+    return _run_with_session_lock(
+        record,
+        lambda: _run_with_portal_session_refresh(
+            record,
+            lambda: _run_with_network_retry(
+                lambda: record.scraper.fetch_mid_examinations(
+                    exam_id=exam_id,
+                    force_refresh=force_refresh,
+                )
+            ),
+            operation_name="fetch_mid_examinations",
+        ),
+    )
 
 
 def fetch_faculty_contacts(token: str, semester_id: str | None, force_refresh: bool = False, program_id: str | None = None) -> dict:

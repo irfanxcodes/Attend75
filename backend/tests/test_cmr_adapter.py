@@ -11,6 +11,7 @@ from cryptography.hazmat.primitives.padding import PKCS7
 from colleges.cmr.authentication import DhondiAuthenticationResult, DhondiAuthenticator
 from colleges.cmr.crypto import REQUEST_KEY, RESPONSE_KEY, decode_response_body, encode_request_payload
 from colleges.cmr.parsers.attendance import parse_profile, parse_profile_identity
+from colleges.cmr.parsers.exams import parse_exam_list, parse_mid_exam_detail
 from colleges.cmr.parsers.marks import parse_marks
 from colleges.cmr.scraper import CmrPortalScraper
 from colleges.contracts import (
@@ -289,6 +290,39 @@ def test_marks_parser_normalizes_mid_and_assignment_components():
     assert subjects[1]["max_total"] == 30
 
 
+def test_mid_exam_parsers_expose_exam_choices_marks_schedule_and_evaluator():
+    exams = parse_exam_list(fixture("mid_exams.html"), kind="mid")
+    detail = parse_mid_exam_detail(
+        fixture("mid_exam_detail.html"),
+        exam_id=exams[0]["id"],
+    )
+
+    assert [exam["title"] for exam in exams] == [
+        "III B.TECH I SEM R22 MID II",
+        "III B.TECH I SEM R22 MID I",
+    ]
+    assert detail["title"] == "III B.TECH I SEM R22 MID II"
+    assert detail["hall_ticket_available"] is True
+    assert detail["subjects"][0] == {
+        "code": "CS301",
+        "name": "Data Structures",
+        "subject_code": "CS301",
+        "subject_name": "Data Structures",
+        "components": [
+            {"name": "Mid Exam", "value": "24/30", "numeric_value": 24, "max_value": 30},
+            {"name": "Assignment", "value": "8/10", "numeric_value": 8, "max_value": 10},
+        ],
+        "total": 32,
+        "max_total": 40,
+        "exam_date_time": "10 October, 2026 (Saturday) 10:00 AM-11:30 AM",
+        "evaluator": "Evaluator One",
+        "marks_published": True,
+    }
+    assert detail["subjects"][1]["marks_published"] is True
+    assert detail["subjects"][1]["components"][0]["numeric_value"] is None
+
+
+
 class StubAuthenticator:
     def authenticate(self, mobile, password):
         assert mobile == "9000000000"
@@ -352,35 +386,33 @@ def test_scraper_login_and_semester_switch_share_normalized_attendance_contract(
     }
 
 
-def test_scraper_fetches_and_caches_marks_for_a_selected_semester():
+def test_scraper_fetches_and_caches_latest_mid_exam_marks():
     session = ScriptedSession(
-        gets=[FakeResponse(fixture("profile.html"), url="https://app.dhondi.ai/profile")],
-        posts=[
+        gets=[
+            FakeResponse(fixture("profile.html"), url="https://app.dhondi.ai/profile"),
+            FakeResponse(fixture("mid_exams.html"), url="https://app.dhondi.ai/mid-exams/"),
             FakeResponse(
-                fixture("semester_marks.html"),
-                url="https://app.dhondi.ai/helper.php?a=getStudentMidExamsForBatchYearTermOnProfile",
-            )
+                fixture("mid_exam_detail.html"),
+                url="https://app.dhondi.ai/mid-exam-applied/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            ),
         ],
     )
     scraper = CmrPortalScraper(session=session)
     scraper._authenticator = StubAuthenticator()
     scraper.login("9000000000", "test-password")
 
-    marks = scraper.fetch_consolidated_marks("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")
-    cached = scraper.fetch_consolidated_marks("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")
+    marks = scraper.fetch_consolidated_marks("bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb")
+    cached = scraper.fetch_consolidated_marks("bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb")
 
     assert marks == cached
     assert marks["college_id"] == "cmr"
-    assert marks["selected_semester"] == "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-    assert [subject["subject_code"] for subject in marks["subjects"]] == ["MA101", "CS101"]
-    assert len(session.post_calls) == 1
-    post_url, post_call = session.post_calls[0]
-    assert post_url.endswith("helper.php?a=getStudentMidExamsForBatchYearTermOnProfile")
-    assert post_call["headers"]["Authorization"] == "Bearer MARKS_BEARER_TOKEN_1234567890"
-    assert decrypt_request_body(post_call["data"]) == {
-        "batchYearTerm": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-        "gamaOne": "getStudentMidExamsForBatchYearTermOnProfile",
-    }
+    assert marks["exam_context"]["title"] == "III B.TECH I SEM R22 MID II"
+    assert marks["exam_context"]["selected_exam"] == "a" * 32
+    assert [subject["subject_code"] for subject in marks["subjects"]] == ["CS301", "CS302"]
+    assert marks["subjects"][0]["evaluator"] == "Evaluator One"
+    assert len(session.get_calls) == 3
+    assert session.post_calls == []
+
 
 
 def test_scraper_rejects_invalid_mobile_unknown_semester_and_unsupported_features():
