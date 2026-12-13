@@ -258,6 +258,7 @@ function IcfaiMarks() {
   }, [hasFetchedMarks, isLoadingMarks, loadMarksData])
 
   const rest = ranked.filter((s) => s.rank > 3)
+  const hasMoreRows = rest.length > 0 || pending.length > 0
   const showSkeleton = isLoadingMarks && !hasFetchedMarks
   return (
     <MotionConfig reducedMotion="user">
@@ -290,20 +291,6 @@ function IcfaiMarks() {
             {[0, 1, 2].map((i) => <div key={i} className="h-14 animate-pulse rounded-xl bg-white/10" />)}
           </div>
         ) : null}
-        {stats ? (
-          <div className="flex gap-2.5 px-0.5">
-            {gradesEnabled ? <StatSticker label="CGPA" value={cgpa != null ? Number(cgpa).toFixed(2) : '–'} tone="#4EF0A0" tilt={-1.5} /> : null}
-            <StatSticker label="AVERAGE" value={stats.average != null ? `${Math.round(stats.average)}%` : '–'} tone="#FFFFFF" tilt={1} />
-            <StatSticker label="CREDITS" value={formatMark(stats.credits)} tone="#FF916C" tilt={-0.5} />
-          </div>
-        ) : null}
-        {ranked.length ? <Podium ranked={ranked} onOpen={setOpenCode} /> : null}
-        {ranked.length && (rest.length || pending.length) ? (
-          <div className="space-y-2.5">
-            {rest.map((s) => <StickerRow key={s.subjectCode} subject={s} onOpen={setOpenCode} />)}
-            {pending.map((s) => <PendingRow key={s.subjectCode} subject={s} />)}
-          </div>
-        ) : null}
         {hasFetchedMarks && !ranked.length && !isLoadingMarks ? (
           <div className="a75-card rounded-2xl px-4 py-8 text-center">
             <p className="font-['Space_Grotesk'] text-base font-bold text-white">No marks yet</p>
@@ -311,9 +298,34 @@ function IcfaiMarks() {
           </div>
         ) : null}
         {ranked.length ? (
-          <p className="px-1 text-center text-[10px] text-[#CFC5E8]/80">
-            Pass is 40 of 100: internals out of 60 plus the end-term paper (out of 100) scaled to 40.
-          </p>
+          // One column on phones and tablets; from lg up the stats and podium sit
+          // beside the rest of the ranking (one centered column when there is no rest).
+          <div className={hasMoreRows
+            ? 'space-y-3 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start lg:gap-5 lg:space-y-0'
+            : 'space-y-3 md:mx-auto md:max-w-2xl'}
+          >
+            <div className="space-y-3 md:space-y-4">
+              {stats ? (
+                <div className="flex gap-2.5 px-0.5">
+                  {gradesEnabled ? <StatSticker label="CGPA" value={cgpa != null ? Number(cgpa).toFixed(2) : '–'} tone="#4EF0A0" tilt={-1.5} /> : null}
+                  <StatSticker label="AVERAGE" value={stats.average != null ? `${Math.round(stats.average)}%` : '–'} tone="#FFFFFF" tilt={1} />
+                  <StatSticker label="CREDITS" value={formatMark(stats.credits)} tone="#FF916C" tilt={-0.5} />
+                </div>
+              ) : null}
+              <Podium ranked={ranked} onOpen={setOpenCode} />
+            </div>
+            <div className="space-y-3">
+              {hasMoreRows ? (
+                <div className="space-y-2.5 md:space-y-3">
+                  {rest.map((s) => <StickerRow key={s.subjectCode} subject={s} onOpen={setOpenCode} />)}
+                  {pending.map((s) => <PendingRow key={s.subjectCode} subject={s} />)}
+                </div>
+              ) : null}
+              <p className="px-1 text-center text-[10px] text-[#CFC5E8]/80 md:text-[11px]">
+                Pass is 40 of 100: internals out of 60 plus the end-term paper (out of 100) scaled to 40.
+              </p>
+            </div>
+          </div>
         ) : null}
       </section>
       <MarksSheet subject={openSubject} index={openIndex} count={ranked.length} onClose={closeSheet} onStep={stepSheet} />

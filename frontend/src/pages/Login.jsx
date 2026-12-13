@@ -8,6 +8,7 @@ import BrandLockup from '../components/brand/BrandLockup'
 import DashboardSkeleton from '../components/skeleton/DashboardSkeleton'
 import InstagramButton from '../components/common/InstagramButton'
 import useAppStore from '../hooks/useAppStore'
+import useMediaQuery from '../hooks/useMediaQuery'
 import { isFirebaseAuthError, isPortalCredentialError, linkFirebaseCredentials, login, loginWithFirebase } from '../services/attendanceApi'
 import { signInWithGoogleAndGetIdToken, signOutFirebaseUser } from '../services/firebaseAuth'
 import { buildDemoSession } from '../constants/demoData'
@@ -170,6 +171,8 @@ function Login() {
   const [collegeId, setCollegeId] = useState(initialCollegeSelection.collegeId)
   const [canChangeCollege, setCanChangeCollege] = useState(initialCollegeSelection.canChangeCollege)
   const college = collegeId ? getCollegeConfig(collegeId) : null
+  // Large screens show the brand in its own half instead of the top header
+  const isWide = useMediaQuery('(min-width: 1024px)')
   const googleLinkingEnabled = college ? collegeSupports(college.capabilities, 'googleLinking') : false
   const [initialLoginId] = useState(() => loadRememberedLoginId(initialCollegeSelection.collegeId))
   const [form, setForm] = useState({ username: initialLoginId, password: '' })
@@ -467,24 +470,52 @@ function Login() {
   return (
     <section className="login-doodle relative min-h-dvh px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-6 sm:px-6">
       <div
-        className={`mx-auto flex min-h-[calc(100dvh-2rem)] w-full max-w-5xl flex-col sm:min-h-[calc(100dvh-3rem)] ${
+        className={`mx-auto flex min-h-[calc(100dvh-2rem)] w-full max-w-5xl flex-col sm:min-h-[calc(100dvh-3rem)] lg:flex-row lg:items-center lg:gap-12 ${
           isAuthLoading ? 'pointer-events-none select-none blur-[2px] brightness-75' : ''
         }`}
       >
-        <header className="flex w-full shrink-0 items-center justify-between gap-3">
-          <h1>
-            <BrandLockup collegeId={collegeId} />
-          </h1>
-          {canChangeCollege ? (
-            <button
-              type="button"
-              onClick={handleChangeCollege}
-              className="rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-[10px] font-semibold text-[#CFC5E8] transition hover:bg-white/10 hover:text-white"
-            >
-              Change college
-            </button>
-          ) : null}
-        </header>
+        {isWide ? null : (
+          <header className="flex w-full shrink-0 items-center justify-between gap-3">
+            <h1>
+              <BrandLockup collegeId={collegeId} />
+            </h1>
+            {canChangeCollege ? (
+              <button
+                type="button"
+                onClick={handleChangeCollege}
+                className="rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-[10px] font-semibold text-[#CFC5E8] transition hover:bg-white/10 hover:text-white"
+              >
+                Change college
+              </button>
+            ) : null}
+          </header>
+        )}
+
+        {/* Large screens: the brand gets its own half, the form sits in the other */}
+        {isWide ? (
+          <div className="flex flex-1 flex-col items-start justify-center">
+            <p aria-hidden="true" className="font-['Doto'] text-[120px] font-black leading-[0.8] text-[#F2F2F2]">
+              A<span className="text-[#FF6B3D]">75</span>
+            </p>
+            <p aria-hidden="true" className="mt-6 flex items-center gap-3">
+              <span className="text-2xl font-medium leading-none text-[#B7AECF]">×</span>
+              <span className="font-['Times_New_Roman',Times,'Noto_Serif',Georgia,serif] text-[44px] leading-none tracking-[0.02em] text-[#F5F5F5]">{college.partnerLabel}</span>
+            </p>
+            <h1 className="mt-8 max-w-sm text-lg font-semibold leading-snug text-[#E6E1F5]">
+              <span className="sr-only">Attend75 × {college.partnerLabel}. </span>
+              Attendance, marks and notices from your college portal.
+            </h1>
+            {canChangeCollege ? (
+              <button
+                type="button"
+                onClick={handleChangeCollege}
+                className="mt-6 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-[11px] font-semibold text-[#CFC5E8] transition hover:bg-white/10 hover:text-white"
+              >
+                Change college
+              </button>
+            ) : null}
+          </div>
+        ) : null}
 
         <div className="flex flex-1 flex-col items-center justify-center gap-6 py-6">
 

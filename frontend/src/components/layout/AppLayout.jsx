@@ -1,10 +1,11 @@
-import { Suspense, useState } from 'react'
+import { Suspense } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import BottomNav from './BottomNav'
+import DesktopNav from './DesktopNav'
 import GuestBanner from '../common/GuestBanner'
 import CircleEdgeTab from '../circle/CircleEdgeTab'
 import DashboardSkeleton from '../skeleton/DashboardSkeleton'
-import Sidebar from './Sidebar'
+import useMediaQuery, { DESKTOP_QUERY } from '../../hooks/useMediaQuery'
 
 function PageFallback() {
   const path = window.location.pathname.replace(/\/+$/, '')
@@ -20,27 +21,25 @@ function PageFallback() {
 }
 
 function AppLayout() {
-  const [isSidebarCollapsed, setSidebarCollapsed] = useState(true)
   const location = useLocation()
-  const sidebarPadding = isSidebarCollapsed ? 'md:pl-16 lg:pl-56' : 'md:pl-56'
-  
-  // Hide bottom nav on arcade page
-  const hideBottomNav = location.pathname.includes('/arcade')
+  const isDesktop = useMediaQuery(DESKTOP_QUERY)
+
+  // Arcade pages are full screen, so they get no navigation bar
+  const hideNav = location.pathname.includes('/arcade')
 
   return (
     <div className="min-h-dvh w-full text-[#F7F4FF]">
-      <Sidebar isCollapsed={isSidebarCollapsed} onToggleCollapse={() => setSidebarCollapsed((current) => !current)} />
-      <div className={`${sidebarPadding} transition-[padding]`}>
-        <main className={`mx-auto w-full max-w-[1280px] px-4 pt-3 sm:px-5 sm:pt-4 md:px-6 md:pt-0 lg:px-8 ${hideBottomNav ? 'pb-0' : 'pb-28 sm:pb-32 md:pb-6'}`}>
-          <GuestBanner />
-          {/* Pages load inside the layout, so the nav bar stays mounted (and its lens can animate) */}
-          <Suspense fallback={<PageFallback />}>
-            <Outlet />
-          </Suspense>
-        </main>
-      </div>
+      {/* Only one bar is mounted, so the unread-notices check runs once */}
+      {!hideNav && isDesktop ? <DesktopNav /> : null}
+      <main className={`mx-auto w-full max-w-[1280px] px-4 pt-3 sm:px-5 sm:pt-4 md:px-6 md:pt-[92px] lg:px-8 ${hideNav ? 'pb-0' : 'pb-28 sm:pb-32 md:pb-10'}`}>
+        <GuestBanner />
+        {/* Pages load inside the layout, so the nav bar stays mounted (and its lens can animate) */}
+        <Suspense fallback={<PageFallback />}>
+          <Outlet />
+        </Suspense>
+      </main>
       <CircleEdgeTab />
-      {!hideBottomNav && <BottomNav />}
+      {!hideNav && !isDesktop ? <BottomNav /> : null}
     </div>
   )
 }

@@ -44,7 +44,7 @@ function TargetCard({ target, onChange, isAboveTarget, canMiss, toAttend, maxPos
       className={attached
         // Joined to the bottom of the attendance card: no card of its own, a
         // divider and a slightly darker strip, edge to edge.
-        ? 'relative -mx-4 -mb-4 mt-4 overflow-hidden border-t border-white/10 bg-black/[0.12]'
+        ? 'relative -mx-4 -mb-4 mt-4 overflow-hidden border-t border-white/10 bg-black/[0.12] md:-mx-5 md:-mb-5 md:mt-5'
         : 'a75-card relative overflow-hidden rounded-[18px]'}
     >
       <div aria-hidden="true" className="pointer-events-none absolute -top-16 right-[-20px] h-40 w-40 rounded-full bg-[#FF916C] opacity-25 blur-[50px]" />
@@ -54,7 +54,7 @@ function TargetCard({ target, onChange, isAboveTarget, canMiss, toAttend, maxPos
         onClick={() => setIsOpen((open) => !open)}
         aria-expanded={isOpen}
         aria-controls={panelId}
-        className={`a75-press relative flex w-full items-center gap-3 py-3 text-left ${attached ? 'px-4' : 'px-3.5'}`}
+        className={`a75-press relative flex w-full items-center gap-3 py-3 text-left ${attached ? 'px-4 md:px-5' : 'px-3.5'}`}
       >
         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#FF916C]/[0.18] text-[#FF916C]">
           <Target className="h-[18px] w-[18px]" strokeWidth={2.2} />
@@ -89,7 +89,7 @@ function TargetCard({ target, onChange, isAboveTarget, canMiss, toAttend, maxPos
             transition={{ height: SPRING, opacity: { duration: 0.18 } }}
             className="relative overflow-hidden"
           >
-            <div className={attached ? 'px-4 pb-4' : 'px-3.5 pb-3.5'}>
+            <div className={attached ? 'px-4 pb-4 md:px-5 md:pb-5' : 'px-3.5 pb-3.5'}>
               {isTargetImpossible ? (
                 <p className="mb-2.5 rounded-lg border border-[#FF5B5B]/30 bg-[#FF5B5B]/10 px-2.5 py-1.5 text-[10px] font-medium text-[#FFD4D4]">
                   Max attainable is {max.toFixed(1)}% even if you attend all remaining classes.

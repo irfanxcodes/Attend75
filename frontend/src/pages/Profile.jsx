@@ -271,10 +271,13 @@ function Profile() {
         <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-[1]" style={GRAPH_PAPER} />
 
         <header className="px-1">
-          <h1 className="font-['Space_Grotesk'] text-2xl font-bold text-[#F7F4FF]">Profile</h1>
+          <h1 className="font-['Space_Grotesk'] text-2xl font-bold text-[#F7F4FF] md:text-3xl">Profile</h1>
           <p className="mt-0.5 text-[11px] text-[#CFC5E8]">Your sticker sheet</p>
         </header>
 
+        {/* One column on phones and tablets; from lg up, you + alerts on the left, the rest on the right */}
+        <div className="space-y-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-6 lg:space-y-0">
+        <div className="a75-rise space-y-4">
         <IdSticker initials={userName === 'Student' ? null : getInitials(userName)} icon={User} name={userName} roll={rollNumber} program={programLabel} semester={semesterLabel} />
 
         <div className="flex gap-2.5 px-0.5">
@@ -386,6 +389,9 @@ function Profile() {
           />
         </div>
 
+        </div>
+
+        <div className="a75-rise space-y-4">
         {/* Rate */}
         <SectionTitle>RATE US</SectionTitle>
         <div className="a75-sticker flex items-center justify-between gap-3 rounded-xl bg-[#FFF6E0] px-3.5 py-3" style={{ color: INK }}>
@@ -455,6 +461,8 @@ function Profile() {
         <HelpSticker href={INSTAGRAM_URL} />
 
         <div className="pt-2"><LogoutSticker onClick={() => setConfirmLogout(true)} /></div>
+        </div>
+        </div>
 
 
         <ConfirmLogoutSheet open={confirmLogout} busy={isLoggingOut} onCancel={() => setConfirmLogout(false)} onConfirm={handleLogout} />

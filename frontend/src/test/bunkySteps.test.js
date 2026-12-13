@@ -29,8 +29,14 @@ describe('buildBunkySteps', () => {
   it('drops the subjects step with no subjects, and uses desktop targets', () => {
     expect(buildBunkySteps({ ...base, riskiest: null }).some((s) => s.id === 'subjects')).toBe(false)
     const desktop = buildBunkySteps({ ...base, isDesktop: true })
-    expect(desktop.some((s) => s.id === 'target')).toBe(false)
-    expect(desktop.find((s) => s.id === 'tabs').target).toBe('[data-walkthrough^="sidebar-"]')
+    const phone = buildBunkySteps(base)
+    // Desktop shows the same dashboard cards as the phone, so the same steps
+    expect(desktop.map((s) => s.id)).toEqual(phone.map((s) => s.id))
+    expect(desktop.find((s) => s.id === 'target').target).toBe('[data-walkthrough="target-card"]')
+    expect(desktop.find((s) => s.id === 'overall').target).toBe('[data-walkthrough="attendance-ring"]')
+    // Only the tab bar differs: top bar on desktop, bottom bar on phones
+    expect(desktop.find((s) => s.id === 'tabs').target).toBe('[data-walkthrough^="desktop-nav-"]')
+    expect(phone.find((s) => s.id === 'tabs').target).toBe('[data-walkthrough^="nav-"]')
   })
 
   it('uses singular class for one', () => {

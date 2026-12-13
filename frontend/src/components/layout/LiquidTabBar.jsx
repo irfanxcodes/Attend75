@@ -20,8 +20,12 @@ const MOVE_MS = 440
  *
  * items: [{ label, to, icon, badge, onActivate, walkthrough }]
  *   onActivate replaces normal navigation for that tab.
+ * layout: 'bottom' (phone bar, label on the active tab only) or 'top'
+ *   (desktop bar sized to its tabs: every tab labelled from lg up, only the
+ *   active one on tablets).
  */
-function LiquidTabBar({ items, activeIndex, onNavigate, onSameTab }) {
+function LiquidTabBar({ items, activeIndex, onNavigate, onSameTab, layout = 'bottom' }) {
+  const isTop = layout === 'top'
   const barRef = useRef(null)
   const lensRef = useRef(null)
   const blobRef = useRef(null)
@@ -195,7 +199,9 @@ function LiquidTabBar({ items, activeIndex, onNavigate, onSameTab }) {
       onPointerMove={onPointerMove}
       onPointerUp={(e) => finish(e)}
       onPointerCancel={(e) => finish(e, true)}
-      className="a75-glass relative flex h-[60px] flex-1 touch-none select-none items-center rounded-full px-1.5"
+      className={isTop
+        ? 'a75-glass relative flex h-[52px] touch-none select-none items-center rounded-full px-1.5'
+        : 'a75-glass relative flex h-[60px] flex-1 touch-none select-none items-center rounded-full px-1.5'}
     >
       {/* the liquid lens: outer = position (compositor), inner = lift + stretch */}
       <span
@@ -213,7 +219,17 @@ function LiquidTabBar({ items, activeIndex, onNavigate, onSameTab }) {
         const active = i === shownIndex
         const highlighted = pressed ? i === hoverIndex : active
         const Icon = item.icon
-        const content = (
+        const content = isTop ? (
+          <span className={`relative flex h-10 min-w-0 items-center justify-center gap-2 rounded-full transition-[transform,background-color] duration-200 ${active ? 'px-4' : 'px-3 hover:bg-white/[0.07] lg:px-4'} ${pressed && i === hoverIndex ? 'scale-[1.05]' : ''}`}>
+            <Icon className={`h-[18px] w-[18px] shrink-0 transition-colors duration-150 ${highlighted ? 'text-[#FFE1D3]' : 'text-[#E6E1F5]'}`} strokeWidth={highlighted ? 2.2 : 1.9} />
+            <span className={`whitespace-nowrap text-[13px] font-bold transition-colors duration-150 ${highlighted ? 'text-[#FFE4D8]' : 'text-[#E6E1F5]'} ${active ? '' : 'hidden lg:inline'}`}>{item.label}</span>
+            {item.badge ? (
+              <span className="flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#FF5B5B] px-1 font-mono text-[10px] font-bold leading-none text-white">
+                {item.badge}
+              </span>
+            ) : null}
+          </span>
+        ) : (
           <span className={`relative flex h-12 min-w-0 items-center justify-center gap-1.5 px-3 transition-transform duration-200 ${pressed && i === hoverIndex ? 'scale-[1.08]' : ''}`}>
             <Icon className={`h-[22px] w-[22px] shrink-0 transition-colors duration-150 ${highlighted ? 'text-[#FFE1D3]' : 'text-[#F1ECFF]'}`} strokeWidth={highlighted ? 2.2 : 1.8} />
             <AnimatePresence initial={false}>
@@ -241,7 +257,7 @@ function LiquidTabBar({ items, activeIndex, onNavigate, onSameTab }) {
           <li
             key={item.to}
             ref={(el) => { tabRefs.current[i] = el }}
-            className={`relative flex min-w-0 justify-center ${active ? 'flex-[1.9]' : 'flex-1'}`}
+            className={isTop ? 'relative flex min-w-0 justify-center' : `relative flex min-w-0 justify-center ${active ? 'flex-[1.9]' : 'flex-1'}`}
             data-walkthrough={item.walkthrough}
           >
             {item.onActivate ? (
@@ -249,7 +265,7 @@ function LiquidTabBar({ items, activeIndex, onNavigate, onSameTab }) {
                 {content}
               </button>
             ) : (
-              <NavLink to={item.to} aria-label={item.label} aria-current={active ? 'page' : undefined} onClick={(e) => handleClick(e, i, item)} draggable={false} className="rounded-full outline-none focus-visible:ring-2 focus-visible:ring-[#FF916C]">
+              <NavLink to={item.to} aria-label={item.label} title={isTop ? item.label : undefined} aria-current={active ? 'page' : undefined} onClick={(e) => handleClick(e, i, item)} draggable={false} className="rounded-full outline-none focus-visible:ring-2 focus-visible:ring-[#FF916C]">
                 {content}
               </NavLink>
             )}

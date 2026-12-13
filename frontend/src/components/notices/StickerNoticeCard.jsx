@@ -39,7 +39,7 @@ function StickerNoticeCard({ notice, hero = false, tilt = 0, onOpen, onBookmark 
     ? new Date(notice.portalDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
     : ''
   return (
-    <div style={{ transform: `rotate(${tilt}deg)` }} className={hero ? '' : 'h-full'}>
+    <div style={{ transform: `rotate(${tilt}deg)` }} className={hero ? 'lg:h-full' : 'h-full'}>
       <article
         role="button"
         tabIndex={0}
@@ -50,7 +50,7 @@ function StickerNoticeCard({ notice, hero = false, tilt = 0, onOpen, onBookmark 
             onOpen?.(notice)
           }
         }}
-        className={`a75-sticker relative h-full cursor-pointer rounded-xl px-3 pb-2.5 text-left ${hero ? 'pt-4' : 'pt-3.5'}`}
+        className={`a75-sticker relative h-full cursor-pointer rounded-xl px-3 pb-2.5 text-left ${hero ? 'pt-4 lg:flex lg:flex-col lg:px-5 lg:pb-4 lg:pt-5' : 'pt-3.5'}`}
         style={{ background: color, color: INK }}
         aria-label={notice.title}
       >
@@ -67,15 +67,15 @@ function StickerNoticeCard({ notice, hero = false, tilt = 0, onOpen, onBookmark 
         </div>
         <h3
           className={`mt-1.5 font-['Space_Grotesk'] font-bold leading-[1.15] tracking-[-0.02em] ${hero ? '' : 'line-clamp-3 '}${
-            hero ? 'text-[17px]' : 'text-[12.5px]'
+            hero ? 'text-[17px] lg:text-[22px]' : 'text-[12.5px]'
           }`}
         >
           {notice.title}
         </h3>
         {hero && notice.summary ? (
-          <p className="mt-1.5 text-[11px] font-medium leading-snug opacity-80">{notice.summary}</p>
+          <p className="mt-1.5 text-[11px] font-medium leading-snug opacity-80 lg:text-[13px]">{notice.summary}</p>
         ) : null}
-        <div className="mt-2 flex flex-wrap items-center gap-1.5">
+        <div className={`mt-2 flex flex-wrap items-center gap-1.5 ${hero ? 'lg:mt-auto lg:pt-4' : ''}`}>
           <DueChip notice={notice} />
           <span className="ml-auto flex items-center gap-1.5">
             <button

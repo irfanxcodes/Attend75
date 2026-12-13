@@ -6,11 +6,17 @@ import logging
 
 from fastapi import APIRouter, Query, UploadFile, File, Form
 from fastapi.concurrency import run_in_threadpool
-from fastapi.responses import JSONResponse, Response
+from fastapi.responses import JSONResponse, RedirectResponse, Response
 
+from colleges.contracts import (
+    PortalAuthenticationError,
+    PortalFeatureNotSupportedError,
+    PortalNetworkError,
+)
 from models.schemas import ApiResponse
 from pydantic import BaseModel, Field
 from services.notice_scheduler import notice_scheduler
+from services.auth_service import fetch_cmr_feed, fetch_cmr_feed_document
 from services.notice_service import (
     dismiss_notice,
     fetch_notices_for_user,
@@ -683,6 +689,92 @@ async def upload_timetable_set_section(payload: TimetableSectionOverrideRequest)
     logger.info("Timetable section override: %d classes for section=%s from %s for %s",
                 len(my_classes), chosen_section, fname, record.roll_number)
     return ApiResponse(status="success", message="Timetable loaded", data=result)
+
+
+# GET /notices/cmr-feed?token=...&force_refresh=false
+@router.get("/cmr-feed", response_model=ApiResponse)
+async def cmr_feed(
+    token: str = Query(..., description="Session token"),
+    force_refresh: bool = Query(default=False),
+):
+    try:
+        data = await run_in_threadpool(fetch_cmr_feed, token, force_refresh)
+        return ApiResponse(status="success", message="CMR feed fetched", data=data)
+    except PortalAuthenticationError:
+        return JSONResponse(
+            status_code=401,
+            content={"status": "error", "error_code": "SESSION_EXPIRED", "message": "Session expired"},
+        )
+    except PortalFeatureNotSupportedError:
+        return JSONResponse(
+            status_code=400,
+            content={"status": "error", "error_code": "FEATURE_NOT_SUPPORTED", "message": "CMR feed is only available for CMR students"},
+        )
+    except PortalNetworkError as exc:
+        status_code = int(getattr(exc, "http_status", 502) or 502)
+        if status_code < 400 or status_code > 599:
+            status_code = 502
+        logger.warning("CMR feed unavailable [code=%s]", getattr(exc, "code", "CMR_FEED_FAILED"))
+        return JSONResponse(
+            status_code=status_code,
+            content={
+                "status": "error",
+                "error_code": getattr(exc, "code", "CMR_FEED_FAILED"),
+                "message": "Unable to load the CMR feed right now",
+            },
+        )
+    except Exception:
+        logger.exception("Failed to fetch CMR feed")
+        return JSONResponse(
+            status_code=500,
+            content={"status": "error", "error_code": "CMR_FEED_FAILED", "message": "Unable to load the CMR feed right now"},
+        )
+
+
+# GET /notices/cmr-feed/documents/{hash}?token=...
+@router.get("/cmr-feed/documents/{document_hash}")
+async def cmr_feed_document(
+    document_hash: str,
+    token: str = Query(..., description="Session token"),
+):
+    try:
+        data = await run_in_threadpool(fetch_cmr_feed_document, token, document_hash)
+        return RedirectResponse(
+            url=data["url"],
+            status_code=307,
+            headers={
+                "Cache-Control": "private, max-age=300",
+                "Referrer-Policy": "no-referrer",
+            },
+        )
+    except PortalAuthenticationError:
+        return JSONResponse(
+            status_code=401,
+            content={"status": "error", "error_code": "SESSION_EXPIRED", "message": "Session expired"},
+        )
+    except PortalFeatureNotSupportedError:
+        return JSONResponse(
+            status_code=400,
+            content={"status": "error", "error_code": "FEATURE_NOT_SUPPORTED", "message": "CMR feed is only available for CMR students"},
+        )
+    except PortalNetworkError as exc:
+        status_code = int(getattr(exc, "http_status", 502) or 502)
+        if status_code < 400 or status_code > 599:
+            status_code = 502
+        return JSONResponse(
+            status_code=status_code,
+            content={
+                "status": "error",
+                "error_code": getattr(exc, "code", "CMR_FEED_DOCUMENT_FAILED"),
+                "message": "Unable to open this feed attachment",
+            },
+        )
+    except Exception:
+        logger.exception("Failed to fetch CMR feed document")
+        return JSONResponse(
+            status_code=500,
+            content={"status": "error", "error_code": "CMR_FEED_DOCUMENT_FAILED", "message": "Unable to open this feed attachment"},
+        )
 
 
 # GET /notices/{id}?token=...

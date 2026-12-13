@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { AnimatePresence, motion as Motion } from 'framer-motion'
 import { Check, ChevronDown } from 'lucide-react'
+import useMediaQuery, { DESKTOP_QUERY } from '../../hooks/useMediaQuery'
 
 const SHEET_SPRING = { type: 'spring', stiffness: 380, damping: 36 }
 
@@ -16,10 +17,12 @@ function Spinner() {
 
 /**
  * One glass chip ("BBA · Semester 3") that opens a bottom sheet with a program
- * switch and the semester list. Calls onSemesterChange(id) / onProgramChange(id).
+ * switch and the semester list (a centered dialog from md up). Calls
+ * onSemesterChange(id) / onProgramChange(id).
  */
 function TermPicker({ programs = [], selectedProgram, semesters = [], selectedSemester, onProgramChange, onSemesterChange, isLoading = false, compact = false }) {
   const [isOpen, setIsOpen] = useState(false)
+  const isDesktop = useMediaQuery(DESKTOP_QUERY)
   const chipRef = useRef(null)
   const firstOptionRef = useRef(null)
 
@@ -74,7 +77,7 @@ function TermPicker({ programs = [], selectedProgram, semesters = [], selectedSe
       {createPortal(
         <AnimatePresence>
           {isOpen ? (
-            <div className="fixed inset-0 z-[160] flex items-end justify-center">
+            <div className="fixed inset-0 z-[160] flex items-end justify-center md:items-center md:p-6">
               <Motion.button
                 type="button"
                 aria-label="Close"
@@ -89,19 +92,19 @@ function TermPicker({ programs = [], selectedProgram, semesters = [], selectedSe
                 role="dialog"
                 aria-modal="true"
                 aria-label="Choose program and semester"
-                className="relative w-full max-w-md rounded-t-3xl border border-b-0 border-white/10 bg-[#2D2845]/[0.97] px-4 pb-[calc(16px+env(safe-area-inset-bottom))] pt-2.5 text-[#F7F4FF] shadow-[0_-12px_40px_rgba(0,0,0,0.4)]"
+                className="relative w-full max-w-md rounded-t-3xl border border-b-0 border-white/10 bg-[#2D2845]/[0.97] px-4 pb-[calc(16px+env(safe-area-inset-bottom))] pt-2.5 text-[#F7F4FF] shadow-[0_-12px_40px_rgba(0,0,0,0.4)] md:rounded-3xl md:border-b md:px-5 md:pb-5 md:pt-5 md:shadow-[0_24px_60px_rgba(0,0,0,0.45)]"
                 initial={{ y: '100%' }}
                 animate={{ y: 0 }}
                 exit={{ y: '100%' }}
                 transition={SHEET_SPRING}
-                drag="y"
+                drag={isDesktop ? false : 'y'}
                 dragConstraints={{ top: 0, bottom: 0 }}
                 dragElastic={{ top: 0, bottom: 0.6 }}
                 onDragEnd={(_event, info) => {
                   if (info.offset.y > 80 || info.velocity.y > 600) setIsOpen(false)
                 }}
               >
-                <div className="mx-auto mb-3 h-1 w-9 rounded-full bg-white/25" aria-hidden="true" />
+                <div className="mx-auto mb-3 h-1 w-9 rounded-full bg-white/25 md:hidden" aria-hidden="true" />
 
                 {programs.length > 1 ? (
                   <>

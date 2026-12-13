@@ -39,6 +39,32 @@ export async function fetchNotices({ token, limit = 10, offset = 0, category = n
   return request(`${API_BASE_URL}/notices?${params.toString()}`)
 }
 
+export async function fetchCmrFeed({ token, forceRefresh = false }) {
+  const params = new URLSearchParams({
+    token,
+    force_refresh: forceRefresh ? 'true' : 'false',
+  })
+  const data = await request(`${API_BASE_URL}/notices/cmr-feed?${params.toString()}`)
+  return {
+    ...data,
+    posts: (Array.isArray(data?.posts) ? data.posts : []).map((post) => ({
+      id: post?.id,
+      author: post?.author || 'CMR Engineering College',
+      category: post?.category || 'General',
+      timeLabel: post?.time_label || 'Date unavailable',
+      body: post?.body || '',
+      images: Array.isArray(post?.images) ? post.images : [],
+      documents: Array.isArray(post?.documents) ? post.documents : [],
+      media: Array.isArray(post?.media) ? post.media : [],
+    })),
+  }
+}
+
+export function getCmrFeedDocumentUrl({ token, documentHash }) {
+  const params = new URLSearchParams({ token })
+  return `${API_BASE_URL}/notices/cmr-feed/documents/${encodeURIComponent(documentHash)}?${params.toString()}`
+}
+
 export async function fetchNoticeDetail({ token, noticeId }) {
   const params = new URLSearchParams({ token })
   return request(`${API_BASE_URL}/notices/${noticeId}?${params.toString()}`)

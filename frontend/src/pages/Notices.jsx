@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Bell, RefreshCw, Search, X } from 'lucide-react'
 import { useSearchParams } from 'react-router-dom'
 import useAppStore from '../hooks/useAppStore'
+import CmrFeed from './CmrFeed'
 import StickerNoticeCard from '../components/notices/StickerNoticeCard'
 import NoticeDetail from '../components/notices/NoticeDetail'
 import {
@@ -39,7 +40,7 @@ function StickerSkeleton() {
   )
 }
 
-function Notices() {
+function IcfaiNotices() {
   const { state: { session } } = useAppStore()
   const token = session.token
   const [searchParams, setSearchParams] = useSearchParams()
@@ -206,10 +207,13 @@ function Notices() {
       {/* Sticker board */}
       {notices.length > 0 ? (
         <div className="a75-rise -mx-2 mt-2 px-2 pb-2 pt-1" style={GRAPH_PAPER}>
-          {hero ? (
-            <StickerNoticeCard notice={hero} hero tilt={-1.2} onOpen={setExpandedNotice} onBookmark={handleBookmark} />
-          ) : null}
-          <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+          {/* The hero spans the full row on phones and a 2×2 tile from lg up */}
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+            {hero ? (
+              <div className="col-span-2 sm:col-span-3 lg:col-span-2 lg:row-span-2">
+                <StickerNoticeCard notice={hero} hero tilt={-1.2} onOpen={setExpandedNotice} onBookmark={handleBookmark} />
+              </div>
+            ) : null}
             {gridNotices.map((notice, index) => (
               <StickerNoticeCard
                 key={notice.noticeId}
@@ -254,6 +258,11 @@ function Notices() {
       ) : null}
     </section>
   )
+}
+
+function Notices() {
+  const { state: { session } } = useAppStore()
+  return session.collegeId === 'cmr' ? <CmrFeed /> : <IcfaiNotices />
 }
 
 export default Notices

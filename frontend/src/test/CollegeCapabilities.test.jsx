@@ -3,7 +3,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
 import { getCollegeConfig } from '../colleges/registry'
 import SubjectRow from '../components/dashboard/SubjectRow'
-import Sidebar from '../components/layout/Sidebar'
+import DesktopNav from '../components/layout/DesktopNav'
 import { CapabilityRoute } from '../routes/AppRoutes'
 import { AppStateProvider } from '../store/AppStateProvider'
 
@@ -32,17 +32,17 @@ function withCollege(ui, collegeId = 'cmr', path = '/app/dashboard') {
 
 describe('college capability guards', () => {
   it('shows only supported navigation for CMR', async () => {
-    withCollege(<Sidebar isCollapsed={false} onToggleCollapse={() => {}} />)
+    withCollege(<DesktopNav />)
 
     await waitFor(() => expect(screen.getByText('History')).toBeInTheDocument())
-    expect(screen.getByText('Dashboard')).toBeInTheDocument()
+    expect(screen.getByText('Home')).toBeInTheDocument()
     expect(screen.getByText('Marks')).toBeInTheDocument()
-    expect(screen.getByText('Profile')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Me' })).toBeInTheDocument()
+    expect(screen.getByText('Feed')).toBeInTheDocument()
     expect(screen.queryByText('Notices')).not.toBeInTheDocument()
     expect(screen.queryByText('Study')).not.toBeInTheDocument()
-    expect(screen.getByText('Arcade')).toBeInTheDocument()
-    expect(screen.getByText('Friend Circle')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /A\s*75\s*×\s*CMR/i })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Arcade' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Attend75\s*×\s*CMR/i })).toBeInTheDocument()
   })
 
   it('allows the CMR history route now that its calendar is supported', async () => {

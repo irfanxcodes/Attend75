@@ -130,7 +130,8 @@ function Walkthrough({ onComplete }) {
   // wait for an idle moment. Gives up waiting after 10 s and starts anyway.
   useEffect(() => {
     if (started) return undefined
-    const firstTarget = isDesktop ? '[data-walkthrough="desktop-attendance-ring"]' : '[data-walkthrough="attendance-ring"]'
+    // Phone and desktop share the same attendance card
+    const firstTarget = '[data-walkthrough="attendance-ring"]'
     const startedAt = Date.now()
     let poll = 0
     let idle = 0
@@ -157,7 +158,7 @@ function Walkthrough({ onComplete }) {
       window.clearTimeout(poll)
       if (idle) window.cancelIdleCallback?.(idle)
     }
-  }, [started, uiLoading, isDesktop])
+  }, [started, uiLoading])
 
   // Pause the dashboard's loops only while Bunky is actually showing.
   useEffect(() => {

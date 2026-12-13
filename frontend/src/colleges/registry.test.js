@@ -27,7 +27,7 @@ describe('college registry foundation', () => {
       facultyContacts: false,
       grades: false,
       calendar: true,
-      notices: false,
+      notices: true,
       studyTools: false,
       friendCircle: true,
       arcade: true,
