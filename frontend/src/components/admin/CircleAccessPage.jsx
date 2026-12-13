@@ -37,7 +37,7 @@ function Stat({ label, value, hint, tone = '' }) {
   )
 }
 
-function GrantForm({ onGranted }) {
+function GrantForm({ onGranted, collegeId }) {
   const [roll, setRoll] = useState('')
   const [name, setName] = useState('')
   const [busy, setBusy] = useState(false)
@@ -48,7 +48,7 @@ function GrantForm({ onGranted }) {
     setBusy(true)
     setMessage({ text: '', ok: true })
     try {
-      const result = await grantCircleAccess(roll.trim(), name.trim())
+      const result = await grantCircleAccess(roll.trim(), name.trim(), collegeId)
       setMessage({ text: `Access granted to ${result.rollNumber}.`, ok: true })
       setRoll('')
       setName('')
@@ -84,6 +84,7 @@ function GrantForm({ onGranted }) {
 }
 
 export default function CircleAccessPage() {
+  const [collegeId, setCollegeId] = useState('icfai')
   const [filter, setFilter] = useState('pending')
   const [search, setSearch] = useState('')
   const [query, setQuery] = useState('')
@@ -100,35 +101,35 @@ export default function CircleAccessPage() {
   }, [search])
 
   const loadSummary = useCallback(() => {
-    getCircleSummary().then(setSummary).catch(() => {})
-  }, [])
+    getCircleSummary(collegeId).then(setSummary).catch(() => {})
+  }, [collegeId])
 
   const load = useCallback(() => {
     setIsLoading(true)
     setError('')
-    getCircleRequests(filter, query)
+    getCircleRequests(filter, query, collegeId)
       .then((data) => setRows(data.requests || []))
       .catch((err) => setError(err.message || 'Could not load requests'))
       .finally(() => setIsLoading(false))
     loadSummary()
-  }, [filter, query, loadSummary])
+  }, [collegeId, filter, query, loadSummary])
 
   useEffect(load, [load])
 
   // New "I have paid" requests appear on their own while this page is open.
   useEffect(() => {
     const timer = setInterval(() => {
-      getCircleRequests(filter, query).then((data) => setRows(data.requests || [])).catch(() => {})
+      getCircleRequests(filter, query, collegeId).then((data) => setRows(data.requests || [])).catch(() => {})
       loadSummary()
     }, REFRESH_MS)
     return () => clearInterval(timer)
-  }, [filter, query, loadSummary])
+  }, [collegeId, filter, query, loadSummary])
 
   const decide = async (rollNumber, status) => {
     setBusyRoll(rollNumber)
     setError('')
     try {
-      await decideCircleRequest(rollNumber, status)
+      await decideCircleRequest(rollNumber, status, collegeId)
       load()
     } catch (err) {
       setError(err.message || 'Could not update')
@@ -142,7 +143,18 @@ export default function CircleAccessPage() {
   return (
     <div className="space-y-4">
       <div>
-        <h2 className="text-lg font-bold text-[#F7F4FF]">Friend Circle</h2>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-lg font-bold text-[#F7F4FF]">Friend Circle</h2>
+          <select
+            value={collegeId}
+            onChange={(event) => setCollegeId(event.target.value)}
+            className="rounded-lg bg-black/25 px-3 py-1.5 text-[12px] font-semibold text-[#F7F4FF] ring-1 ring-white/10"
+            aria-label="College"
+          >
+            <option value="icfai">ICFAI / IBS</option>
+            <option value="cmr">CMR Engineering College</option>
+          </select>
+        </div>
         <p className="text-[12px] text-[#D8D4E7]">
           A request appears here when a student presses &quot;I have made the payment&quot; and enters their name. Match the name in
           PhonePe (or on Instagram), then approve. This page refreshes every 30 seconds.
@@ -161,7 +173,7 @@ export default function CircleAccessPage() {
         </div>
       )}
 
-      <GrantForm onGranted={load} />
+      <GrantForm onGranted={load} collegeId={collegeId} />
 
       <div className="flex flex-wrap items-center gap-2">
         {FILTERS.map((f) => (

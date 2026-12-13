@@ -1153,13 +1153,26 @@ async def admin_update_contribution(
 # Friend Circle access (manual PhonePe check)
 # ═══════════════════════════════════════════════════════════════════════════
 
+def _circle_admin_service(college_id: str):
+	from colleges.registry import normalize_college_id
+	resolved = normalize_college_id(college_id)
+	if resolved == "cmr":
+		from colleges.cmr import circle_service as service
+		return service
+	from services import circle_service as service
+	return service
+
+
 @router.get("/circle/summary", response_model=ApiResponse)
-async def admin_circle_summary(_: dict = Depends(require_admin_user)):
-	"""Friend Circle numbers: queue, estimated income, and usage."""
-	from services import circle_service
+async def admin_circle_summary(
+	_: dict = Depends(require_admin_user),
+	college_id: str = Query("icfai", pattern="^(icfai|cmr)$"),
+):
+	"""Friend Circle numbers for one isolated college."""
+	service = _circle_admin_service(college_id)
 
 	try:
-		data = await run_in_threadpool(circle_service.admin_summary)
+		data = await run_in_threadpool(service.admin_summary)
 		return ApiResponse(status="success", message="Circle summary fetched", data=data)
 	except Exception:
 		logger.exception("Failed to build circle summary")
@@ -1171,12 +1184,13 @@ async def admin_circle_requests(
 	_: dict = Depends(require_admin_user),
 	status: str | None = Query(None, pattern="^(pending|approved|rejected)$"),
 	q: str | None = Query(None, max_length=80),
+	college_id: str = Query("icfai", pattern="^(icfai|cmr)$"),
 ):
-	"""List Friend Circle access requests with the payer name, UTR and warnings."""
-	from services import circle_service
+	"""List isolated Friend Circle access requests for one college."""
+	service = _circle_admin_service(college_id)
 
 	try:
-		rows = await run_in_threadpool(circle_service.admin_list, status, q)
+		rows = await run_in_threadpool(service.admin_list, status, q)
 		return ApiResponse(status="success", message="Circle requests fetched", data={"requests": rows})
 	except Exception:
 		logger.exception("Failed to fetch circle requests")
@@ -1184,15 +1198,21 @@ async def admin_circle_requests(
 
 
 @router.patch("/circle/requests/{roll_number}", response_model=ApiResponse)
-async def admin_circle_decide(roll_number: str, payload: dict, _: dict = Depends(require_admin_user)):
-	"""Approve, reject, or reset a request. Payload: { status: approved|rejected|pending }"""
-	from services import circle_service
+async def admin_circle_decide(
+	roll_number: str,
+	payload: dict,
+	_: dict = Depends(require_admin_user),
+	college_id: str = Query("icfai", pattern="^(icfai|cmr)$"),
+):
+	"""Approve, reject, or reset one college's request."""
+	service = _circle_admin_service(college_id)
 
 	try:
-		result = await run_in_threadpool(circle_service.admin_decide, roll_number, str(payload.get("status") or ""))
-	except circle_service.CircleError as exc:
-		return JSONResponse(status_code=exc.status_code, content={"status": "error", "message": str(exc)})
-	except Exception:
+		result = await run_in_threadpool(service.admin_decide, roll_number, str(payload.get("status") or ""))
+	except Exception as exc:
+		status_code = getattr(exc, "status_code", None)
+		if status_code:
+			return JSONResponse(status_code=status_code, content={"status": "error", "message": str(exc)})
 		logger.exception("Failed to update circle request")
 		return JSONResponse(status_code=500, content={"status": "error", "message": "Unable to update request"})
 	if result is None:
@@ -1202,16 +1222,17 @@ async def admin_circle_decide(roll_number: str, payload: dict, _: dict = Depends
 
 @router.post("/circle/grant", response_model=ApiResponse)
 async def admin_circle_grant(payload: dict, _: dict = Depends(require_admin_user)):
-	"""Approve a student directly by roll number (paid via Instagram, not the form)."""
-	from services import circle_service
+	"""Approve a student directly within their college namespace."""
+	service = _circle_admin_service(str(payload.get("college_id") or "icfai"))
 
 	try:
 		result = await run_in_threadpool(
-			circle_service.admin_grant, str(payload.get("roll_number") or ""), payload.get("payer_name")
+			service.admin_grant, str(payload.get("roll_number") or ""), payload.get("payer_name")
 		)
 		return ApiResponse(status="success", message="Access granted", data=result)
-	except circle_service.CircleError as exc:
-		return JSONResponse(status_code=exc.status_code, content={"status": "error", "message": str(exc)})
-	except Exception:
+	except Exception as exc:
+		status_code = getattr(exc, "status_code", None)
+		if status_code:
+			return JSONResponse(status_code=status_code, content={"status": "error", "message": str(exc)})
 		logger.exception("Failed to grant circle access")
 		return JSONResponse(status_code=500, content={"status": "error", "message": "Unable to grant access"})

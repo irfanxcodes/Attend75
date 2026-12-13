@@ -45,6 +45,8 @@ function useAppStore() {
           name: state.user.name,
           portalName: state.user.portalName,
           authProvider: state.user.authProvider,
+          collegeId: state.session.collegeId,
+          capabilities: state.session.capabilities,
           expiresAt: state.session.expiresAt,
           semesters: persistedSemesters || [],
           selectedSemester: selectedSemester || null,
@@ -136,6 +138,7 @@ function useAppStore() {
           rollNumber: state.user.rollNumber,
           selectedSemester: state.session.selectedSemester,
           selectedProgram: state.session.selectedProgram,
+          collegeId: state.session.collegeId,
         })
       },
       setSelectedTarget: (target) => dispatch({ type: 'SET_SELECTED_TARGET', payload: target }),

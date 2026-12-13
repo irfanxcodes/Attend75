@@ -8,6 +8,7 @@ from fastapi import APIRouter, Query
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse
 
+from colleges.cmr import arcade_service as cmr_arcade_service
 from db.session import SessionLocal
 from models.schemas import ScoreSubmitRequest
 from services.session_store import session_store
@@ -69,13 +70,28 @@ def _resolve_user_id(roll_number: str, display_name: str | None, db_session) -> 
     return new_user.id
 
 
-def _submit_score_sync(roll_number: str, display_name: str | None, game_name: str, score: int) -> dict:
-    """Synchronous helper that runs the full score submission flow in a DB session."""
+def _submit_score_sync(
+    college_id: str,
+    roll_number: str,
+    display_name: str | None,
+    game_name: str,
+    score: int,
+) -> dict:
+    """Submit into the college-specific score table."""
     db = SessionLocal()
     try:
-        user_id = _resolve_user_id(roll_number, display_name, db)
-        validate_score(user_id, game_name, score, db)
-        result = submit_score(user_id, game_name, score, db)
+        if college_id == "cmr":
+            result = cmr_arcade_service.submit_score(
+                roll_number,
+                display_name,
+                game_name,
+                score,
+                db,
+            )
+        else:
+            user_id = _resolve_user_id(roll_number, display_name, db)
+            validate_score(user_id, game_name, score, db)
+            result = submit_score(user_id, game_name, score, db)
         db.commit()
         return result
     except ScoreValidationError:
@@ -107,6 +123,7 @@ async def post_score(game: str, payload: ScoreSubmitRequest):
     try:
         result = await run_in_threadpool(
             _submit_score_sync,
+            getattr(record, "college_id", "icfai"),
             record.roll_number,
             record.user_name,
             game,
@@ -134,22 +151,40 @@ async def post_score(game: str, payload: ScoreSubmitRequest):
         )
 
 
-def _get_leaderboard_sync(game_name: str, user_id: int | None) -> dict:
-    """Synchronous helper that fetches the leaderboard in a DB session."""
+def _get_leaderboard_sync(
+    college_id: str,
+    game_name: str,
+    user_id: int | None,
+    roll_number: str | None,
+) -> dict:
+    """Fetch the leaderboard from the selected college's isolated table."""
     db = SessionLocal()
     try:
-        result = get_leaderboard(game_name, db, user_id=user_id)
-        return result
+        if college_id == "cmr":
+            return cmr_arcade_service.get_leaderboard(
+                game_name,
+                db,
+                roll_number=roll_number,
+            )
+        return get_leaderboard(game_name, db, user_id=user_id)
     finally:
         db.close()
 
 
-def _get_personal_best_sync(user_id: int, game_name: str) -> dict | None:
-    """Synchronous helper that fetches the personal best in a DB session."""
+def _get_personal_best_sync(
+    college_id: str,
+    user_id: int | None,
+    roll_number: str,
+    game_name: str,
+) -> dict | None:
+    """Fetch a personal best from the selected college's isolated table."""
     db = SessionLocal()
     try:
-        result = get_personal_best(user_id, game_name, db)
-        return result
+        if college_id == "cmr":
+            return cmr_arcade_service.get_personal_best(roll_number, game_name, db)
+        if user_id is None:
+            return None
+        return get_personal_best(user_id, game_name, db)
     finally:
         db.close()
 
@@ -214,17 +249,35 @@ async def get_game_leaderboard(game: str, token: Optional[str] = Query(None)):
 
     # 2. If token provided, validate and resolve user_id
     user_id = None
+    college_id = "icfai"
+    roll_number = None
     if token is not None:
         record = session_store.get(token)
-        if record is not None:
-            # Resolve user_id in threadpool (sync DB operation)
+        if record is None:
+            return JSONResponse(
+                status_code=401,
+                content={
+                    "status": "error",
+                    "error_code": "SESSION_EXPIRED",
+                    "message": "Your session has expired. Please log in again.",
+                },
+            )
+        college_id = getattr(record, "college_id", "icfai")
+        roll_number = record.roll_number
+        if college_id != "cmr":
             user_id = await run_in_threadpool(
                 _resolve_user_id_for_leaderboard, record.roll_number
             )
 
     # 3. Fetch leaderboard in threadpool
     try:
-        result = await run_in_threadpool(_get_leaderboard_sync, game, user_id)
+        result = await run_in_threadpool(
+            _get_leaderboard_sync,
+            college_id,
+            game,
+            user_id,
+            roll_number,
+        )
         return {"status": "success", "data": result}
     except Exception:
         logger.exception("Unexpected error fetching leaderboard for game=%s", game)
@@ -264,18 +317,25 @@ async def get_game_personal_best(game: str, token: str = Query(...)):
             },
         )
 
-    # 3. Resolve user_id
-    user_id = await run_in_threadpool(
-        _resolve_user_id_for_personal_best, record.roll_number
-    )
-
-    if user_id is None:
-        # User has never submitted a score, so no personal best exists
-        return {"status": "success", "data": None}
+    # 3. Resolve the college-specific player identity.
+    college_id = getattr(record, "college_id", "icfai")
+    user_id = None
+    if college_id != "cmr":
+        user_id = await run_in_threadpool(
+            _resolve_user_id_for_personal_best, record.roll_number
+        )
+        if user_id is None:
+            return {"status": "success", "data": None}
 
     # 4. Fetch personal best in threadpool
     try:
-        result = await run_in_threadpool(_get_personal_best_sync, user_id, game)
+        result = await run_in_threadpool(
+            _get_personal_best_sync,
+            college_id,
+            user_id,
+            record.roll_number,
+            game,
+        )
         return {"status": "success", "data": result}
     except Exception:
         logger.exception("Unexpected error fetching personal best for game=%s", game)

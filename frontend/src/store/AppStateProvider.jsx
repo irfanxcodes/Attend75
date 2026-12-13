@@ -4,6 +4,10 @@ import {
   calculateOverallAttendance,
   enrichSubjectsWithPercentage,
 } from '../utils/calculations'
+import {
+  DEFAULT_COLLEGE_ID,
+  resolveCollegeCapabilities,
+} from '../colleges/registry'
 
 const AppStateContext = createContext(null)
 const AppDispatchContext = createContext(null)
@@ -31,6 +35,8 @@ const initialState = {
   },
   session: {
     token: null,
+    collegeId: DEFAULT_COLLEGE_ID,
+    capabilities: resolveCollegeCapabilities(DEFAULT_COLLEGE_ID),
     expiresAt: null,
     semesters: [],
     selectedSemester: null,
@@ -49,7 +55,8 @@ const initialState = {
 
 function appStateReducer(state, action) {
   switch (action.type) {
-    case 'SET_AUTH_SESSION':
+    case 'SET_AUTH_SESSION': {
+      const collegeId = action.payload.collegeId || DEFAULT_COLLEGE_ID
       return {
         ...state,
         user: {
@@ -64,6 +71,8 @@ function appStateReducer(state, action) {
         },
         session: {
           token: action.payload.token,
+          collegeId,
+          capabilities: resolveCollegeCapabilities(collegeId, action.payload.capabilities),
           expiresAt: action.payload.expiresAt || null,
           semesters: action.payload.semesters || [],
           selectedSemester: action.payload.selectedSemester || null,
@@ -73,6 +82,7 @@ function appStateReducer(state, action) {
           programSn: action.payload.programSn || null,
         },
       }
+    }
 
     case 'LOGOUT':
       return {
@@ -85,7 +95,8 @@ function appStateReducer(state, action) {
         },
         session: {
           token: null,
-          expiresAt: null,
+          collegeId: state.session.collegeId || DEFAULT_COLLEGE_ID,
+          capabilities: resolveCollegeCapabilities(state.session.collegeId || DEFAULT_COLLEGE_ID),
           semesters: [],
           selectedSemester: null,
           programs: [],
@@ -162,8 +173,16 @@ function appStateReducer(state, action) {
   }
 }
 
-function AppStateProvider({ children }) {
-  const [state, dispatch] = useReducer(appStateReducer, initialState)
+function AppStateProvider({ children, initialSession = null }) {
+  const [state, dispatch] = useReducer(
+    appStateReducer,
+    initialSession,
+    (session) => (
+      session
+        ? appStateReducer(initialState, { type: 'SET_AUTH_SESSION', payload: session })
+        : initialState
+    ),
+  )
 
   const value = useMemo(() => state, [state])
 

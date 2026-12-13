@@ -6,7 +6,8 @@ from dataclasses import dataclass
 from dataclasses import field
 from datetime import datetime, timezone
 
-from scrapers.portal_scraper import PortalScraper
+from colleges.contracts import CollegePortalAdapter
+from colleges.registry import DEFAULT_COLLEGE_ID, normalize_college_id
 
 
 @dataclass
@@ -15,10 +16,12 @@ class SessionRecord:
     roll_number: str
     user_name: str | None
     photo_url: str | None
-    scraper: PortalScraper
+    scraper: CollegePortalAdapter
     created_at: float
     last_accessed_at: float
     expires_at: float
+    college_id: str = DEFAULT_COLLEGE_ID
+    portal_login_id: str | None = None
     attendance_percent: float | None = None
     user_agent: str | None = None
     event_count: int = 0
@@ -82,7 +85,20 @@ class SessionStore:
             self._sessions.pop(token, None)
             self._close_scraper(record)
 
-    def create(self, roll_number: str, scraper: PortalScraper, user_name: str | None = None, photo_url: str | None = None, attendance_percent: float | None = None, user_agent: str | None = None, program_sn: str | None = None, program_full: str | None = None, selected_semester_label: str | None = None) -> SessionRecord:
+    def create(
+        self,
+        roll_number: str,
+        scraper: CollegePortalAdapter,
+        user_name: str | None = None,
+        photo_url: str | None = None,
+        attendance_percent: float | None = None,
+        user_agent: str | None = None,
+        program_sn: str | None = None,
+        program_full: str | None = None,
+        selected_semester_label: str | None = None,
+        college_id: str = DEFAULT_COLLEGE_ID,
+        portal_login_id: str | None = None,
+    ) -> SessionRecord:
         token = secrets.token_urlsafe(24)
         now = time.time()
         record = SessionRecord(
@@ -94,6 +110,8 @@ class SessionStore:
             created_at=now,
             last_accessed_at=now,
             expires_at=now + self._session_ttl_seconds,
+            college_id=normalize_college_id(college_id),
+            portal_login_id=(portal_login_id or "").strip() or None,
             attendance_percent=attendance_percent,
             user_agent=(user_agent or "").strip() or None,
             event_count=0,
@@ -164,7 +182,7 @@ class SessionStore:
             }
 
     def active_sessions_list(self) -> list[dict]:
-        """Return all active sessions for admin display, deduplicated by roll number.
+        """Return active sessions, deduplicated by college and roll number.
 
         Only shows sessions that have been accessed within the active display threshold
         (default: 10 hours). Sessions remain authenticated for the full TTL (24 hours),
@@ -191,15 +209,16 @@ class SessionStore:
                 reverse=True,
             )
 
-        # Deduplicate: keep only the most-recent session per roll number.
-        # Sessions without a roll number (anonymous/guest) are kept as-is.
-        seen_rolls: set[str] = set()
+        # Deduplicate within a college. Roll-number formats can overlap across
+        # institutions, so CMR and ICFAI sessions must never suppress each other.
+        seen_students: set[tuple[str, str]] = set()
         deduped: list[SessionRecord] = []
         for record in sorted_sessions:
             if record.roll_number:
-                if record.roll_number in seen_rolls:
+                student_key = (record.college_id, record.roll_number)
+                if student_key in seen_students:
                     continue
-                seen_rolls.add(record.roll_number)
+                seen_students.add(student_key)
             deduped.append(record)
 
         results = []
@@ -208,8 +227,13 @@ class SessionStore:
             last_active_seconds_ago = int(now - record.last_accessed_at)
             results.append({
                 "rollNumber": record.roll_number,
+                "collegeId": record.college_id,
                 "userName": record.user_name,
-                "photoUrl": f"https://api.attend75.xyz/photo/{record.roll_number}" if record.roll_number else None,
+                "photoUrl": (
+                    f"https://api.attend75.xyz/photo/{record.roll_number}"
+                    if record.roll_number and record.college_id == DEFAULT_COLLEGE_ID
+                    else record.photo_url
+                ),
                 "attendancePercent": record.attendance_percent,
                 "userAgent": record.user_agent,
                 "startedSecondsAgo": started_seconds_ago,

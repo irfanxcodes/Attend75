@@ -14,6 +14,7 @@ import { fetchAttendance, isSessionExpiredError } from '../services/attendanceAp
 import { calculatePrediction } from '../utils/calculations'
 import { loadAttendanceSnapshot } from '../services/sessionPersistence'
 import StaleDataBadge from '../components/common/StaleDataBadge'
+import { collegeSupports } from '../colleges/registry'
 import ArcadeBanner from '../components/arcade/ArcadeBanner'
 import SupportCard from '../components/support/SupportCard'
 import { fetchActiveAdvertisement } from '../services/advertisementApi'
@@ -37,8 +38,11 @@ function Dashboard() {
   } = useAppStore()
 
   const isDemo = user.authProvider === 'demo'
+  const arcadeEnabled = collegeSupports(session.capabilities, 'arcade')
+  const walkthroughEnabled = ['attendanceHistory', 'studyTools', 'notices', 'marks']
+    .every((feature) => collegeSupports(session.capabilities, feature))
   const [showWalkthrough, setShowWalkthrough] = useState(() => {
-    if (user.authProvider === 'demo') return false
+    if (user.authProvider === 'demo' || !walkthroughEnabled) return false
     // ?tour in the address replays it (for trying it out or showing a friend).
     const replay = typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('tour')
     // Otherwise only first-time users see it.
@@ -93,7 +97,7 @@ function Dashboard() {
       actions.setLoading(true); actions.setError('')
       const result = await fetchAttendance({ token: session.token, semesterId: session.selectedSemester, programId: session.selectedProgram, forceRefresh: true })
       // Tag the cached snapshot with the semester/program setSessionSemesters stores below
-      actions.setAttendanceData(result.attendanceData, { rollNumber: user.rollNumber, selectedSemester: result.selectedSemester, selectedProgram: result.selectedProgram })
+      actions.setAttendanceData(result.attendanceData, { rollNumber: user.rollNumber, collegeId: session.collegeId, selectedSemester: result.selectedSemester, selectedProgram: result.selectedProgram })
       actions.setSessionSemesters(result.semesters, result.selectedSemester, result.programs, result.selectedProgram)
       if (result.selectedSemester) window.localStorage.setItem('attend75.selectedSemester', result.selectedSemester)
       if (result.selectedProgram) window.localStorage.setItem('attend75.selectedProgram', result.selectedProgram)
@@ -101,7 +105,7 @@ function Dashboard() {
       if (isSessionExpiredError(error)) { actions.logout(); window.localStorage.removeItem('attend75.selectedSemester'); window.localStorage.removeItem('attend75.selectedProgram'); navigate('/login', { replace: true }); return }
       actions.setError(error.message)
     } finally { actions.setLoading(false) }
-  }, [actions, isDemo, navigate, session.selectedProgram, session.selectedSemester, session.token, user.rollNumber])
+  }, [actions, isDemo, navigate, session.collegeId, session.selectedProgram, session.selectedSemester, session.token, user.rollNumber])
 
   const handleSemesterChange = useCallback(async (semesterId) => {
     actions.setSelectedSemester(semesterId)
@@ -109,13 +113,13 @@ function Dashboard() {
     try {
       actions.setLoading(true); actions.setError('')
       const result = await fetchAttendance({ token: session.token, semesterId, programId: session.selectedProgram })
-      actions.setAttendanceData(result.attendanceData, { rollNumber: user.rollNumber, selectedSemester: result.selectedSemester || semesterId, selectedProgram: result.selectedProgram })
+      actions.setAttendanceData(result.attendanceData, { rollNumber: user.rollNumber, collegeId: session.collegeId, selectedSemester: result.selectedSemester || semesterId, selectedProgram: result.selectedProgram })
       actions.setSessionSemesters(result.semesters, result.selectedSemester || semesterId, result.programs, result.selectedProgram)
     } catch (error) {
       if (isSessionExpiredError(error)) { actions.logout(); window.localStorage.removeItem('attend75.selectedSemester'); window.localStorage.removeItem('attend75.selectedProgram'); navigate('/login', { replace: true }); return }
       actions.setError(error.message)
     } finally { actions.setLoading(false) }
-  }, [actions, navigate, session.selectedProgram, session.token, user.rollNumber])
+  }, [actions, navigate, session.collegeId, session.selectedProgram, session.token, user.rollNumber])
 
   const handleProgramChange = useCallback(async (programId) => {
     actions.setSelectedProgram(programId)
@@ -123,13 +127,13 @@ function Dashboard() {
     try {
       actions.setLoading(true); actions.setError('')
       const result = await fetchAttendance({ token: session.token, semesterId: session.selectedSemester, programId })
-      actions.setAttendanceData(result.attendanceData, { rollNumber: user.rollNumber, selectedSemester: result.selectedSemester, selectedProgram: result.selectedProgram || programId })
+      actions.setAttendanceData(result.attendanceData, { rollNumber: user.rollNumber, collegeId: session.collegeId, selectedSemester: result.selectedSemester, selectedProgram: result.selectedProgram || programId })
       actions.setSessionSemesters(result.semesters, result.selectedSemester, result.programs, result.selectedProgram || programId)
     } catch (error) {
       if (isSessionExpiredError(error)) { actions.logout(); window.localStorage.removeItem('attend75.selectedSemester'); window.localStorage.removeItem('attend75.selectedProgram'); navigate('/login', { replace: true }); return }
       actions.setError(error.message)
     } finally { actions.setLoading(false) }
-  }, [actions, navigate, session.selectedSemester, session.token, user.rollNumber])
+  }, [actions, navigate, session.collegeId, session.selectedSemester, session.token, user.rollNumber])
 
   useEffect(() => {
     if (hasSyncedSavedSemester.current) return
@@ -156,7 +160,7 @@ function Dashboard() {
         const result = await fetchAttendance({ token: session.token, semesterId: nextSemesterId, programId: nextProgramId })
         const syncedSemesterId = result.selectedSemester || session.selectedSemester || nextSemesterId
         const syncedProgramId = result.selectedProgram || session.selectedProgram || nextProgramId
-        actions.setAttendanceData(result.attendanceData, { rollNumber: user.rollNumber, selectedSemester: syncedSemesterId, selectedProgram: syncedProgramId })
+        actions.setAttendanceData(result.attendanceData, { rollNumber: user.rollNumber, collegeId: session.collegeId, selectedSemester: syncedSemesterId, selectedProgram: syncedProgramId })
         actions.setSessionSemesters(
           result.semesters,
           syncedSemesterId,
@@ -168,7 +172,7 @@ function Dashboard() {
         actions.setError(error.message)
       } finally { actions.setLoading(false) }
     })()
-  }, [actions, isDemo, navigate, session.programs, session.selectedProgram, session.selectedSemester, session.semesters, session.token, user.rollNumber])
+  }, [actions, isDemo, navigate, session.collegeId, session.programs, session.selectedProgram, session.selectedSemester, session.semesters, session.token, user.rollNumber])
 
   // Recovery for sessions saved with an empty semester list (an older bug when
   // picking a semester with no data): ask the backend for the semester list once
@@ -183,13 +187,13 @@ function Dashboard() {
         const result = await fetchAttendance({ token: session.token, programId: session.selectedProgram })
         if (!result.semesters?.length) return
         if (result.selectedSemester) window.localStorage.setItem('attend75.selectedSemester', result.selectedSemester)
-        actions.setAttendanceData(result.attendanceData, { rollNumber: user.rollNumber, selectedSemester: result.selectedSemester, selectedProgram: result.selectedProgram })
+        actions.setAttendanceData(result.attendanceData, { rollNumber: user.rollNumber, collegeId: session.collegeId, selectedSemester: result.selectedSemester, selectedProgram: result.selectedProgram })
         actions.setSessionSemesters(result.semesters, result.selectedSemester, result.programs, result.selectedProgram)
       } catch {
         // Leave the screen as it is; normal fetches still show their own errors.
       }
     })()
-  }, [actions, isDemo, session.selectedProgram, session.semesters.length, session.token, user.rollNumber])
+  }, [actions, isDemo, session.collegeId, session.selectedProgram, session.semesters.length, session.token, user.rollNumber])
 
   // Attendance card: percentage clamped to 0–100
   const bounded = Math.max(0, Math.min(100, overallPercentage))
@@ -230,7 +234,7 @@ function Dashboard() {
         {/* Header */}
         <div className="flex items-baseline justify-between gap-3">
           <h1 className="text-2xl font-extrabold text-[#F7F4FF] md:text-3xl">Dashboard</h1>
-          <p className="text-[10px] text-[#C7C0E2]"><StaleDataBadge cachedAt={loadAttendanceSnapshot({ rollNumber: user.rollNumber, selectedSemester: session.selectedSemester, selectedProgram: session.selectedProgram })?.cachedAt} isRefreshing={ui.isLoading} /></p>
+          <p className="text-[10px] text-[#C7C0E2]"><StaleDataBadge cachedAt={loadAttendanceSnapshot({ rollNumber: user.rollNumber, collegeId: session.collegeId, selectedSemester: session.selectedSemester, selectedProgram: session.selectedProgram })?.cachedAt} isRefreshing={ui.isLoading} /></p>
         </div>
 
         {ui.error ? (
@@ -333,7 +337,7 @@ function Dashboard() {
         />
 
         {/* Arcade banner */}
-        <ArcadeBanner />
+        {arcadeEnabled ? <ArcadeBanner /> : null}
 
         {/* Subjects: two on phones until "Show all", every subject from md up */}
         <div ref={subjectsListRef} data-walkthrough="subjects-list" className="a75-card scroll-mt-4 rounded-2xl p-3 md:scroll-mt-28 md:p-4 lg:col-start-2 lg:row-span-3 lg:row-start-1">

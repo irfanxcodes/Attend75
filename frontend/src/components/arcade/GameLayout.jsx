@@ -8,28 +8,29 @@ import useAppStore from '../../hooks/useAppStore'
 
 // --- Offline score queue (localStorage) ---
 const QUEUE_KEY = 'attend75.arcade.scoreQueue'
+const scoreQueueKey = (collegeId) => collegeId === 'cmr' ? `${QUEUE_KEY}:cmr` : QUEUE_KEY
 
-function getScoreQueue() {
+function getScoreQueue(collegeId) {
   try {
-    return JSON.parse(localStorage.getItem(QUEUE_KEY) || '[]')
+    return JSON.parse(localStorage.getItem(scoreQueueKey(collegeId)) || '[]')
   } catch { return [] }
 }
 
-function saveToQueue(gameSlug, score) {
+function saveToQueue(collegeId, gameSlug, score) {
   try {
-    const queue = getScoreQueue()
+    const queue = getScoreQueue(collegeId)
     queue.push({ gameSlug, score, timestamp: Date.now() })
-    localStorage.setItem(QUEUE_KEY, JSON.stringify(queue))
+    localStorage.setItem(scoreQueueKey(collegeId), JSON.stringify(queue))
   } catch { /* ignore storage errors */ }
 }
 
-function clearQueue() {
-  try { localStorage.removeItem(QUEUE_KEY) } catch { /* ignore */ }
+function clearQueue(collegeId) {
+  try { localStorage.removeItem(scoreQueueKey(collegeId)) } catch { /* ignore */ }
 }
 
-async function flushQueue(token) {
+async function flushQueue(token, collegeId) {
   if (!token) return
-  const queue = getScoreQueue()
+  const queue = getScoreQueue(collegeId)
   if (!queue.length) return
 
   const remaining = []
@@ -42,9 +43,9 @@ async function flushQueue(token) {
   }
 
   if (remaining.length) {
-    try { localStorage.setItem(QUEUE_KEY, JSON.stringify(remaining)) } catch { /* ignore */ }
+    try { localStorage.setItem(scoreQueueKey(collegeId), JSON.stringify(remaining)) } catch { /* ignore */ }
   } else {
-    clearQueue()
+    clearQueue(collegeId)
   }
 }
 
@@ -62,6 +63,7 @@ function GameLayout({ gameSlug, children }) {
   const navigate = useNavigate()
   const { state } = useAppStore()
   const token = state.session.token
+  const collegeId = state.session.collegeId
 
   const game = gameRegistry[gameSlug]
   const gameTitle = game?.title ?? 'Game'
@@ -129,7 +131,7 @@ function GameLayout({ gameSlug, children }) {
     } catch (err) {
       // On 401: session expired — queue for retry once the user logs back in.
       if (err.status === 401) {
-        saveToQueue(gameSlug, finalScore)
+        saveToQueue(collegeId, gameSlug, finalScore)
         setSubmissionResult(null)
         setIsSubmitting(false)
         return
@@ -149,7 +151,7 @@ function GameLayout({ gameSlug, children }) {
     } finally {
       setIsSubmitting(false)
     }
-  }, [token, gameSlug])
+  }, [token, collegeId, gameSlug])
 
   const handleRestart = useCallback((startScore = 0) => {
     const score = typeof startScore === 'number' ? startScore : 0
@@ -204,7 +206,7 @@ function GameLayout({ gameSlug, children }) {
     setShowAdModal(false)
     if (adWatched) {
       // Stamp usage so the button is hidden for 24h
-      try { localStorage.setItem(`attend75.adUsed.${gameSlug}`, String(Date.now())) } catch {}
+      try { localStorage.setItem(`attend75.adUsed.${gameSlug}`, String(Date.now())) } catch { /* ignore storage errors */ }
       setAdAlreadyUsed(true)
       handleRestart(resumeScore)
     }
@@ -212,8 +214,8 @@ function GameLayout({ gameSlug, children }) {
 
   // Flush any offline-queued scores on mount
   useEffect(() => {
-    flushQueue(token)
-  }, [token])
+    flushQueue(token, collegeId)
+  }, [token, collegeId])
 
   // --- Render ---
   return (

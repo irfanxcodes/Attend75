@@ -6,14 +6,15 @@ import '@fontsource/space-grotesk/700.css'
 import useAppStore from '../../hooks/useAppStore'
 import LiquidTabBar from './LiquidTabBar'
 import { fetchNoticeStats } from '../../services/noticesApi'
+import { collegeSupports } from '../../colleges/registry'
 
 
 const navItems = [
   { label: 'Home',    to: '/app/dashboard', icon: House },
-  { label: 'History', to: '/app/history',   icon: CalendarDays },
-  { label: 'Study',   to: '/app/study',     icon: BookOpen },
-  { label: 'Notices', to: '/app/notices',   icon: Bell },
-  { label: 'Marks',   to: '/app/marks',     icon: Award },
+  { label: 'History', to: '/app/history',   icon: CalendarDays, capability: 'attendanceHistory' },
+  { label: 'Study',   to: '/app/study',     icon: BookOpen, capability: 'studyTools' },
+  { label: 'Notices', to: '/app/notices',   icon: Bell, capability: 'notices' },
+  { label: 'Marks',   to: '/app/marks',     icon: Award, capability: 'marks' },
 ]
 const RING_C = 2 * Math.PI * 19.5
 
@@ -39,6 +40,11 @@ function BottomNav() {
   const [unreadNotices, setUnreadNotices] = useState(0)
   const isProfileActive = location.pathname.startsWith('/app/profile')
   const isOnNotices = location.pathname.startsWith('/app/notices')
+  const noticesEnabled = collegeSupports(session?.capabilities, 'notices')
+  const visibleNavItems = useMemo(
+    () => navItems.filter((item) => !item.capability || collegeSupports(session?.capabilities, item.capability)),
+    [session?.capabilities],
+  )
   // Only real names give initials; a roll number alone shows the person icon
   const displayName = user?.portalName || user?.name || ''
   const initials = /[A-Za-z]/.test(displayName) ? initialsOf(displayName) : null
@@ -47,13 +53,13 @@ function BottomNav() {
 
   // Unread badge on Notices: refresh on open and whenever you leave the Notices page
   useEffect(() => {
-    if (!session?.token || user?.authProvider === 'demo' || isOnNotices) return undefined
+    if (!session?.token || user?.authProvider === 'demo' || isOnNotices || !noticesEnabled) return undefined
     let cancelled = false
     fetchNoticeStats({ token: session.token })
       .then((stats) => { if (!cancelled) setUnreadNotices(Number(stats?.unread) || 0) })
       .catch(() => {})
     return () => { cancelled = true }
-  }, [session?.token, user?.authProvider, isOnNotices])
+  }, [session?.token, user?.authProvider, isOnNotices, noticesEnabled])
 
   // Tapping the tab you're already on scrolls that page back to the top
   const handleSameTab = (event, active) => {
@@ -72,12 +78,12 @@ function BottomNav() {
   }, [location.pathname])
 
 
-  const tabItems = navItems.map((item) => ({
+  const tabItems = visibleNavItems.map((item) => ({
     ...item,
     walkthrough: walkthroughId(item.to),
     badge: item.to.endsWith('/notices') && unreadNotices > 0 && !isOnNotices ? (unreadNotices > 9 ? '9+' : String(unreadNotices)) : null,
   }))
-  const activeIndex = navItems.findIndex((item) => (item.to.endsWith('/study') ? isStudyRouteActive : location.pathname.startsWith(item.to)))
+  const activeIndex = visibleNavItems.findIndex((item) => (item.to.endsWith('/study') ? isStudyRouteActive : location.pathname.startsWith(item.to)))
 
 
   return (

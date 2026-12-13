@@ -7,14 +7,15 @@ import '@fontsource/space-grotesk/700.css'
 import useAppStore from '../../hooks/useAppStore'
 import LiquidTabBar from './LiquidTabBar'
 import { fetchNoticeStats } from '../../services/noticesApi'
+import { collegeSupports, getCollegeConfig } from '../../colleges/registry'
 
-// Same tabs, order and labels as the phone's bottom bar.
+// Same tabs, order, labels and college rules as the phone's bottom bar.
 const navItems = [
   { label: 'Home',    to: '/app/dashboard', icon: House },
-  { label: 'History', to: '/app/history',   icon: CalendarDays },
-  { label: 'Study',   to: '/app/study',     icon: BookOpen },
-  { label: 'Notices', to: '/app/notices',   icon: Bell },
-  { label: 'Marks',   to: '/app/marks',     icon: Award },
+  { label: 'History', to: '/app/history',   icon: CalendarDays, capability: 'attendanceHistory' },
+  { label: 'Study',   to: '/app/study',     icon: BookOpen, capability: 'studyTools' },
+  { label: 'Notices', to: '/app/notices',   icon: Bell, capability: 'notices' },
+  { label: 'Marks',   to: '/app/marks',     icon: Award, capability: 'marks' },
 ]
 const RING_C = 2 * Math.PI * 19.5
 
@@ -42,6 +43,13 @@ function DesktopNav() {
   const location = useLocation()
   const { state: { user, session, attendance, selectedTarget } } = useAppStore()
   const [unreadNotices, setUnreadNotices] = useState(0)
+  const college = getCollegeConfig(session?.collegeId)
+  const noticesEnabled = collegeSupports(session?.capabilities, 'notices')
+  const arcadeEnabled = collegeSupports(session?.capabilities, 'arcade')
+  const visibleNavItems = useMemo(
+    () => navItems.filter((item) => !item.capability || collegeSupports(session?.capabilities, item.capability)),
+    [session?.capabilities],
+  )
   const isProfileActive = location.pathname.startsWith('/app/profile')
   const isArcadeActive = location.pathname.startsWith('/app/arcade')
   const isOnNotices = location.pathname.startsWith('/app/notices')
@@ -52,24 +60,24 @@ function DesktopNav() {
 
   // Unread badge on Notices: refresh on open and whenever you leave the Notices page
   useEffect(() => {
-    if (!session?.token || user?.authProvider === 'demo' || isOnNotices) return undefined
+    if (!session?.token || user?.authProvider === 'demo' || isOnNotices || !noticesEnabled) return undefined
     let cancelled = false
     fetchNoticeStats({ token: session.token })
       .then((stats) => { if (!cancelled) setUnreadNotices(Number(stats?.unread) || 0) })
       .catch(() => {})
     return () => { cancelled = true }
-  }, [session?.token, user?.authProvider, isOnNotices])
+  }, [session?.token, user?.authProvider, isOnNotices, noticesEnabled])
 
   const isStudyRouteActive = useMemo(() => (
     location.pathname === '/app/study' || location.pathname.startsWith('/app/study/')
   ), [location.pathname])
 
-  const tabItems = navItems.map((item) => ({
+  const tabItems = visibleNavItems.map((item) => ({
     ...item,
     walkthrough: walkthroughId(item.to),
     badge: item.to.endsWith('/notices') && unreadNotices > 0 && !isOnNotices ? (unreadNotices > 9 ? '9+' : String(unreadNotices)) : null,
   }))
-  const activeIndex = navItems.findIndex((item) => (item.to.endsWith('/study') ? isStudyRouteActive : location.pathname.startsWith(item.to)))
+  const activeIndex = visibleNavItems.findIndex((item) => (item.to.endsWith('/study') ? isStudyRouteActive : location.pathname.startsWith(item.to)))
 
   const scrollTop = () => window.scrollTo({ top: 0, behavior: 'smooth' })
   const handleSameRoute = (event, active) => {
@@ -87,14 +95,14 @@ function DesktopNav() {
             to="/app/dashboard"
             onClick={(e) => handleSameRoute(e, location.pathname.startsWith('/app/dashboard'))}
             className="a75-glass pointer-events-auto flex h-[52px] items-center gap-2 justify-self-start rounded-full px-5 outline-none focus-visible:ring-2 focus-visible:ring-[#FF916C]"
-            aria-label="Attend75 home"
+            aria-label={`Attend75 × ${college.partnerLabel} home`}
           >
             <span aria-hidden="true" className="font-['Doto'] text-[24px] font-black leading-none text-[#F2F2F2]">
               A<span className="text-[#FF6B3D]">75</span>
             </span>
             <span aria-hidden="true" className="hidden text-sm font-medium leading-none text-[#B7AECF] lg:inline">×</span>
             <span aria-hidden="true" className="hidden font-['Times_New_Roman',Times,'Noto_Serif',Georgia,serif] text-[19px] leading-none tracking-[0.02em] text-[#F5F5F5] lg:inline">
-              ICFAI
+              {college.partnerLabel}
             </span>
           </NavLink>
 
@@ -109,6 +117,7 @@ function DesktopNav() {
           </nav>
 
           <div className="pointer-events-auto flex items-center gap-2.5 justify-self-end">
+            {arcadeEnabled ? (
             <NavLink
               to="/app/arcade"
               aria-label="Arcade"
@@ -119,6 +128,7 @@ function DesktopNav() {
             >
               <Gamepad2 className="h-5 w-5" strokeWidth={2} />
             </NavLink>
+            ) : null}
             <NavLink
               to="/app/profile"
               aria-label="Me"

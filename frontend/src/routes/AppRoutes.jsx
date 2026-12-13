@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom'
 import useAppStore from '../hooks/useAppStore'
+import { collegeSupports } from '../colleges/registry'
 // Eager: the splash is the first screen, so it must not wait for a lazy chunk.
 import Splash from '../pages/Splash'
 
@@ -89,6 +90,18 @@ function ProtectedFullScreen({ isAuthBootstrapComplete }) {
   return <Outlet />
 }
 
+export function CapabilityRoute({ capability, children }) {
+  const {
+    state: { session },
+  } = useAppStore()
+
+  if (!collegeSupports(session.capabilities, capability)) {
+    return <Navigate to="/app/dashboard" replace />
+  }
+
+  return children
+}
+
 function PublicLoginRoute({ isAuthBootstrapComplete }) {
   const {
     state: { user },
@@ -170,6 +183,7 @@ function AppRoutes() {
 
   useEffect(() => {
     if (!user.isAuthenticated || !session.token) return () => {}
+    if (!collegeSupports(session.capabilities, 'pushNotifications')) return () => {}
     if (!('Notification' in window) || Notification.permission !== 'granted') return () => {}
 
     let isActive = true
@@ -182,7 +196,7 @@ function AppRoutes() {
     return () => {
       isActive = false
     }
-  }, [session.token, user.isAuthenticated])
+  }, [session.capabilities, session.token, user.isAuthenticated])
 
   useEffect(() => {
     if (isAuthBootstrapComplete) {
@@ -203,7 +217,7 @@ function AppRoutes() {
     if (persistedSession && persistedSession.token) {
       // Validate the token with the server in the background
       fetchSessionStatus(persistedSession.token)
-        .then(({ status, expiresAt, name: serverName }) => {
+        .then(({ status, expiresAt, name: serverName, collegeId: serverCollegeId }) => {
           if (!isActive) return
 
           if (status === 'linked' || status === 'unknown') {
@@ -220,6 +234,8 @@ function AppRoutes() {
               portalName: savedName || serverName || persistedSession.portalName,
               rollNumber: persistedSession.rollNumber,
               authProvider: persistedSession.authProvider,
+              collegeId: serverCollegeId || persistedSession.collegeId,
+              capabilities: persistedSession.capabilities,
               token: persistedSession.token,
               expiresAt: expiresAt || persistedSession.expiresAt,
               semesters: persistedSession.semesters,
@@ -252,6 +268,8 @@ function AppRoutes() {
               portalName: persistedSession.portalName,
               rollNumber: persistedSession.rollNumber,
               authProvider: persistedSession.authProvider,
+              collegeId: persistedSession.collegeId,
+              capabilities: persistedSession.capabilities,
               token: persistedSession.token,
               expiresAt: persistedSession.expiresAt,
               semesters: persistedSession.semesters,
@@ -343,27 +361,27 @@ function AppRoutes() {
         <Route path="/profile" element={<Navigate to="/app/profile" replace />} />
         {/* Full-screen routes — outside AppLayout to avoid stacking context from transition-[padding] */}
         <Route element={<ProtectedFullScreen isAuthBootstrapComplete={isAuthBootstrapComplete} />}>
-          <Route path="/app/study/:subjectId/:lessonId/play" element={<LessonPlayer />} />
-          <Route path="/app/study/:subjectId/:lessonId/workspace" element={<WorkspacePlayer />} />
+          <Route path="/app/study/:subjectId/:lessonId/play" element={<CapabilityRoute capability="studyTools"><LessonPlayer /></CapabilityRoute>} />
+          <Route path="/app/study/:subjectId/:lessonId/workspace" element={<CapabilityRoute capability="studyTools"><WorkspacePlayer /></CapabilityRoute>} />
         </Route>
 
         {/* Standard app routes — wrapped in AppLayout with sidebar + bottom nav */}
         <Route path="/app" element={<ProtectedAppRoutes isAuthBootstrapComplete={isAuthBootstrapComplete} />}>
           <Route index element={<Navigate to="dashboard" replace />} />
           <Route path="dashboard" element={<Dashboard />} />
-          <Route path="history" element={<History />} />
-          <Route path="marks" element={<Marks />} />
-          <Route path="notices" element={<Notices />} />
-          <Route path="study" element={<StudyMe />} />
-          <Route path="study/:subjectId" element={<SubjectDetail />} />
-          <Route path="study/:subjectId/upload" element={<ChapterUpload />} />
+          <Route path="history" element={<CapabilityRoute capability="attendanceHistory"><History /></CapabilityRoute>} />
+          <Route path="marks" element={<CapabilityRoute capability="marks"><Marks /></CapabilityRoute>} />
+          <Route path="notices" element={<CapabilityRoute capability="notices"><Notices /></CapabilityRoute>} />
+          <Route path="study" element={<CapabilityRoute capability="studyTools"><StudyMe /></CapabilityRoute>} />
+          <Route path="study/:subjectId" element={<CapabilityRoute capability="studyTools"><SubjectDetail /></CapabilityRoute>} />
+          <Route path="study/:subjectId/upload" element={<CapabilityRoute capability="studyTools"><ChapterUpload /></CapabilityRoute>} />
           <Route path="profile" element={<Profile />} />
           <Route path="premium" element={<Premium />} />
-          <Route path="circle" element={<Circle />} />
-          <Route path="arcade" element={<ArcadeHome />} />
-          <Route path="arcade/:gameSlug" element={<ArcadeGamePage />} />
-          <Route path="notification-settings" element={<NotificationSettings />} />
-          <Route path="notifications" element={<NotificationHistory />} />
+          <Route path="circle" element={<CapabilityRoute capability="friendCircle"><Circle /></CapabilityRoute>} />
+          <Route path="arcade" element={<CapabilityRoute capability="arcade"><ArcadeHome /></CapabilityRoute>} />
+          <Route path="arcade/:gameSlug" element={<CapabilityRoute capability="arcade"><ArcadeGamePage /></CapabilityRoute>} />
+          <Route path="notification-settings" element={<CapabilityRoute capability="pushNotifications"><NotificationSettings /></CapabilityRoute>} />
+          <Route path="notifications" element={<CapabilityRoute capability="pushNotifications"><NotificationHistory /></CapabilityRoute>} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

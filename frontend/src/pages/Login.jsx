@@ -1,19 +1,27 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import LoginField from '../components/auth/LoginField'
+import CollegeSelector from '../components/auth/CollegeSelector'
 import RememberSwitch from '../components/auth/RememberSwitch'
 import WelcomeBackHeader from '../components/auth/WelcomeBackHeader'
 import BrandLockup from '../components/brand/BrandLockup'
 import DashboardSkeleton from '../components/skeleton/DashboardSkeleton'
 import InstagramButton from '../components/common/InstagramButton'
 import useAppStore from '../hooks/useAppStore'
+import useMediaQuery from '../hooks/useMediaQuery'
 import { isFirebaseAuthError, isPortalCredentialError, linkFirebaseCredentials, login, loginWithFirebase } from '../services/attendanceApi'
 import { signInWithGoogleAndGetIdToken, signOutFirebaseUser } from '../services/firebaseAuth'
 import { buildDemoSession } from '../constants/demoData'
 import { calculateOverallAttendance, enrichSubjectsWithPercentage } from '../utils/calculations'
 import { clearRememberedProfile, loadRememberedProfile, saveRememberedProfile } from '../utils/rememberedProfile'
+import { collegeSupports, getCollegeConfig, getLoginEnabledColleges } from '../colleges/registry'
+import {
+  clearPersistedCollegeSelection,
+  persistCollegeSelection,
+  rememberedLoginIdKey,
+  resolveInitialCollegeSelection,
+} from '../colleges/selection'
 
-const REMEMBERED_LOGIN_ID_KEY = 'attend75.rememberedLoginId'
 const DEPRECATED_PASSWORD_KEY = 'attend75.rememberedPassword'
 const LEGACY_REMEMBER_KEY = 'attend75_remember'
 
@@ -22,6 +30,17 @@ const NO_FIELD_ERRORS = { username: '', password: '' }
 const FIELD_FOR_ERROR_CODE = {
   INVALID_USERNAME: 'username',
   INCORRECT_PASSWORD: 'password',
+}
+
+function loadRememberedLoginId(collegeId) {
+  if (!collegeId) return ''
+  try {
+    window.localStorage.removeItem(LEGACY_REMEMBER_KEY)
+    window.localStorage.removeItem(DEPRECATED_PASSWORD_KEY)
+    return window.localStorage.getItem(rememberedLoginIdKey(collegeId)) || ''
+  } catch {
+    return ''
+  }
 }
 
 // Start loading the dashboard while the portal login runs, so it opens without a wait.
@@ -147,20 +166,22 @@ function Login() {
     setShowLoadingSkeleton(true)
     startMessageCycle(LOADING_MESSAGES)
   }
-  const [initialLoginId] = useState(() => {
-    try {
-      localStorage.removeItem(LEGACY_REMEMBER_KEY)
-      localStorage.removeItem(DEPRECATED_PASSWORD_KEY)
-      return localStorage.getItem(REMEMBERED_LOGIN_ID_KEY) || ''
-    } catch {
-      return ''
-    }
-  })
+  const availableColleges = getLoginEnabledColleges()
+  const [initialCollegeSelection] = useState(() => resolveInitialCollegeSelection({ enabledColleges: availableColleges }))
+  const [collegeId, setCollegeId] = useState(initialCollegeSelection.collegeId)
+  const [canChangeCollege, setCanChangeCollege] = useState(initialCollegeSelection.canChangeCollege)
+  const college = collegeId ? getCollegeConfig(collegeId) : null
+  // Large screens show the brand in its own half instead of the top header
+  const isWide = useMediaQuery('(min-width: 1024px)')
+  const googleLinkingEnabled = college ? collegeSupports(college.capabilities, 'googleLinking') : false
+  const [initialLoginId] = useState(() => loadRememberedLoginId(initialCollegeSelection.collegeId))
   const [form, setForm] = useState({ username: initialLoginId, password: '' })
   const [rememberLoginId, setRememberLoginId] = useState(!!initialLoginId)
   // Returning student with a remembered ID: show the welcome-back card (password only).
   const [showWelcomeBack, setShowWelcomeBack] = useState(!!initialLoginId)
-  const [rememberedProfile] = useState(() => (initialLoginId ? loadRememberedProfile(initialLoginId) : null))
+  const [rememberedProfile, setRememberedProfile] = useState(() => (
+    initialLoginId ? loadRememberedProfile(initialLoginId, initialCollegeSelection.collegeId) : null
+  ))
   const [fieldErrors, setFieldErrors] = useState(NO_FIELD_ERRORS)
   const [shakeField, setShakeField] = useState(null)
   const usernameInputRef = useRef(null)
@@ -206,14 +227,40 @@ function Login() {
     setRememberLoginId(next)
     if (!next) {
       try {
-        localStorage.removeItem(REMEMBERED_LOGIN_ID_KEY)
+        localStorage.removeItem(rememberedLoginIdKey(collegeId))
         localStorage.removeItem(DEPRECATED_PASSWORD_KEY)
         localStorage.removeItem(LEGACY_REMEMBER_KEY)
       } catch {
         // Ignore unavailable storage
       }
-      clearRememberedProfile()
+      clearRememberedProfile(collegeId)
     }
+  }
+
+  function handleCollegeSelect(nextCollegeId) {
+    const selected = persistCollegeSelection(nextCollegeId, { enabledColleges: availableColleges })
+    const rememberedId = loadRememberedLoginId(selected)
+    setCollegeId(selected)
+    setCanChangeCollege(true)
+    setForm({ username: rememberedId, password: '' })
+    setRememberLoginId(Boolean(rememberedId))
+    setShowWelcomeBack(Boolean(rememberedId))
+    setRememberedProfile(rememberedId ? loadRememberedProfile(rememberedId, selected) : null)
+    setFieldErrors(NO_FIELD_ERRORS)
+    setError('')
+  }
+
+  function handleChangeCollege() {
+    loginAbortRef.current?.abort()
+    clearPersistedCollegeSelection()
+    setCollegeId(null)
+    setCanChangeCollege(true)
+    setForm({ username: '', password: '' })
+    setRememberLoginId(false)
+    setShowWelcomeBack(false)
+    setRememberedProfile(null)
+    setFieldErrors(NO_FIELD_ERRORS)
+    setError('')
   }
 
   function switchToAnotherAccount() {
@@ -250,7 +297,7 @@ function Login() {
     event.preventDefault()
     setError('')
     if (!form.username.trim()) {
-      showFieldError('username', 'Enter your roll number.')
+      showFieldError('username', collegeId === 'cmr' ? 'Enter your registered mobile number.' : 'Enter your roll number.')
       return
     }
     if (!form.password) {
@@ -270,7 +317,7 @@ function Login() {
       setShowLoadingSkeleton(false)
       startMessageCycle(CHECKING_MESSAGES)
       let skeletonShown = false
-      const session = await login(form, {
+      const session = await login({ ...form, collegeId }, {
         signal: controller.signal,
         // The portal accepted the details: switch to the skeleton while attendance loads.
         onAuthenticated: () => {
@@ -284,16 +331,17 @@ function Login() {
         localStorage.removeItem(LEGACY_REMEMBER_KEY)
         localStorage.removeItem(DEPRECATED_PASSWORD_KEY)
         if (rememberLoginId) {
-          localStorage.setItem(REMEMBERED_LOGIN_ID_KEY, form.username.trim())
+          localStorage.setItem(rememberedLoginIdKey(collegeId), form.username.trim())
           const subjects = enrichSubjectsWithPercentage(session.attendanceData?.subjects || [])
           saveRememberedProfile({
-            rollNumber: session.rollNumber || form.username,
+            rollNumber: form.username,
             name: session.name,
             overallPercentage: subjects.length ? calculateOverallAttendance(subjects).percentage : null,
+            collegeId,
           })
         } else {
-          localStorage.removeItem(REMEMBERED_LOGIN_ID_KEY)
-          clearRememberedProfile()
+          localStorage.removeItem(rememberedLoginIdKey(collegeId))
+          clearRememberedProfile(collegeId)
         }
       } catch {
         // Login should not fail just because browser storage is unavailable.
@@ -307,11 +355,14 @@ function Login() {
     } catch (requestError) {
       if (requestError?.name !== 'AbortError') {
         const field = FIELD_FOR_ERROR_CODE[(requestError?.code || '').toUpperCase()]
+        const message = collegeId === 'cmr' && field === 'username'
+          ? 'That registered mobile number was not accepted. Please check and try again.'
+          : requestError.message
         // The welcome-back card has no roll number box, so roll number errors go above the button.
         if (field && !(field === 'username' && showWelcomeBack)) {
-          showFieldError(field, requestError.message)
+          showFieldError(field, message)
         } else {
-          setError(requestError.message)
+          setError(message)
         }
       }
     } finally {
@@ -329,6 +380,7 @@ function Login() {
   }
 
   async function handleGoogleSignIn() {
+    if (!googleLinkingEnabled) return
     try {
       setError('')
       setLinkError('')
@@ -411,6 +463,10 @@ function Login() {
     }
   }
 
+  if (!college) {
+    return <CollegeSelector colleges={availableColleges} onSelect={handleCollegeSelect} />
+  }
+
   return (
     <section className="login-doodle relative min-h-dvh px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-6 sm:px-6">
       <div
@@ -418,26 +474,48 @@ function Login() {
           isAuthLoading ? 'pointer-events-none select-none blur-[2px] brightness-75' : ''
         }`}
       >
-        <header className="w-full shrink-0 lg:hidden">
-          <h1>
-            <BrandLockup />
-          </h1>
-        </header>
+        {isWide ? null : (
+          <header className="flex w-full shrink-0 items-center justify-between gap-3">
+            <h1>
+              <BrandLockup collegeId={collegeId} />
+            </h1>
+            {canChangeCollege ? (
+              <button
+                type="button"
+                onClick={handleChangeCollege}
+                className="rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-[10px] font-semibold text-[#CFC5E8] transition hover:bg-white/10 hover:text-white"
+              >
+                Change college
+              </button>
+            ) : null}
+          </header>
+        )}
 
         {/* Large screens: the brand gets its own half, the form sits in the other */}
-        <div className="hidden lg:flex lg:flex-1 lg:flex-col lg:justify-center">
-          <p aria-hidden="true" className="font-['Doto'] text-[120px] font-black leading-[0.8] text-[#F2F2F2]">
-            A<span className="text-[#FF6B3D]">75</span>
-          </p>
-          <p aria-hidden="true" className="mt-6 flex items-center gap-3">
-            <span className="text-2xl font-medium leading-none text-[#B7AECF]">×</span>
-            <span className="font-['Times_New_Roman',Times,'Noto_Serif',Georgia,serif] text-[44px] leading-none tracking-[0.02em] text-[#F5F5F5]">ICFAI</span>
-          </p>
-          <h1 className="mt-8 max-w-sm text-lg font-semibold leading-snug text-[#E6E1F5]">
-            <span className="sr-only">Attend75 × ICFAI. </span>
-            Attendance, marks and notices from your college portal.
-          </h1>
-        </div>
+        {isWide ? (
+          <div className="flex flex-1 flex-col items-start justify-center">
+            <p aria-hidden="true" className="font-['Doto'] text-[120px] font-black leading-[0.8] text-[#F2F2F2]">
+              A<span className="text-[#FF6B3D]">75</span>
+            </p>
+            <p aria-hidden="true" className="mt-6 flex items-center gap-3">
+              <span className="text-2xl font-medium leading-none text-[#B7AECF]">×</span>
+              <span className="font-['Times_New_Roman',Times,'Noto_Serif',Georgia,serif] text-[44px] leading-none tracking-[0.02em] text-[#F5F5F5]">{college.partnerLabel}</span>
+            </p>
+            <h1 className="mt-8 max-w-sm text-lg font-semibold leading-snug text-[#E6E1F5]">
+              <span className="sr-only">Attend75 × {college.partnerLabel}. </span>
+              Attendance, marks and notices from your college portal.
+            </h1>
+            {canChangeCollege ? (
+              <button
+                type="button"
+                onClick={handleChangeCollege}
+                className="mt-6 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-[11px] font-semibold text-[#CFC5E8] transition hover:bg-white/10 hover:text-white"
+              >
+                Change college
+              </button>
+            ) : null}
+          </div>
+        ) : null}
 
         <div className="flex flex-1 flex-col items-center justify-center gap-6 py-6">
 
@@ -462,16 +540,17 @@ function Login() {
             {showWelcomeBack ? null : (
               <LoginField
                 id="login-username"
-                label="Login ID"
+                label={collegeId === 'cmr' ? college.loginLabel : 'Login ID'}
                 icon={<UserIcon />}
                 inputRef={usernameInputRef}
-                type="text"
+                type={collegeId === 'cmr' ? 'tel' : 'text'}
+                inputMode={collegeId === 'cmr' ? 'numeric' : undefined}
                 autoComplete="username"
-                autoCapitalize="characters"
+                autoCapitalize={collegeId === 'cmr' ? 'none' : 'characters'}
                 spellCheck={false}
                 value={form.username}
                 onChange={(event) => updateField('username', event.target.value)}
-                placeholder="Roll number"
+                placeholder={collegeId === 'cmr' ? 'Registered mobile number' : 'Roll number'}
                 readOnly={isSubmitting}
                 error={fieldErrors.username}
                 shake={shakeField === 'username'}
@@ -548,23 +627,28 @@ function Login() {
                 <button type="button" onClick={switchToAnotherAccount} className="font-medium transition hover:text-[#F2A07A]">
                   Use another account
                 </button>
-                <span aria-hidden="true">·</span>
-                <button
-                  type="button"
-                  onClick={handleGoogleSignIn}
-                  disabled={isGoogleSubmitting || isSubmitting || isLinkingSubmitting}
-                  className="font-medium transition hover:text-[#F2A07A] disabled:opacity-60"
-                >
-                  Continue with Google
-                </button>
+                {googleLinkingEnabled ? (
+                  <>
+                    <span aria-hidden="true">·</span>
+                    <button
+                      type="button"
+                      onClick={handleGoogleSignIn}
+                      disabled={isGoogleSubmitting || isSubmitting || isLinkingSubmitting}
+                      className="font-medium transition hover:text-[#F2A07A] disabled:opacity-60"
+                    >
+                      Continue with Google
+                    </button>
+                  </>
+                ) : null}
               </div>
             ) : null}
 
-            {showWelcomeBack ? null : (
+            {showWelcomeBack || !googleLinkingEnabled ? null : (
               <div className="flex gap-2.5">
-                <button
-                  type="button"
-                  onClick={handleGoogleSignIn}
+                {googleLinkingEnabled ? (
+                  <button
+                    type="button"
+                    onClick={handleGoogleSignIn}
                   disabled={isGoogleSubmitting || isSubmitting || isLinkingSubmitting}
                   aria-label="Continue with Google"
                   className="flex h-11 flex-1 items-center justify-center gap-2 rounded-full border border-white/[0.18] bg-white/10 text-[13px] font-semibold text-[#F5F5F5] shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] backdrop-blur-md transition hover:bg-white/[0.15] active:scale-[0.98] disabled:opacity-60"
@@ -576,7 +660,8 @@ function Login() {
                       <path fill="#4285F4" d="M12 5.98c1.47 0 2.78.5 3.82 1.49l2.86-2.86C16.97 3.03 14.7 2 12 2a9.93 9.93 0 0 0-8.89 5.09L6.4 9.75C7.19 7.74 9.4 5.98 12 5.98Z" />
                     </svg>
                   <span>{isGoogleSubmitting ? 'Signing in…' : 'Google'}</span>
-                </button>
+                  </button>
+                ) : null}
                 <button
                   type="button"
                   onClick={() => {
