@@ -3,9 +3,9 @@
  * Presentational only. SubjectDetail owns data loading and navigation.
  */
 import { AnimatePresence, MotionConfig, motion as Motion } from 'framer-motion'
-import { ArrowRight, ChevronLeft, Loader, Sparkles } from 'lucide-react'
+import { ArrowRight, Check, ChevronLeft, Loader, Sparkles } from 'lucide-react'
 import ThemeFonts from './ThemeFonts'
-import { sessionsLabel, splitTitle } from './subjectTheme'
+import { sessionsLabel, splitTitle, sumProgress } from './subjectTheme'
 
 const C = {
   paper: '#FBF8F1',
@@ -41,8 +41,10 @@ function PenCircle({ children }) {
   )
 }
 
-function Todo({ chapter, lesson, index, onStart, onUpload }) {
+function Todo({ chapter, lesson, progress, index, onStart, onUpload }) {
   const session = sessionsLabel(chapter)
+  const opened = progress?.opened || 0
+  const allOpened = Boolean(progress) && opened >= progress.total
   return (
     <Motion.li
       initial={{ opacity: 0, x: -12 }}
@@ -54,7 +56,7 @@ function Todo({ chapter, lesson, index, onStart, onUpload }) {
         type="button"
         whileTap={{ scale: 0.98 }}
         onClick={() => (lesson ? onStart(lesson) : onUpload(chapter))}
-        aria-label={lesson ? `Start lesson: ${chapter.title}` : `Add handout for ${chapter.title}`}
+        aria-label={lesson ? `Start lesson: ${chapter.title}` : `Add file for ${chapter.title}`}
         className="flex w-full items-start gap-3 py-2 text-left"
       >
         <span
@@ -62,7 +64,7 @@ function Todo({ chapter, lesson, index, onStart, onUpload }) {
           className="mt-[3px] grid h-6 w-6 flex-shrink-0 -rotate-3 place-items-center rounded-[5px] border-2"
           style={{ borderColor: C.ink, backgroundColor: lesson ? C.green : 'transparent' }}
         >
-          {lesson && <Sparkles size={12} strokeWidth={2.5} />}
+          {lesson && (allOpened ? <Check size={14} strokeWidth={3} /> : <Sparkles size={12} strokeWidth={2.5} />)}
         </span>
         <span className="min-w-0 flex-1">
           <span className="block text-[18px] font-semibold leading-[1.18]" style={{ fontFamily: SERIF }}>
@@ -86,11 +88,11 @@ function Todo({ chapter, lesson, index, onStart, onUpload }) {
           </span>
           <span className="mt-0.5 block text-[19px] leading-tight" style={{ fontFamily: HAND, color: C.muted }}>
             {session ? `${session.toLowerCase()} · ` : ''}
-            {lesson ? 'lesson ready ✦' : 'needs a handout'}
+            {!lesson ? 'needs a file' : progress ? `${opened} of ${progress.total} concepts opened` : 'lesson ready ✦'}
           </span>
         </span>
         <span className="mt-1 flex-shrink-0 text-[20px] font-bold" style={{ fontFamily: HAND, color: lesson ? '#2F8F4E' : C.pen }}>
-          {lesson ? 'start →' : '+ add'}
+          {!lesson ? '+ add' : opened > 0 && !allOpened ? 'continue →' : 'start →'}
         </span>
       </Motion.button>
     </Motion.li>
@@ -120,15 +122,22 @@ function Sticky({ color, tilt, delay, children, onClick, label, className = '' }
 export default function NotebookView({
   subjectName, metaLine, description, instructor, uploadedBy,
   modules, activeIndex, onSelectModule, items, readyByModule, unitLesson,
-  onBack, onStart, onUpload, onEditChapters, onMasterUpload, onReupload, uploading, error,
+  unitProgress, onBack, onStart, onUpload, onEditChapters, onMasterUpload, onReupload, uploading, error,
 }) {
   const [lead, last] = splitTitle(subjectName)
   const activeModule = modules[activeIndex]
   const ready = items.filter((i) => i.lesson).length
   const missing = items.length - ready
-  const nextUp = items.find((i) => i.lesson)
+  const unitConcepts = sumProgress(items)
+  // Next lesson to suggest: one already started, then one not opened yet, then any ready one.
+  const readyItems = items.filter((i) => i.lesson)
+  const nextUp = readyItems.find((i) => i.progress && i.progress.opened > 0 && i.progress.opened < i.progress.total)
+    || readyItems.find((i) => !i.progress || i.progress.opened === 0)
+    || readyItems[0]
   const firstMissing = items.find((i) => !i.lesson)
   const startLesson = nextUp?.lesson || unitLesson
+  const startProgress = nextUp ? nextUp.progress : unitProgress
+  const resuming = Boolean(startProgress && startProgress.opened > 0)
 
   return (
     <MotionConfig reducedMotion="user">
@@ -153,7 +162,7 @@ export default function NotebookView({
             <span className="truncate text-[22px] font-bold text-[#5A564C]" style={{ fontFamily: HAND }}>
               my notes{metaLine ? ` / ${metaLine.toLowerCase()}` : ''}
             </span>
-            <span className="ml-3 flex-shrink-0 text-[19px] font-bold" style={{ fontFamily: HAND, color: C.red }}>p. {activeIndex + 1}</span>
+            {activeModule && <span className="ml-3 flex-shrink-0 text-[19px] font-bold" style={{ fontFamily: HAND, color: C.red }}>unit {activeModule.number ?? activeIndex + 1}</span>}
           </Motion.header>
 
           <Motion.h1
@@ -176,6 +185,11 @@ export default function NotebookView({
             → <PenCircle>{ready} of {items.length} ready</PenCircle>
             {instructor ? <span> · {instructor}</span> : null}
           </Motion.p>
+          {unitConcepts && (
+            <p className="mt-1 text-[19px]" style={{ fontFamily: HAND, color: C.muted }}>
+              {unitConcepts.opened} of {unitConcepts.total} concepts opened so far
+            </p>
+          )}
 
           {modules.length > 1 && (
             <nav aria-label="Units" className="-mr-5 mt-5 overflow-x-auto pb-2 pr-5 pt-1 scrollbar-none">
@@ -215,8 +229,8 @@ export default function NotebookView({
                 <p className="mt-4 text-[20px]" style={{ fontFamily: HAND, color: C.muted }}>nothing in this unit yet…</p>
               ) : (
                 <ul className="mt-2">
-                  {items.map(({ chapter, lesson }, i) => (
-                    <Todo key={`${chapter.title}-${i}`} chapter={chapter} lesson={lesson} index={i} onStart={onStart} onUpload={onUpload} />
+                  {items.map(({ chapter, lesson, progress }, i) => (
+                    <Todo key={`${chapter.title}-${i}`} chapter={chapter} lesson={lesson} progress={progress} index={i} onStart={onStart} onUpload={onUpload} />
                   ))}
                 </ul>
               )}
@@ -227,8 +241,8 @@ export default function NotebookView({
 
           <div className="mt-8 grid grid-cols-2 items-start gap-4">
             {missing > 0 && !unitLesson && (
-              <Sticky color={C.yellow} tilt={3} delay={0.6} onClick={onMasterUpload} label="Upload one handout for the whole unit" className="text-[#4A3F10]">
-                Got all {missing} handout{missing === 1 ? '' : 's'} in one PDF? Drop it here, I&apos;ll split it ✂
+              <Sticky color={C.yellow} tilt={3} delay={0.6} onClick={onMasterUpload} label="Upload one file for the whole unit" className="text-[#4A3F10]">
+                Have one PDF for the whole unit? Upload it here instead ↑
               </Sticky>
             )}
             {(description || uploadedBy) && (
@@ -264,7 +278,7 @@ export default function NotebookView({
             >
               <span className="min-w-0 flex-1 truncate text-[15px] font-semibold">
                 {startLesson
-                  ? <>Start: {nextUp?.chapter.title || 'your lesson'}</>
+                  ? <>{resuming ? 'Continue' : 'Start'}: {nextUp?.chapter.title || 'your lesson'}</>
                   : <>Add handout: {firstMissing.chapter.title}</>}
               </span>
               <span className="grid h-11 w-11 flex-shrink-0 place-items-center rounded-xl" style={{ backgroundColor: C.green, color: C.ink }}>

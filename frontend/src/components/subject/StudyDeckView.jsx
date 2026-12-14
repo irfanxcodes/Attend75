@@ -4,9 +4,9 @@
  */
 import { useState } from 'react'
 import { AnimatePresence, MotionConfig, motion as Motion, useMotionValue, useTransform } from 'framer-motion'
-import { ArrowRight, ChevronLeft, ChevronRight, Loader, Pencil, Sparkles, Upload } from 'lucide-react'
+import { ArrowRight, Check, ChevronLeft, ChevronRight, Loader, Pencil, Sparkles, Upload } from 'lucide-react'
 import ThemeFonts from './ThemeFonts'
-import { pad2, sessionsLabel, splitTitle } from './subjectTheme'
+import { pad2, sessionsLabel, splitTitle, sumProgress } from './subjectTheme'
 
 const C = {
   bg: '#1B2A3A',
@@ -29,7 +29,9 @@ const SWIPE_DISTANCE = 90
 const SWIPE_VELOCITY = 500
 
 function CardFace({ item, index, total, dir, onStart, onUpload, onSwipe }) {
-  const { chapter, lesson } = item
+  const { chapter, lesson, progress } = item
+  const opened = progress?.opened || 0
+  const allOpened = progress && opened >= progress.total
   const x = useMotionValue(0)
   const rotate = useTransform(x, [-220, 0, 220], [-14, -1, 12])
   const words = chapter.title.split(/\s+/)
@@ -106,7 +108,13 @@ function CardFace({ item, index, total, dir, onStart, onUpload, onSwipe }) {
         className={`relative mt-4 -rotate-2 pl-10 text-[21px] font-bold leading-[1.15] ${lesson ? 'pr-[72px]' : ''}`}
         style={{ fontFamily: HAND, color: lesson ? C.red : '#5A7290' }}
       >
-        {lesson ? '← start here, your lesson is ready!' : 'no handout yet. add one and I\'ll make the lesson'}
+        {!lesson
+          ? 'no file yet. upload slides or notes and I\'ll make the lesson'
+          : allOpened
+            ? '← every concept opened. time to revise?'
+            : opened > 0
+              ? '← pick up where you left off'
+              : '← start here, your lesson is ready!'}
       </Motion.p>
 
       {lesson && (
@@ -123,8 +131,25 @@ function CardFace({ item, index, total, dir, onStart, onUpload, onSwipe }) {
       )}
 
       <div className="relative mt-auto flex items-center gap-3 pt-6">
-        <span className="flex-1 text-[11px] font-semibold text-[#1B2A3A]/60" style={{ fontFamily: MONO }}>
-          {topics.length > 0 ? `${chapter.topics.length} TOPIC${chapter.topics.length === 1 ? '' : 'S'}` : 'CHAPTER'}
+        <span className="min-w-0 flex-1 text-[11px] font-semibold text-[#1B2A3A]/60" style={{ fontFamily: MONO }}>
+          {progress ? (
+            <>
+              {opened}/{progress.total} CONCEPTS OPENED
+              <span aria-hidden="true" className="mt-1.5 block h-[3px] w-full max-w-[140px] overflow-hidden rounded-full bg-[#1B2A3A]/12">
+                <Motion.span
+                  className="block h-full rounded-full"
+                  style={{ backgroundColor: C.green }}
+                  initial={{ width: 0 }}
+                  animate={{ width: `${Math.round((opened / progress.total) * 100)}%` }}
+                  transition={{ duration: 0.7, delay: 0.5, ease: 'easeOut' }}
+                />
+              </span>
+            </>
+          ) : lesson?.concept_count ? (
+            `${lesson.concept_count} CONCEPT${lesson.concept_count === 1 ? '' : 'S'}`
+          ) : topics.length > 0 ? (
+            `${chapter.topics.length} TOPIC${chapter.topics.length === 1 ? '' : 'S'}`
+          ) : 'CHAPTER'}
         </span>
         {lesson ? (
           <Motion.button
@@ -144,7 +169,7 @@ function CardFace({ item, index, total, dir, onStart, onUpload, onSwipe }) {
             className="flex h-[50px] items-center gap-2 rounded-full border-2 px-5 text-[14px] font-semibold"
             style={{ borderColor: C.ink, color: C.ink }}
           >
-            <Upload size={15} /> Add handout
+            <Upload size={15} /> Add file
           </Motion.button>
         )}
       </div>
@@ -225,7 +250,7 @@ function Deck({ items, onStart, onUpload }) {
       {total > 1 && (
         <div className="-mx-5 mt-5 overflow-x-auto px-5 pb-1 scrollbar-none">
           <div className="flex gap-2">
-            {items.map(({ chapter, lesson }, i) => {
+            {items.map(({ chapter, lesson, progress }, i) => {
               const active = i === top
               return (
                 <Motion.button
@@ -245,7 +270,9 @@ function Deck({ items, onStart, onUpload }) {
                   <span className="mb-1 block text-[9.5px] font-semibold tracking-[0.08em] text-[#F2A65A]" style={{ fontFamily: MONO }}>{pad2(i + 1)}</span>
                   <span className="line-clamp-2 pr-3">{chapter.title}</span>
                   <span className="absolute bottom-2 right-2 text-[#F3EBDD]/60">
-                    {lesson ? <Sparkles size={13} className="text-[#7FD6A2]" /> : <Upload size={13} />}
+                    {!lesson ? <Upload size={13} />
+                      : progress && progress.opened >= progress.total ? <Check size={13} className="text-[#7FD6A2]" />
+                        : <Sparkles size={13} className="text-[#7FD6A2]" />}
                   </span>
                 </Motion.button>
               )
@@ -265,6 +292,7 @@ export default function StudyDeckView({
   const [lead, last] = splitTitle(subjectName)
   const activeModule = modules[activeIndex]
   const ready = items.filter((i) => i.lesson).length
+  const unitConcepts = sumProgress(items)
 
   return (
     <MotionConfig reducedMotion="user">
@@ -292,6 +320,7 @@ export default function StudyDeckView({
             </h1>
             <p className="mt-2 text-[12.5px] text-[#F3EBDD]/60">
               {activeModule ? `Unit ${activeModule.number} · ` : ''}{items.length} card{items.length === 1 ? '' : 's'} · {ready} ready to study
+              {unitConcepts ? ` · ${unitConcepts.opened} of ${unitConcepts.total} concepts opened` : ''}
             </p>
           </Motion.div>
 
@@ -327,7 +356,7 @@ export default function StudyDeckView({
               transition={{ delay: 0.7 }}
               className="mt-5 flex w-full items-center justify-center gap-2 rounded-2xl border-[1.5px] border-dashed border-[#F3EBDD]/30 py-3.5 text-[13px] font-medium text-[#F3EBDD]/85 active:scale-[0.98] transition-transform"
             >
-              <Upload size={14} /> One handout for the whole unit
+              <Upload size={14} /> One file for the whole unit
             </Motion.button>
           )}
 
