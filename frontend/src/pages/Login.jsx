@@ -1,7 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { AnimatePresence, MotionConfig, motion as Motion } from 'framer-motion'
 import { useNavigate } from 'react-router-dom'
 import LoginField from '../components/auth/LoginField'
 import CollegeSelector from '../components/auth/CollegeSelector'
+import CollegeSwitchSheet, { CollegeSwitchLink } from '../components/auth/CollegeSwitchSheet'
 import RememberSwitch from '../components/auth/RememberSwitch'
 import WelcomeBackHeader from '../components/auth/WelcomeBackHeader'
 import BrandLockup from '../components/brand/BrandLockup'
@@ -16,7 +18,6 @@ import { calculateOverallAttendance, enrichSubjectsWithPercentage } from '../uti
 import { clearRememberedProfile, loadRememberedProfile, saveRememberedProfile } from '../utils/rememberedProfile'
 import { collegeSupports, getCollegeConfig, getLoginEnabledColleges } from '../colleges/registry'
 import {
-  clearPersistedCollegeSelection,
   persistCollegeSelection,
   rememberedLoginIdKey,
   resolveInitialCollegeSelection,
@@ -170,6 +171,8 @@ function Login() {
   const [initialCollegeSelection] = useState(() => resolveInitialCollegeSelection({ enabledColleges: availableColleges }))
   const [collegeId, setCollegeId] = useState(initialCollegeSelection.collegeId)
   const [canChangeCollege, setCanChangeCollege] = useState(initialCollegeSelection.canChangeCollege)
+  const [showCollegeSheet, setShowCollegeSheet] = useState(false)
+  const switchCollegeLinkRef = useRef(null)
   const college = collegeId ? getCollegeConfig(collegeId) : null
   // Large screens show the brand in its own half instead of the top header
   const isWide = useMediaQuery('(min-width: 1024px)')
@@ -250,17 +253,15 @@ function Login() {
     setError('')
   }
 
-  function handleChangeCollege() {
+  const closeCollegeSheet = useCallback(() => {
+    setShowCollegeSheet(false)
+    // Give focus back to the link that opened the sheet.
+    window.requestAnimationFrame(() => switchCollegeLinkRef.current?.focus())
+  }, [])
+  function handleSwitchCollege(nextCollegeId) {
     loginAbortRef.current?.abort()
-    clearPersistedCollegeSelection()
-    setCollegeId(null)
-    setCanChangeCollege(true)
-    setForm({ username: '', password: '' })
-    setRememberLoginId(false)
-    setShowWelcomeBack(false)
-    setRememberedProfile(null)
-    setFieldErrors(NO_FIELD_ERRORS)
-    setError('')
+    handleCollegeSelect(nextCollegeId)
+    closeCollegeSheet()
   }
 
   function switchToAnotherAccount() {
@@ -475,22 +476,25 @@ function Login() {
         }`}
       >
         {isWide ? null : (
-          <header className="flex w-full shrink-0 items-center justify-between gap-3">
-            <h1>
-              <BrandLockup collegeId={collegeId} />
+          <header className="flex w-full shrink-0 items-center gap-3">
+            <h1 className="overflow-hidden">
+              <MotionConfig reducedMotion="user">
+                <AnimatePresence mode="popLayout" initial={false}>
+                  <Motion.span
+                    key={collegeId}
+                    className="block"
+                    initial={{ y: '110%', opacity: 0 }}
+                    animate={{ y: 0, opacity: 1 }}
+                    exit={{ y: '-110%', opacity: 0 }}
+                    transition={{ type: 'spring', stiffness: 420, damping: 30 }}
+                  >
+                    <BrandLockup collegeId={collegeId} />
+                  </Motion.span>
+                </AnimatePresence>
+              </MotionConfig>
             </h1>
-            {canChangeCollege ? (
-              <button
-                type="button"
-                onClick={handleChangeCollege}
-                className="rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-[10px] font-semibold text-[#CFC5E8] transition hover:bg-white/10 hover:text-white"
-              >
-                Change college
-              </button>
-            ) : null}
           </header>
         )}
-
         {/* Large screens: the brand gets its own half, the form sits in the other */}
         {isWide ? (
           <div className="flex flex-1 flex-col items-start justify-center">
@@ -505,15 +509,6 @@ function Login() {
               <span className="sr-only">Attend75 × {college.partnerLabel}. </span>
               Attendance, marks and notices from your college portal.
             </h1>
-            {canChangeCollege ? (
-              <button
-                type="button"
-                onClick={handleChangeCollege}
-                className="mt-6 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-[11px] font-semibold text-[#CFC5E8] transition hover:bg-white/10 hover:text-white"
-              >
-                Change college
-              </button>
-            ) : null}
           </div>
         ) : null}
 
@@ -526,7 +521,14 @@ function Login() {
         >
           {/* Soft coral glow behind the glass fields */}
           <div aria-hidden="true" className="pointer-events-none absolute -right-16 top-28 h-48 w-48 rounded-full bg-[#F59B74] opacity-40 blur-[60px]" />
-          <div className="relative">
+          <MotionConfig reducedMotion="user">
+          <Motion.div
+            key={collegeId}
+            className="relative"
+            initial={canChangeCollege ? { opacity: 0, y: 10 } : false}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.3, ease: [0.25, 1, 0.4, 1] }}
+          >
           {showWelcomeBack ? (
             <WelcomeBackHeader loginId={form.username} profile={rememberedProfile} onNotYou={switchToAnotherAccount} />
           ) : (
@@ -686,8 +688,17 @@ function Login() {
               </a>
             </p>
           </div>
-          </div>
+          </Motion.div>
+          </MotionConfig>
         </form>
+        {canChangeCollege && availableColleges.length > 1 ? (
+          <CollegeSwitchLink
+            collegeName={college.displayName}
+            onOpen={() => setShowCollegeSheet(true)}
+            disabled={isSubmitting || isGoogleSubmitting}
+            buttonRef={switchCollegeLinkRef}
+          />
+        ) : null}
 
         <div className="text-center">
           <div className="flex items-center justify-center gap-2">
@@ -730,6 +741,13 @@ function Login() {
         </div>
       ) : null}
 
+      <CollegeSwitchSheet
+        open={showCollegeSheet}
+        colleges={availableColleges}
+        currentCollegeId={collegeId}
+        onSelect={handleSwitchCollege}
+        onClose={closeCollegeSheet}
+      />
       {showLinkingForm ? (
         <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/45 px-3 py-4 backdrop-blur-sm sm:px-6">
           <div className="max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-2xl border border-white/20 bg-[#4F487A] p-4 shadow-xl sm:p-5">
