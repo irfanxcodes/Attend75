@@ -9,11 +9,14 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "jewel-box": "node scripts/jewel-box-editor.mjs"
   },
   "dependencies": {
+    "@fontsource/caveat": "^5.3.1",
     "@fontsource/doto": "^5.3.1",
     "@fontsource/jetbrains-mono": "^5.3.1",
+    "@fontsource/playfair-display": "^5.3.1",
     "@fontsource/space-grotesk": "^5.3.1",
     "@mediapipe/tasks-vision": "^1.0.1",
     "firebase": "^12.4.0",

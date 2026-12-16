@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Jewel Box · editor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#16131F;--paper:#FFF8EC;--butter:#FFE08A;--pink:#FF9EBB;--mint:#4EF0A0;--muted:#6B5A6E}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--ink);background-color:var(--paper);background-image:radial-gradient(#E6D3BA 1.1px,transparent 1.2px);background-size:16px 16px;line-height:1.45}
+.hand{font-family:Caveat,'Comic Sans MS',cursive;font-weight:700}
+.wrap{max-width:1040px;margin:0 auto;padding:28px 20px 80px}
+.sticker{border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink);border-radius:16px;background:#fff}
+button{font:inherit;color:inherit;cursor:pointer}
+button.btn{border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink);border-radius:12px;background:#fff;padding:9px 16px;font-weight:800;font-size:14px;transition:transform .12s,box-shadow .12s}
+button.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+button.btn:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #F37BA6;outline-offset:2px}
+button.btn.mint{background:var(--mint)}
+button.btn.pink{background:var(--pink)}
+button.btn.danger{background:#FFD5D5}
+button.btn[disabled]{opacity:.5;cursor:default}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{margin:0;font-size:46px;line-height:1}
+.status{font-size:13px;font-weight:800;padding:6px 12px;border-radius:999px;border:2px solid var(--ink);background:#fff}
+.status.ok{background:#D1FADF}.status.busy{background:var(--butter)}.status.err{background:#FFD5D5}
+.lede{font-size:15px;color:var(--muted);margin:8px 0 0}
+section{margin-top:26px}
+section>h2{margin:0 0 12px;font-size:32px;line-height:1}
+.card{padding:18px 20px}
+label.f{display:block;font-size:12px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;margin:14px 0 6px}
+label.f:first-child{margin-top:0}
+input[type=text],input[type=tel],input[type=number],textarea{width:100%;font:inherit;font-size:16px;padding:11px 13px;border:2px solid var(--ink);border-radius:12px;background:#fff;color:var(--ink)}
+textarea{resize:vertical;min-height:70px}
+.hint{font-size:12.5px;color:var(--muted);margin-top:5px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.row>input{flex:1;min-width:120px}
+.opt{display:flex;gap:8px;flex-wrap:wrap}
+.opt button{border:2px solid var(--ink);border-radius:999px;background:#fff;padding:7px 14px;font-weight:800;font-size:13px}
+.opt button[aria-pressed=true]{background:var(--pink);box-shadow:inset 0 0 0 1px var(--ink)}
+.tabs{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.tabs button{flex:0 1 220px}
+.tabs button[aria-pressed=true]{background:var(--pink);transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.samples{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:var(--butter);padding:12px 16px;margin-bottom:16px}
+.samples p{margin:0;font-weight:700;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:22px 16px}
+.pol{position:relative;background:#fff;border:2px solid var(--ink);border-radius:6px;box-shadow:3px 3px 0 var(--ink);padding:7px 7px 10px}
+.pol:nth-child(odd){transform:rotate(-1.2deg)}.pol:nth-child(even){transform:rotate(1deg)}
+.pol .ph{aspect-ratio:1;border:1.5px solid var(--ink);border-radius:3px;background:#F6E7D8 center/cover no-repeat;display:grid;place-items:center;color:#A9927A;font-size:13px;font-weight:700;text-align:center;padding:8px}
+.pol .nm{font-family:Caveat,cursive;font-weight:700;font-size:21px;line-height:1;margin-top:7px;word-break:break-word}
+.pol .pr{display:inline-block;font-size:12.5px;font-weight:900;background:linear-gradient(transparent 45%,var(--butter) 45%);padding:0 3px;margin-top:3px}
+.pol .tag{position:absolute;top:14px;left:14px;font-size:10px;font-weight:900;padding:2px 7px;border-radius:6px;border:2px solid var(--ink);background:var(--pink)}
+.pol .tag.gone{background:#fff;color:#D7263D;border-color:#D7263D}
+.pol .tag.sample{left:auto;right:14px;background:var(--butter)}
+.pol .acts{display:flex;gap:6px;margin-top:9px;align-items:center}
+.pol select{flex:1;min-width:0;font:inherit;font-size:12.5px;font-weight:700;border:2px solid var(--ink);border-radius:9px;padding:5px 6px;background:#fff}
+.pol .edit{border:2px solid var(--ink);border-radius:9px;background:var(--mint);font-weight:900;font-size:12.5px;padding:5px 10px}
+.add{display:grid;place-items:center;align-content:center;gap:6px;min-height:240px;border:2.5px dashed var(--ink);border-radius:10px;background:rgba(255,255,255,.6);font-weight:900;font-size:15px}
+.add span{font-size:40px;line-height:1}
+.empty{font-family:Caveat,cursive;font-size:26px;text-align:center;padding:20px}
+dialog{border:none;padding:0;background:transparent;max-width:min(920px,96vw);width:100%}
+dialog::backdrop{background:rgba(22,19,31,.55)}
+.sheet{background:var(--paper);border:2px solid var(--ink);border-radius:22px;box-shadow:5px 5px 0 var(--ink);padding:20px 22px;max-height:92vh;overflow:auto}
+.sheet h3{margin:0;font-size:34px;line-height:1}
+.cols{display:grid;grid-template-columns:1fr 240px;gap:24px;margin-top:14px}
+@media (max-width:760px){.cols{grid-template-columns:1fr}.preview{order:-1;max-width:240px}}
+.drop{border:2.5px dashed var(--ink);border-radius:14px;background:#fff;padding:16px;text-align:center;font-weight:800;cursor:pointer}
+.drop.over{background:var(--butter)}
+.drop small{display:block;font-weight:500;color:var(--muted);margin-top:3px}
+.thumbs{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}
+.thumb{width:96px}
+.thumb .ph{width:96px;height:96px;border:2px solid var(--ink);border-radius:8px;background:#F6E7D8 center/cover no-repeat;position:relative}
+.thumb .cv{position:absolute;bottom:4px;left:4px;font-size:10px;font-weight:900;background:var(--butter);border:1.5px solid var(--ink);border-radius:5px;padding:0 4px}
+.thumb .tb{display:flex;justify-content:space-between;margin-top:4px}
+.thumb .tb button{border:1.5px solid var(--ink);border-radius:7px;background:#fff;width:28px;height:26px;font-weight:900;font-size:13px;padding:0}
+.thumb .tb button:disabled{opacity:.3;cursor:default}
+.thumb.loading .ph{display:grid;place-items:center;font-size:11px;font-weight:800}
+.foot{display:flex;justify-content:space-between;gap:10px;margin-top:20px;flex-wrap:wrap}
+.foot .row{gap:10px}
+.err{color:#B42318;font-weight:800;font-size:14px;margin-top:12px;min-height:1px}
+.preview .lbl{font-size:12px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;margin-bottom:10px}
+.done{padding:16px 20px;font-size:14px}
+.done ol{margin:6px 0 0;padding-left:20px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1 class="hand">The Jewel Box ✿ editor</h1>
+    <span id="status" class="status" role="status">Loading…</span>
+  </header>
+  <p class="lede">Everything you change here is saved by itself. Add your WhatsApp number, then add a piece for each item you sell.</p>
+
+  <section>
+    <h2 class="hand">1 · Your WhatsApp number</h2>
+    <div class="card sticker">
+      <label class="f" for="wa">WhatsApp number</label>
+      <input id="wa" type="tel" inputmode="tel" autocomplete="tel" placeholder="+91 98765 43210">
+      <p class="hint">With the country code. Buyers tap "Ask the price on WhatsApp" and a chat with this number opens.</p>
+      <label class="f" for="phone">Phone number for calls <span style="font-weight:600;text-transform:none;letter-spacing:0">(optional)</span></label>
+      <input id="phone" type="tel" inputmode="tel" placeholder="Leave empty to hide the Call button">
+      <p id="contactErr" class="err"></p>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="hand">2 · Your pieces</h2>
+    <div class="tabs" role="group" aria-label="Collection">
+      <button class="btn" data-tab="daily" aria-pressed="true">☀️ Daily Essentials <span data-count="daily"></span></button>
+      <button class="btn" data-tab="ethnic" aria-pressed="false">🪔 Ethnic Jewellery <span data-count="ethnic"></span></button>
+    </div>
+    <div id="samples" class="samples sticker" hidden>
+      <p>The pieces marked "Sample" are placeholders. Remove them once you've added yours.</p>
+      <button id="removeSamples" class="btn danger" type="button">Remove all samples</button>
+    </div>
+    <div id="grid" class="grid"></div>
+  </section>
+
+  <section>
+    <div class="done sticker">
+      <b>When you're done</b>
+      <ol>
+        <li>Close this tab and press <b>Ctrl + C</b> in the Terminal window to stop the editor.</li>
+        <li>Your pieces show up in the app after the next build. Ask Kiro to rebuild the preview, or deploy as usual.</li>
+      </ol>
+    </div>
+  </section>
+</div>
+
+<dialog id="dlg" aria-labelledby="dlgTitle">
+  <form class="sheet" id="form" method="dialog" novalidate>
+    <h3 id="dlgTitle" class="hand">Add a piece</h3>
+    <div class="cols">
+      <div>
+        <label class="f">Photos <span style="font-weight:600;text-transform:none;letter-spacing:0">(up to 3, the first one is the cover)</span></label>
+        <div id="drop" class="drop" tabindex="0" role="button" aria-label="Add photos">
+          📷 Drag photos here or click to choose
+          <small>JPG or PNG. They're cropped to squares automatically.</small>
+        </div>
+        <input id="file" type="file" accept="image/jpeg,image/png,image/webp,image/heic" multiple hidden>
+        <div id="thumbs" class="thumbs"></div>
+
+        <label class="f" for="name">Name</label>
+        <input id="name" type="text" maxlength="80" placeholder="e.g. Oxidised Jhumka Earrings" required>
+
+        <label class="f">Collection</label>
+        <div class="opt" id="collection">
+          <button type="button" data-v="daily">☀️ Daily Essentials</button>
+          <button type="button" data-v="ethnic">🪔 Ethnic Jewellery</button>
+        </div>
+
+        <label class="f">Type</label>
+        <div class="opt" id="type"></div>
+
+        <label class="f" for="min">Price range (₹)</label>
+        <div class="row"><input id="min" type="number" min="0" inputmode="numeric" placeholder="From"><span>to</span><input id="max" type="number" min="0" inputmode="numeric" placeholder="To"></div>
+        <p class="hint">Use the same number twice to show one price. Leave both empty to show "Ask for price".</p>
+
+        <label class="f">Stock</label>
+        <div class="opt" id="stock">
+          <button type="button" data-v="in_stock">In stock</button>
+          <button type="button" data-v="few_left">Few left</button>
+          <button type="button" data-v="sold_out">All gone</button>
+        </div>
+        <p class="hint">"Just in" is added by itself for 14 days after you add a piece.</p>
+
+        <label class="f" for="desc">Description <span style="font-weight:600;text-transform:none;letter-spacing:0">(optional, one line)</span></label>
+        <input id="desc" type="text" maxlength="200" placeholder="e.g. Classic oxidised silver jhumkas for kurtis and sarees.">
+
+        <label class="f" for="details">Details <span style="font-weight:600;text-transform:none;letter-spacing:0">(optional, up to 3, one per line)</span></label>
+        <textarea id="details" rows="3" placeholder="Lightweight&#10;Two sizes"></textarea>
+      </div>
+      <div class="preview">
+        <div class="lbl">Preview</div>
+        <div id="preview"></div>
+      </div>
+    </div>
+    <p id="formErr" class="err" role="alert"></p>
+    <div class="foot">
+      <button id="del" class="btn danger" type="button">Delete piece</button>
+      <div class="row">
+        <button id="cancel" class="btn" type="button">Cancel</button>
+        <button id="save" class="btn mint" type="submit">Save piece</button>
+      </div>
+    </div>
+  </form>
+</dialog>
+
+<script>
+const TYPES = ['Earrings', 'Necklaces', 'Rings', 'Bangles', 'Bracelets', 'Sets', 'Anklets', 'Hair', 'Other']
+const STOCK_LABEL = { in_stock: 'In stock', few_left: 'Few left', sold_out: 'All gone' }
+const MAX_PHOTOS = 3
+const $ = (id) => document.getElementById(id)
+let data = { contact: { whatsapp: '', phone: '' }, items: [] }
+let tab = 'daily'
+let draft = null
+let editingIndex = -1
+let uploading = 0
+
+// ---------- server ----------
+async function api(method, url, body) {
+  const res = await fetch(url, { method, headers: { 'Content-Type': 'application/json', 'X-Jewel-Box': '1' }, body: body ? JSON.stringify(body) : undefined })
+  const json = await res.json().catch(() => ({}))
+  if (!res.ok) throw new Error(json.error || 'Something went wrong. Please try again.')
+  return json
+}
+function setStatus(kind, text) {
+  const el = $('status')
+  el.className = `status ${kind}`
+  el.textContent = text
+}
+async function persist(next) {
+  setStatus('busy', 'Saving…')
+  try {
+    data = await api('PUT', '/api/data', next)
+    setStatus('ok', 'Saved ✓')
+    render()
+    return true
+  } catch (error) {
+    setStatus('err', 'Not saved')
+    throw error
+  }
+}
+
+// ---------- helpers ----------
+const rupees = (n) => `₹${Number(n).toLocaleString('en-IN')}`
+function priceText(price = {}) {
+  if (price.min == null && price.max == null) return 'Ask for price'
+  if (price.min == null || price.max == null || price.min === price.max) return rupees(price.min ?? price.max)
+  return `${rupees(price.min)} – ${rupees(price.max)}`
+}
+function el(tag, attrs = {}, children = []) {
+  const node = document.createElement(tag)
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v === null || v === undefined) continue
+    if (k === 'class') node.className = v
+    else if (k === 'text') node.textContent = v
+    else if (k === 'style') Object.assign(node.style, v)
+    else if (k.startsWith('on')) node.addEventListener(k.slice(2), v)
+    else node.setAttribute(k, v)
+  }
+  for (const child of [].concat(children)) if (child) node.append(child)
+  return node
+}
+function photoBox(src, emptyText = 'No photo yet') {
+  const box = el('div', { class: 'ph' })
+  if (src) box.style.backgroundImage = `url("${encodeURI(src)}")`
+  else box.textContent = emptyText
+  return box
+}
+function polaroid(item, { withActions = false, index = -1 } = {}) {
+  const card = el('div', { class: 'pol' }, [photoBox(item.images?.[0]), el('div', { class: 'nm', text: item.name || 'Name of the piece' }), el('span', { class: 'pr', text: item.stock === 'sold_out' ? 'ask for restock' : priceText(item.price) })])
+  if (item.stock === 'sold_out') card.append(el('span', { class: 'tag gone', text: 'ALL GONE' }))
+  else if (item.stock === 'few_left') card.append(el('span', { class: 'tag', text: 'Few left' }))
+  if (item.sample) card.append(el('span', { class: 'tag sample', text: 'Sample' }))
+  if (withActions) {
+    const select = el('select', { 'aria-label': `Stock for ${item.name}` })
+    for (const [value, label] of Object.entries(STOCK_LABEL)) select.append(el('option', { value, text: label }))
+    select.value = item.stock || 'in_stock'
+    select.addEventListener('change', () => {
+      const items = data.items.map((it, i) => (i === index ? { ...it, stock: select.value } : it))
+      persist({ ...data, items }).catch((e) => alert(e.message))
+    })
+    card.append(el('div', { class: 'acts' }, [select, el('button', { class: 'edit', type: 'button', text: 'Edit', onclick: () => openEditor(index) })]))
+  }
+  return card
+}
+
+// ---------- page ----------
+function render() {
+  $('wa').value = document.activeElement === $('wa') ? $('wa').value : (data.contact.whatsapp || '')
+  $('phone').value = document.activeElement === $('phone') ? $('phone').value : (data.contact.phone || '')
+  for (const btn of document.querySelectorAll('[data-tab]')) btn.setAttribute('aria-pressed', String(btn.dataset.tab === tab))
+  for (const span of document.querySelectorAll('[data-count]')) span.textContent = `(${data.items.filter((i) => i.collection === span.dataset.count).length})`
+  $('samples').hidden = !data.items.some((i) => i.sample)
+  const grid = $('grid')
+  grid.replaceChildren(el('button', { class: 'add', type: 'button', onclick: () => openEditor(-1) }, [el('span', { text: '+' }), 'Add a piece']))
+  const pieces = data.items.map((item, index) => ({ item, index })).filter(({ item }) => item.collection === tab)
+  for (const { item, index } of pieces) grid.append(polaroid(item, { withActions: true, index }))
+}
+
+let contactTimer
+function onContactInput() {
+  clearTimeout(contactTimer)
+  contactTimer = setTimeout(() => {
+    const contact = { whatsapp: $('wa').value, phone: $('phone').value }
+    $('contactErr').textContent = ''
+    persist({ ...data, contact }).catch((e) => { $('contactErr').textContent = e.message })
+  }, 700)
+}
+$('wa').addEventListener('input', onContactInput)
+$('phone').addEventListener('input', onContactInput)
+for (const btn of document.querySelectorAll('[data-tab]')) btn.addEventListener('click', () => { tab = btn.dataset.tab; render() })
+$('removeSamples').addEventListener('click', () => {
+  if (!confirm('Remove all sample pieces? Your own pieces stay.')) return
+  persist({ ...data, items: data.items.filter((i) => !i.sample) }).catch((e) => alert(e.message))
+})
+
+// ---------- piece editor ----------
+function pickOne(groupId, value) {
+  for (const b of $(groupId).querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.v === value))
+}
+for (const t of TYPES) $('type').append(el('button', { type: 'button', 'data-v': t, text: t }))
+for (const [group, key] of [['collection', 'collection'], ['type', 'type'], ['stock', 'stock']]) {
+  $(group).addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-v]')
+    if (!b) return
+    draft[key] = b.dataset.v
+    pickOne(group, b.dataset.v)
+    renderPreview()
+  })
+}
+function readForm() {
+  draft.name = $('name').value
+  const num = (v) => (v === '' ? null : Number(v))
+  draft.price = { min: num($('min').value), max: num($('max').value) }
+  draft.description = $('desc').value
+  draft.details = $('details').value.split('\n').map((s) => s.trim()).filter(Boolean).slice(0, 3)
+}
+function renderPreview() {
+  readForm()
+  const p = draft.price
+  const shown = { ...draft, price: p.min == null && p.max == null ? {} : { min: p.min ?? p.max, max: p.max ?? p.min } }
+  $('preview').replaceChildren(polaroid(shown))
+}
+function renderThumbs() {
+  const box = $('thumbs')
+  box.replaceChildren()
+  draft.images.forEach((src, i) => {
+    box.append(el('div', { class: 'thumb' }, [
+      (() => { const ph = photoBox(src); if (i === 0) ph.append(el('span', { class: 'cv', text: 'Cover' })); return ph })(),
+      el('div', { class: 'tb' }, [
+        el('button', { type: 'button', 'aria-label': 'Move left', text: '←', disabled: i === 0 ? '' : null, onclick: () => movePhoto(i, -1) }),
+        el('button', { type: 'button', 'aria-label': 'Remove photo', text: '×', onclick: () => { draft.images.splice(i, 1); renderThumbs(); renderPreview() } }),
+        el('button', { type: 'button', 'aria-label': 'Move right', text: '→', disabled: i === draft.images.length - 1 ? '' : null, onclick: () => movePhoto(i, 1) }),
+      ]),
+    ]))
+  })
+  for (let i = 0; i < uploading; i += 1) box.append(el('div', { class: 'thumb loading' }, [el('div', { class: 'ph', text: 'Saving…' })]))
+  $('drop').style.display = draft.images.length + uploading >= MAX_PHOTOS ? 'none' : ''
+}
+function movePhoto(i, dir) {
+  const j = i + dir
+  if (j < 0 || j >= draft.images.length) return
+  ;[draft.images[i], draft.images[j]] = [draft.images[j], draft.images[i]]
+  renderThumbs()
+  renderPreview()
+}
+// Crop to a centred square, at most 1000px, saved as JPEG
+async function toSquareJpeg(file) {
+  let bitmap
+  try {
+    bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' })
+  } catch {
+    throw new Error(`"${file.name}" couldn't be opened. Please use a JPG or PNG photo.`)
+  }
+  const side = Math.min(bitmap.width, bitmap.height)
+  const out = Math.min(1000, side)
+  const canvas = document.createElement('canvas')
+  canvas.width = out
+  canvas.height = out
+  canvas.getContext('2d').drawImage(bitmap, (bitmap.width - side) / 2, (bitmap.height - side) / 2, side, side, 0, 0, out, out)
+  return canvas.toDataURL('image/jpeg', 0.84)
+}
+async function addFiles(files) {
+  $('formErr').textContent = ''
+  const room = MAX_PHOTOS - draft.images.length - uploading
+  const list = [...files].filter((f) => f.type.startsWith('image/') || /\.(heic|jpe?g|png|webp)$/i.test(f.name)).slice(0, Math.max(0, room))
+  if (files.length > list.length && room <= 0) $('formErr').textContent = 'A piece can have up to 3 photos.'
+  for (const file of list) {
+    uploading += 1
+    renderThumbs()
+    try {
+      const dataUrl = await toSquareJpeg(file)
+      const { path } = await api('POST', '/api/photo', { name: $('name').value || 'piece', dataUrl })
+      draft.images.push(path)
+    } catch (error) {
+      $('formErr').textContent = error.message
+    } finally {
+      uploading -= 1
+      renderThumbs()
+      renderPreview()
+    }
+  }
+}
+const drop = $('drop')
+drop.addEventListener('click', () => $('file').click())
+drop.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('file').click() } })
+$('file').addEventListener('change', (e) => { addFiles(e.target.files); e.target.value = '' })
+drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.classList.add('over') })
+drop.addEventListener('dragleave', () => drop.classList.remove('over'))
+drop.addEventListener('drop', (e) => { e.preventDefault(); drop.classList.remove('over'); addFiles(e.dataTransfer.files) })
+for (const id of ['name', 'min', 'max', 'desc', 'details']) $(id).addEventListener('input', renderPreview)
+
+function openEditor(index) {
+  editingIndex = index
+  const item = index >= 0 ? data.items[index] : null
+  draft = item
+    ? JSON.parse(JSON.stringify(item))
+    : { name: '', collection: tab, type: 'Earrings', images: [], price: {}, stock: 'in_stock', description: '', details: [] }
+  $('dlgTitle').textContent = item ? 'Edit piece' : 'Add a piece'
+  $('name').value = draft.name
+  $('min').value = draft.price?.min ?? ''
+  $('max').value = draft.price?.max ?? ''
+  $('desc').value = draft.description || ''
+  $('details').value = (draft.details || []).join('\n')
+  pickOne('collection', draft.collection)
+  pickOne('type', draft.type)
+  pickOne('stock', draft.stock)
+  $('del').style.visibility = item ? 'visible' : 'hidden'
+  $('formErr').textContent = ''
+  renderThumbs()
+  renderPreview()
+  $('dlg').showModal()
+  $('name').focus()
+}
+$('cancel').addEventListener('click', () => $('dlg').close())
+$('form').addEventListener('submit', async (e) => {
+  e.preventDefault()
+  if (uploading) { $('formErr').textContent = 'Wait a moment, a photo is still saving.'; return }
+  readForm()
+  if (!draft.name.trim()) { $('formErr').textContent = 'Give the piece a name.'; $('name').focus(); return }
+  if (!draft.images.length && !confirm('This piece has no photo yet. Save it anyway?')) return
+  // Editing a sample makes it your own piece
+  const piece = { ...draft }
+  delete piece.sample
+  const items = [...data.items]
+  if (editingIndex >= 0) items[editingIndex] = piece
+  else items.unshift(piece) // newest first
+  $('save').disabled = true
+  try {
+    await persist({ ...data, items })
+    tab = piece.collection
+    render()
+    $('dlg').close()
+  } catch (error) {
+    $('formErr').textContent = error.message
+  } finally {
+    $('save').disabled = false
+  }
+})
+$('del').addEventListener('click', async () => {
+  if (editingIndex < 0 || !confirm(`Delete "${data.items[editingIndex].name}"?`)) return
+  try {
+    await persist({ ...data, items: data.items.filter((_, i) => i !== editingIndex) })
+    $('dlg').close()
+  } catch (error) {
+    $('formErr').textContent = error.message
+  }
+})
+
+api('GET', '/api/data')
+  .then((d) => { data = d; setStatus('ok', 'Saved ✓'); render() })
+  .catch(() => setStatus('err', 'Editor not running'))
+</script>
+</body>
+</html>

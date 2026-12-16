@@ -53,6 +53,21 @@ export default {
           '0%, 49%': { opacity: '1' },
           '50%, 100%': { opacity: '0' },
         },
+        // Jewel Box: banner photos float at their own tilt (--r), sparkles twinkle,
+        // scrapbook polaroids wiggle when pressed
+        fanFloat: {
+          '0%, 100%': { transform: 'translateY(0) rotate(var(--r, 0deg))' },
+          '50%': { transform: 'translateY(-5px) rotate(var(--r, 0deg))' },
+        },
+        twinkle: {
+          '0%, 100%': { opacity: '0.3', transform: 'scale(0.8)' },
+          '50%': { opacity: '1', transform: 'scale(1.15)' },
+        },
+        wiggle: {
+          '0%, 100%': { transform: 'rotate(0deg) scale(1.03)' },
+          '25%': { transform: 'rotate(2deg) scale(1.03)' },
+          '75%': { transform: 'rotate(-2deg) scale(1.03)' },
+        },
         // Light sweep across skeleton placeholders
         shimmer: {
           '0%': { backgroundPosition: '100% 0' },
@@ -71,6 +86,9 @@ export default {
         'arcade-flap': 'arcadeFlap 1.3s ease-in-out infinite',
         bob: 'bob 2s ease-in-out infinite',
         blink: 'blink 1.1s steps(1, end) infinite',
+        'fan-float': 'fanFloat 3.2s ease-in-out infinite',
+        twinkle: 'twinkle 2s ease-in-out infinite',
+        wiggle: 'wiggle 0.45s ease-in-out',
       },
     },
   },

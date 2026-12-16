@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { MotionConfig } from 'framer-motion'
-import { Award, Bell, BookOpen, CalendarDays, House, User } from 'lucide-react'
+import { Award, Bell, BookOpen, CalendarDays, Gem, House, User } from 'lucide-react'
 import '@fontsource/space-grotesk/700.css'
 import useAppStore from '../../hooks/useAppStore'
 import LiquidTabBar from './LiquidTabBar'
@@ -15,6 +15,8 @@ const navItems = [
   { label: 'Study',   to: '/app/study',     icon: BookOpen, capability: 'studyTools' },
   { label: 'Notices', to: '/app/notices',   icon: Bell, capability: 'notices' },
   { label: 'Marks',   to: '/app/marks',     icon: Award, capability: 'marks' },
+  // Phones only: on desktop the shop is the gem button in the top bar
+  { label: 'Jewel Box', to: '/app/shop',    icon: Gem },
 ]
 const RING_C = 2 * Math.PI * 19.5
 
