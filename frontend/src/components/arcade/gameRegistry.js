@@ -1,4 +1,5 @@
 import { lazy } from 'react'
+import PacmanGame from './games/PacmanGame'
 
 const gameRegistry = {
   flappy: {
@@ -16,7 +17,9 @@ const gameRegistry = {
     description: 'Eat all dots and avoid the ghosts!',
     thumbnail: '/assets/arcade/pacman-thumb.webp',
     maxScore: 999999,
-    component: lazy(() => import('./games/PacmanGame')),
+    // Pac-Man is tiny and is the game most affected by a nested lazy-load
+    // waterfall. Load it with the Arcade screen so Play opens immediately.
+    component: PacmanGame,
   },
   stack: {
     slug: 'stack',
