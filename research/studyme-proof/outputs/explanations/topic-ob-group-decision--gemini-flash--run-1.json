@@ -1,0 +1,169 @@
+{
+  "status": "ok",
+  "provider": "gemini",
+  "model": "gemini-3.8-flash",
+  "alias": "gemini-flash",
+  "run": 1,
+  "packet": "topic-ob-group-decision.txt",
+  "prompt_chars": 5809,
+  "call_seconds": 197.136,
+  "total_seconds": 215.54,
+  "usage": {
+    "promptTokenCount": 1378,
+    "candidatesTokenCount": 1109,
+    "totalTokenCount": 2487,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 1378
+      }
+    ],
+    "serviceTier": "standard"
+  },
+  "json_repaired": false,
+  "error": null,
+  "result": {
+    "topic_title": "Group Decision Making",
+    "central_idea": "Group decision-making pools collective input to choose among alternatives, offering distinct advantages and vulnerabilities alongside specific procedural techniques and behavioral phenomena.",
+    "why_this_shape": "The topic naturally progresses from the foundational definition, to a balanced contrast of strengths versus weaknesses, followed by a catalogue of distinct operational techniques, and concludes with a catalogue of related psychological phenomena that influence group outcomes.",
+    "blocks": [
+      {
+        "type": "prose",
+        "title": "Nature of Group Decision Making",
+        "source_pages": [
+          14,
+          15
+        ],
+        "data": {
+          "text": "Group decision-making, also referred to as collaborative or collective decision-making, occurs when individuals collectively choose from among available alternatives. Because the choice is generated collaboratively, the ultimate decision is no longer attributable to any single individual within the group."
+        }
+      },
+      {
+        "type": "contrast",
+        "title": "Strengths and Weaknesses of Group Decision Making",
+        "source_pages": [
+          15,
+          16
+        ],
+        "data": {
+          "columns": [
+            "Strengths",
+            "Weaknesses"
+          ],
+          "rows": [
+            {
+              "label": "Information & Influence",
+              "values": [
+                "Brings more complete information, knowledge, and diverse views.",
+                "Susceptible to conformity pressure and the dominance of a single group member."
+              ],
+              "source_pages": [
+                15,
+                16
+              ]
+            },
+            {
+              "label": "Process & Outcome",
+              "values": [
+                "Fosters greater acceptance of the chosen solution.",
+                "Requires a significant amount of time."
+              ],
+              "source_pages": [
+                15,
+                16
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "type": "catalogue",
+        "title": "Group Decision Making Techniques",
+        "source_pages": [
+          17
+        ],
+        "data": {
+          "items": [
+            {
+              "label": "Brainstorming",
+              "explanation": "A creative technique where members propose ideas freely without judgment, promoting a flow of diverse thoughts to solve problems or create options.",
+              "source_pages": [
+                17
+              ]
+            },
+            {
+              "label": "Delphi Technique",
+              "explanation": "A structured communication method in which experts complete multiple rounds of questionnaires, with anonymous feedback shared between rounds to achieve consensus.",
+              "source_pages": [
+                17
+              ]
+            },
+            {
+              "label": "Nominal Group Technique (NGT)",
+              "explanation": "A structured process where individuals independently generate ideas prior to group discussion, after which ideas are ranked or voted on to arrive at a decision.",
+              "source_pages": [
+                17
+              ]
+            },
+            {
+              "label": "Consensus Decision Making",
+              "explanation": "A collaborative approach focused on group unity and shared commitment, wherein the group strives to reach an agreement that every member can support.",
+              "source_pages": [
+                17
+              ]
+            },
+            {
+              "label": "Majority Rule",
+              "explanation": "A quick and democratic method where decisions follow the preference of the majority, though it carries the risk of ignoring minority perspectives.",
+              "source_pages": [
+                17
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "type": "catalogue",
+        "title": "Related Behavioral Phenomena",
+        "source_pages": [
+          18,
+          19
+        ],
+        "data": {
+          "items": [
+            {
+              "label": "Groupthink",
+              "explanation": "A norm-related phenomenon where conformity pressures prevent a group from critically appraising unusual, minority, or unpopular perspectives. It acts like a disease that can substantially degrade group performance.",
+              "source_pages": [
+                18
+              ]
+            },
+            {
+              "label": "Group Shift",
+              "explanation": "A psychological phenomenon in which members' attitudes or decision strategies become more extreme following discussion than their initial preferences, moving toward either greater caution or greater risk, and potentially leading to group polarization.",
+              "source_pages": [
+                19
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "coverage": {
+      "source_headings_covered": [
+        "GROUP DECISION MAKING",
+        "Strengths of Group Decision Making",
+        "Weaknesses of Group Decision Making",
+        "GROUP DECISION MAKING TECHNIQUES",
+        "GROUP DECISION MAKING – RELATED CONCEPTS",
+        "Groupthink",
+        "Group shift"
+      ],
+      "source_points_intentionally_not_repeated": [
+        "Repeated category headings across slides 15, 16, 18, and 19 were consolidated into continuous learning blocks."
+      ],
+      "unresolved_source_issues": []
+    }
+  },
+  "raw_text": null
+}

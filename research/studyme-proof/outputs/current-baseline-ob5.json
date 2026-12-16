@@ -1,0 +1,574 @@
+{
+  "status": "ok",
+  "case": "ob5",
+  "seconds": 105.089,
+  "error": null,
+  "result": {
+    "model": "gemini/gemini-3.5-flash-lite",
+    "coverage_score": 0.455,
+    "parser": {
+      "title": "Ob5",
+      "total_pages": 21,
+      "headings": [
+        "GROUP THEORY AND",
+        "PROCESS",
+        "GROUPS",
+        "1. The first stage, forming stage, is characterized by a great deal of uncertainty\r\nbt th’ttd ldhi",
+        "2. The storming stage is one of intragroup conflict.",
+        "3. Norming Stage: close relationships develop and the group demonstrates",
+        "4. Performing: The structure at this point is fully functional and accepted.",
+        "5. Adjourning stage (For Temporary Groups) : the adjourning stage is for wrapping",
+        "2. A person’s ability to contribute to a group’s goals. People",
+        "3. An individual’s personal characteristics. Someone whose",
+        "GROUP DECISION MAKING",
+        "GROUP DECISION MAKING",
+        "GROUP DECISION MAKING TECHNIQUES",
+        "1. Brainstorming",
+        "2. Delphi Technique",
+        "3. Nominal Group Technique (NGT)",
+        "4. Consensus Decision Making",
+        "5. Majority Rule",
+        "GROUP DECISION MAKING",
+        "RELATED CONCEPTS",
+        "GROUP DECISION MAKING",
+        "RELATED CONCEPTS"
+      ],
+      "full_text_chars": 7982
+    },
+    "chapter": {
+      "chapter_title": "Group Theory and Process",
+      "concepts": [
+        {
+          "title": "Groups Definition and Types",
+          "explanation": "A group is defined as two or more interacting and interdependent individuals who come together to achieve specific objectives. Organizations feature two main types of groups: formal groups, which are structured and directed by organizational goals and assignments, and informal groups, which are natural social formations arising in the work environment to satisfy needs for social contact.",
+          "definition": "Group - two or more individuals, interacting and interdependent, who have come together to achieve particular objectives",
+          "keywords": [
+            "Group",
+            "Formal group",
+            "Informal group",
+            "Interdependent",
+            "Objectives"
+          ],
+          "formulas": [],
+          "examples": [
+            "A department team assigned by management (formal group)",
+            "Colleagues who regularly eat lunch together or form friendships (informal group)"
+          ],
+          "misconceptions": [
+            "Thinking that any collection of people in the same room constitutes a group, ignoring the requirement of interaction and interdependence."
+          ],
+          "exam_questions": [
+            "Differentiate between formal and informal groups with suitable workplace examples.",
+            "What are the primary reasons employees form informal groups within an organization?"
+          ],
+          "source_page": 3,
+          "source_heading": "GROUPS",
+          "prerequisites": [],
+          "content_type": "theory",
+          "worked_examples": [],
+          "source_elements": [
+            {
+              "slide_or_page": 3,
+              "element_type": "text",
+              "text": "Group - two or more individuals, interacting and interdependent, who have come together to achieve particular objectives"
+            },
+            {
+              "slide_or_page": 3,
+              "element_type": "text",
+              "text": "Formal group - One defined by the organization's structure, with designated work assignments establishing tasks."
+            },
+            {
+              "slide_or_page": 3,
+              "element_type": "text",
+              "text": "Informal group is neither formally structured nor organizationally determined. Informal groups are natural formations in the work environment that appear in response to the need for social contact"
+            }
+          ]
+        },
+        {
+          "title": "The Five-Stage Group Development Model",
+          "explanation": "Groups evolve through five distinct stages: forming (uncertainty about purpose and leadership), storming (intragroup conflict over control and individual constraints), norming (development of close relationships, cohesiveness, and camaraderie), performing (fully functional structure focused on task execution), and adjourning (wrapping up activities and preparing to disband for temporary groups).",
+          "definition": null,
+          "keywords": [
+            "Forming stage",
+            "Storming stage",
+            "Norming stage",
+            "Performing",
+            "Adjourning stage"
+          ],
+          "formulas": [],
+          "examples": [
+            "A temporary project team celebrating completion before disbanding (adjourning)."
+          ],
+          "misconceptions": [
+            "Believing that groups always progress through the five stages in a strictly linear, uninterrupted fashion without regression."
+          ],
+          "exam_questions": [
+            "Explain each stage of the Five-Stage Group Development Model. When is the storming stage considered complete?",
+            "How does the performing stage differ from the norming stage in terms of group energy and focus?"
+          ],
+          "source_page": 4,
+          "source_heading": "The Group Development Model",
+          "prerequisites": [
+            "Groups Definition and Types"
+          ],
+          "content_type": "theory",
+          "worked_examples": [],
+          "source_elements": [
+            {
+              "slide_or_page": 4,
+              "element_type": "text",
+              "text": "The first stage, forming stage, is characterized by a great deal of uncertainty about the group's purpose, structure, and leadership."
+            },
+            {
+              "slide_or_page": 4,
+              "element_type": "text",
+              "text": "The storming stage is one of intragroup conflict."
+            },
+            {
+              "slide_or_page": 5,
+              "element_type": "text",
+              "text": "Norming Stage: close relationships develop and the group demonstrates cohesiveness."
+            },
+            {
+              "slide_or_page": 5,
+              "element_type": "text",
+              "text": "Performing: The structure at this point is fully functional and accepted."
+            },
+            {
+              "slide_or_page": 6,
+              "element_type": "text",
+              "text": "Adjourning stage (For Temporary Groups) : the adjourning stage is for wrapping up activities and preparing to disband."
+            }
+          ]
+        },
+        {
+          "title": "Group Property 1: Roles",
+          "explanation": "Roles refer to the set of expected behavior patterns attributed to someone occupying a given position in a social unit. Every individual must adopt a role for the group to function effectively, and role clarity is essential to ensure high performance.",
+          "definition": "Set of expected behavior patterns attributed to someone occupying a given position in a social unit.",
+          "keywords": [
+            "Roles",
+            "Role clarity",
+            "Behavior patterns",
+            "Social unit"
+          ],
+          "formulas": [],
+          "examples": [
+            "A team member taking on the role of coordinator or note-taker during a meeting."
+          ],
+          "misconceptions": [
+            "Assuming that individuals can perform effectively in a group without understanding what specific behaviors are expected of their position."
+          ],
+          "exam_questions": [
+            "Define role in the context of group properties and explain why role clarity is crucial for group performance."
+          ],
+          "source_page": 8,
+          "source_heading": "Group Properties",
+          "prerequisites": [
+            "Groups Definition and Types"
+          ],
+          "content_type": "theory",
+          "worked_examples": [],
+          "source_elements": [
+            {
+              "slide_or_page": 8,
+              "element_type": "text",
+              "text": "Group Property 1 : Roles - Set of expected behavior patterns attributed to someone occupying a given position in a social unit."
+            },
+            {
+              "slide_or_page": 8,
+              "element_type": "text",
+              "text": "Role clarity is essential for effective role performance"
+            }
+          ]
+        },
+        {
+          "title": "Group Property 2: Norms",
+          "explanation": "Norms are acceptable standards of behavior shared by group members that dictate what they ought and ought not to do under specific circumstances. Once accepted, norms guide member behavior with minimal external control. They include performance norms, appearance norms, social arrangement norms, and resource allocation norms.",
+          "definition": "Acceptable standards of behavior shared by their members that express what they ought and ought not to do under certain circumstances.",
+          "keywords": [
+            "Norms",
+            "Performance norm",
+            "Appearance norms",
+            "Social arrangement norms",
+            "Resource allocation norms"
+          ],
+          "formulas": [],
+          "examples": [
+            "Dress codes and unspoken rules about when to look busy (appearance norms)."
+          ],
+          "misconceptions": [
+            "Confusing formal organizational policies with informal group norms that evolve naturally among members."
+          ],
+          "exam_questions": [
+            "What are group norms? Discuss the different categories of norms with examples.",
+            "How do group norms influence individual behavior within an organization?"
+          ],
+          "source_page": 9,
+          "source_heading": "Group Properties",
+          "prerequisites": [
+            "Groups Definition and Types"
+          ],
+          "content_type": "theory",
+          "worked_examples": [],
+          "source_elements": [
+            {
+              "slide_or_page": 9,
+              "element_type": "text",
+              "text": "Group Property 2 : Norms - Acceptable standards of behavior shared by their members that express what they ought and ought not to do under certain circumstances."
+            },
+            {
+              "slide_or_page": 9,
+              "element_type": "text",
+              "text": "Performance norm, Appearance norms, social arrangement norms, Resource allocation norms"
+            }
+          ]
+        },
+        {
+          "title": "Group Property 3: Status",
+          "explanation": "Status is a socially defined position or rank given to groups or group members by others. It is determined by three main factors: the power a person wields over others (controlling resources/outcomes), a person's ability to contribute to group goals, and an individual's personal characteristics (such as good looks, intelligence, money, or personality).",
+          "definition": "a socially defined position or rank given to groups or group members by others",
+          "keywords": [
+            "Status",
+            "Power",
+            "Contribution",
+            "Personal characteristics",
+            "Rank"
+          ],
+          "formulas": [],
+          "examples": [
+            "A senior engineer whose technical expertise is critical to launching a project being treated with high status."
+          ],
+          "misconceptions": [
+            "Believing that status in a group is solely determined by formal job title rather than informal contributions and personal attributes."
+          ],
+          "exam_questions": [
+            "Define status and explain the three primary determinants of status within a group setting."
+          ],
+          "source_page": 11,
+          "source_heading": "Group Properties",
+          "prerequisites": [
+            "Groups Definition and Types"
+          ],
+          "content_type": "theory",
+          "worked_examples": [],
+          "source_elements": [
+            {
+              "slide_or_page": 11,
+              "element_type": "text",
+              "text": "Group Property 3: Status - a socially defined position or rank given to groups or group members by others"
+            },
+            {
+              "slide_or_page": 11,
+              "element_type": "text",
+              "text": "What entails status : 1. The power a person wields over others... 2. A person's ability to contribute to a group's goals... 3. An individual's personal characteristics..."
+            }
+          ]
+        },
+        {
+          "title": "Group Property 4: Size",
+          "explanation": "Group size directly affects overall group behavior and performance dynamics. Smaller groups are generally faster at completing tasks, whereas larger groups excel at problem-solving. However, larger group size introduces the concern of social loafing.",
+          "definition": null,
+          "keywords": [
+            "Size",
+            "Smaller groups",
+            "Large group",
+            "Social Loafing",
+            "Problem solving"
+          ],
+          "formulas": [],
+          "examples": [
+            "A 3-person team quickly executing a routine task versus a 12-person committee brainstorming strategic solutions."
+          ],
+          "misconceptions": [
+            "Assuming that larger groups are always superior to smaller groups across all organizational tasks."
+          ],
+          "exam_questions": [
+            "How does group size impact task completion speed and problem-solving capability?",
+            "What major behavioral concern arises as group size increases?"
+          ],
+          "source_page": 12,
+          "source_heading": "Group Properties",
+          "prerequisites": [
+            "Groups Definition and Types"
+          ],
+          "content_type": "theory",
+          "worked_examples": [],
+          "source_elements": [
+            {
+              "slide_or_page": 12,
+              "element_type": "text",
+              "text": "Group Property 4: Size - Does the size of a group affect the group's overall behavior"
+            },
+            {
+              "slide_or_page": 12,
+              "element_type": "text",
+              "text": "Smaller groups are found to be faster in terms of completing tasks. Large group, however, are found to be better in problem solving. Social Loafing is a concern with respect to group size"
+            }
+          ]
+        },
+        {
+          "title": "Group Property 5: Cohesiveness",
+          "explanation": "Cohesiveness is the degree to which members are attracted to each other and motivated to stay in the group. Groups become cohesive due to factors like extended time spent together, small size facilitating interaction, and external threats. Cohesiveness interacts with productivity norms to influence overall productivity.",
+          "definition": "Cohesiveness - the degree to which members are attracted to each other and motivated to stay in the group",
+          "keywords": [
+            "Cohesiveness",
+            "Attraction",
+            "Motivation",
+            "External threats",
+            "Productivity norms"
+          ],
+          "formulas": [],
+          "examples": [
+            "A project team facing an urgent industry deadline pulling together closely to finish the work."
+          ],
+          "misconceptions": [
+            "Assuming that high cohesiveness always leads to high productivity, ignoring the moderating role of productivity norms."
+          ],
+          "exam_questions": [
+            "Define cohesiveness and outline the factors that contribute to a group becoming cohesive.",
+            "How do cohesiveness and productivity norms jointly affect group output?"
+          ],
+          "source_page": 13,
+          "source_heading": "Group Properties",
+          "prerequisites": [
+            "Groups Definition and Types"
+          ],
+          "content_type": "theory",
+          "worked_examples": [],
+          "source_elements": [
+            {
+              "slide_or_page": 13,
+              "element_type": "text",
+              "text": "Group Property 5: Cohesiveness - Cohesiveness - the degree to which members are attracted to each other and motivated to stay in the group"
+            },
+            {
+              "slide_or_page": 13,
+              "element_type": "text",
+              "text": "Some groups are cohesive because The members have spent a great deal of time together, the group's small size facilitates high interaction, external threats have brought members close together"
+            }
+          ]
+        },
+        {
+          "title": "Group Decision Making: Strengths and Weaknesses",
+          "explanation": "Group decision-making (collaborative or collective decision-making) occurs when individuals collectively choose from available alternatives, making the decision attributable to the group rather than any single member. Its strengths include more complete information, diverse views, and higher acceptance of solutions. Weaknesses include time consumption, conformity pressure, and potential dominance by a member.",
+          "definition": "Group decision-making (also known as collaborative decision-making or collective decision-making) is a situation faced when individuals collectively make a choice from the alternatives before them.",
+          "keywords": [
+            "Group decision-making",
+            "Collaborative decision-making",
+            "Strengths",
+            "Weaknesses",
+            "Conformity pressure"
+          ],
+          "formulas": [],
+          "examples": [
+            "A board of directors voting on a corporate merger after reviewing multiple departmental reports."
+          ],
+          "misconceptions": [
+            "Believing that group decisions are always superior in quality and speed compared to individual decisions."
+          ],
+          "exam_questions": [
+            "What are the primary strengths and weaknesses of group decision-making?",
+            "When is it more appropriate to use a group rather than an individual for making organizational decisions?"
+          ],
+          "source_page": 16,
+          "source_heading": "GROUP DECISION MAKING",
+          "prerequisites": [
+            "Groups Definition and Types"
+          ],
+          "content_type": "theory",
+          "worked_examples": [],
+          "source_elements": [
+            {
+              "slide_or_page": 16,
+              "element_type": "text",
+              "text": "Group decision-making (also known as collaborative decision-making or collective decision-making) is a situation faced when individuals collectively make a choice from the alternatives before them."
+            },
+            {
+              "slide_or_page": 16,
+              "element_type": "text",
+              "text": "Strengths of Group Decision Making: more complete information and knowledge, diverse views, acceptance of a solution"
+            },
+            {
+              "slide_or_page": 17,
+              "element_type": "text",
+              "text": "Weaknesses of Group Decision Making: Time consuming, Conformity pressure, dominance of a group member (if exists)"
+            }
+          ]
+        },
+        {
+          "title": "Group Decision Making Techniques",
+          "explanation": "Various structured techniques enhance group decision-making: Brainstorming (freely suggesting ideas without judgment), Delphi Technique (structured communication using anonymous questionnaires across multiple rounds), Nominal Group Technique (NGT - independent idea generation followed by group discussion and ranking/voting), Consensus Decision Making (collaborative agreement for shared commitment), and Majority Rule (quick, democratic voting based on majority preference).",
+          "definition": null,
+          "keywords": [
+            "Brainstorming",
+            "Delphi Technique",
+            "Nominal Group Technique (NGT)",
+            "Consensus Decision Making",
+            "Majority Rule"
+          ],
+          "formulas": [],
+          "examples": [
+            "Experts filling out mailed questionnaires anonymously in multiple rounds to forecast industry trends (Delphi Technique)."
+          ],
+          "misconceptions": [
+            "Confusing Brainstorming with Nominal Group Technique; brainstorming allows open unstructured shouting of ideas, whereas NGT requires independent silent generation first."
+          ],
+          "exam_questions": [
+            "Compare and contrast the Delphi Technique and the Nominal Group Technique.",
+            "Under what circumstances would a manager choose Majority Rule over Consensus Decision Making?"
+          ],
+          "source_page": 18,
+          "source_heading": "GROUP DECISION MAKING TECHNIQUES",
+          "prerequisites": [
+            "Group Decision Making: Strengths and Weaknesses"
+          ],
+          "content_type": "theory",
+          "worked_examples": [],
+          "source_elements": [
+            {
+              "slide_or_page": 18,
+              "element_type": "text",
+              "text": "1. Brainstorming - A creative group technique where members freely suggest ideas without judgment."
+            },
+            {
+              "slide_or_page": 18,
+              "element_type": "text",
+              "text": "2. Delphi Technique - A structured communication method where experts respond to questionnaires in multiple rounds."
+            },
+            {
+              "slide_or_page": 18,
+              "element_type": "text",
+              "text": "3. Nominal Group Technique (NGT) - A structured method where individuals first generate ideas independently and then discuss as a group."
+            },
+            {
+              "slide_or_page": 18,
+              "element_type": "text",
+              "text": "4. Consensus Decision Making - A collaborative process where the group works together to reach an agreement that everyone can support."
+            },
+            {
+              "slide_or_page": 18,
+              "element_type": "text",
+              "text": "5. Majority Rule - Decisions are made based on the preference of the majority of group members."
+            }
+          ]
+        },
+        {
+          "title": "Groupthink",
+          "explanation": "Groupthink is related to group norms and describes situations where conformity pressures prevent the group from critically appraising unusual, minority, or unpopular views. It acts as a dysfunction that hinders group performance.",
+          "definition": "It describes situations in which group pressures for conformity deter the group from critically appraising unusual, minority, or unpopular views.",
+          "keywords": [
+            "Groupthink",
+            "Norms",
+            "Conformity pressures",
+            "Critical appraisal",
+            "Minority views"
+          ],
+          "formulas": [],
+          "examples": [
+            "A board unanimously approving a flawed expansion plan because no one wants to challenge the CEO's expressed preference."
+          ],
+          "misconceptions": [
+            "Confusing groupthink with general agreement or high cohesiveness; groupthink specifically involves suppressing critical dissent due to conformity pressure."
+          ],
+          "exam_questions": [
+            "Define groupthink and explain how it relates to group norms.",
+            "What are the organizational consequences of allowing groupthink to occur during critical decision-making?"
+          ],
+          "source_page": 19,
+          "source_heading": "GROUP DECISION MAKING RELATED CONCEPTS",
+          "prerequisites": [
+            "Group Property 2: Norms",
+            "Group Decision Making: Strengths and Weaknesses"
+          ],
+          "content_type": "theory",
+          "worked_examples": [],
+          "source_elements": [
+            {
+              "slide_or_page": 19,
+              "element_type": "text",
+              "text": "Groupthink - It relates to norms. It describes situations in which group pressures for conformity deter the group from critically appraising unusual, minority, or unpopular views. Groupthink is a disease that attacks many groups and can dramatically hinder their performance"
+            }
+          ]
+        },
+        {
+          "title": "Group Shift",
+          "explanation": "Group shift is a psychological phenomenon where group members' attitudes or decision-making strategies shift to become more extreme after group discussion, compared to their initial individual preferences. This shift can move toward greater caution or greater risk, and can lead to group polarization.",
+          "definition": "Group shift is a psychological phenomenon that occurs when group members' attitudes or decision-making strategies shift and become more extreme after group discussion, compared to their initial individual preferences",
+          "keywords": [
+            "Group shift",
+            "Group polarization",
+            "Extreme attitudes",
+            "Risk",
+            "Caution"
+          ],
+          "formulas": [],
+          "examples": [
+            "A moderately cautious investment committee deciding on a significantly riskier portfolio after discussing it together."
+          ],
+          "misconceptions": [
+            "Assuming group shift always pushes a group toward taking reckless risks, when in fact it can also shift groups toward extreme caution."
+          ],
+          "exam_questions": [
+            "What is group shift, and how does it affect individual attitudes following group discussions?",
+            "Differentiate between group shift and groupthink."
+          ],
+          "source_page": 20,
+          "source_heading": "GROUP DECISION MAKING RELATED CONCEPTS",
+          "prerequisites": [
+            "Group Decision Making: Strengths and Weaknesses"
+          ],
+          "content_type": "theory",
+          "worked_examples": [],
+          "source_elements": [
+            {
+              "slide_or_page": 20,
+              "element_type": "text",
+              "text": "Group shift - Group shift is a psychological phenomenon that occurs when group members attitudes or decision-making strategies shift and become more extreme after group discussion... Shift can be towards caution or risk. Group shift can also lead to group polarization"
+            }
+          ]
+        },
+        {
+          "title": "2018 Google Walkouts Case Illustration",
+          "explanation": "On November 1, 2018, over 20,000 Google employees engaged in a worldwide walkout lasting half an hour. The protest was organized in less than three days in response to management handling of sexual harassment cases and severance packages given to executives accused of misconduct, such as Andy Rubin.",
+          "definition": null,
+          "keywords": [
+            "Google walkouts",
+            "Protest",
+            "Sexual harassment",
+            "Severance package",
+            "Employee mobilization"
+          ],
+          "formulas": [],
+          "examples": [
+            "20,000 employees organizing a worldwide walkout in under three days."
+          ],
+          "misconceptions": [
+            "Viewing the Google walkout as a formal organizational structure rather than an emergent employee-driven group action."
+          ],
+          "exam_questions": [
+            "How do the 2018 Google walkouts illustrate informal group mobilization and shared grievances in a workplace environment?"
+          ],
+          "source_page": 21,
+          "source_heading": "2018 GOOGLE WALKOUTS",
+          "prerequisites": [
+            "Groups Definition and Types"
+          ],
+          "content_type": "theory",
+          "worked_examples": [],
+          "source_elements": [
+            {
+              "slide_or_page": 21,
+              "element_type": "text",
+              "text": "On November 1, 2018, more than 20,000 Google employees engaged in a worldwide walkout to protest the way in which the company handled cases of sexual harassment, and other grievances"
+            },
+            {
+              "slide_or_page": 22,
+              "element_type": "text",
+              "text": "The walkout was organized in less than three days and lasted for a half hour."
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

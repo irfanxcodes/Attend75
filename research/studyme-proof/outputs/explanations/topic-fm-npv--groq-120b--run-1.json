@@ -1,0 +1,198 @@
+{
+  "status": "ok",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "alias": "groq-120b",
+  "run": 1,
+  "packet": "topic-fm-npv.txt",
+  "prompt_chars": 7540,
+  "call_seconds": 7.071,
+  "total_seconds": 7.08,
+  "usage": {
+    "queue_time": 0.285173723,
+    "prompt_tokens": 2456,
+    "prompt_time": 0.507523817,
+    "completion_tokens": 1384,
+    "completion_time": 2.908793828,
+    "total_tokens": 3840,
+    "total_time": 3.416317645,
+    "completion_tokens_details": {
+      "reasoning_tokens": 37
+    }
+  },
+  "json_repaired": false,
+  "error": null,
+  "result": {
+    "topic_title": "Net Present Value (NPV) Method",
+    "central_idea": "NPV evaluates a project's profitability by discounting all cash flows and comparing the total to the initial investment.",
+    "why_this_shape": "The source defines NPV, provides a numeric example, shows step‑by‑step present‑value calculations, and states the decision rule; these map naturally to a formula block, a worked‑steps block, a source‑warning block for verification mismatches, and a decision‑rule block.",
+    "blocks": [
+      {
+        "type": "formula",
+        "title": "NPV Definition",
+        "source_pages": [
+          591
+        ],
+        "data": {
+          "expression": "NPV = \\sum_{t=1}^{n} \\frac{C_t}{(1+r)^t} - I_0",
+          "symbols": [
+            {
+              "symbol": "C_t",
+              "meaning": "Cash inflow in year t"
+            },
+            {
+              "symbol": "I_0",
+              "meaning": "Initial investment"
+            },
+            {
+              "symbol": "r",
+              "meaning": "Discount rate (required return)"
+            },
+            {
+              "symbol": "t",
+              "meaning": "Time period/year"
+            },
+            {
+              "symbol": "n",
+              "meaning": "Life of the project"
+            }
+          ]
+        }
+      },
+      {
+        "type": "worked_steps",
+        "title": "Step‑by‑Step Present‑Value Calculation (Source Values)",
+        "source_pages": [
+          595,
+          596
+        ],
+        "data": {
+          "givens": [
+            "Initial investment I₀ = ₹1,00,000",
+            "Cash flows: ₹200,000; ₹200,000; ₹300,000; ₹300,000; ₹350,000",
+            "Discount rate r = 10% (0.10)"
+          ],
+          "steps": [
+            {
+              "label": "Year 1 PV",
+              "calculation": "200,000 / (1+0.10)^1 = 181,818",
+              "why": "Discount cash flow to present value for year 1",
+              "source_pages": [
+                595
+              ],
+              "verified": true
+            },
+            {
+              "label": "Year 2 PV",
+              "calculation": "200,000 / (1+0.10)^2 = 165,289",
+              "why": "Discount cash flow to present value for year 2",
+              "source_pages": [
+                595
+              ],
+              "verified": true
+            },
+            {
+              "label": "Year 3 PV",
+              "calculation": "300,000 / (1+0.10)^3 = 225,395 (source) vs 225,394 (verified)",
+              "why": "Discount cash flow to present value for year 3",
+              "source_pages": [
+                595
+              ],
+              "verified": false
+            },
+            {
+              "label": "Year 4 PV",
+              "calculation": "300,000 / (1+0.10)^4 = 204,904",
+              "why": "Discount cash flow to present value for year 4",
+              "source_pages": [
+                595
+              ],
+              "verified": true
+            },
+            {
+              "label": "Year 5 PV",
+              "calculation": "350,000 / (1+0.10)^5 = 217,802 (source) vs 217,322 (verified)",
+              "why": "Discount cash flow to present value for year 5",
+              "source_pages": [
+                595
+              ],
+              "verified": false
+            },
+            {
+              "label": "Total Present Value",
+              "calculation": "Sum of PVs = 9,95,208 (source) vs 9,94,728 (verified)",
+              "why": "Aggregate discounted cash inflows",
+              "source_pages": [
+                596
+              ],
+              "verified": false
+            },
+            {
+              "label": "NPV",
+              "calculation": "NPV = Total PV – I₀ = –5,272 (source) vs –5,271.62 (verified)",
+              "why": "Compare discounted inflows to initial outflow",
+              "source_pages": [
+                596
+              ],
+              "verified": false
+            }
+          ],
+          "result": "NPV ≈ –5,272 (rounded as in source); verified calculation gives –5,271.62"
+        }
+      },
+      {
+        "type": "source_warning",
+        "title": "Verification Ledger Discrepancies",
+        "source_pages": [
+          595,
+          596
+        ],
+        "data": {
+          "source_says": "Year 3 PV = 225,395; Year 5 PV = 217,802; Total PV = 9,95,208; NPV = –5,272",
+          "verified_finding": "Year 3 PV = 225,394; Year 5 PV = 217,322; Total PV = 9,94,728.38; NPV = –5,271.62",
+          "impact": "The small numeric differences do not change the decision outcome (reject), but the exact monetary values differ by up to ₹480 in individual PVs and ₹479.62 in total PV."
+        }
+      },
+      {
+        "type": "decision_rule",
+        "title": "Project Acceptance Criterion",
+        "source_pages": [
+          597
+        ],
+        "data": {
+          "rules": [
+            {
+              "condition": "NPV > 0",
+              "action": "Accept the project"
+            },
+            {
+              "condition": "NPV < 0",
+              "action": "Reject the project"
+            },
+            {
+              "condition": "NPV = 0",
+              "action": "Indifferent"
+            }
+          ]
+        }
+      }
+    ],
+    "coverage": {
+      "source_headings_covered": [
+        "What is Net Present Value (NPV)?",
+        "NPV Calculation – Problem Statement",
+        "Solution (Year, Cash Flow, Present Value)",
+        "Step 2: Total Present Value",
+        "Step 3: Subtract Initial Investment",
+        "Decision Rule"
+      ],
+      "source_points_intentionally_not_repeated": [
+        "Visual layout descriptions (e.g., rounded boxes, timeline arrows)"
+      ],
+      "unresolved_source_issues": [
+        "None; all numeric discrepancies are reported in the source_warning block."
+      ]
+    }
+  },
+  "raw_text": null
+}

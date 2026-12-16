@@ -1,0 +1,166 @@
+{
+  "status": "ok",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "alias": "gemini-lite",
+  "run": 1,
+  "packet": "topic-ob-group-decision.txt",
+  "prompt_chars": 5809,
+  "call_seconds": 3.493,
+  "total_seconds": 3.498,
+  "usage": {
+    "promptTokenCount": 1378,
+    "candidatesTokenCount": 1029,
+    "totalTokenCount": 2407,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 1378
+      }
+    ],
+    "serviceTier": "standard"
+  },
+  "json_repaired": false,
+  "error": null,
+  "result": {
+    "topic_title": "Group Decision Making",
+    "central_idea": "Group decision-making involves collaborative choices that leverage diverse strengths while navigating specific structural techniques, conformity pressures, and psychological phenomena.",
+    "why_this_shape": "The source moves from definitions and pros/cons to specific decision techniques and related psychological concepts, which are best represented using a mix of prose, contrast, and catalogue blocks to preserve meaning and source order.",
+    "blocks": [
+      {
+        "type": "prose",
+        "title": "Group Decision Making Overview",
+        "source_pages": [
+          14,
+          15
+        ],
+        "data": {
+          "text": "Group decision-making, also known as collaborative or collective decision-making, occurs when individuals collectively choose from available alternatives so that the final decision is not attributable to any single member."
+        }
+      },
+      {
+        "type": "contrast",
+        "title": "Strengths and Weaknesses of Group Decision Making",
+        "source_pages": [
+          15,
+          16
+        ],
+        "data": {
+          "columns": [
+            "Strengths",
+            "Weaknesses"
+          ],
+          "rows": [
+            {
+              "label": "Information & Views",
+              "values": [
+                "More complete information and knowledge; diverse views",
+                "Time consuming"
+              ],
+              "source_pages": [
+                15,
+                16
+              ]
+            },
+            {
+              "label": "Acceptance & Pressure",
+              "values": [
+                "Acceptance of a solution",
+                "Conformity pressure; dominance of a group member (if exists)"
+              ],
+              "source_pages": [
+                15,
+                16
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "type": "catalogue",
+        "title": "Group Decision Making Techniques",
+        "source_pages": [
+          17
+        ],
+        "data": {
+          "items": [
+            {
+              "label": "1. Brainstorming",
+              "explanation": "A creative group technique where members freely suggest ideas without judgment to generate options and diverse thoughts.",
+              "source_pages": [
+                17
+              ]
+            },
+            {
+              "label": "2. Delphi Technique",
+              "explanation": "A structured communication method where experts respond to questionnaires in multiple rounds with anonymous feedback to reach a consensus.",
+              "source_pages": [
+                17
+              ]
+            },
+            {
+              "label": "3. Nominal Group Technique (NGT)",
+              "explanation": "A structured method where individuals first generate ideas independently, then discuss as a group, and rank or vote on ideas.",
+              "source_pages": [
+                17
+              ]
+            },
+            {
+              "label": "4. Consensus Decision Making",
+              "explanation": "A collaborative process where the group works together to reach an agreement that everyone can support, emphasizing unity and shared commitment.",
+              "source_pages": [
+                17
+              ]
+            },
+            {
+              "label": "5. Majority Rule",
+              "explanation": "A quick and democratic decision-making process based on the preference of the majority, though it may overlook minority opinions.",
+              "source_pages": [
+                17
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "type": "catalogue",
+        "title": "Group Decision Making – Related Concepts",
+        "source_pages": [
+          18,
+          19
+        ],
+        "data": {
+          "items": [
+            {
+              "label": "Groupthink",
+              "explanation": "Relates to norms and describes situations where group pressures for conformity deter the group from critically appraising unusual, minority, or unpopular views, hindering performance.",
+              "source_pages": [
+                18
+              ]
+            },
+            {
+              "label": "Group shift",
+              "explanation": "A psychological phenomenon where members' attitudes or strategies become more extreme after group discussion compared to initial individual preferences, shifting towards caution or risk and potentially leading to group polarization.",
+              "source_pages": [
+                19
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "coverage": {
+      "source_headings_covered": [
+        "Group Decision Making",
+        "Strengths of Group Decision Making",
+        "Weaknesses of Group Decision Making",
+        "GROUP DECISION MAKING TECHNIQUES",
+        "Groupthink",
+        "Group shift"
+      ],
+      "source_points_intentionally_not_repeated": [],
+      "unresolved_source_issues": []
+    }
+  },
+  "raw_text": null
+}

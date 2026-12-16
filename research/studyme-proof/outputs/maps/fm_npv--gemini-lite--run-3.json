@@ -1,0 +1,499 @@
+{
+  "status": "ok",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "alias": "gemini-lite",
+  "run": 3,
+  "source_file": "fm_npv-source-complete.txt",
+  "prompt_chars": 10496,
+  "call_seconds": 9.132,
+  "total_seconds": 9.138,
+  "usage": {
+    "promptTokenCount": 3201,
+    "candidatesTokenCount": 3530,
+    "totalTokenCount": 6731,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 3201
+      }
+    ],
+    "serviceTier": "standard"
+  },
+  "json_repaired": false,
+  "error": null,
+  "result": {
+    "chapter_title": "Investment Criteria and Net Present Value",
+    "chapter_nature": "mixed",
+    "source_order_topic_ids": [
+      "t1",
+      "t2",
+      "t3",
+      "t4",
+      "t5",
+      "t6"
+    ],
+    "topics": [
+      {
+        "id": "t1",
+        "title": "Investment Criteria Overview",
+        "parent_id": null,
+        "source_pages": [
+          589,
+          590
+        ],
+        "source_headings": [
+          "Investment Criteria",
+          "Two Types of Investment Criteria"
+        ],
+        "side_headings": [
+          {
+            "title": "Two Types of Investment Criteria",
+            "meaning_from_source": "Classification into Discounting and Non-Discounting criteria",
+            "source_pages": [
+              589,
+              590
+            ]
+          },
+          {
+            "title": "Considers",
+            "meaning_from_source": "Discounting Criteria considers the time value of money",
+            "source_pages": [
+              589,
+              590
+            ]
+          },
+          {
+            "title": "Ignores",
+            "meaning_from_source": "Non-Discounting Criteria ignores the time value of money",
+            "source_pages": [
+              589,
+              590
+            ]
+          }
+        ],
+        "must_cover_claims": [
+          {
+            "claim": "Investment criteria are methods used to evaluate whether a project is worthwhile or not.",
+            "source_pages": [
+              589
+            ]
+          },
+          {
+            "claim": "Discounting criteria consider the time value of money, whereas non-discounting criteria ignore it.",
+            "source_pages": [
+              589,
+              590
+            ]
+          }
+        ],
+        "material_emphasis": {
+          "rank": 6,
+          "level": "low",
+          "reasons": [
+            "Introductory categorization spanning only two brief pages with no complex calculations."
+          ],
+          "confidence": 1.0
+        },
+        "natural_structures": [
+          "hierarchy",
+          "comparison"
+        ],
+        "teaching_plan": [
+          {
+            "block_type": "hierarchy",
+            "purpose": "Show the two fundamental types of investment criteria based on the time value of money",
+            "source_pages": [
+              589,
+              590
+            ]
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "title": "Net Present Value (NPV) Definition",
+        "parent_id": null,
+        "source_pages": [
+          591
+        ],
+        "source_headings": [
+          "What is Net Present Value (NPV)?"
+        ],
+        "side_headings": [],
+        "must_cover_claims": [
+          {
+            "claim": "Net Present Value (NPV) is the sum of the present values of all cash inflows and outflows of a project.",
+            "source_pages": [
+              591
+            ]
+          }
+        ],
+        "material_emphasis": {
+          "rank": 2,
+          "level": "high",
+          "reasons": [
+            "Core foundational definition and mathematical formula governing the entire chapter."
+          ],
+          "confidence": 1.0
+        },
+        "natural_structures": [
+          "definition",
+          "formula_method"
+        ],
+        "teaching_plan": [
+          {
+            "block_type": "direct_explanation",
+            "purpose": "Define NPV conceptually and present the mathematical formula with variable breakdowns",
+            "source_pages": [
+              591
+            ]
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "title": "NPV Calculation and Worked Example",
+        "parent_id": null,
+        "source_pages": [
+          592,
+          593,
+          594,
+          595,
+          596
+        ],
+        "source_headings": [
+          "NPV Calculation – Problem Statement",
+          "Solution",
+          "Step 1: Bring Each Cash Flow to Present",
+          "Step 2: Total Present Value",
+          "Step 3: Subtract Initial Investment",
+          "Final Answer"
+        ],
+        "side_headings": [
+          {
+            "title": "Step 1: Bring Each Cash Flow to Present",
+            "meaning_from_source": "Discounting individual cash flows using the formula PV = CFt / (1+r)^t",
+            "source_pages": [
+              594,
+              595
+            ]
+          },
+          {
+            "title": "Step 2: Total Present Value",
+            "meaning_from_source": "Summing up all discounted present values",
+            "source_pages": [
+              596
+            ]
+          },
+          {
+            "title": "Step 3: Subtract Initial Investment",
+            "meaning_from_source": "Deducting initial outlay from total PV to arrive at NPV",
+            "source_pages": [
+              596
+            ]
+          },
+          {
+            "title": "Final Answer",
+            "meaning_from_source": "Concluding rejection based on negative NPV",
+            "source_pages": [
+              596
+            ]
+          }
+        ],
+        "must_cover_claims": [
+          {
+            "claim": "Total PV of cash flows equals 9,95,208 against an initial investment of 10,00,000, resulting in an NPV of ₹ -5,272.",
+            "source_pages": [
+              596
+            ]
+          },
+          {
+            "claim": "Project should be rejected because the NPV is negative.",
+            "source_pages": [
+              596
+            ]
+          }
+        ],
+        "material_emphasis": {
+          "rank": 1,
+          "level": "high",
+          "reasons": [
+            "Extensive multi-page worked problem covering timeline construction, step-by-step discounting, summation, subtraction, and final decision.",
+            "High visual and procedural density."
+          ],
+          "confidence": 1.0
+        },
+        "natural_structures": [
+          "process",
+          "formula_method",
+          "worked_problem"
+        ],
+        "teaching_plan": [
+          {
+            "block_type": "process_flow",
+            "purpose": "Walk through the timeline and sequential calculation steps for evaluating an investment project",
+            "source_pages": [
+              592,
+              593,
+              594,
+              595,
+              596
+            ]
+          },
+          {
+            "block_type": "verified_worked_example",
+            "purpose": "Provide the complete numerical breakdown from initial cash flows to final negative NPV rejection",
+            "source_pages": [
+              592,
+              593,
+              594,
+              595,
+              596
+            ]
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "title": "NPV Decision Rule",
+        "parent_id": null,
+        "source_pages": [
+          597
+        ],
+        "source_headings": [
+          "Decision Rule"
+        ],
+        "side_headings": [
+          {
+            "title": "NPV > 0 → Accept",
+            "meaning_from_source": "Accept the project if Net Present Value is greater than zero",
+            "source_pages": [
+              597
+            ]
+          },
+          {
+            "title": "NPV < 0 → Reject",
+            "meaning_from_source": "Reject the project if Net Present Value is less than zero",
+            "source_pages": [
+              597
+            ]
+          },
+          {
+            "title": "NPV = 0 → Indifferent",
+            "meaning_from_source": "Remain indifferent if Net Present Value equals zero",
+            "source_pages": [
+              597
+            ]
+          }
+        ],
+        "must_cover_claims": [
+          {
+            "claim": "NPV > 0 means accept, NPV < 0 means reject, and NPV = 0 means indifferent.",
+            "source_pages": [
+              597
+            ]
+          }
+        ],
+        "material_emphasis": {
+          "rank": 5,
+          "level": "medium",
+          "reasons": [
+            "Concise and foundational rule required for interpreting any NPV output."
+          ],
+          "confidence": 1.0
+        },
+        "natural_structures": [
+          "decision_rule"
+        ],
+        "teaching_plan": [
+          {
+            "block_type": "decision_rule",
+            "purpose": "Outline the clear acceptance, rejection, and indifference thresholds for NPV",
+            "source_pages": [
+              597
+            ]
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "title": "Properties of the NPV Rule",
+        "parent_id": null,
+        "source_pages": [
+          598,
+          599,
+          600
+        ],
+        "source_headings": [
+          "Properties of the NPV Rule",
+          "1. Net Present Values are Additive",
+          "2. Rejecting Negative NPV Increases Firm Value",
+          "3. Accepting Positive NPV Increases Firm Value",
+          "4. Divestment Decisions Affect Value",
+          "5. Acquisitions and Overpayment",
+          "6. Intermediate Cash Flows are Reinvested at Cost of Capital",
+          "7. NPV Can Handle Changing Discount Rates"
+        ],
+        "side_headings": [
+          {
+            "title": "Implications:",
+            "meaning_from_source": "Firm value equals PV of existing projects plus NPV of future projects",
+            "source_pages": [
+              598
+            ]
+          }
+        ],
+        "must_cover_claims": [
+          {
+            "claim": "Net Present Values are additive, meaning the NPV of a combination of projects equals the sum of individual NPVs.",
+            "source_pages": [
+              598
+            ]
+          },
+          {
+            "claim": "Rejecting negative NPV projects avoids wealth destruction, while accepting positive NPV adds shareholder wealth.",
+            "source_pages": [
+              599
+            ]
+          },
+          {
+            "claim": "NPV assumes intermediate cash flows are reinvested at the discount rate (cost of capital) and can handle changing discount rates over time.",
+            "source_pages": [
+              600
+            ]
+          }
+        ],
+        "material_emphasis": {
+          "rank": 3,
+          "level": "high",
+          "reasons": [
+            "Comprises seven distinct theoretical properties and corporate finance implications spanning three pages."
+          ],
+          "confidence": 1.0
+        },
+        "natural_structures": [
+          "direct_explanation",
+          "causal"
+        ],
+        "teaching_plan": [
+          {
+            "block_type": "direct_explanation",
+            "purpose": "Detail the seven economic properties and implications of using the NPV rule in corporate decisions",
+            "source_pages": [
+              598,
+              599,
+              600
+            ]
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "title": "Limitations of NPV",
+        "parent_id": null,
+        "source_pages": [
+          601,
+          602
+        ],
+        "source_headings": [
+          "Limitations of NPV",
+          "1. Absolute Measure",
+          "2. Ignores Project Life Differences"
+        ],
+        "side_headings": [],
+        "must_cover_claims": [
+          {
+            "claim": "NPV is an absolute measure giving value in currency rather than percentage, thus ignoring the scale of investment.",
+            "source_pages": [
+              601
+            ]
+          },
+          {
+            "claim": "NPV ignores project life differences, making it unsuitable for comparing projects with different durations or mutually exclusive projects with unequal lives.",
+            "source_pages": [
+              601
+            ]
+          },
+          {
+            "claim": "Benefit-Cost Ratio (BCR) addresses the scale limitation of NPV by converting absolute returns into relative returns.",
+            "source_pages": [
+              602
+            ]
+          }
+        ],
+        "material_emphasis": {
+          "rank": 4,
+          "level": "medium",
+          "reasons": [
+            "Highlights critical structural constraints of NPV and bridges into subsequent evaluation metrics like BCR."
+          ],
+          "confidence": 1.0
+        },
+        "natural_structures": [
+          "comparison",
+          "direct_explanation"
+        ],
+        "teaching_plan": [
+          {
+            "block_type": "comparison",
+            "purpose": "Examine the absolute measure limitation and project life duration issues using contrasting project examples",
+            "source_pages": [
+              601,
+              602
+            ]
+          }
+        ]
+      }
+    ],
+    "numerical_families": [
+      {
+        "title": "Net Present Value (NPV) Calculation",
+        "source_pages": [
+          591,
+          594,
+          595,
+          596
+        ],
+        "recognition_cues": [
+          "Initial investment",
+          "Cash flows by year",
+          "Cost of capital / discount rate"
+        ],
+        "formula_as_printed": "NPV = \\sum_{t=1}^{n} \\frac{C_t}{(1+r)^t} - I_0",
+        "method_steps_as_printed": [
+          "Step 1: Bring each cash flow to present using PV = CFt / (1+r)^t",
+          "Step 2: Total Present Value by summing individual PVs",
+          "Step 3: Subtract Initial Investment from Total PV to get NPV"
+        ],
+        "observed_variations": [
+          {
+            "variation": "Standard multi-period cash flow discounting with a flat discount rate",
+            "what_changes_in_method": "Number of periods and cash flow magnitudes vary per project",
+            "source_pages": [
+              592,
+              593,
+              594,
+              595,
+              596
+            ]
+          }
+        ],
+        "verification_needed": [
+          "Ensure rounding consistency in intermediate present value calculations (e.g., 2,00,000 / (1.10)^1 = 1,81,818)."
+        ]
+      }
+    ],
+    "source_contradictions": [],
+    "uncertainties": [
+      {
+        "description": "On page 594, the formula text displays an unformatted string '• 𝑃𝑉=\n𝐶𝄴𝑡\n1+𝑟𝑡' due to OCR artifacting, though the correct formula is established on page 591.",
+        "source_pages": [
+          594
+        ],
+        "impact": "Minor OCR text artifacting on formula presentation in Step 1 headings."
+      }
+    ]
+  },
+  "raw_text": null
+}

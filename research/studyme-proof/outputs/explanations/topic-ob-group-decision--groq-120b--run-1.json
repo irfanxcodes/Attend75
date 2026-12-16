@@ -1,0 +1,173 @@
+{
+  "status": "ok",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "alias": "groq-120b",
+  "run": 1,
+  "packet": "topic-ob-group-decision.txt",
+  "prompt_chars": 5809,
+  "call_seconds": 2.583,
+  "total_seconds": 2.586,
+  "usage": {
+    "queue_time": 0.295776092,
+    "prompt_tokens": 1411,
+    "prompt_time": 0.108322195,
+    "completion_tokens": 951,
+    "completion_time": 1.998909861,
+    "total_tokens": 2362,
+    "total_time": 2.107232056,
+    "completion_tokens_details": {
+      "reasoning_tokens": 30
+    }
+  },
+  "json_repaired": false,
+  "error": null,
+  "result": {
+    "topic_title": "Group Decision Making",
+    "central_idea": "Group decision making involves a collective choice where the outcome is not attributable to any single member, bringing both informational benefits and process challenges.",
+    "why_this_shape": "The source lists definitions, strengths, weaknesses, techniques, and related concepts; prose explains the definition, a contrast highlights strengths vs weaknesses, a catalogue enumerates techniques, and additional prose blocks cover related concepts, preserving headings and order.",
+    "blocks": [
+      {
+        "type": "prose",
+        "title": "Definition",
+        "source_pages": [
+          15
+        ],
+        "data": {
+          "text": "Group decision‑making (also called collaborative or collective decision‑making) occurs when individuals jointly select an alternative, so the final choice cannot be traced to any single member of the group. [[page:15]]"
+        }
+      },
+      {
+        "type": "contrast",
+        "title": "Strengths vs. Weaknesses",
+        "source_pages": [
+          15,
+          16
+        ],
+        "data": {
+          "columns": [
+            "Aspect",
+            "Strengths",
+            "Weaknesses"
+          ],
+          "rows": [
+            {
+              "label": "Information",
+              "values": [
+                "More complete information and knowledge",
+                "Time‑consuming to gather and process"
+              ],
+              "source_pages": [
+                15,
+                16
+              ]
+            },
+            {
+              "label": "Perspective",
+              "values": [
+                "Diverse views",
+                "Conformity pressure"
+              ],
+              "source_pages": [
+                15,
+                16
+              ]
+            },
+            {
+              "label": "Commitment",
+              "values": [
+                "Higher acceptance of the solution",
+                "Dominance of a group member may skew outcomes"
+              ],
+              "source_pages": [
+                15,
+                16
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "type": "catalogue",
+        "title": "Common Techniques",
+        "source_pages": [
+          17
+        ],
+        "data": {
+          "items": [
+            {
+              "label": "Brainstorming",
+              "explanation": "Members freely suggest ideas without judgment, fostering a flow of diverse thoughts.",
+              "source_pages": [
+                17
+              ]
+            },
+            {
+              "label": "Delphi Technique",
+              "explanation": "Experts answer questionnaires in multiple rounds; feedback is shared anonymously to build consensus.",
+              "source_pages": [
+                17
+              ]
+            },
+            {
+              "label": "Nominal Group Technique (NGT)",
+              "explanation": "Individuals generate ideas independently, then discuss and rank or vote to decide.",
+              "source_pages": [
+                17
+              ]
+            },
+            {
+              "label": "Consensus Decision Making",
+              "explanation": "The group works toward an agreement that everyone can support, emphasizing unity.",
+              "source_pages": [
+                17
+              ]
+            },
+            {
+              "label": "Majority Rule",
+              "explanation": "Decision follows the preference of most members; it is quick and democratic but may ignore minorities.",
+              "source_pages": [
+                17
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "type": "prose",
+        "title": "Related Concept: Groupthink",
+        "source_pages": [
+          18
+        ],
+        "data": {
+          "text": "Groupthink describes a situation where pressure for conformity suppresses critical appraisal of unusual or minority views, acting like a disease that can severely impair group performance. [[page:18]]"
+        }
+      },
+      {
+        "type": "prose",
+        "title": "Related Concept: Group Shift",
+        "source_pages": [
+          19
+        ],
+        "data": {
+          "text": "Group shift is the tendency for members’ attitudes or decision‑making strategies to become more extreme after discussion, moving toward greater caution or greater risk, and can lead to polarization. [[page:19]]"
+        }
+      }
+    ],
+    "coverage": {
+      "source_headings_covered": [
+        "Group Decision Making",
+        "Strengths of Group Decision Making",
+        "Weaknesses of Group Decision Making",
+        "Group Decision Making Techniques",
+        "Group Decision Making – Related Concepts"
+      ],
+      "source_points_intentionally_not_repeated": [
+        "Exact bullet wording of each strength and weakness (summarized in contrast)",
+        "Detailed procedural steps of each technique (catalogue provides concise description)"
+      ],
+      "unresolved_source_issues": []
+    }
+  },
+  "raw_text": null
+}

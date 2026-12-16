@@ -1,0 +1,173 @@
+TOPIC PACKET: Net Present Value method
+Only the cited source pages below may be used as factual material.
+
+[[page:591]]
+[VISION RECOVERY: gemini-3.8-flash; confidence=1.0]
+What is Net Present Value (NPV)?
+Net Present Value (NPV) is the sum of the present values of all cash inflows and outflows of a project.
+NPV = \sum_{t=1}^{n} \frac{C_t}{(1+r)^t} - I_0
+C_t = Cash inflow in year t
+I_0 = Initial investment
+r = Discount rate (required return, cost of capital)
+t = Time period/year
+n = Life of the project
+FORMULA: NPV = \sum_{t=1}^{n} \frac{C_t}{(1+r)^t} - I_0 | Formula for Net Present Value (NPV) calculating the sum of discounted cash flows minus initial investment
+VISUAL RELATION: The definition is enclosed in a rounded light-cream rectangular box at the top.
+VISUAL RELATION: The formula and variable definitions are enclosed in a lower rounded light-cream rectangular box, separated by a thin horizontal line.
+[[page:592]]
+[VISION RECOVERY: gemini-3.8-flash; confidence=1.0]
+NPV Calculation – Problem Statement
+• Initial investment: ₹1,00,000
+• Cash flows: ₹200,000, ₹200,000, ₹300,000, ₹300,000, ₹350,000
+• Cost of capital (discount rate): 10%
+VISUAL RELATION: Three bullet points arranged vertically under the centered title.
+[[page:593]]
+[VISION RECOVERY: gemini-3.8-flash; confidence=1.0]
+NPV Calculation – Problem Statement
+• Initial investment: ₹1,00,000
+• Cash flows: ₹200,000, ₹200,000, ₹300,000, ₹300,000, ₹350,000
+• Cost of capital (discount rate): 10%
+₹200,000
+₹200,000
+₹300,000
+₹300,000
+₹350,000
+0
+1
+2
+3
+4
+5
+-₹1,00,000
+• Cost of capital (discount rate): 10%
+VISUAL RELATION: A horizontal timeline arrow pointing right with marked time periods 0, 1, 2, 3, 4, 5.
+VISUAL RELATION: At time 0, a red downward arrow points to cash outflow -₹1,00,000.
+VISUAL RELATION: At time 1, a green upward arrow points to cash inflow ₹200,000.
+VISUAL RELATION: At time 2, a green upward arrow points to cash inflow ₹200,000.
+VISUAL RELATION: At time 3, a green upward arrow points to cash inflow ₹300,000.
+VISUAL RELATION: At time 4, a green upward arrow points to cash inflow ₹300,000.
+VISUAL RELATION: At time 5, a green upward arrow points to cash inflow ₹350,000.
+VISUAL RELATION: Below the timeline, the bullet point '• Cost of capital (discount rate): 10%' is repeated.
+[[page:594]]
+HEADING CANDIDATES: Solution; Year; Cash Flow; Present Value; 2,00,000; Step 1: Bring Each Cash Flow to Present; 𝑃𝑉=; 3,00,000
+Solution
+Year
+Cash Flow
+Present Value
+1
+2,00,000
+Step 1: Bring Each Cash Flow to Present
+2
+2,00,000
+• 𝑃𝑉=
+𝐶𝐹𝑡
+1+𝑟𝑡
+3
+3,00,000
+4
+3,00,000
+5
+3,50,000
+[[page:595]]
+HEADING CANDIDATES: Solution; Year; Cash Flow; Present Value; 2,00,000; 1,81,818; Step 1: Bring Each Cash Flow to Present; 1,65,289
+Solution
+Year
+Cash Flow
+Present Value
+1
+2,00,000
+1,81,818
+Step 1: Bring Each Cash Flow to Present
+2
+2,00,000
+1,65,289
+• 𝑃𝑉=
+𝐶𝐹𝑡
+1+𝑟𝑡
+3
+3,00,000
+2,25,395
+4
+3,00,000
+2,04,904
+5
+3,50,000
+2,17,802
+[[page:596]]
+HEADING CANDIDATES: Step 2: Total Present Value; Step 3: Subtract Initial Investment; 𝑁𝑃𝑉= 9,95,208 −10,00,000 = −5,272; Final Answer; NPV = ₹ –5,272 (Negative); REJECTED
+Step 2: Total Present Value
+• 𝑇𝑜𝑡𝑎𝑙𝑃𝑉= 1,81,818 + 1,65,289 + 2,25,395 + 2,04,904 + 2,17,802
+• = 9,95,208
+Step 3: Subtract Initial Investment
+• 𝑁𝑃𝑉= 9,95,208 −10,00,000 = −5,272
+•
+Final Answer
+•
+NPV = ₹ –5,272 (Negative)
+•
+Project should be REJECTED
+[[page:597]]
+HEADING CANDIDATES: Decision Rule; NPV > 0 → Accept; NPV < 0 → Reject; NPV = 0 → Indifferent
+Decision Rule
+•
+NPV > 0 → Accept
+•
+NPV < 0 → Reject
+•
+NPV = 0 → Indifferent
+
+DETERMINISTIC VERIFICATION LEDGER:
+{
+  "inputs": {
+    "cash_flows": [
+      200000,
+      200000,
+      300000,
+      300000,
+      350000
+    ],
+    "discount_rate": "0.10",
+    "initial_investment": 1000000
+  },
+  "verified": {
+    "present_values": [
+      "181818.1818181818181818181818",
+      "165289.2561983471074380165289",
+      "225394.4402704733283245679940",
+      "204904.0366095212075677890854",
+      "217322.4630707043110567459997"
+    ],
+    "present_values_rounded": [
+      181818,
+      165289,
+      225394,
+      204904,
+      217322
+    ],
+    "total_present_value": "994728.3779672277725689377898",
+    "npv": "-5271.6220327722274310622102",
+    "decision": "reject"
+  },
+  "source_printed": {
+    "present_values": [
+      181818,
+      165289,
+      225395,
+      204904,
+      217802
+    ],
+    "total_present_value": 995208,
+    "npv": -5272
+  },
+  "differences": {
+    "present_values": [
+      "0",
+      "0",
+      "1",
+      "0",
+      "480"
+    ],
+    "total_present_value": "479.6220327722274310622102",
+    "npv": "-0.3779672277725689377898"
+  }
+}

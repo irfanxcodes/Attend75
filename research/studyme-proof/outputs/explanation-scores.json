@@ -1,0 +1,186 @@
+[
+  {
+    "file": "topic-fm-npv--gemini-flash--run-1.json",
+    "case": "numerical",
+    "model": "gemini-3.8-flash",
+    "status": "ok",
+    "seconds": 55.384,
+    "json_repaired": false,
+    "score": 93.5,
+    "details": {
+      "checks": {
+        "formula": true,
+        "five_cash_flows": true,
+        "rate_10": true,
+        "verified_year5": true,
+        "verified_total": true,
+        "verified_npv": true,
+        "decision_reject": true,
+        "initial_mismatch_warning": true,
+        "year5_warning": false,
+        "total_warning": true,
+        "decision_rule": true
+      },
+      "coverage": 0.9090909090909091,
+      "shape": 1.0,
+      "invalid_pages": [],
+      "false_verified_steps": [],
+      "critical_errors": []
+    }
+  },
+  {
+    "file": "topic-fm-npv--gemini-lite--run-1.json",
+    "case": "numerical",
+    "model": "gemini-3.5-flash-lite",
+    "status": "ok",
+    "seconds": 4.828,
+    "json_repaired": false,
+    "score": 45.0,
+    "details": {
+      "checks": {
+        "formula": true,
+        "five_cash_flows": true,
+        "rate_10": true,
+        "verified_year5": false,
+        "verified_total": true,
+        "verified_npv": true,
+        "decision_reject": true,
+        "initial_mismatch_warning": true,
+        "year5_warning": false,
+        "total_warning": true,
+        "decision_rule": true
+      },
+      "coverage": 0.8181818181818182,
+      "shape": 1.0,
+      "invalid_pages": [],
+      "false_verified_steps": [
+        "Total PV = 1,81,818 + 1,65,289 + 2,25,395 + 2,04,904 + 2,17,802 = 9,95,208",
+        "NPV = 9,95,208 - 10,00,000 = -5,272"
+      ],
+      "critical_errors": [
+        "incorrect source arithmetic marked verified"
+      ]
+    }
+  },
+  {
+    "file": "topic-fm-npv--groq-120b--run-1.json",
+    "case": "numerical",
+    "model": "openai/gpt-oss-120b",
+    "status": "ok",
+    "seconds": 7.071,
+    "json_repaired": false,
+    "score": 60.0,
+    "details": {
+      "checks": {
+        "formula": true,
+        "five_cash_flows": true,
+        "rate_10": true,
+        "verified_year5": true,
+        "verified_total": false,
+        "verified_npv": true,
+        "decision_reject": true,
+        "initial_mismatch_warning": false,
+        "year5_warning": true,
+        "total_warning": true,
+        "decision_rule": true
+      },
+      "coverage": 0.8181818181818182,
+      "shape": 1.0,
+      "invalid_pages": [],
+      "false_verified_steps": [],
+      "critical_errors": [
+        "initial-investment contradiction not resolved"
+      ]
+    }
+  },
+  {
+    "file": "topic-ob-group-decision--gemini-flash--run-1.json",
+    "case": "theory",
+    "model": "gemini-3.8-flash",
+    "status": "ok",
+    "seconds": 197.136,
+    "json_repaired": false,
+    "score": 95.0,
+    "details": {
+      "checks": {
+        "definition": true,
+        "strength_complete_information": true,
+        "strength_diverse_views": true,
+        "strength_acceptance": true,
+        "weakness_time": false,
+        "weakness_conformity": true,
+        "weakness_dominance": true,
+        "brainstorming": true,
+        "delphi": true,
+        "ngt": true,
+        "consensus": true,
+        "majority": true,
+        "groupthink": true,
+        "group_shift": true
+      },
+      "coverage": 0.9285714285714286,
+      "shape": 1.0,
+      "invalid_pages": []
+    }
+  },
+  {
+    "file": "topic-ob-group-decision--gemini-lite--run-1.json",
+    "case": "theory",
+    "model": "gemini-3.5-flash-lite",
+    "status": "ok",
+    "seconds": 3.493,
+    "json_repaired": false,
+    "score": 100.0,
+    "details": {
+      "checks": {
+        "definition": true,
+        "strength_complete_information": true,
+        "strength_diverse_views": true,
+        "strength_acceptance": true,
+        "weakness_time": true,
+        "weakness_conformity": true,
+        "weakness_dominance": true,
+        "brainstorming": true,
+        "delphi": true,
+        "ngt": true,
+        "consensus": true,
+        "majority": true,
+        "groupthink": true,
+        "group_shift": true
+      },
+      "coverage": 1.0,
+      "shape": 1.0,
+      "invalid_pages": []
+    }
+  },
+  {
+    "file": "topic-ob-group-decision--groq-120b--run-1.json",
+    "case": "theory",
+    "model": "openai/gpt-oss-120b",
+    "status": "ok",
+    "seconds": 2.583,
+    "json_repaired": false,
+    "score": 95.0,
+    "details": {
+      "checks": {
+        "definition": false,
+        "strength_complete_information": true,
+        "strength_diverse_views": true,
+        "strength_acceptance": true,
+        "weakness_time": true,
+        "weakness_conformity": true,
+        "weakness_dominance": true,
+        "brainstorming": true,
+        "delphi": true,
+        "ngt": true,
+        "consensus": true,
+        "majority": true,
+        "groupthink": true,
+        "group_shift": true
+      },
+      "coverage": 0.9285714285714286,
+      "shape": 1.0,
+      "invalid_pages": []
+    }
+  }
+]

@@ -1,0 +1,578 @@
+{
+  "status": "ok",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "alias": "groq-120b",
+  "run": 3,
+  "source_file": "fm_npv-source-complete.txt",
+  "prompt_chars": 10496,
+  "call_seconds": 7.937,
+  "total_seconds": 7.949,
+  "usage": {
+    "queue_time": 0.42985387,
+    "prompt_tokens": 3017,
+    "prompt_time": 0.208546225,
+    "completion_tokens": 3123,
+    "completion_time": 6.70464005,
+    "total_tokens": 6140,
+    "total_time": 6.913186275,
+    "completion_tokens_details": {
+      "reasoning_tokens": 63
+    }
+  },
+  "json_repaired": false,
+  "error": null,
+  "result": {
+    "chapter_title": "Investment Criteria and Net Present Value",
+    "chapter_nature": "mixed",
+    "source_order_topic_ids": [
+      "t1",
+      "t2",
+      "t3",
+      "t4",
+      "t5",
+      "t6",
+      "t7",
+      "t8",
+      "t9",
+      "t10"
+    ],
+    "topics": [
+      {
+        "id": "t1",
+        "title": "Investment Criteria",
+        "parent_id": null,
+        "source_pages": [
+          589
+        ],
+        "source_headings": [
+          "Investment Criteria"
+        ],
+        "side_headings": [
+          {
+            "title": "Two Types of Investment Criteria",
+            "meaning_from_source": "Distinguishes discounting and non‑discounting approaches",
+            "source_pages": [
+              589
+            ]
+          }
+        ],
+        "must_cover_claims": [
+          {
+            "claim": "Investment criteria are methods used to evaluate whether a project is worthwhile or not.",
+            "source_pages": [
+              589
+            ]
+          }
+        ],
+        "material_emphasis": {
+          "rank": 1,
+          "level": "high",
+          "reasons": [
+            "Foundational concept that underpins all later topics such as NPV."
+          ],
+          "confidence": 1.0
+        },
+        "natural_structures": [
+          "definition",
+          "hierarchy"
+        ],
+        "teaching_plan": [
+          {
+            "block_type": "direct_explanation",
+            "purpose": "Introduce the purpose of investment criteria as stated in the source.",
+            "source_pages": [
+              589
+            ]
+          },
+          {
+            "block_type": "hierarchy",
+            "purpose": "Show the two‑type hierarchy (discounting vs non‑discounting).",
+            "source_pages": [
+              589
+            ]
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "title": "Discounting Criteria",
+        "parent_id": "t1",
+        "source_pages": [
+          589
+        ],
+        "source_headings": [
+          "Discounting Criteria"
+        ],
+        "side_headings": [],
+        "must_cover_claims": [
+          {
+            "claim": "Considers time value of money.",
+            "source_pages": [
+              589,
+              590
+            ]
+          }
+        ],
+        "material_emphasis": {
+          "rank": 2,
+          "level": "medium",
+          "reasons": [
+            "Directly leads to NPV method; appears in multiple pages."
+          ],
+          "confidence": 1.0
+        },
+        "natural_structures": [
+          "definition"
+        ],
+        "teaching_plan": [
+          {
+            "block_type": "direct_explanation",
+            "purpose": "State the defining feature of discounting criteria.",
+            "source_pages": [
+              589,
+              590
+            ]
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "title": "Non‑Discounting Criteria",
+        "parent_id": "t1",
+        "source_pages": [
+          589
+        ],
+        "source_headings": [
+          "Non-Discounting Criteria"
+        ],
+        "side_headings": [],
+        "must_cover_claims": [
+          {
+            "claim": "Ignores time value of money.",
+            "source_pages": [
+              589,
+              590
+            ]
+          }
+        ],
+        "material_emphasis": {
+          "rank": 3,
+          "level": "low",
+          "reasons": [
+            "Mentioned only as contrast; no further development in source."
+          ],
+          "confidence": 1.0
+        },
+        "natural_structures": [
+          "definition"
+        ],
+        "teaching_plan": [
+          {
+            "block_type": "direct_explanation",
+            "purpose": "State the defining feature of non‑discounting criteria.",
+            "source_pages": [
+              589,
+              590
+            ]
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "title": "Net Present Value (NPV) Definition",
+        "parent_id": null,
+        "source_pages": [
+          591
+        ],
+        "source_headings": [
+          "What is Net Present Value (NPV)?"
+        ],
+        "side_headings": [],
+        "must_cover_claims": [
+          {
+            "claim": "NPV is the sum of the present values of all cash inflows and outflows of a project.",
+            "source_pages": [
+              591
+            ]
+          }
+        ],
+        "material_emphasis": {
+          "rank": 1,
+          "level": "high",
+          "reasons": [
+            "Core formula and concept for discounting criteria; appears with visual emphasis."
+          ],
+          "confidence": 1.0
+        },
+        "natural_structures": [
+          "definition"
+        ],
+        "teaching_plan": [
+          {
+            "block_type": "direct_explanation",
+            "purpose": "Present the textbook definition as given.",
+            "source_pages": [
+              591
+            ]
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "title": "NPV Formula",
+        "parent_id": "t4",
+        "source_pages": [
+          591
+        ],
+        "source_headings": [
+          "FORMULA: NPV = \\sum_{t=1}^{n} \\frac{C_t}{(1+r)^t} - I_0"
+        ],
+        "side_headings": [
+          {
+            "title": "Variable Definitions",
+            "meaning_from_source": "C_t, I_0, r, t, n as defined on page 591",
+            "source_pages": [
+              591
+            ]
+          }
+        ],
+        "must_cover_claims": [
+          {
+            "claim": "NPV = \\sum_{t=1}^{n} \\frac{C_t}{(1+r)^t} - I_0",
+            "source_pages": [
+              591
+            ]
+          }
+        ],
+        "material_emphasis": {
+          "rank": 1,
+          "level": "high",
+          "reasons": [
+            "Formula is the computational engine for discounting criteria."
+          ],
+          "confidence": 1.0
+        },
+        "natural_structures": [
+          "formula_method"
+        ],
+        "teaching_plan": [
+          {
+            "block_type": "formula_method",
+            "purpose": "Show the exact algebraic expression and explain each symbol.",
+            "source_pages": [
+              591
+            ]
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "title": "NPV Problem Statement",
+        "parent_id": null,
+        "source_pages": [
+          592,
+          593
+        ],
+        "source_headings": [
+          "NPV Calculation – Problem Statement"
+        ],
+        "side_headings": [
+          {
+            "title": "Cash‑flow Timeline",
+            "meaning_from_source": "Visual timeline with arrows for each period (page 593).",
+            "source_pages": [
+              593
+            ]
+          }
+        ],
+        "must_cover_claims": [
+          {
+            "claim": "Initial investment ₹1,00,000; cash flows ₹200,000, ₹200,000, ₹300,000, ₹300,000, ₹350,000; discount rate 10%.",
+            "source_pages": [
+              592,
+              593
+            ]
+          }
+        ],
+        "material_emphasis": {
+          "rank": 2,
+          "level": "medium",
+          "reasons": [
+            "Provides concrete data for the worked example that follows."
+          ],
+          "confidence": 1.0
+        },
+        "natural_structures": [
+          "direct_explanation",
+          "visual_reference"
+        ],
+        "teaching_plan": [
+          {
+            "block_type": "direct_explanation",
+            "purpose": "List the numerical data exactly as presented.",
+            "source_pages": [
+              592
+            ]
+          },
+          {
+            "block_type": "visual_reference",
+            "purpose": "Reference the timeline graphic to aid visual learners.",
+            "source_pages": [
+              593
+            ]
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "title": "NPV Worked Solution – Present Value Calculations",
+        "parent_id": null,
+        "source_pages": [
+          594,
+          595
+        ],
+        "source_headings": [
+          "Solution"
+        ],
+        "side_headings": [
+          {
+            "title": "Step 1: Bring Each Cash Flow to Present",
+            "meaning_from_source": "PV = CF_t / (1+r)^t as shown on pages 594‑595.",
+            "source_pages": [
+              594,
+              595
+            ]
+          }
+        ],
+        "must_cover_claims": [
+          {
+            "claim": "Present values for each year: 1‑₹1,81,818; 2‑₹1,65,289; 3‑₹2,25,395; 4‑₹2,04,904; 5‑₹2,17,802.",
+            "source_pages": [
+              595
+            ]
+          }
+        ],
+        "material_emphasis": {
+          "rank": 2,
+          "level": "medium",
+          "reasons": [
+            "Demonstrates application of the formula; multiple pages provide stepwise values."
+          ],
+          "confidence": 1.0
+        },
+        "natural_structures": [
+          "worked_problem",
+          "formula_method"
+        ],
+        "teaching_plan": [
+          {
+            "block_type": "verified_worked_example",
+            "purpose": "Show each year’s PV calculation using the formula.",
+            "source_pages": [
+              594,
+              595
+            ]
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "title": "NPV Worked Solution – Total PV and Decision",
+        "parent_id": null,
+        "source_pages": [
+          596,
+          597
+        ],
+        "source_headings": [
+          "Step 2: Total Present Value",
+          "Step 3: Subtract Initial Investment",
+          "Decision Rule"
+        ],
+        "side_headings": [],
+        "must_cover_claims": [
+          {
+            "claim": "Total PV = ₹9,95,208; NPV = –₹5,272; project should be REJECTED.",
+            "source_pages": [
+              596
+            ]
+          },
+          {
+            "claim": "Decision rule: NPV > 0 → Accept; NPV < 0 → Reject; NPV = 0 → Indifferent.",
+            "source_pages": [
+              597
+            ]
+          }
+        ],
+        "material_emphasis": {
+          "rank": 2,
+          "level": "medium",
+          "reasons": [
+            "Completes the numerical example and links to the decision rule."
+          ],
+          "confidence": 1.0
+        },
+        "natural_structures": [
+          "worked_problem",
+          "decision_rule"
+        ],
+        "teaching_plan": [
+          {
+            "block_type": "verified_worked_example",
+            "purpose": "Summarise total PV and final NPV calculation.",
+            "source_pages": [
+              596
+            ]
+          },
+          {
+            "block_type": "decision_rule",
+            "purpose": "State the acceptance/rejection criteria derived from NPV sign.",
+            "source_pages": [
+              597
+            ]
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "title": "Properties of the NPV Rule",
+        "parent_id": null,
+        "source_pages": [
+          598,
+          599,
+          600
+        ],
+        "source_headings": [
+          "Properties of the NPV Rule",
+          "2. Rejecting Negative NPV Increases Firm Value",
+          "5. Acquisitions and Overpayment",
+          "6. Intermediate Cash Flows are Reinvested at Cost of Capital",
+          "7. NPV Can Handle Changing Discount Rates"
+        ],
+        "side_headings": [],
+        "must_cover_claims": [
+          {
+            "claim": "NPVs are additive; firm value = PV of existing projects + NPV of future projects.",
+            "source_pages": [
+              598
+            ]
+          },
+          {
+            "claim": "Rejecting negative NPV increases firm value; accepting positive NPV adds wealth.",
+            "source_pages": [
+              599
+            ]
+          },
+          {
+            "claim": "Acquisitions paid above PV act like negative NPV projects; intermediate cash flows are assumed reinvested at the discount rate; NPV can handle changing discount rates.",
+            "source_pages": [
+              600
+            ]
+          }
+        ],
+        "material_emphasis": {
+          "rank": 3,
+          "level": "low",
+          "reasons": [
+            "Conceptual properties; no further quantitative work in source."
+          ],
+          "confidence": 1.0
+        },
+        "natural_structures": [
+          "causal",
+          "comparison"
+        ],
+        "teaching_plan": [
+          {
+            "block_type": "causal_chain",
+            "purpose": "Explain how each property influences firm value decisions.",
+            "source_pages": [
+              598,
+              599,
+              600
+            ]
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "title": "Limitations of NPV",
+        "parent_id": null,
+        "source_pages": [
+          601,
+          602
+        ],
+        "source_headings": [
+          "Limitations of NPV",
+          "BCR addresses the scale limitation of NPV"
+        ],
+        "side_headings": [],
+        "must_cover_claims": [
+          {
+            "claim": "NPV is an absolute measure, not a percentage; it ignores project scale and life differences.",
+            "source_pages": [
+              601
+            ]
+          },
+          {
+            "claim": "Benefit‑Cost Ratio (BCR) converts absolute returns into relative returns.",
+            "source_pages": [
+              602
+            ]
+          }
+        ],
+        "material_emphasis": {
+          "rank": 3,
+          "level": "low",
+          "reasons": [
+            "Critical appraisal but not expanded with examples."
+          ],
+          "confidence": 1.0
+        },
+        "natural_structures": [
+          "comparison"
+        ],
+        "teaching_plan": [
+          {
+            "block_type": "comparison",
+            "purpose": "Contrast NPV with BCR as noted in source.",
+            "source_pages": [
+              601,
+              602
+            ]
+          }
+        ]
+      }
+    ],
+    "numerical_families": [
+      {
+        "title": "Net Present Value Calculation Method",
+        "source_pages": [
+          591,
+          592,
+          593,
+          594,
+          595,
+          596
+        ],
+        "recognition_cues": [
+          "discount rate",
+          "present value",
+          "cash flow timeline",
+          "NPV = Σ C_t/(1+r)^t - I_0"
+        ],
+        "formula_as_printed": "NPV = \\sum_{t=1}^{n} \\frac{C_t}{(1+r)^t} - I_0",
+        "method_steps_as_printed": [
+          "Step 1: Bring each cash flow to present: PV = CF_t / (1+r)^t",
+          "Step 2: Total Present Value = sum of yearly PVs",
+          "Step 3: Subtract Initial Investment to obtain NPV"
+        ],
+        "observed_variations": [],
+        "verification_needed": []
+      }
+    ],
+    "source_contradictions": [],
+    "uncertainties": []
+  },
+  "raw_text": null
+}

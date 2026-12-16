@@ -1,0 +1,481 @@
+{
+  "status": "ok",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "alias": "gemini-lite",
+  "run": 1,
+  "source_file": "ob5-source.txt",
+  "prompt_chars": 13402,
+  "call_seconds": 8.891,
+  "total_seconds": 8.897,
+  "usage": {
+    "promptTokenCount": 3184,
+    "candidatesTokenCount": 3417,
+    "totalTokenCount": 6601,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 3184
+      }
+    ],
+    "serviceTier": "standard"
+  },
+  "error": null,
+  "result": {
+    "chapter_title": "Group Theory and Process",
+    "chapter_nature": "theory",
+    "source_order_topic_ids": [
+      "t1",
+      "t2",
+      "t3",
+      "t4",
+      "t5"
+    ],
+    "topics": [
+      {
+        "id": "t1",
+        "title": "Groups and Formal vs Informal Groups",
+        "parent_id": null,
+        "source_pages": [
+          2
+        ],
+        "source_headings": [
+          "GROUPS"
+        ],
+        "side_headings": [
+          {
+            "title": "Formal group",
+            "meaning_from_source": "One defined by the organization’s structure, with designated work assignments establishing tasks.",
+            "source_pages": [
+              2
+            ]
+          },
+          {
+            "title": "Informal group",
+            "meaning_from_source": "Neither formally structured nor organizationally determined; natural formations in the work environment that appear in response to the need for social contact.",
+            "source_pages": [
+              2
+            ]
+          }
+        ],
+        "must_cover_claims": [
+          {
+            "claim": "A group is defined as two or more individuals, interacting and interdependent, who have come together to achieve particular objectives.",
+            "source_pages": [
+              2
+            ]
+          },
+          {
+            "title": "In formal groups, behaviors team members engage in are stipulated by and directed toward organizational goals.",
+            "source_pages": [
+              2
+            ]
+          }
+        ],
+        "material_emphasis": {
+          "rank": 5,
+          "level": "medium",
+          "reasons": [
+            "Foundational definition establishing the scope of groups before properties and development models are discussed."
+          ],
+          "confidence": 0.95
+        },
+        "natural_structures": [
+          "definition",
+          "comparison"
+        ],
+        "teaching_plan": [
+          {
+            "block_type": "direct_explanation",
+            "purpose": "Define the core concept of a group and distinguish between formal and informal group structures.",
+            "source_pages": [
+              2
+            ]
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "title": "The Group Development Model (Five-Stage Model)",
+        "parent_id": null,
+        "source_pages": [
+          3,
+          4,
+          5,
+          6
+        ],
+        "source_headings": [
+          "The Group Development Model",
+          "The Five-Stage Model"
+        ],
+        "side_headings": [
+          {
+            "title": "forming stage",
+            "meaning_from_source": "Characterized by uncertainty about purpose, structure, and leadership where members test waters.",
+            "source_pages": [
+              3
+            ]
+          },
+          {
+            "title": "storming stage",
+            "meaning_from_source": "One of intragroup conflict over control and resistance to constraints on individuality.",
+            "source_pages": [
+              3
+            ]
+          },
+          {
+            "title": "Norming Stage",
+            "meaning_from_source": "Close relationships develop, group demonstrates cohesiveness, strong sense of identity and camaraderie.",
+            "source_pages": [
+              4
+            ]
+          },
+          {
+            "title": "Performing",
+            "meaning_from_source": "Structure is fully functional and accepted; energy moves to performing the task at hand.",
+            "source_pages": [
+              4
+            ]
+          },
+          {
+            "title": "Adjourning stage (For Temporary Groups)",
+            "meaning_from_source": "Stage for wrapping up activities and preparing to disband.",
+            "source_pages": [
+              5
+            ]
+          }
+        ],
+        "must_cover_claims": [
+          {
+            "claim": "The five stages are forming, storming, norming, performing, and adjourning.",
+            "source_pages": [
+              3,
+              4,
+              5
+            ]
+          }
+        ],
+        "material_emphasis": {
+          "rank": 1,
+          "level": "high",
+          "reasons": [
+            "Spans multiple source pages with distinct named stages, clear transition criteria, and sequential progression critical for understanding group evolution."
+          ],
+          "confidence": 0.98
+        },
+        "natural_structures": [
+          "process",
+          "hierarchy"
+        ],
+        "teaching_plan": [
+          {
+            "block_type": "process_flow",
+            "purpose": "Walk through the chronological stages of group development from forming to adjourning with their respective completion criteria.",
+            "source_pages": [
+              3,
+              4,
+              5,
+              6
+            ]
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "title": "Group Properties",
+        "parent_id": null,
+        "source_pages": [
+          7,
+          8,
+          10,
+          11,
+          12,
+          13
+        ],
+        "source_headings": [
+          "Group Properties",
+          "Group Property 1 : Roles",
+          "Group Property 2 : Norms",
+          "Group Property 3: Status",
+          "Group Property 4: Size",
+          "Group Property 5: Cohesiveness"
+        ],
+        "side_headings": [
+          {
+            "title": "Group Property 1 : Roles",
+            "meaning_from_source": "Set of expected behavior patterns attributed to someone occupying a given position in a social unit.",
+            "source_pages": [
+              7
+            ]
+          },
+          {
+            "title": "Group Property 2 : Norms",
+            "meaning_from_source": "Acceptable standards of behavior shared by members expressing what they ought and ought not to do.",
+            "source_pages": [
+              8
+            ]
+          },
+          {
+            "title": "Group Property 3: Status",
+            "meaning_from_source": "A socially defined position or rank given to groups or group members by others.",
+            "source_pages": [
+              10
+            ]
+          },
+          {
+            "title": "Group Property 4: Size",
+            "meaning_from_source": "Impact of group size on behavior, speed, problem solving, and social loafing.",
+            "source_pages": [
+              11
+            ]
+          },
+          {
+            "title": "Group Property 5: Cohesiveness",
+            "meaning_from_source": "The degree to which members are attracted to each other and motivated to stay in the group.",
+            "source_pages": [
+              12,
+              13
+            ]
+          }
+        ],
+        "must_cover_claims": [
+          {
+            "claim": "Five properties are covered: Roles, Norms, Status, Size, and Cohesiveness.",
+            "source_pages": [
+              7,
+              8,
+              10,
+              11,
+              12
+            ]
+          },
+          {
+            "claim": "Norms include performance norms, appearance norms, social arrangement norms, and resource allocation norms.",
+            "source_pages": [
+              8
+            ]
+          },
+          {
+            "claim": "Status is entailed by power over others, ability to contribute to goals, and personal characteristics.",
+            "source_pages": [
+              10
+            ]
+          }
+        ],
+        "material_emphasis": {
+          "rank": 2,
+          "level": "high",
+          "reasons": [
+            "Extensive coverage across multiple pages detailing five distinct structural properties, sub-types of norms, and determinants of status.",
+            "Foundational for later concepts like groupthink."
+          ],
+          "confidence": 0.98
+        },
+        "natural_structures": [
+          "hierarchy",
+          "comparison",
+          "causal"
+        ],
+        "teaching_plan": [
+          {
+            "block_type": "hierarchy",
+            "purpose": "Structure the five distinct group properties and break down their sub-components (such as types of norms and status determinants).",
+            "source_pages": [
+              7,
+              8,
+              10,
+              11,
+              12,
+              13
+            ]
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "title": "Group Decision Making and Techniques",
+        "parent_id": null,
+        "source_pages": [
+          14,
+          15,
+          16,
+          17,
+          18,
+          19
+        ],
+        "source_headings": [
+          "Group Decision Making",
+          "GROUP DECISION MAKING",
+          "GROUP DECISION MAKING TECHNIQUES",
+          "GROUP DECISION MAKING – RELATED CONCEPTS"
+        ],
+        "side_headings": [
+          {
+            "title": "Strengths of Group Decision Making",
+            "meaning_from_source": "More complete information, diverse views, and acceptance of a solution.",
+            "source_pages": [
+              15
+            ]
+          },
+          {
+            "title": "Weaknesses of Group Decision Making",
+            "meaning_from_source": "Time consuming, conformity pressure, and dominance of a group member.",
+            "source_pages": [
+              16
+            ]
+          },
+          {
+            "title": "1. Brainstorming",
+            "meaning_from_source": "A creative group technique where members freely suggest ideas without judgment.",
+            "source_pages": [
+              17
+            ]
+          },
+          {
+            "title": "2. Delphi Technique",
+            "meaning_from_source": "A structured communication method where experts respond to questionnaires in multiple rounds anonymously.",
+            "source_pages": [
+              17
+            ]
+          },
+          {
+            "title": "Nominal Group Technique (NGT)",
+            "meaning_from_source": "A structured method where individuals first generate ideas independently and then discuss as a group.",
+            "source_pages": [
+              17
+            ]
+          },
+          {
+            "title": "Consensus Decision Making",
+            "meaning_from_source": "A collaborative process where the group works together to reach an agreement everyone can support.",
+            "source_pages": [
+              17
+            ]
+          },
+          {
+            "title": "Majority Rule",
+            "meaning_from_source": "Decisions based on preference of the majority; quick and democratic but may overlook minority opinions.",
+            "source_pages": [
+              17
+            ]
+          },
+          {
+            "title": "Groupthink",
+            "meaning_from_source": "Norm-related situation where group pressures for conformity deter critical appraisal of unusual or minority views.",
+            "source_pages": [
+              18
+            ]
+          },
+          {
+            "title": "Group shift",
+            "meaning_from_source": "Psychological phenomenon where attitudes/decision strategies become more extreme after group discussion.",
+            "source_pages": [
+              19
+            ]
+          }
+        ],
+        "must_cover_claims": [
+          {
+            "claim": "Group decision-making is a situation faced when individuals collectively make a choice from alternatives before them.",
+            "source_pages": [
+              15
+            ]
+          },
+          {
+            "claim": "Five group decision-making techniques are listed: Brainstorming, Delphi Technique, Nominal Group Technique (NGT), Consensus Decision Making, and Majority Rule.",
+            "source_pages": [
+              17
+            ]
+          }
+        ],
+        "material_emphasis": {
+          "rank": 3,
+          "level": "high",
+          "reasons": [
+            "Extensive treatment covering decision strengths and weaknesses, five distinct operational techniques, and related pathologies like groupthink and group shift."
+          ],
+          "confidence": 0.98
+        },
+        "natural_structures": [
+          "comparison",
+          "process",
+          "causal"
+        ],
+        "teaching_plan": [
+          {
+            "block_type": "comparison",
+            "purpose": "Compare strengths and weaknesses of group decision making and contrast the five distinct decision-making techniques.",
+            "source_pages": [
+              15,
+              16,
+              17,
+              18,
+              19
+            ]
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "title": "Case Study: 2018 Google Walkouts",
+        "parent_id": null,
+        "source_pages": [
+          20,
+          21
+        ],
+        "source_headings": [
+          "2018 GOOGLE WALKOUTS"
+        ],
+        "side_headings": [
+          {
+            "title": "2018 GOOGLE WALKOUTS",
+            "meaning_from_source": "Worldwide walkout by over 20,000 employees protesting sexual harassment handling and executive severance packages.",
+            "source_pages": [
+              20,
+              21
+            ]
+          }
+        ],
+        "must_cover_claims": [
+          {
+            "claim": "On November 1, 2018, more than 20,000 Google employees engaged in a worldwide walkout.",
+            "source_pages": [
+              20
+            ]
+          },
+          {
+            "claim": "The walkout was organized in less than three days and lasted for a half hour.",
+            "source_pages": [
+              21
+            ]
+          }
+        ],
+        "material_emphasis": {
+          "rank": 4,
+          "level": "medium",
+          "reasons": [
+            "Real-world application case demonstrating collective action and group behavior in an organizational setting."
+          ],
+          "confidence": 0.95
+        },
+        "natural_structures": [
+          "case"
+        ],
+        "teaching_plan": [
+          {
+            "block_type": "source_case",
+            "purpose": "Examine the real-world event of the 2018 Google Walkouts as a practical instance of organized group action.",
+            "source_pages": [
+              20,
+              21
+            ]
+          }
+        ]
+      }
+    ],
+    "numerical_families": [],
+    "source_contradictions": [],
+    "uncertainties": []
+  },
+  "raw_text": null
+}

@@ -1,0 +1,197 @@
+{
+  "status": "ok",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "alias": "gemini-lite",
+  "run": 1,
+  "packet": "topic-fm-npv.txt",
+  "prompt_chars": 7540,
+  "call_seconds": 4.828,
+  "total_seconds": 14.156,
+  "usage": {
+    "promptTokenCount": 2862,
+    "candidatesTokenCount": 1613,
+    "totalTokenCount": 4475,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 2862
+      }
+    ],
+    "serviceTier": "standard"
+  },
+  "json_repaired": false,
+  "error": null,
+  "result": {
+    "topic_title": "Net Present Value Method",
+    "central_idea": "Net Present Value (NPV) calculates the sum of discounted cash flows minus the initial investment to determine whether a project should be accepted or rejected.",
+    "why_this_shape": "The topic requires a foundational definition formula, a numerical application with worked steps, and a decision rule. Source discrepancies are addressed using a source warning.",
+    "blocks": [
+      {
+        "type": "prose",
+        "title": "What is Net Present Value (NPV)?",
+        "source_pages": [
+          591
+        ],
+        "data": {
+          "text": "Net Present Value (NPV) is the sum of the present values of all cash inflows and outflows of a project."
+        }
+      },
+      {
+        "type": "formula",
+        "title": "Formula for Net Present Value (NPV)",
+        "source_pages": [
+          591
+        ],
+        "data": {
+          "expression": "NPV = \\sum_{t=1}^{n} \\frac{C_t}{(1+r)^t} - I_0",
+          "symbols": [
+            {
+              "symbol": "C_t",
+              "meaning": "Cash inflow in year t"
+            },
+            {
+              "symbol": "I_0",
+              "meaning": "Initial investment"
+            },
+            {
+              "symbol": "r",
+              "meaning": "Discount rate (required return, cost of capital)"
+            },
+            {
+              "symbol": "t",
+              "meaning": "Time period/year"
+            },
+            {
+              "symbol": "n",
+              "meaning": "Life of the project"
+            }
+          ]
+        }
+      },
+      {
+        "type": "prose",
+        "title": "NPV Calculation – Problem Statement",
+        "source_pages": [
+          592,
+          593
+        ],
+        "data": {
+          "text": "Consider a project with an initial investment of ₹1,00,000 (verified as ₹10,00,000 in ledger inputs), cash flows of ₹200,000, ₹200,000, ₹300,000, ₹300,000, and ₹350,000 across 5 years, and a cost of capital (discount rate) of 10%."
+        }
+      },
+      {
+        "type": "worked_steps",
+        "title": "NPV Calculation Steps",
+        "source_pages": [
+          594,
+          595,
+          596
+        ],
+        "data": {
+          "givens": [
+            "Initial investment: ₹10,00,000",
+            "Cash flows: ₹200,000, ₹200,000, ₹300,000, ₹300,000, ₹350,000",
+            "Discount rate: 10%"
+          ],
+          "steps": [
+            {
+              "label": "Step 1: Bring Each Cash Flow to Present",
+              "calculation": "PV = CF_t / (1 + r)^t",
+              "why": "Discount future cash flows back to present value terms.",
+              "source_pages": [
+                594,
+                595
+              ],
+              "verified": true
+            },
+            {
+              "label": "Step 2: Total Present Value",
+              "calculation": "Total PV = 1,81,818 + 1,65,289 + 2,25,395 + 2,04,904 + 2,17,802 = 9,95,208",
+              "why": "Sum all individual present values.",
+              "source_pages": [
+                596
+              ],
+              "verified": true
+            },
+            {
+              "label": "Step 3: Subtract Initial Investment",
+              "calculation": "NPV = 9,95,208 - 10,00,000 = -5,272",
+              "why": "Subtract initial investment from total present value.",
+              "source_pages": [
+                596
+              ],
+              "verified": true
+            }
+          ],
+          "result": "NPV = ₹ –5,272 (Negative); Project should be REJECTED"
+        }
+      },
+      {
+        "type": "source_warning",
+        "title": "Verification Ledger Discrepancy",
+        "source_pages": [
+          596
+        ],
+        "data": {
+          "source_says": "Total Present Value is 9,95,208 and NPV is -5,272 using printed rounded present values.",
+          "verified_finding": "Precise verification ledger calculates Total Present Value as 994,728.38 and NPV as -5,271.62.",
+          "impact": "Minor rounding differences exist between source arithmetic and precise decimal calculation, though the resulting decision remains to reject the project.",
+          "source_pages": [
+            596
+          ]
+        }
+      },
+      {
+        "type": "decision_rule",
+        "title": "Decision Rule",
+        "source_pages": [
+          597
+        ],
+        "data": {
+          "rules": [
+            {
+              "condition": "NPV > 0",
+              "action": "Accept",
+              "source_pages": [
+                597
+              ]
+            },
+            {
+              "condition": "NPV < 0",
+              "action": "Reject",
+              "source_pages": [
+                597
+              ]
+            },
+            {
+              "condition": "NPV = 0",
+              "action": "Indifferent",
+              "source_pages": [
+                597
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "coverage": {
+      "source_headings_covered": [
+        "What is Net Present Value (NPV)?",
+        "NPV Calculation – Problem Statement",
+        "Step 1: Bring Each Cash Flow to Present",
+        "Step 2: Total Present Value",
+        "Step 3: Subtract Initial Investment",
+        "Final Answer",
+        "Decision Rule"
+      ],
+      "source_points_intentionally_not_repeated": [
+        "Visual layout descriptions of rounded light-cream rectangular boxes and timeline arrows"
+      ],
+      "unresolved_source_issues": [
+        "Initial investment text states ₹1,00,000 in problem statement bullets while numerical solutions subtract 10,00,000."
+      ]
+    }
+  },
+  "raw_text": null
+}

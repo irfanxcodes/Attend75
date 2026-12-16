@@ -1,0 +1,11 @@
+# Reproducible page renders and temporary browser files
+artifacts/*-pages/
+artifacts/fm-pages/
+artifacts/fm-contact-*.jpg
+artifacts/*.html
+
+# Generated PDF subset used only by the unchanged-baseline runner
+outputs/current-baseline-fm-source.pdf
+
+# Python cache
+scripts/__pycache__/

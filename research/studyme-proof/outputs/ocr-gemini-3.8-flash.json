@@ -1,0 +1,90 @@
+{
+  "engine": "gemini_vision",
+  "model": "gemini-3.8-flash",
+  "seconds": 115.171,
+  "result": {
+    "pages": [
+      {
+        "page": 591,
+        "title": "What is Net Present Value (NPV)?",
+        "ordered_text": [
+          "What is Net Present Value (NPV)?",
+          "Net Present Value (NPV) is the sum of the present values of all cash inflows and outflows of a project.",
+          "NPV = \\sum_{t=1}^{n} \\frac{C_t}{(1+r)^t} - I_0",
+          "C_t = Cash inflow in year t",
+          "I_0 = Initial investment",
+          "r = Discount rate (required return, cost of capital)",
+          "t = Time period/year",
+          "n = Life of the project"
+        ],
+        "formulas": [
+          {
+            "latex": "NPV = \\sum_{t=1}^{n} \\frac{C_t}{(1+r)^t} - I_0",
+            "visible_meaning": "Formula for Net Present Value (NPV) calculating the sum of discounted cash flows minus initial investment"
+          }
+        ],
+        "tables": [],
+        "visual_relations": [
+          "The definition is enclosed in a rounded light-cream rectangular box at the top.",
+          "The formula and variable definitions are enclosed in a lower rounded light-cream rectangular box, separated by a thin horizontal line."
+        ],
+        "uncertain_items": [],
+        "confidence": 1.0
+      },
+      {
+        "page": 592,
+        "title": "NPV Calculation – Problem Statement",
+        "ordered_text": [
+          "NPV Calculation – Problem Statement",
+          "• Initial investment: ₹1,00,000",
+          "• Cash flows: ₹200,000, ₹200,000, ₹300,000, ₹300,000, ₹350,000",
+          "• Cost of capital (discount rate): 10%"
+        ],
+        "formulas": [],
+        "tables": [],
+        "visual_relations": [
+          "Three bullet points arranged vertically under the centered title."
+        ],
+        "uncertain_items": [],
+        "confidence": 1.0
+      },
+      {
+        "page": 593,
+        "title": "NPV Calculation – Problem Statement",
+        "ordered_text": [
+          "NPV Calculation – Problem Statement",
+          "• Initial investment: ₹1,00,000",
+          "• Cash flows: ₹200,000, ₹200,000, ₹300,000, ₹300,000, ₹350,000",
+          "• Cost of capital (discount rate): 10%",
+          "₹200,000",
+          "₹200,000",
+          "₹300,000",
+          "₹300,000",
+          "₹350,000",
+          "0",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "-₹1,00,000",
+          "• Cost of capital (discount rate): 10%"
+        ],
+        "formulas": [],
+        "tables": [],
+        "visual_relations": [
+          "A horizontal timeline arrow pointing right with marked time periods 0, 1, 2, 3, 4, 5.",
+          "At time 0, a red downward arrow points to cash outflow -₹1,00,000.",
+          "At time 1, a green upward arrow points to cash inflow ₹200,000.",
+          "At time 2, a green upward arrow points to cash inflow ₹200,000.",
+          "At time 3, a green upward arrow points to cash inflow ₹300,000.",
+          "At time 4, a green upward arrow points to cash inflow ₹300,000.",
+          "At time 5, a green upward arrow points to cash inflow ₹350,000.",
+          "Below the timeline, the bullet point '• Cost of capital (discount rate): 10%' is repeated."
+        ],
+        "uncertain_items": [],
+        "confidence": 1.0
+      }
+    ]
+  }
+}

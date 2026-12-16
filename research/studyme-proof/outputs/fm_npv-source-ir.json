@@ -1,0 +1,5981 @@
+{
+  "source_id": "fm_npv",
+  "label": "Investment Criteria and Net Present Value",
+  "source_path": "frontend/public/pdfs/fm.pdf",
+  "sha256": "3a3e3be3967a160d7959e2d0ff49daf0e86c4e48754e34bb85d9d65b7ad7d84c",
+  "document_pages": 641,
+  "selected_pages": [
+    589,
+    590,
+    591,
+    592,
+    593,
+    594,
+    595,
+    596,
+    597,
+    598,
+    599,
+    600,
+    601,
+    602
+  ],
+  "median_font_size": 24.0,
+  "pages": [
+    {
+      "page": 589,
+      "width": 960.0,
+      "height": 540.0,
+      "native_text_chars": 257,
+      "native_text": "Investment Criteria\n• Investment criteria are methods used to evaluate whether a\nproject is\nTwo Types of Investment Criteria\n• Discounting Criteria → considers time value of money\n• Non-Discounting Criteria → ignores time value of money\n• worthwhile or not.",
+      "blocks": [
+        {
+          "id": "block-0",
+          "bbox": [
+            73.2,
+            51.34,
+            411.87,
+            105.11
+          ],
+          "text": "Investment Criteria",
+          "lines": [
+            {
+              "bbox": [
+                73.2,
+                51.34,
+                411.87,
+                105.11
+              ],
+              "text": "Investment Criteria",
+              "spans": [
+                {
+                  "id": "b0-l0-s0",
+                  "text": "Investment Criteria",
+                  "bbox": [
+                    73.2,
+                    51.34,
+                    411.87,
+                    105.11
+                  ],
+                  "font": "Aptos Display",
+                  "size": 44.04,
+                  "style": [
+                    "serif"
+                  ],
+                  "color": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "block-1",
+          "bbox": [
+            73.2,
+            143.81,
+            823.18,
+            177.94
+          ],
+          "text": "• Investment criteria are methods used to evaluate whether a",
+          "lines": [
+            {
+              "bbox": [
+                73.2,
+                143.81,
+                823.18,
+                177.94
+              ],
+              "text": "• Investment criteria are methods used to evaluate whether a",
+              "spans": [
+                {
+                  "id": "b1-l0-s0",
+                  "text": "•",
+                  "bbox": [
+                    73.2,
+                    144.76,
+                    82.99,
+                    175.93
+                  ],
+                  "font": "ArialMT",
+                  "size": 27.96,
+                  "style": [],
+                  "color": 0
+                },
+                {
+                  "id": "b1-l0-s1",
+                  "text": " Investment criteria are ",
+                  "bbox": [
+                    82.99,
+                    143.81,
+                    367.3,
+                    177.94
+                  ],
+                  "font": "Aptos",
+                  "size": 27.96,
+                  "style": [
+                    "serif"
+                  ],
+                  "color": 0
+                },
+                {
+                  "id": "b1-l0-s2",
+                  "text": "methods",
+                  "bbox": [
+                    367.37,
+                    143.81,
+                    480.83,
+                    177.94
+                  ],
+                  "font": "Aptos,Bold",
+                  "size": 27.96,
+                  "style": [
+                    "bold",
+                    "serif"
+                  ],
+                  "color": 0
+                },
+                {
+                  "id": "b1-l0-s3",
+                  "text": " used to ",
+                  "bbox": [
+                    480.91,
+                    143.81,
+                    582.27,
+                    177.94
+                  ],
+                  "font": "Aptos",
+                  "size": 27.96,
+                  "style": [
+                    "serif"
+                  ],
+                  "color": 0
+                },
+                {
+                  "id": "b1-l0-s4",
+                  "text": "evaluate",
+                  "bbox": [
+                    582.43,
+                    143.81,
+                    692.2,
+                    177.94
+                  ],
+                  "font": "Aptos,Bold",
+                  "size": 27.96,
+                  "style": [
+                    "bold",
+                    "serif"
+                  ],
+                  "color": 0
+                },
+                {
+                  "id": "b1-l0-s5",
+                  "text": " whether a ",
+                  "bbox": [
+                    692.26,
+                    143.81,
+                    823.18,
+                    177.94
+                  ],
+                  "font": "Aptos",
+                  "size": 27.96,
+                  "style": [
+                    "serif"
+                  ],
+                  "color": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "block-2",
+          "bbox": [
+            91.22,
+            174.05,
+            215.48,
+            208.18
+          ],
+          "text": "project is",
+          "lines": [
+            {
+              "bbox": [
+                91.22,
+                174.05,
+                215.48,
+                208.18
+              ],
+              "text": "project is",
+              "spans": [
+                {
+                  "id": "b2-l0-s0",
+                  "text": "project is ",
+                  "bbox": [
+                    91.22,
+                    174.05,
+                    215.48,
+                    208.18
+                  ],
+                  "font": "Aptos,Bold",
+                  "size": 27.96,
+                  "style": [
+                    "bold",
+                    "serif"
+                  ],
+                  "color": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "block-3",
+          "bbox": [
+            73.2,
+            254.6,
+            774.1,
+            409.47
+          ],
+          "text": "Two Types of Investment Criteria\n• Discounting Criteria → considers time value of money\n• Non-Discounting Criteria → ignores time value of money\n• worthwhile or not.",
+          "lines": [
+            {
+              "bbox": [
+                73.2,
+                254.6,
+                486.17,
+                288.73
+              ],
+              "text": "Two Types of Investment Criteria",
+              "spans": [
+                {
+                  "id": "b3-l0-s0",
+                  "text": "Two Types of Investment Criteria",
+                  "bbox": [
+                    73.2,
+                    254.6,
+                    486.17,
+                    288.73
+                  ],
+                  "font": "Aptos,Bold",
+                  "size": 27.96,
+                  "style": [
+                    "bold",
+                    "serif"
+                  ],
+                  "color": 0
+                }
+              ]
+            },
+            {
+              "bbox": [
+                73.2,
+                294.8,
+                748.38,
+                328.93
+              ],
+              "text": "• Discounting Criteria → considers time value of money",
+              "spans": [
+                {
+                  "id": "b3-l1-s0",
+                  "text": "•",
+                  "bbox": [
+                    73.2,
+                    295.75,
+                    82.99,
+                    326.92
+                  ],
+                  "font": "ArialMT",
+                  "size": 27.96,
+                  "style": [],
+                  "color": 0
+                },
+                {
+                  "id": "b3-l1-s1",
+                  "text": " Discounting Criteria",
+                  "bbox": [
+                    82.99,
+                    294.8,
+                    346.86,
+                    328.93
+                  ],
+                  "font": "Aptos,Bold",
+                  "size": 27.96,
+                  "style": [
+                    "bold",
+                    "serif"
+                  ],
+                  "color": 0
+                },
+                {
+                  "id": "b3-l1-s2",
+                  "text": " → considers time value of money ",
+                  "bbox": [
+                    346.97,
+                    294.8,
+                    748.38,
+                    328.93
+                  ],
+                  "font": "Aptos",
+                  "size": 27.96,
+                  "style": [
+                    "serif"
+                  ],
+                  "color": 0
+                }
+              ]
+            },
+            {
+              "bbox": [
+                73.2,
+                335.02,
+                774.1,
+                369.15
+              ],
+              "text": "• Non-Discounting Criteria → ignores time value of money",
+              "spans": [
+                {
+                  "id": "b3-l2-s0",
+                  "text": "•",
+                  "bbox": [
+                    73.2,
+                    335.97,
+                    82.99,
+                    367.14
+                  ],
+                  "font": "ArialMT",
+                  "size": 27.96,
+                  "style": [],
+                  "color": 0
+                },
+                {
+                  "id": "b3-l2-s1",
+                  "text": " Non-Discounting Criteria",
+                  "bbox": [
+                    82.99,
+                    335.02,
+                    408.89,
+                    369.15
+                  ],
+                  "font": "Aptos,Bold",
+                  "size": 27.96,
+                  "style": [
+                    "bold",
+                    "serif"
+                  ],
+                  "color": 0
+                },
+                {
+                  "id": "b3-l2-s2",
+                  "text": " → ignores time value of money",
+                  "bbox": [
+                    409.01,
+                    335.02,
+                    774.1,
+                    369.15
+                  ],
+                  "font": "Aptos",
+                  "size": 27.96,
+                  "style": [
+                    "serif"
+                  ],
+                  "color": 0
+                }
+              ]
+            },
+            {
+              "bbox": [
+                73.2,
+                375.34,
+                322.34,
+                409.47
+              ],
+              "text": "• worthwhile or not.",
+              "spans": [
+                {
+                  "id": "b3-l3-s0",
+                  "text": "•",
+                  "bbox": [
+                    73.2,
+                    376.29,
+                    82.99,
+                    407.46
+                  ],
+                  "font": "ArialMT",
+                  "size": 27.96,
+                  "style": [],
+                  "color": 0
+                },
+                {
+                  "id": "b3-l3-s1",
+                  "text": " worthwhile or not.",
+                  "bbox": [
+                    82.99,
+                    375.34,
+                    322.34,
+                    409.47
+                  ],
+                  "font": "Aptos,Bold",
+                  "size": 27.96,
+                  "style": [
+                    "bold",
+                    "serif"
+                  ],
+                  "color": 0
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "embedded_image_count": 0,
+      "rendered_image": "artifacts/fm_npv-pages/page-589.png",
+      "heading_candidates": [
+        {
+          "text": "Investment Criteria",
+          "size": 44.04,
+          "style": [
+            "serif"
+          ],
+          "bbox": [
+            73.2,
+            51.34,
+            411.87,
+            105.11
+          ],
+          "signals": [
+            "large"
+          ]
+        },
+        {
+          "text": "methods",
+          "size": 27.96,
+          "style": [
+            "bold",
+            "serif"
+          ],
+          "bbox": [
+            367.37,
+            143.81,
+            480.83,
+            177.94
+          ],
+          "signals": [
+            "bold"
+          ]
+        },
+        {
+          "text": "evaluate",
+          "size": 27.96,
+          "style": [
+            "bold",
+            "serif"
+          ],
+          "bbox": [
+            582.43,
+            143.81,
+            692.2,
+            177.94
+          ],
+          "signals": [
+            "bold"
+          ]
+        },
+        {
+          "text": "project is",
+          "size": 27.96,
+          "style": [
+            "bold",
+            "serif"
+          ],
+          "bbox": [
+            91.22,
+            174.05,
+            215.48,
+            208.18
+          ],
+          "signals": [
+            "bold"
+          ]
+        },
+        {
+          "text": "Two Types of Investment Criteria",
+          "size": 27.96,
+          "style": [
+            "bold",
+            "serif"
+          ],
+          "bbox": [
+            73.2,
+            254.6,
+            486.17,
+            288.73
+          ],
+          "signals": [
+            "bold"
+          ]
+        },
+        {
+          "text": "Discounting Criteria",
+          "size": 27.96,
+          "style": [
+            "bold",
+            "serif"
+          ],
+          "bbox": [
+            82.99,
+            294.8,
+            346.86,
+            328.93
+          ],
+          "signals": [
+            "bold"
+          ]
+        },
+        {
+          "text": "Non-Discounting Criteria",
+          "size": 27.96,
+          "style": [
+            "bold",
+            "serif"
+          ],
+          "bbox": [
+            82.99,
+            335.02,
+            408.89,
+            369.15
+          ],
+          "signals": [
+            "bold"
+          ]
+        },
+        {
+          "text": "worthwhile or not.",
+          "size": 27.96,
+          "style": [
+            "bold",
+            "serif"
+          ],
+          "bbox": [
+            82.99,
+            375.34,
+            322.34,
+            409.47
+          ],
+          "signals": [
+            "bold"
+          ]
+        }
+      ],
+      "needs_ocr": false
+    },
+    {
+      "page": 590,
+      "width": 960.0,
+      "height": 540.0,
+      "native_text_chars": 57,
+      "native_text": "Considers time value of money\nIgnores time value of money",
+      "blocks": [
+        {
+          "id": "block-0",
+          "bbox": [
+            111.05,
+            149.47,
+            830.35,
+            173.94
+          ],
+          "text": "Considers time value of money\nIgnores time value of money",
+          "lines": [
+            {
+              "bbox": [
+                111.05,
+                149.47,
+                382.24,
+                173.94
+              ],
+              "text": "Considers time value of money",
+              "spans": [
+                {
+                  "id": "b0-l0-s0",
+                  "text": "Considers",
+                  "bbox": [
+                    111.05,
+                    149.47,
+                    204.52,
+                    173.94
+                  ],
+                  "font": "Aptos,Bold",
+                  "size": 20.04,
+                  "style": [
+                    "bold",
+                    "serif"
+                  ],
+                  "color": 45136
+                },
+                {
+                  "id": "b0-l0-s1",
+                  "text": " time value of money",
+                  "bbox": [
+                    204.53,
+                    149.47,
+                    382.24,
+                    173.94
+                  ],
+                  "font": "Aptos",
+                  "size": 20.04,
+                  "style": [
+                    "serif"
+                  ],
+                  "color": 0
+                }
+              ]
+            },
+            {
+              "bbox": [
+                584.98,
+                149.47,
+                830.35,
+                173.94
+              ],
+              "text": "Ignores time value of money",
+              "spans": [
+                {
+                  "id": "b0-l1-s0",
+                  "text": "Ignores",
+                  "bbox": [
+                    584.98,
+                    149.47,
+                    652.9,
+                    173.94
+                  ],
+                  "font": "Aptos,Bold",
+                  "size": 20.04,
+                  "style": [
+                    "bold",
+                    "serif"
+                  ],
+                  "color": 16711680
+                },
+                {
+                  "id": "b0-l1-s1",
+                  "text": " time value of money",
+                  "bbox": [
+                    652.9,
+                    149.47,
+                    830.35,
+                    173.94
+                  ],
+                  "font": "Aptos",
+                  "size": 20.04,
+                  "style": [
+                    "serif"
+                  ],
+                  "color": 0
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "embedded_image_count": 1,
+      "rendered_image": "artifacts/fm_npv-pages/page-590.png",
+      "heading_candidates": [
+        {
+          "text": "Considers",
+          "size": 20.04,
+          "style": [
+            "bold",
+            "serif"
+          ],
+          "bbox": [
+            111.05,
+            149.47,
+            204.52,
+            173.94
+          ],
+          "signals": [
+            "bold"
+          ]
+        },
+        {
+          "text": "Ignores",
+          "size": 20.04,
+          "style": [
+            "bold",
+            "serif"
+          ],
+          "bbox": [
+            584.98,
+            149.47,
+            652.9,
+            173.94
+          ],
+          "signals": [
+            "bold"
+          ]
+        }
+      ],
+      "needs_ocr": false
+    },
+    {
+      "page": 591,
+      "width": 960.0,
+      "height": 540.0,
+      "native_text_chars": 0,
+      "native_text": "",
+      "blocks": [],
+      "embedded_image_count": 1,
+      "rendered_image": "artifacts/fm_npv-pages/page-591.png",
+      "heading_candidates": [],
+      "needs_ocr": true
+    },
+    {
+      "page": 592,
+      "width": 960.0,
+      "height": 540.0,
+      "native_text_chars": 0,
+      "native_text": "",
+      "blocks": [],
+      "embedded_image_count": 2,
+      "rendered_image": "artifacts/fm_npv-pages/page-592.png",
+      "heading_candidates": [],
+      "needs_ocr": true
+    },
+    {
+      "page": 593,
+      "width": 960.0,
+      "height": 540.0,
+      "native_text_chars": 0,
+      "native_text": "",
+      "blocks": [],
+      "embedded_image_count": 2,
+      "rendered_image": "artifacts/fm_npv-pages/page-593.png",
+      "heading_candidates": [],
+      "needs_ocr": true
+    },
+    {
+      "page": 594,
+      "width": 960.0,
+      "height": 540.0,
+      "native_text_chars": 147,
+      "native_text": "Solution\nYear\nCash Flow\nPresent Value\n1\n2,00,000\nStep 1: Bring Each Cash Flow to Present\n2\n2,00,000\n• 𝑃𝑉=\n𝐶𝐹𝑡\n1+𝑟𝑡\n3\n3,00,000\n4\n3,00,000\n5\n3,50,000",
+      "blocks": [
+        {
+          "id": "block-0",
+          "bbox": [
+            67.2,
+            40.43,
+            200.75,
+            89.22
+          ],
+          "text": "Solution",
+          "lines": [
+            {
+              "bbox": [
+                67.2,
+                40.43,
+                200.75,
+                89.22
+              ],
+              "text": "Solution",
+              "spans": [
+                {
+                  "id": "b0-l0-s0",
+                  "text": "Solution",
+                  "bbox": [
+                    67.2,
+                    40.43,
+                    200.75,
+                    89.22
+                  ],
+                  "font": "Aptos Display",
+                  "size": 39.96,
+                  "style": [
+                    "serif"
+                  ],
+                  "color": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "block-1",
+          "bbox": [
+            519.12,
+            200.54,
+            875.32,
+            225.04
+          ],
+          "text": "Year\nCash Flow\nPresent Value",
+          "lines": [
+            {
+              "bbox": [
+                519.12,
+                200.54,
+                559.07,
+                225.04
+              ],
+              "text": "Year",
+              "spans": [
+                {
+                  "id": "b1-l0-s0",
+                  "text": "Year",
+                  "bbox": [
+                    519.12,
+                    200.54,
+                    559.07,
+                    225.04
+                  ],
+                  "font": "Aptos,Bold",
+                  "size": 20.06,
+                  "style": [
+                    "bold",
+                    "serif"
+                  ],
+                  "color": 4210752
+                }
+              ]
+            },
+            {
+              "bbox": [
+                605.76,
+                200.54,
+                700.22,
+                225.04
+              ],
+              "text": "Cash Flow",
+              "spans": [
+                {
+                  "id": "b1-l1-s0",
+                  "text": "Cash Flow",
+                  "bbox": [
+                    605.76,
+                    200.54,
+                    700.22,
+                    225.04
+                  ],
+                  "font": "Aptos,Bold",
+                  "size": 20.06,
+                  "style": [
+                    "bold",
+                    "serif"
+                  ],
+                  "color": 4210752
+                }
+              ]
+            },
+            {
+              "bbox": [
+                749.78,
+                200.54,
+                875.32,
+                225.04
+              ],
+              "text": "Present Value",
+              "spans": [
+                {
+                  "id": "b1-l2-s0",
+                  "text": "Present Value",
+                  "bbox": [
+                    749.78,
+                    200.54,
+                    875.32,
+                    225.04
+                  ],
+                  "font": "Aptos,Bold",
+                  "size": 20.06,
+                  "style": [
+                    "bold",
+                    "serif"
+                  ],
+                  "color": 4210752
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "block-2",
+          "bbox": [
+            519.12,
+            248.52,
+            681.84,
+            272.99
+          ],
+          "text": "1\n2,00,000",
+          "lines": [
+            {
+              "bbox": [
+                519.12,
+                248.52,
+                529.82,
+                272.99
+              ],
+              "text": "1",
+              "spans": [
+                {
+                  "id": "b2-l0-s0",
+                  "text": "1",
+                  "bbox": [
+                    519.12,
+                    248.52,
+                    529.82,
+                    272.99
+                  ],
+                  "font": "Aptos,Bold",
+                  "size": 20.04,
+                  "style": [
+                    "bold",
+                    "serif"
+                  ],
+                  "color": 4210752
+                }
+              ]
+            },
+            {
+              "bbox": [
+                605.76,
+                248.52,
+                681.84,
+                272.99
+              ],
+              "text": "2,00,000",
+              "spans": [
+                {
+                  "id": "b2-l1-s0",
+                  "text": "2,00,000",
+                  "bbox": [
+                    605.76,
+                    248.52,
+                    681.84,
+                    272.99
+                  ],
+                  "font": "Aptos,Bold",
+                  "size": 20.04,
+                  "style": [
+                    "bold",
+                    "serif"
+                  ],
+                  "color": 4210752
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "block-3",
+          "bbox": [
+            67.2,
+            283.65,
+            425.98,
+            308.12
+          ],
+          "text": "Step 1: Bring Each Cash Flow to Present",
+          "lines": [
+            {
+              "bbox": [
+                67.2,
+                283.65,
+                425.98,
+                308.12
+              ],
+              "text": "Step 1: Bring Each Cash Flow to Present",
+              "spans": [
+                {
+                  "id": "b3-l0-s0",
+                  "text": "Step 1: Bring Each Cash Flow to Present",
+                  "bbox": [
+                    67.2,
+                    283.65,
+                    425.98,
+                    308.12
+                  ],
+                  "font": "Aptos,Bold",
+                  "size": 20.04,
+                  "style": [
+                    "bold",
+                    "serif"
+                  ],
+                  "color": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "block-4",
+          "bbox": [
+            519.12,
+            296.44,
+            681.84,
+            320.91
+          ],
+          "text": "2\n2,00,000",
+          "lines": [
+            {
+              "bbox": [
+                519.12,
+                296.44,
+                529.82,
+                320.91
+              ],
+              "text": "2",
+              "spans": [
+                {
+                  "id": "b4-l0-s0",
+                  "text": "2",
+                  "bbox": [
+                    519.12,
+                    296.44,
+                    529.82,
+                    320.91
+                  ],
+                  "font": "Aptos,Bold",
+                  "size": 20.04,
+                  "style": [
+                    "bold",
+                    "serif"
+                  ],
+                  "color": 4210752
+                }
+              ]
+            },
+            {
+              "bbox": [
+                605.76,
+                296.44,
+                681.84,
+                320.91
+              ],
+              "text": "2,00,000",
+              "spans": [
+                {
+                  "id": "b4-l1-s0",
+                  "text": "2,00,000",
+                  "bbox": [
+                    605.76,
+                    296.44,
+                    681.84,
+                    320.91
+                  ],
+                  "font": "Aptos,Bold",
+                  "size": 20.04,
+                  "style": [
+                    "bold",
+                    "serif"
+                  ],
+                  "color": 4210752
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "block-5",
+          "bbox": [
+            67.2,
+            321.08,
+            131.25,
+            343.67
+          ],
+          "text": "• 𝑃𝑉=",
+          "lines": [
+            {
+              "bbox": [
+                67.2,
+                321.08,
+                131.25,
+                343.67
+              ],
+              "text": "• 𝑃𝑉=",
+              "spans": [
+                {
+                  "id": "b5-l0-s0",
+                  "text": "•",
+                  "bbox": [
+                    67.2,
+                    321.08,
+                    74.21,
+                    343.43
+                  ],
+                  "font": "ArialMT",
+                  "size": 20.04,
+                  "style": [],
+                  "color": 0
+                },
+                {
+                  "id": "b5-l0-s1",
+                  "text": " 𝑃𝑉=",
+                  "bbox": [
+                    74.21,
+                    323.61,
+                    131.25,
+                    343.67
+                  ],
+                  "font": "CambriaMath",
+                  "size": 20.04,
+                  "style": [
+                    "serif"
+                  ],
+                  "color": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "block-6",
+          "bbox": [
+            142.92,
+            316.06,
+            182.08,
+            352.55
+          ],
+          "text": "𝐶𝐹𝑡\n1+𝑟𝑡",
+          "lines": [
+            {
+              "bbox": [
+                148.2,
+                316.06,
+                170.56,
+                333.12
+              ],
+              "text": "𝐶𝐹𝑡",
+              "spans": [
+                {
+                  "id": "b6-l0-s0",
+                  "text": "𝐶𝐹",
+                  "bbox": [
+                    148.2,
+                    316.06,
+                    166.96,
+                    330.71
+                  ],
+                  "font": "CambriaMath",
+                  "size": 14.64,
+                  "style": [
+                    "serif"
+                  ],
+                  "color": 0
+                },
+                {
+                  "id": "b6-l0-s1",
+                  "text": "𝑡",
+                  "bbox": [
+                    164.88,
+                    321.11,
+                    170.56,
+                    333.12
+                  ],
+                  "font": "CambriaMath",
+                  "size": 12.0,
+                  "style": [
+                    "serif"
+                  ],
+                  "color": 0
+                }
+              ]
+            },
+            {
+              "bbox": [
+                142.92,
+                335.51,
+                182.08,
+                352.55
+              ],
+              "text": "1+𝑟𝑡",
+              "spans": [
+                {
+                  "id": "b6-l1-s0",
+                  "text": "1+𝑟",
+                  "bbox": [
+                    142.92,
+                    337.9,
+                    169.86,
+                    352.55
+                  ],
+                  "font": "CambriaMath",
+                  "size": 14.64,
+                  "style": [
+                    "serif"
+                  ],
+                  "color": 0
+                },
+                {
+                  "id": "b6-l1-s1",
+                  "text": "𝑡",
+                  "bbox": [
+                    176.4,
+                    335.51,
+                    182.08,
+                    347.52
+                  ],
+                  "font": "CambriaMath",
+                  "size": 12.0,
+                  "style": [
+                    "serif"
+                  ],
+                  "color": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "block-7",
+          "bbox": [
+            519.12,
+            344.4,
+            681.84,
+            368.87
+          ],
+          "text": "3\n3,00,000",
+          "lines": [
+            {
+              "bbox": [
+                519.12,
+                344.4,
+                529.82,
+                368.87
+              ],
+              "text": "3",
+              "spans": [
+                {
+                  "id": "b7-l0-s0",
+                  "text": "3",
+                  "bbox": [
+                    519.12,
+                    344.4,
+                    529.82,
+                    368.87
+                  ],
+                  "font": "Aptos,Bold",
+                  "size": 20.04,
+                  "style": [
+                    "bold",
+                    "serif"
+                  ],
+                  "color": 4210752
+                }
+              ]
+            },
+            {
+              "bbox": [
+                605.76,
+                344.4,
+                681.84,
+                368.87
+              ],
+              "text": "3,00,000",
+              "spans": [
+                {
+                  "id": "b7-l1-s0",
+                  "text": "3,00,000",
+                  "bbox": [
+                    605.76,
+                    344.4,
+                    681.84,
+                    368.87
+                  ],
+                  "font": "Aptos,Bold",
+                  "size": 20.04,
+                  "style": [
+                    "bold",
+                    "serif"
+                  ],
+                  "color": 4210752
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "block-8",
+          "bbox": [
+            519.12,
+            392.32,
+            681.84,
+            416.79
+          ],
+          "text": "4\n3,00,000",
+          "lines": [
+            {
+              "bbox": [
+                519.12,
+                392.32,
+                529.82,
+                416.79
+              ],
+              "text": "4",
+              "spans": [
+                {
+                  "id": "b8-l0-s0",
+                  "text": "4",
+                  "bbox": [
+                    519.12,
+                    392.32,
+                    529.82,
+                    416.79
+                  ],
+                  "font": "Aptos,Bold",
+                  "size": 20.04,
+                  "style": [
+                    "bold",
+                    "serif"
+                  ],
+                  "color": 4210752
+                }
+              ]
+            },
+            {
+              "bbox": [
+                605.76,
+                392.32,
+                681.84,
+                416.79
+              ],
+              "text": "3,00,000",
+              "spans": [
+                {
+                  "id": "b8-l1-s0",
+                  "text": "3,00,000",
+                  "bbox": [
+                    605.76,
+                    392.32,
+                    681.84,
+                    416.79
+                  ],
+                  "font": "Aptos,Bold",
+                  "size": 20.04,
+                  "style": [
+                    "bold",
+                    "serif"
+                  ],
+                  "color": 4210752
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "block-9",
+          "bbox": [
+            519.12,
+            440.28,
+            681.84,
+            464.75
+          ],
+          "text": "5\n3,50,000",
+          "lines": [
+            {
+              "bbox": [
+                519.12,
+                440.28,
+                529.82,
+                464.75
+              ],
+              "text": "5",
+              "spans": [
+                {
+                  "id": "b9-l0-s0",
+                  "text": "5",
+                  "bbox": [
+                    519.12,
+                    440.28,
+                    529.82,
+                    464.75
+                  ],
+                  "font": "Aptos,Bold",
+                  "size": 20.04,
+                  "style": [
+                    "bold",
+                    "serif"
+                  ],
+                  "color": 4210752
+                }
+              ]
+            },
+            {
+              "bbox": [
+                605.76,
+                440.28,
+                681.84,
+                464.75
+              ],
+              "text": "3,50,000",
+              "spans": [
+                {
+                  "id": "b9-l1-s0",
+                  "text": "3,50,000",
+                  "bbox": [
+                    605.76,
+                    440.28,
+                    681.84,
+                    464.75
+                  ],
+                  "font": "Aptos,Bold",
+                  "size": 20.04,
+                  "style": [
+                    "bold",
+                    "serif"
+                  ],
+                  "color": 4210752
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "embedded_image_count": 1,
+      "rendered_image": "artifacts/fm_npv-pages/page-594.png",
+      "heading_candidates": [
+        {
+          "text": "Solution",
+          "size": 39.96,
+          "style": [
+            "serif"
+          ],
+          "bbox": [
+            67.2,
+            40.43,
+            200.75,
+            89.22
+          ],
+          "signals": [
+            "large"
+          ]
+        },
+        {
+          "text": "Year",
+          "size": 20.06,
+          "style": [
+            "bold",
+            "serif"
+          ],
+          "bbox": [
+            519.12,
+            200.54,
+            559.07,
+            225.04
+          ],
+          "signals": [
+            "bold"
+          ]
+        },
+        {
+          "text": "Cash Flow",
+          "size": 20.06,
+          "style": [
+            "bold",
+            "serif"
+          ],
+          "bbox": [
+            605.76,
+            200.54,
+            700.22,
+            225.04
+          ],
+          "signals": [
+            "bold"
+          ]
+        },
+        {
+          "text": "Present Value",
+          "size": 20.06,
+          "style": [
+            "bold",
+            "serif"
+          ],
+          "bbox": [
+            749.78,
+            200.54,
+            875.32,
+            225.04
+          ],
+          "signals": [
+            "bold"
+          ]
+        },
+        {
+          "text": "2,00,000",
+          "size": 20.04,
+          "style": [
+            "bold",
+            "serif"
+          ],
+          "bbox": [
+            605.76,
+            248.52,
+            681.84,
+            272.99
+          ],
+          "signals": [
+            "bold"
+          ]
+        },
+        {
+          "text": "Step 1: Bring Each Cash Flow to Present",
+          "size": 20.04,
+          "style": [
+            "bold",
+            "serif"
+          ],
+          "bbox": [
+            67.2,
+            283.65,
+            425.98,
+            308.12
+          ],
+          "signals": [
+            "bold"
+          ]
+        },
+        {
+          "text": "𝑃𝑉=",
+          "size": 20.04,
+          "style": [
+            "serif"
+          ],
+          "bbox": [
+            74.21,
+            323.61,
+            131.25,
+            343.67
+          ],
+          "signals": [
+            "all_caps"
+          ]
+        },
+        {
+          "text": "3,00,000",
+          "size": 20.04,
+          "style": [
+            "bold",
+            "serif"
+          ],
+          "bbox": [
+            605.76,
+            344.4,
+            681.84,
+            368.87
+          ],
+          "signals": [
+            "bold"
+          ]
+        },
+        {
+          "text": "3,50,000",
+          "size": 20.04,
+          "style": [
+            "bold",
+            "serif"
+          ],
+          "bbox": [
+            605.76,
+            440.28,
+            681.84,
+            464.75
+          ],
+          "signals": [
+            "bold"
+          ]
+        }
+      ],
+      "needs_ocr": false
+    },
+    {
+      "page": 595,
+      "width": 960.0,
+      "height": 540.0,
+      "native_text_chars": 192,
+      "native_text": "Solution\nYear\nCash Flow\nPresent Value\n1\n2,00,000\n1,81,818\nStep 1: Bring Each Cash Flow to Present\n2\n2,00,000\n1,65,289\n• 𝑃𝑉=\n𝐶𝐹𝑡\n1+𝑟𝑡\n3\n3,00,000\n2,25,395\n4\n3,00,000\n2,04,904\n5\n3,50,000\n2,17,802",
+      "blocks": [
+        {
+          "id": "block-0",
+          "bbox": [
+            67.2,
+            40.43,
+            200.75,
+            89.22
+          ],
+          "text": "Solution",
+          "lines": [
+            {
+              "bbox": [
+                67.2,
+                40.43,
+                200.75,
+                89.22
+              ],
+              "text": "Solution",
+              "spans": [
+                {
+                  "id": "b0-l0-s0",
+                  "text": "Solution",
+                  "bbox": [
+                    67.2,
+                    40.43,
+                    200.75,
+                    89.22
+                  ],
+                  "font": "Aptos Display",
+                  "size": 39.96,
+                  "style": [
+                    "serif"
+                  ],
+                  "color": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "block-1",
+          "bbox": [
+            519.12,
+            200.54,
+            875.32,
+            225.04
+          ],
+          "text": "Year\nCash Flow\nPresent Value",
+          "lines": [
+            {
+              "bbox": [
+                519.12,
+                200.54,
+                559.07,
+                225.04
+              ],
+              "text": "Year",
+              "spans": [
+                {
+                  "id": "b1-l0-s0",
+                  "text": "Year",
+                  "bbox": [
+                    519.12,
+                    200.54,
+                    559.07,
+                    225.04
+                  ],
+                  "font": "Aptos,Bold",
+                  "size": 20.06,
+                  "style": [
+                    "bold",
+                    "serif"
+                  ],
+                  "color": 4210752
+                }
+              ]
+            },
+            {
+              "bbox": [
+                605.76,
+                200.54,
+                700.22,
+                225.04
+              ],
+              "text": "Cash Flow",
+              "spans": [
+                {
+                  "id": "b1-l1-s0",
+                  "text": "Cash Flow",
+                  "bbox": [
+                    605.76,
+                    200.54,
+                    700.22,
+                    225.04
+                  ],
+                  "font": "Aptos,Bold",
+                  "size": 20.06,
+                  "style": [
+                    "bold",
+                    "serif"
+                  ],
+                  "color": 4210752
+                }
+              ]
+            },
+            {
+              "bbox": [
+                749.78,
+                200.54,
+                875.32,
+                225.04
+              ],
+              "text": "Present Value",
+              "spans": [
+                {
+                  "id": "b1-l2-s0",
+                  "text": "Present Value",
+                  "bbox": [
+                    749.78,
+                    200.54,
+                    875.32,
+                    225.04
+                  ],
+                  "font": "Aptos,Bold",
+                  "size": 20.06,
+                  "style": [
+                    "bold",
+                    "serif"
+                  ],
+                  "color": 4210752
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "block-2",
+          "bbox": [
+            519.12,
+            248.52,
+            825.86,
+            272.99
+          ],
+          "text": "1\n2,00,000\n1,81,818",
+          "lines": [
+            {
+              "bbox": [
+                519.12,
+                248.52,
+                529.82,
+                272.99
+              ],
+              "text": "1",
+              "spans": [
+                {
+                  "id": "b2-l0-s0",
+                  "text": "1",
+                  "bbox": [
+                    519.12,
+                    248.52,
+                    529.82,
+                    272.99
+                  ],
+                  "font": "Aptos,Bold",
+                  "size": 20.04,
+                  "style": [
+                    "bold",
+                    "serif"
+                  ],
+                  "color": 4210752
+                }
+              ]
+            },
+            {
+              "bbox": [
+                605.76,
+                248.52,
+                681.84,
+                272.99
+              ],
+              "text": "2,00,000",
+              "spans": [
+                {
+                  "id": "b2-l1-s0",
+                  "text": "2,00,000",
+                  "bbox": [
+                    605.76,
+                    248.52,
+                    681.84,
+                    272.99
+                  ],
+                  "font": "Aptos,Bold",
+                  "size": 20.04,
+                  "style": [
+                    "bold",
+                    "serif"
+                  ],
+                  "color": 4210752
+                }
+              ]
+            },
+            {
+              "bbox": [
+                749.78,
+                248.52,
+                825.86,
+                272.99
+              ],
+              "text": "1,81,818",
+              "spans": [
+                {
+                  "id": "b2-l2-s0",
+                  "text": "1,81,818",
+                  "bbox": [
+                    749.78,
+                    248.52,
+                    825.86,
+                    272.99
+                  ],
+                  "font": "Aptos,Bold",
+                  "size": 20.04,
+                  "style": [
+                    "bold",
+                    "serif"
+                  ],
+                  "color": 4210752
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "block-3",
+          "bbox": [
+            67.2,
+            283.65,
+            425.98,
+            308.12
+          ],
+          "text": "Step 1: Bring Each Cash Flow to Present",
+          "lines": [
+            {
+              "bbox": [
+                67.2,
+                283.65,
+                425.98,
+                308.12
+              ],
+              "text": "Step 1: Bring Each Cash Flow to Present",
+              "spans": [
+                {
+                  "id": "b3-l0-s0",
+                  "text": "Step 1: Bring Each Cash Flow to Present",
+                  "bbox": [
+                    67.2,
+                    283.65,
+                    425.98,
+                    308.12
+                  ],
+                  "font": "Aptos,Bold",
+                  "size": 20.04,
+                  "style": [
+                    "bold",
+                    "serif"
+                  ],
+                  "color": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "block-4",
+          "bbox": [
+            519.12,
+            296.44,
+            825.86,
+            320.91
+          ],
+          "text": "2\n2,00,000\n1,65,289",
+          "lines": [
+            {
+              "bbox": [
+                519.12,
+                296.44,
+                529.82,
+                320.91
+              ],
+              "text": "2",
+              "spans": [
+                {
+                  "id": "b4-l0-s0",
+                  "text": "2",
+                  "bbox": [
+                    519.12,
+                    296.44,
+                    529.82,
+                    320.91
+                  ],
+                  "font": "Aptos,Bold",
+                  "size": 20.04,
+                  "style": [
+                    "bold",
+                    "serif"
+                  ],
+                  "color": 4210752
+                }
+              ]
+            },
+            {
+              "bbox": [
+                605.76,
+                296.44,
+                681.84,
+                320.91
+              ],
+              "text": "2,00,000",
+              "spans": [
+                {
+                  "id": "b4-l1-s0",
+                  "text": "2,00,000",
+                  "bbox": [
+                    605.76,
+                    296.44,
+                    681.84,
+                    320.91
+                  ],
+                  "font": "Aptos,Bold",
+                  "size": 20.04,
+                  "style": [
+                    "bold",
+                    "serif"
+                  ],
+                  "color": 4210752
+                }
+              ]
+            },
+            {
+              "bbox": [
+                749.78,
+                296.44,
+                825.86,
+                320.91
+              ],
+              "text": "1,65,289",
+              "spans": [
+                {
+                  "id": "b4-l2-s0",
+                  "text": "1,65,289",
+                  "bbox": [
+                    749.78,
+                    296.44,
+                    825.86,
+                    320.91
+                  ],
+                  "font": "Aptos,Bold",
+                  "size": 20.04,
+                  "style": [
+                    "bold",
+                    "serif"
+                  ],
+                  "color": 4210752
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "block-5",
+          "bbox": [
+            67.2,
+            321.08,
+            131.25,
+            343.67
+          ],
+          "text": "• 𝑃𝑉=",
+          "lines": [
+            {
+              "bbox": [
+                67.2,
+                321.08,
+                131.25,
+                343.67
+              ],
+              "text": "• 𝑃𝑉=",
+              "spans": [
+                {
+                  "id": "b5-l0-s0",
+                  "text": "•",
+                  "bbox": [
+                    67.2,
+                    321.08,
+                    74.21,
+                    343.43
+                  ],
+                  "font": "ArialMT",
+                  "size": 20.04,
+                  "style": [],
+                  "color": 0
+                },
+                {
+                  "id": "b5-l0-s1",
+                  "text": " 𝑃𝑉=",
+                  "bbox": [
+                    74.21,
+                    323.61,
+                    131.25,
+                    343.67
+                  ],
+                  "font": "CambriaMath",
+                  "size": 20.04,
+                  "style": [
+                    "serif"
+                  ],
+                  "color": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "block-6",
+          "bbox": [
+            142.92,
+            316.06,
+            182.08,
+            352.55
+          ],
+          "text": "𝐶𝐹𝑡\n1+𝑟𝑡",
+          "lines": [
+            {
+              "bbox": [
+                148.2,
+                316.06,
+                170.56,
+                333.12
+              ],
+              "text": "𝐶𝐹𝑡",
+              "spans": [
+                {
+                  "id": "b6-l0-s0",
+                  "text": "𝐶𝐹",
+                  "bbox": [
+                    148.2,
+                    316.06,
+                    166.96,
+                    330.71
+                  ],
+                  "font": "CambriaMath",
+                  "size": 14.64,
+                  "style": [
+                    "serif"
+                  ],
+                  "color": 0
+                },
+                {
+                  "id": "b6-l0-s1",
+                  "text": "𝑡",
+                  "bbox": [
+                    164.88,
+                    321.11,
+                    170.56,
+                    333.12
+                  ],
+                  "font": "CambriaMath",
+                  "size": 12.0,
+                  "style": [
+                    "serif"
+                  ],
+                  "color": 0
+                }
+              ]
+            },
+            {
+              "bbox": [
+                142.92,
+                335.51,
+                182.08,
+                352.55
+              ],
+              "text": "1+𝑟𝑡",
+              "spans": [
+                {
+                  "id": "b6-l1-s0",
+                  "text": "1+𝑟",
+                  "bbox": [
+                    142.92,
+                    337.9,
+                    169.86,
+                    352.55
+                  ],
+                  "font": "CambriaMath",
+                  "size": 14.64,
+                  "style": [
+                    "serif"
+                  ],
+                  "color": 0
+                },
+                {
+                  "id": "b6-l1-s1",
+                  "text": "𝑡",
+                  "bbox": [
+                    176.4,
+                    335.51,
+                    182.08,
+                    347.52
+                  ],
+                  "font": "CambriaMath",
+                  "size": 12.0,
+                  "style": [
+                    "serif"
+                  ],
+                  "color": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "block-7",
+          "bbox": [
+            519.12,
+            344.4,
+            825.86,
+            368.87
+          ],
+          "text": "3\n3,00,000\n2,25,395",
+          "lines": [
+            {
+              "bbox": [
+                519.12,
+                344.4,
+                529.82,
+                368.87
+              ],
+              "text": "3",
+              "spans": [
+                {
+                  "id": "b7-l0-s0",
+                  "text": "3",
+                  "bbox": [
+                    519.12,
+                    344.4,
+                    529.82,
+                    368.87
+                  ],
+                  "font": "Aptos,Bold",
+                  "size": 20.04,
+                  "style": [
+                    "bold",
+                    "serif"
+                  ],
+                  "color": 4210752
+                }
+              ]
+            },
+            {
+              "bbox": [
+                605.76,
+                344.4,
+                681.84,
+                368.87
+              ],
+              "text": "3,00,000",
+              "spans": [
+                {
+                  "id": "b7-l1-s0",
+                  "text": "3,00,000",
+                  "bbox": [
+                    605.76,
+                    344.4,
+                    681.84,
+                    368.87
+                  ],
+                  "font": "Aptos,Bold",
+                  "size": 20.04,
+                  "style": [
+                    "bold",
+                    "serif"
+                  ],
+                  "color": 4210752
+                }
+              ]
+            },
+            {
+              "bbox": [
+                749.78,
+                344.4,
+                825.86,
+                368.87
+              ],
+              "text": "2,25,395",
+              "spans": [
+                {
+                  "id": "b7-l2-s0",
+                  "text": "2,25,395",
+                  "bbox": [
+                    749.78,
+                    344.4,
+                    825.86,
+                    368.87
+                  ],
+                  "font": "Aptos,Bold",
+                  "size": 20.04,
+                  "style": [
+                    "bold",
+                    "serif"
+                  ],
+                  "color": 4210752
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "block-8",
+          "bbox": [
+            519.12,
+            392.32,
+            825.86,
+            416.79
+          ],
+          "text": "4\n3,00,000\n2,04,904",
+          "lines": [
+            {
+              "bbox": [
+                519.12,
+                392.32,
+                529.82,
+                416.79
+              ],
+              "text": "4",
+              "spans": [
+                {
+                  "id": "b8-l0-s0",
+                  "text": "4",
+                  "bbox": [
+                    519.12,
+                    392.32,
+                    529.82,
+                    416.79
+                  ],
+                  "font": "Aptos,Bold",
+                  "size": 20.04,
+                  "style": [
+                    "bold",
+                    "serif"
+                  ],
+                  "color": 4210752
+                }
+              ]
+            },
+            {
+              "bbox": [
+                605.76,
+                392.32,
+                681.84,
+                416.79
+              ],
+              "text": "3,00,000",
+              "spans": [
+                {
+                  "id": "b8-l1-s0",
+                  "text": "3,00,000",
+                  "bbox": [
+                    605.76,
+                    392.32,
+                    681.84,
+                    416.79
+                  ],
+                  "font": "Aptos,Bold",
+                  "size": 20.04,
+                  "style": [
+                    "bold",
+                    "serif"
+                  ],
+                  "color": 4210752
+                }
+              ]
+            },
+            {
+              "bbox": [
+                749.78,
+                392.32,
+                825.86,
+                416.79
+              ],
+              "text": "2,04,904",
+              "spans": [
+                {
+                  "id": "b8-l2-s0",
+                  "text": "2,04,904",
+                  "bbox": [
+                    749.78,
+                    392.32,
+                    825.86,
+                    416.79
+                  ],
+                  "font": "Aptos,Bold",
+                  "size": 20.04,
+                  "style": [
+                    "bold",
+                    "serif"
+                  ],
+                  "color": 4210752
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "block-9",
+          "bbox": [
+            519.12,
+            440.28,
+            825.86,
+            464.75
+          ],
+          "text": "5\n3,50,000\n2,17,802",
+          "lines": [
+            {
+              "bbox": [
+                519.12,
+                440.28,
+                529.82,
+                464.75
+              ],
+              "text": "5",
+              "spans": [
+                {
+                  "id": "b9-l0-s0",
+                  "text": "5",
+                  "bbox": [
+                    519.12,
+                    440.28,
+                    529.82,
+                    464.75
+                  ],
+                  "font": "Aptos,Bold",
+                  "size": 20.04,
+                  "style": [
+                    "bold",
+                    "serif"
+                  ],
+                  "color": 4210752
+                }
+              ]
+            },
+            {
+              "bbox": [
+                605.76,
+                440.28,
+                681.84,
+                464.75
+              ],
+              "text": "3,50,000",
+              "spans": [
+                {
+                  "id": "b9-l1-s0",
+                  "text": "3,50,000",
+                  "bbox": [
+                    605.76,
+                    440.28,
+                    681.84,
+                    464.75
+                  ],
+                  "font": "Aptos,Bold",
+                  "size": 20.04,
+                  "style": [
+                    "bold",
+                    "serif"
+                  ],
+                  "color": 4210752
+                }
+              ]
+            },
+            {
+              "bbox": [
+                749.78,
+                440.28,
+                825.86,
+                464.75
+              ],
+              "text": "2,17,802",
+              "spans": [
+                {
+                  "id": "b9-l2-s0",
+                  "text": "2,17,802",
+                  "bbox": [
+                    749.78,
+                    440.28,
+                    825.86,
+                    464.75
+                  ],
+                  "font": "Aptos,Bold",
+                  "size": 20.04,
+                  "style": [
+                    "bold",
+                    "serif"
+                  ],
+                  "color": 4210752
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "embedded_image_count": 1,
+      "rendered_image": "artifacts/fm_npv-pages/page-595.png",
+      "heading_candidates": [
+        {
+          "text": "Solution",
+          "size": 39.96,
+          "style": [
+            "serif"
+          ],
+          "bbox": [
+            67.2,
+            40.43,
+            200.75,
+            89.22
+          ],
+          "signals": [
+            "large"
+          ]
+        },
+        {
+          "text": "Year",
+          "size": 20.06,
+          "style": [
+            "bold",
+            "serif"
+          ],
+          "bbox": [
+            519.12,
+            200.54,
+            559.07,
+            225.04
+          ],
+          "signals": [
+            "bold"
+          ]
+        },
+        {
+          "text": "Cash Flow",
+          "size": 20.06,
+          "style": [
+            "bold",
+            "serif"
+          ],
+          "bbox": [
+            605.76,
+            200.54,
+            700.22,
+            225.04
+          ],
+          "signals": [
+            "bold"
+          ]
+        },
+        {
+          "text": "Present Value",
+          "size": 20.06,
+          "style": [
+            "bold",
+            "serif"
+          ],
+          "bbox": [
+            749.78,
+            200.54,
+            875.32,
+            225.04
+          ],
+          "signals": [
+            "bold"
+          ]
+        },
+        {
+          "text": "2,00,000",
+          "size": 20.04,
+          "style": [
+            "bold",
+            "serif"
+          ],
+          "bbox": [
+            605.76,
+            248.52,
+            681.84,
+            272.99
+          ],
+          "signals": [
+            "bold"
+          ]
+        },
+        {
+          "text": "1,81,818",
+          "size": 20.04,
+          "style": [
+            "bold",
+            "serif"
+          ],
+          "bbox": [
+            749.78,
+            248.52,
+            825.86,
+            272.99
+          ],
+          "signals": [
+            "bold"
+          ]
+        },
+        {
+          "text": "Step 1: Bring Each Cash Flow to Present",
+          "size": 20.04,
+          "style": [
+            "bold",
+            "serif"
+          ],
+          "bbox": [
+            67.2,
+            283.65,
+            425.98,
+            308.12
+          ],
+          "signals": [
+            "bold"
+          ]
+        },
+        {
+          "text": "1,65,289",
+          "size": 20.04,
+          "style": [
+            "bold",
+            "serif"
+          ],
+          "bbox": [
+            749.78,
+            296.44,
+            825.86,
+            320.91
+          ],
+          "signals": [
+            "bold"
+          ]
+        },
+        {
+          "text": "𝑃𝑉=",
+          "size": 20.04,
+          "style": [
+            "serif"
+          ],
+          "bbox": [
+            74.21,
+            323.61,
+            131.25,
+            343.67
+          ],
+          "signals": [
+            "all_caps"
+          ]
+        },
+        {
+          "text": "3,00,000",
+          "size": 20.04,
+          "style": [
+            "bold",
+            "serif"
+          ],
+          "bbox": [
+            605.76,
+            344.4,
+            681.84,
+            368.87
+          ],
+          "signals": [
+            "bold"
+          ]
+        },
+        {
+          "text": "2,25,395",
+          "size": 20.04,
+          "style": [
+            "bold",
+            "serif"
+          ],
+          "bbox": [
+            749.78,
+            344.4,
+            825.86,
+            368.87
+          ],
+          "signals": [
+            "bold"
+          ]
+        },
+        {
+          "text": "2,04,904",
+          "size": 20.04,
+          "style": [
+            "bold",
+            "serif"
+          ],
+          "bbox": [
+            749.78,
+            392.32,
+            825.86,
+            416.79
+          ],
+          "signals": [
+            "bold"
+          ]
+        },
+        {
+          "text": "3,50,000",
+          "size": 20.04,
+          "style": [
+            "bold",
+            "serif"
+          ],
+          "bbox": [
+            605.76,
+            440.28,
+            681.84,
+            464.75
+          ],
+          "signals": [
+            "bold"
+          ]
+        },
+        {
+          "text": "2,17,802",
+          "size": 20.04,
+          "style": [
+            "bold",
+            "serif"
+          ],
+          "bbox": [
+            749.78,
+            440.28,
+            825.86,
+            464.75
+          ],
+          "signals": [
+            "bold"
+          ]
+        }
+      ],
+      "needs_ocr": false
+    },
+    {
+      "page": 596,
+      "width": 960.0,
+      "height": 540.0,
+      "native_text_chars": 248,
+      "native_text": "Step 2: Total Present Value\n• 𝑇𝑜𝑡𝑎𝑙𝑃𝑉= 1,81,818 + 1,65,289 + 2,25,395 + 2,04,904 + 2,17,802\n• = 9,95,208\nStep 3: Subtract Initial Investment\n• 𝑁𝑃𝑉= 9,95,208 −10,00,000 = −5,272\n•\nFinal Answer\n•\nNPV = ₹ –5,272 (Negative)\n•\nProject should be REJECTED",
+      "blocks": [
+        {
+          "id": "block-0",
+          "bbox": [
+            73.2,
+            33.34,
+            886.21,
+            146.32
+          ],
+          "text": "Step 2: Total Present Value\n• 𝑇𝑜𝑡𝑎𝑙𝑃𝑉= 1,81,818 + 1,65,289 + 2,25,395 + 2,04,904 + 2,17,802\n• = 9,95,208",
+          "lines": [
+            {
+              "bbox": [
+                73.2,
+                33.34,
+                409.56,
+                67.47
+              ],
+              "text": "Step 2: Total Present Value",
+              "spans": [
+                {
+                  "id": "b0-l0-s0",
+                  "text": "Step 2: Total Present Value",
+                  "bbox": [
+                    73.2,
+                    33.34,
+                    409.56,
+                    67.47
+                  ],
+                  "font": "Aptos,Bold",
+                  "size": 27.96,
+                  "style": [
+                    "bold",
+                    "serif"
+                  ],
+                  "color": 0
+                }
+              ]
+            },
+            {
+              "bbox": [
+                73.2,
+                74.49,
+                886.21,
+                106.0
+              ],
+              "text": "• 𝑇𝑜𝑡𝑎𝑙𝑃𝑉= 1,81,818 + 1,65,289 + 2,25,395 + 2,04,904 + 2,17,802",
+              "spans": [
+                {
+                  "id": "b0-l1-s0",
+                  "text": "•",
+                  "bbox": [
+                    73.2,
+                    74.49,
+                    82.99,
+                    105.66
+                  ],
+                  "font": "ArialMT",
+                  "size": 27.96,
+                  "style": [],
+                  "color": 0
+                },
+                {
+                  "id": "b0-l1-s1",
+                  "text": " 𝑇𝑜𝑡𝑎𝑙𝑃𝑉= 1,81,818 + 1,65,289 + 2,25,395 + 2,04,904 + 2,17,802",
+                  "bbox": [
+                    82.99,
+                    78.01,
+                    886.21,
+                    106.0
+                  ],
+                  "font": "CambriaMath",
+                  "size": 27.96,
+                  "style": [
+                    "serif"
+                  ],
+                  "color": 0
+                }
+              ]
+            },
+            {
+              "bbox": [
+                73.2,
+                114.78,
+                224.32,
+                146.32
+              ],
+              "text": "• = 9,95,208",
+              "spans": [
+                {
+                  "id": "b0-l2-s0",
+                  "text": "•",
+                  "bbox": [
+                    73.2,
+                    114.78,
+                    82.99,
+                    145.99
+                  ],
+                  "font": "ArialMT",
+                  "size": 27.98,
+                  "style": [],
+                  "color": 0
+                },
+                {
+                  "id": "b0-l2-s1",
+                  "text": " = 9,95,208",
+                  "bbox": [
+                    82.99,
+                    118.31,
+                    224.32,
+                    146.32
+                  ],
+                  "font": "CambriaMath",
+                  "size": 27.98,
+                  "style": [
+                    "serif"
+                  ],
+                  "color": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "block-1",
+          "bbox": [
+            73.2,
+            184.33,
+            566.84,
+            256.99
+          ],
+          "text": "Step 3: Subtract Initial Investment\n• 𝑁𝑃𝑉= 9,95,208 −10,00,000 = −5,272",
+          "lines": [
+            {
+              "bbox": [
+                73.2,
+                184.33,
+                505.04,
+                218.46
+              ],
+              "text": "Step 3: Subtract Initial Investment",
+              "spans": [
+                {
+                  "id": "b1-l0-s0",
+                  "text": "Step 3: Subtract Initial Investment",
+                  "bbox": [
+                    73.2,
+                    184.33,
+                    505.04,
+                    218.46
+                  ],
+                  "font": "Aptos,Bold",
+                  "size": 27.96,
+                  "style": [
+                    "bold",
+                    "serif"
+                  ],
+                  "color": 0
+                }
+              ]
+            },
+            {
+              "bbox": [
+                73.2,
+                225.48,
+                566.84,
+                256.99
+              ],
+              "text": "• 𝑁𝑃𝑉= 9,95,208 −10,00,000 = −5,272",
+              "spans": [
+                {
+                  "id": "b1-l1-s0",
+                  "text": "•",
+                  "bbox": [
+                    73.2,
+                    225.48,
+                    82.99,
+                    256.65
+                  ],
+                  "font": "ArialMT",
+                  "size": 27.96,
+                  "style": [],
+                  "color": 0
+                },
+                {
+                  "id": "b1-l1-s1",
+                  "text": " 𝑁𝑃𝑉= 9,95,208 −10,00,000 = −5,272",
+                  "bbox": [
+                    82.99,
+                    229.0,
+                    566.84,
+                    256.99
+                  ],
+                  "font": "CambriaMath",
+                  "size": 27.96,
+                  "style": [
+                    "serif"
+                  ],
+                  "color": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "block-2",
+          "bbox": [
+            73.2,
+            296.18,
+            82.99,
+            327.35
+          ],
+          "text": "•",
+          "lines": [
+            {
+              "bbox": [
+                73.2,
+                296.18,
+                82.99,
+                327.35
+              ],
+              "text": "•",
+              "spans": [
+                {
+                  "id": "b2-l0-s0",
+                  "text": "•",
+                  "bbox": [
+                    73.2,
+                    296.18,
+                    82.99,
+                    327.35
+                  ],
+                  "font": "ArialMT",
+                  "size": 27.96,
+                  "style": [],
+                  "color": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "block-4",
+          "bbox": [
+            73.2,
+            295.23,
+            297.05,
+            367.55
+          ],
+          "text": "Final Answer\n•",
+          "lines": [
+            {
+              "bbox": [
+                129.02,
+                295.23,
+                297.05,
+                329.36
+              ],
+              "text": "Final Answer",
+              "spans": [
+                {
+                  "id": "b4-l0-s0",
+                  "text": " Final Answer",
+                  "bbox": [
+                    129.02,
+                    295.23,
+                    297.05,
+                    329.36
+                  ],
+                  "font": "Aptos,Bold",
+                  "size": 27.96,
+                  "style": [
+                    "bold",
+                    "serif"
+                  ],
+                  "color": 0
+                }
+              ]
+            },
+            {
+              "bbox": [
+                73.2,
+                336.38,
+                82.99,
+                367.55
+              ],
+              "text": "•",
+              "spans": [
+                {
+                  "id": "b4-l1-s0",
+                  "text": "•",
+                  "bbox": [
+                    73.2,
+                    336.38,
+                    82.99,
+                    367.55
+                  ],
+                  "font": "ArialMT",
+                  "size": 27.96,
+                  "style": [],
+                  "color": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "block-6",
+          "bbox": [
+            73.2,
+            335.43,
+            451.78,
+            407.76
+          ],
+          "text": "NPV = ₹ –5,272 (Negative)\n•",
+          "lines": [
+            {
+              "bbox": [
+                129.62,
+                335.43,
+                451.78,
+                369.56
+              ],
+              "text": "NPV = ₹ –5,272 (Negative)",
+              "spans": [
+                {
+                  "id": "b6-l0-s1",
+                  "text": "NPV = ₹ –5,272 (Negative)",
+                  "bbox": [
+                    135.5,
+                    335.43,
+                    451.78,
+                    369.56
+                  ],
+                  "font": "Aptos,Bold",
+                  "size": 27.96,
+                  "style": [
+                    "bold",
+                    "serif"
+                  ],
+                  "color": 0
+                }
+              ]
+            },
+            {
+              "bbox": [
+                73.2,
+                376.55,
+                82.99,
+                407.76
+              ],
+              "text": "•",
+              "spans": [
+                {
+                  "id": "b6-l1-s0",
+                  "text": "•",
+                  "bbox": [
+                    73.2,
+                    376.55,
+                    82.99,
+                    407.76
+                  ],
+                  "font": "ArialMT",
+                  "size": 27.98,
+                  "style": [],
+                  "color": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "block-7",
+          "bbox": [
+            129.62,
+            375.6,
+            480.9,
+            409.77
+          ],
+          "text": "Project should be REJECTED",
+          "lines": [
+            {
+              "bbox": [
+                129.62,
+                375.6,
+                480.9,
+                409.77
+              ],
+              "text": "Project should be REJECTED",
+              "spans": [
+                {
+                  "id": "b7-l0-s0",
+                  "text": " Project should be ",
+                  "bbox": [
+                    129.62,
+                    375.6,
+                    351.73,
+                    409.77
+                  ],
+                  "font": "Aptos",
+                  "size": 27.98,
+                  "style": [
+                    "serif"
+                  ],
+                  "color": 0
+                },
+                {
+                  "id": "b7-l0-s1",
+                  "text": "REJECTED",
+                  "bbox": [
+                    351.89,
+                    375.6,
+                    480.9,
+                    409.77
+                  ],
+                  "font": "Aptos,Bold",
+                  "size": 27.98,
+                  "style": [
+                    "bold",
+                    "serif"
+                  ],
+                  "color": 0
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "embedded_image_count": 3,
+      "rendered_image": "artifacts/fm_npv-pages/page-596.png",
+      "heading_candidates": [
+        {
+          "text": "Step 2: Total Present Value",
+          "size": 27.96,
+          "style": [
+            "bold",
+            "serif"
+          ],
+          "bbox": [
+            73.2,
+            33.34,
+            409.56,
+            67.47
+          ],
+          "signals": [
+            "bold"
+          ]
+        },
+        {
+          "text": "Step 3: Subtract Initial Investment",
+          "size": 27.96,
+          "style": [
+            "bold",
+            "serif"
+          ],
+          "bbox": [
+            73.2,
+            184.33,
+            505.04,
+            218.46
+          ],
+          "signals": [
+            "bold"
+          ]
+        },
+        {
+          "text": "𝑁𝑃𝑉= 9,95,208 −10,00,000 = −5,272",
+          "size": 27.96,
+          "style": [
+            "serif"
+          ],
+          "bbox": [
+            82.99,
+            229.0,
+            566.84,
+            256.99
+          ],
+          "signals": [
+            "all_caps"
+          ]
+        },
+        {
+          "text": "Final Answer",
+          "size": 27.96,
+          "style": [
+            "bold",
+            "serif"
+          ],
+          "bbox": [
+            129.02,
+            295.23,
+            297.05,
+            329.36
+          ],
+          "signals": [
+            "bold"
+          ]
+        },
+        {
+          "text": "NPV = ₹ –5,272 (Negative)",
+          "size": 27.96,
+          "style": [
+            "bold",
+            "serif"
+          ],
+          "bbox": [
+            135.5,
+            335.43,
+            451.78,
+            369.56
+          ],
+          "signals": [
+            "bold"
+          ]
+        },
+        {
+          "text": "REJECTED",
+          "size": 27.98,
+          "style": [
+            "bold",
+            "serif"
+          ],
+          "bbox": [
+            351.89,
+            375.6,
+            480.9,
+            409.77
+          ],
+          "signals": [
+            "bold",
+            "all_caps"
+          ]
+        }
+      ],
+      "needs_ocr": false
+    },
+    {
+      "page": 597,
+      "width": 960.0,
+      "height": 540.0,
+      "native_text_chars": 75,
+      "native_text": "Decision Rule\n•\nNPV > 0 → Accept\n•\nNPV < 0 → Reject\n•\nNPV = 0 → Indifferent",
+      "blocks": [
+        {
+          "id": "block-0",
+          "bbox": [
+            73.2,
+            51.34,
+            331.45,
+            105.11
+          ],
+          "text": "Decision Rule",
+          "lines": [
+            {
+              "bbox": [
+                73.2,
+                51.34,
+                331.45,
+                105.11
+              ],
+              "text": "Decision Rule",
+              "spans": [
+                {
+                  "id": "b0-l0-s0",
+                  "text": "Decision Rule",
+                  "bbox": [
+                    73.2,
+                    51.34,
+                    331.45,
+                    105.11
+                  ],
+                  "font": "Aptos Display,Bold",
+                  "size": 44.04,
+                  "style": [
+                    "bold",
+                    "serif"
+                  ],
+                  "color": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "block-1",
+          "bbox": [
+            73.2,
+            144.88,
+            82.99,
+            176.05
+          ],
+          "text": "•",
+          "lines": [
+            {
+              "bbox": [
+                73.2,
+                144.88,
+                82.99,
+                176.05
+              ],
+              "text": "•",
+              "spans": [
+                {
+                  "id": "b1-l0-s0",
+                  "text": "•",
+                  "bbox": [
+                    73.2,
+                    144.88,
+                    82.99,
+                    176.05
+                  ],
+                  "font": "ArialMT",
+                  "size": 27.96,
+                  "style": [],
+                  "color": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "block-3",
+          "bbox": [
+            73.2,
+            143.93,
+            355.05,
+            216.26
+          ],
+          "text": "NPV > 0 → Accept\n•",
+          "lines": [
+            {
+              "bbox": [
+                129.62,
+                143.93,
+                355.05,
+                178.06
+              ],
+              "text": "NPV > 0 → Accept",
+              "spans": [
+                {
+                  "id": "b3-l0-s1",
+                  "text": "NPV > 0 → Accept",
+                  "bbox": [
+                    135.5,
+                    143.93,
+                    349.23,
+                    178.06
+                  ],
+                  "font": "Aptos,Bold",
+                  "size": 27.96,
+                  "style": [
+                    "bold",
+                    "serif"
+                  ],
+                  "color": 0
+                }
+              ]
+            },
+            {
+              "bbox": [
+                73.2,
+                185.05,
+                82.99,
+                216.26
+              ],
+              "text": "•",
+              "spans": [
+                {
+                  "id": "b3-l1-s0",
+                  "text": "•",
+                  "bbox": [
+                    73.2,
+                    185.05,
+                    82.99,
+                    216.26
+                  ],
+                  "font": "ArialMT",
+                  "size": 27.98,
+                  "style": [],
+                  "color": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "block-5",
+          "bbox": [
+            73.2,
+            184.1,
+            346.77,
+            256.6
+          ],
+          "text": "NPV < 0 → Reject\n•",
+          "lines": [
+            {
+              "bbox": [
+                129.62,
+                184.1,
+                346.77,
+                218.27
+              ],
+              "text": "NPV < 0 → Reject",
+              "spans": [
+                {
+                  "id": "b5-l0-s1",
+                  "text": "NPV < 0 → Reject",
+                  "bbox": [
+                    135.5,
+                    184.1,
+                    341.0,
+                    218.27
+                  ],
+                  "font": "Aptos,Bold",
+                  "size": 27.98,
+                  "style": [
+                    "bold",
+                    "serif"
+                  ],
+                  "color": 0
+                }
+              ]
+            },
+            {
+              "bbox": [
+                73.2,
+                225.43,
+                82.99,
+                256.6
+              ],
+              "text": "•",
+              "spans": [
+                {
+                  "id": "b5-l1-s0",
+                  "text": "•",
+                  "bbox": [
+                    73.2,
+                    225.43,
+                    82.99,
+                    256.6
+                  ],
+                  "font": "ArialMT",
+                  "size": 27.96,
+                  "style": [],
+                  "color": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "block-6",
+          "bbox": [
+            129.62,
+            224.48,
+            393.55,
+            258.61
+          ],
+          "text": "NPV = 0 → Indifferent",
+          "lines": [
+            {
+              "bbox": [
+                129.62,
+                224.48,
+                393.55,
+                258.61
+              ],
+              "text": "NPV = 0 → Indifferent",
+              "spans": [
+                {
+                  "id": "b6-l0-s1",
+                  "text": "NPV = 0 → Indifferent",
+                  "bbox": [
+                    135.5,
+                    224.48,
+                    393.55,
+                    258.61
+                  ],
+                  "font": "Aptos,Bold",
+                  "size": 27.96,
+                  "style": [
+                    "bold",
+                    "serif"
+                  ],
+                  "color": 0
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "embedded_image_count": 3,
+      "rendered_image": "artifacts/fm_npv-pages/page-597.png",
+      "heading_candidates": [
+        {
+          "text": "Decision Rule",
+          "size": 44.04,
+          "style": [
+            "bold",
+            "serif"
+          ],
+          "bbox": [
+            73.2,
+            51.34,
+            331.45,
+            105.11
+          ],
+          "signals": [
+            "large",
+            "bold"
+          ]
+        },
+        {
+          "text": "NPV > 0 → Accept",
+          "size": 27.96,
+          "style": [
+            "bold",
+            "serif"
+          ],
+          "bbox": [
+            135.5,
+            143.93,
+            349.23,
+            178.06
+          ],
+          "signals": [
+            "bold"
+          ]
+        },
+        {
+          "text": "NPV < 0 → Reject",
+          "size": 27.98,
+          "style": [
+            "bold",
+            "serif"
+          ],
+          "bbox": [
+            135.5,
+            184.1,
+            341.0,
+            218.27
+          ],
+          "signals": [
+            "bold"
+          ]
+        },
+        {
+          "text": "NPV = 0 → Indifferent",
+          "size": 27.96,
+          "style": [
+            "bold",
+            "serif"
+          ],
+          "bbox": [
+            135.5,
+            224.48,
+            393.55,
+            258.61
+          ],
+          "signals": [
+            "bold"
+          ]
+        }
+      ],
+      "needs_ocr": false
+    },
+    {
+      "page": 598,
+      "width": 960.0,
+      "height": 540.0,
+      "native_text_chars": 272,
+      "native_text": "Properties of the NPV Rule\n1. Net Present Values are Additive\nThe NPV of a combination of projects = Sum of individual NPVs\n• Implications:\n• Value of firm =PV of existing projects + NPV of future projects\n• “Value comes from both current assets and future opportunities.”",
+      "blocks": [
+        {
+          "id": "block-0",
+          "bbox": [
+            73.2,
+            51.34,
+            542.67,
+            105.11
+          ],
+          "text": "Properties of the NPV Rule",
+          "lines": [
+            {
+              "bbox": [
+                73.2,
+                51.34,
+                542.67,
+                105.11
+              ],
+              "text": "Properties of the NPV Rule",
+              "spans": [
+                {
+                  "id": "b0-l0-s0",
+                  "text": "Properties of the NPV Rule",
+                  "bbox": [
+                    73.2,
+                    51.34,
+                    542.67,
+                    105.11
+                  ],
+                  "font": "Aptos Display",
+                  "size": 44.04,
+                  "style": [
+                    "serif"
+                  ],
+                  "color": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "block-1",
+          "bbox": [
+            73.2,
+            143.81,
+            881.63,
+            338.9
+          ],
+          "text": "1. Net Present Values are Additive\nThe NPV of a combination of projects = Sum of individual NPVs\n• Implications:\n• Value of firm =PV of existing projects + NPV of future projects\n• “Value comes from both current assets and future opportunities.”",
+          "lines": [
+            {
+              "bbox": [
+                73.2,
+                143.81,
+                501.02,
+                177.94
+              ],
+              "text": "1. Net Present Values are Additive",
+              "spans": [
+                {
+                  "id": "b1-l0-s0",
+                  "text": "1. Net Present Values are Additive",
+                  "bbox": [
+                    73.2,
+                    143.81,
+                    501.02,
+                    177.94
+                  ],
+                  "font": "Aptos,Bold",
+                  "size": 27.96,
+                  "style": [
+                    "bold",
+                    "serif"
+                  ],
+                  "color": 0
+                }
+              ]
+            },
+            {
+              "bbox": [
+                73.2,
+                183.98,
+                822.28,
+                218.15
+              ],
+              "text": "The NPV of a combination of projects = Sum of individual NPVs",
+              "spans": [
+                {
+                  "id": "b1-l1-s0",
+                  "text": "The NPV of a combination of projects = Sum of individual NPVs",
+                  "bbox": [
+                    73.2,
+                    183.98,
+                    822.28,
+                    218.15
+                  ],
+                  "font": "Aptos",
+                  "size": 27.98,
+                  "style": [
+                    "serif"
+                  ],
+                  "color": 0
+                }
+              ]
+            },
+            {
+              "bbox": [
+                73.2,
+                224.36,
+                259.29,
+                258.49
+              ],
+              "text": "• Implications:",
+              "spans": [
+                {
+                  "id": "b1-l2-s0",
+                  "text": "•",
+                  "bbox": [
+                    73.2,
+                    225.31,
+                    82.99,
+                    256.48
+                  ],
+                  "font": "ArialMT",
+                  "size": 27.96,
+                  "style": [],
+                  "color": 0
+                },
+                {
+                  "id": "b1-l2-s1",
+                  "text": " Implications:",
+                  "bbox": [
+                    82.99,
+                    224.36,
+                    259.29,
+                    258.49
+                  ],
+                  "font": "Aptos,Bold",
+                  "size": 27.96,
+                  "style": [
+                    "bold",
+                    "serif"
+                  ],
+                  "color": 0
+                }
+              ]
+            },
+            {
+              "bbox": [
+                73.2,
+                264.56,
+                850.86,
+                298.69
+              ],
+              "text": "• Value of firm =PV of existing projects + NPV of future projects",
+              "spans": [
+                {
+                  "id": "b1-l3-s0",
+                  "text": "•",
+                  "bbox": [
+                    73.2,
+                    265.51,
+                    82.99,
+                    296.68
+                  ],
+                  "font": "ArialMT",
+                  "size": 27.96,
+                  "style": [],
+                  "color": 0
+                },
+                {
+                  "id": "b1-l3-s1",
+                  "text": " Value of firm =",
+                  "bbox": [
+                    82.99,
+                    264.56,
+                    262.9,
+                    298.69
+                  ],
+                  "font": "Aptos",
+                  "size": 27.96,
+                  "style": [
+                    "serif"
+                  ],
+                  "color": 0
+                },
+                {
+                  "id": "b1-l3-s2",
+                  "text": "PV of existing projects + NPV of future projects",
+                  "bbox": [
+                    262.94,
+                    264.56,
+                    850.86,
+                    298.69
+                  ],
+                  "font": "Aptos,Bold",
+                  "size": 27.96,
+                  "style": [
+                    "bold",
+                    "serif"
+                  ],
+                  "color": 0
+                }
+              ]
+            },
+            {
+              "bbox": [
+                73.2,
+                304.73,
+                881.63,
+                338.9
+              ],
+              "text": "• “Value comes from both current assets and future opportunities.”",
+              "spans": [
+                {
+                  "id": "b1-l4-s0",
+                  "text": "•",
+                  "bbox": [
+                    73.2,
+                    305.68,
+                    82.99,
+                    336.89
+                  ],
+                  "font": "ArialMT",
+                  "size": 27.98,
+                  "style": [],
+                  "color": 0
+                },
+                {
+                  "id": "b1-l4-s1",
+                  "text": " “Value comes from both current assets and future opportunities.” ",
+                  "bbox": [
+                    82.99,
+                    304.73,
+                    881.63,
+                    338.9
+                  ],
+                  "font": "Aptos",
+                  "size": 27.98,
+                  "style": [
+                    "serif"
+                  ],
+                  "color": 0
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "embedded_image_count": 0,
+      "rendered_image": "artifacts/fm_npv-pages/page-598.png",
+      "heading_candidates": [
+        {
+          "text": "Properties of the NPV Rule",
+          "size": 44.04,
+          "style": [
+            "serif"
+          ],
+          "bbox": [
+            73.2,
+            51.34,
+            542.67,
+            105.11
+          ],
+          "signals": [
+            "large"
+          ]
+        },
+        {
+          "text": "1. Net Present Values are Additive",
+          "size": 27.96,
+          "style": [
+            "bold",
+            "serif"
+          ],
+          "bbox": [
+            73.2,
+            143.81,
+            501.02,
+            177.94
+          ],
+          "signals": [
+            "bold"
+          ]
+        },
+        {
+          "text": "Implications:",
+          "size": 27.96,
+          "style": [
+            "bold",
+            "serif"
+          ],
+          "bbox": [
+            82.99,
+            224.36,
+            259.29,
+            258.49
+          ],
+          "signals": [
+            "bold"
+          ]
+        },
+        {
+          "text": "PV of existing projects + NPV of future projects",
+          "size": 27.96,
+          "style": [
+            "bold",
+            "serif"
+          ],
+          "bbox": [
+            262.94,
+            264.56,
+            850.86,
+            298.69
+          ],
+          "signals": [
+            "bold"
+          ]
+        }
+      ],
+      "needs_ocr": false
+    },
+    {
+      "page": 599,
+      "width": 960.0,
+      "height": 540.0,
+      "native_text_chars": 461,
+      "native_text": "2. Rejecting Negative NPV Increases Firm Value\n• If a firm avoids a negative NPV project → value increases\n• If it accepts a negative NPV project → value decreases\n• Negative NPV = destruction of wealth\n3. Accepting Positive NPV Increases Firm Value\n• Positive NPV projects add wealth to shareholders\n4. Divestment Decisions Affect Value\nSelling a project:\n• If selling price > PV of future cash flows → value increases\n• If selling price < PV → value decreases",
+      "blocks": [
+        {
+          "id": "block-0",
+          "bbox": [
+            73.2,
+            141.65,
+            627.83,
+            173.44
+          ],
+          "text": "2. Rejecting Negative NPV Increases Firm Value",
+          "lines": [
+            {
+              "bbox": [
+                73.2,
+                141.65,
+                627.83,
+                173.44
+              ],
+              "text": "2. Rejecting Negative NPV Increases Firm Value",
+              "spans": [
+                {
+                  "id": "b0-l0-s0",
+                  "text": "2. Rejecting Negative NPV Increases Firm Value",
+                  "bbox": [
+                    73.2,
+                    141.65,
+                    627.83,
+                    173.44
+                  ],
+                  "font": "Aptos,Bold",
+                  "size": 26.04,
+                  "style": [
+                    "bold",
+                    "serif"
+                  ],
+                  "color": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "block-1",
+          "bbox": [
+            73.2,
+            172.6,
+            667.39,
+            286.75
+          ],
+          "text": "• If a firm avoids a negative NPV project → value increases\n• If it accepts a negative NPV project → value decreases\n• Negative NPV = destruction of wealth\n3. Accepting Positive NPV Increases Firm Value",
+          "lines": [
+            {
+              "bbox": [
+                109.22,
+                172.6,
+                667.39,
+                199.41
+              ],
+              "text": "• If a firm avoids a negative NPV project → value increases",
+              "spans": [
+                {
+                  "id": "b1-l0-s0",
+                  "text": "•",
+                  "bbox": [
+                    109.22,
+                    173.35,
+                    116.91,
+                    197.83
+                  ],
+                  "font": "ArialMT",
+                  "size": 21.96,
+                  "style": [],
+                  "color": 0
+                },
+                {
+                  "id": "b1-l0-s1",
+                  "text": " If a firm ",
+                  "bbox": [
+                    116.91,
+                    172.6,
+                    202.67,
+                    199.41
+                  ],
+                  "font": "Aptos",
+                  "size": 21.96,
+                  "style": [
+                    "serif"
+                  ],
+                  "color": 0
+                },
+                {
+                  "id": "b1-l0-s2",
+                  "text": "avoids a negative NPV project ",
+                  "bbox": [
+                    202.82,
+                    172.6,
+                    501.32,
+                    199.41
+                  ],
+                  "font": "Aptos,Bold",
+                  "size": 21.96,
+                  "style": [
+                    "bold",
+                    "serif"
+                  ],
+                  "color": 0
+                },
+                {
+                  "id": "b1-l0-s3",
+                  "text": "→ value increases",
+                  "bbox": [
+                    501.79,
+                    172.6,
+                    667.39,
+                    199.41
+                  ],
+                  "font": "Aptos",
+                  "size": 21.96,
+                  "style": [
+                    "serif"
+                  ],
+                  "color": 0
+                }
+              ]
+            },
+            {
+              "bbox": [
+                109.22,
+                198.62,
+                647.17,
+                225.46
+              ],
+              "text": "• If it accepts a negative NPV project → value decreases",
+              "spans": [
+                {
+                  "id": "b1-l1-s0",
+                  "text": "•",
+                  "bbox": [
+                    109.22,
+                    199.36,
+                    116.91,
+                    223.88
+                  ],
+                  "font": "ArialMT",
+                  "size": 21.98,
+                  "style": [],
+                  "color": 0
+                },
+                {
+                  "id": "b1-l1-s1",
+                  "text": " If it ",
+                  "bbox": [
+                    116.91,
+                    198.62,
+                    160.94,
+                    225.46
+                  ],
+                  "font": "Aptos",
+                  "size": 21.98,
+                  "style": [
+                    "serif"
+                  ],
+                  "color": 0
+                },
+                {
+                  "id": "b1-l1-s2",
+                  "text": "accepts a negative NPV project ",
+                  "bbox": [
+                    160.94,
+                    198.62,
+                    474.92,
+                    225.46
+                  ],
+                  "font": "Aptos,Bold",
+                  "size": 21.98,
+                  "style": [
+                    "bold",
+                    "serif"
+                  ],
+                  "color": 0
+                },
+                {
+                  "id": "b1-l1-s3",
+                  "text": "→ value decreases",
+                  "bbox": [
+                    475.15,
+                    198.62,
+                    647.17,
+                    225.46
+                  ],
+                  "font": "Aptos",
+                  "size": 21.98,
+                  "style": [
+                    "serif"
+                  ],
+                  "color": 0
+                }
+              ]
+            },
+            {
+              "bbox": [
+                109.22,
+                224.83,
+                477.11,
+                251.64
+              ],
+              "text": "• Negative NPV = destruction of wealth",
+              "spans": [
+                {
+                  "id": "b1-l2-s0",
+                  "text": "•",
+                  "bbox": [
+                    109.22,
+                    225.58,
+                    116.91,
+                    250.06
+                  ],
+                  "font": "ArialMT",
+                  "size": 21.96,
+                  "style": [],
+                  "color": 0
+                },
+                {
+                  "id": "b1-l2-s1",
+                  "text": " Negative NPV = destruction of wealth",
+                  "bbox": [
+                    116.91,
+                    224.83,
+                    477.11,
+                    251.64
+                  ],
+                  "font": "Aptos",
+                  "size": 21.96,
+                  "style": [
+                    "serif"
+                  ],
+                  "color": 0
+                }
+              ]
+            },
+            {
+              "bbox": [
+                73.2,
+                254.96,
+                625.27,
+                286.75
+              ],
+              "text": "3. Accepting Positive NPV Increases Firm Value",
+              "spans": [
+                {
+                  "id": "b1-l3-s0",
+                  "text": "3. Accepting Positive NPV Increases Firm Value",
+                  "bbox": [
+                    73.2,
+                    254.96,
+                    625.27,
+                    286.75
+                  ],
+                  "font": "Aptos,Bold",
+                  "size": 26.04,
+                  "style": [
+                    "bold",
+                    "serif"
+                  ],
+                  "color": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "block-2",
+          "bbox": [
+            73.2,
+            285.91,
+            605.46,
+            382.89
+          ],
+          "text": "• Positive NPV projects add wealth to shareholders\n4. Divestment Decisions Affect Value\nSelling a project:",
+          "lines": [
+            {
+              "bbox": [
+                109.22,
+                285.91,
+                605.46,
+                312.72
+              ],
+              "text": "• Positive NPV projects add wealth to shareholders",
+              "spans": [
+                {
+                  "id": "b2-l0-s0",
+                  "text": "•",
+                  "bbox": [
+                    109.22,
+                    286.66,
+                    116.91,
+                    311.14
+                  ],
+                  "font": "ArialMT",
+                  "size": 21.96,
+                  "style": [],
+                  "color": 0
+                },
+                {
+                  "id": "b2-l0-s1",
+                  "text": " Positive NPV projects ",
+                  "bbox": [
+                    116.91,
+                    285.91,
+                    332.83,
+                    312.72
+                  ],
+                  "font": "Aptos",
+                  "size": 21.96,
+                  "style": [
+                    "serif"
+                  ],
+                  "color": 0
+                },
+                {
+                  "id": "b2-l0-s2",
+                  "text": "add wealth to shareholders",
+                  "bbox": [
+                    333.29,
+                    285.91,
+                    605.46,
+                    312.72
+                  ],
+                  "font": "Aptos,Bold",
+                  "size": 21.96,
+                  "style": [
+                    "bold",
+                    "serif"
+                  ],
+                  "color": 0
+                }
+              ]
+            },
+            {
+              "bbox": [
+                73.2,
+                316.02,
+                508.23,
+                347.84
+              ],
+              "text": "4. Divestment Decisions Affect Value",
+              "spans": [
+                {
+                  "id": "b2-l1-s0",
+                  "text": "4. Divestment Decisions Affect Value",
+                  "bbox": [
+                    73.2,
+                    316.02,
+                    508.23,
+                    347.84
+                  ],
+                  "font": "Aptos,Bold",
+                  "size": 26.06,
+                  "style": [
+                    "bold",
+                    "serif"
+                  ],
+                  "color": 0
+                }
+              ]
+            },
+            {
+              "bbox": [
+                73.2,
+                351.1,
+                259.67,
+                382.89
+              ],
+              "text": "Selling a project:",
+              "spans": [
+                {
+                  "id": "b2-l2-s0",
+                  "text": "Selling a project:",
+                  "bbox": [
+                    73.2,
+                    351.1,
+                    259.67,
+                    382.89
+                  ],
+                  "font": "Aptos",
+                  "size": 26.04,
+                  "style": [
+                    "serif"
+                  ],
+                  "color": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "block-3",
+          "bbox": [
+            109.22,
+            381.93,
+            665.02,
+            434.9
+          ],
+          "text": "• If selling price > PV of future cash flows → value increases\n• If selling price < PV → value decreases",
+          "lines": [
+            {
+              "bbox": [
+                109.22,
+                381.93,
+                665.02,
+                408.74
+              ],
+              "text": "• If selling price > PV of future cash flows → value increases",
+              "spans": [
+                {
+                  "id": "b3-l0-s0",
+                  "text": "•",
+                  "bbox": [
+                    109.22,
+                    382.68,
+                    116.91,
+                    407.16
+                  ],
+                  "font": "ArialMT",
+                  "size": 21.96,
+                  "style": [],
+                  "color": 0
+                },
+                {
+                  "id": "b3-l0-s1",
+                  "text": " If selling price > PV of future cash flows → value increases",
+                  "bbox": [
+                    116.91,
+                    381.93,
+                    665.02,
+                    408.74
+                  ],
+                  "font": "Aptos",
+                  "size": 21.96,
+                  "style": [
+                    "serif"
+                  ],
+                  "color": 0
+                }
+              ]
+            },
+            {
+              "bbox": [
+                109.22,
+                408.09,
+                485.61,
+                434.9
+              ],
+              "text": "• If selling price < PV → value decreases",
+              "spans": [
+                {
+                  "id": "b3-l1-s0",
+                  "text": "•",
+                  "bbox": [
+                    109.22,
+                    408.84,
+                    116.91,
+                    433.32
+                  ],
+                  "font": "ArialMT",
+                  "size": 21.96,
+                  "style": [],
+                  "color": 0
+                },
+                {
+                  "id": "b3-l1-s1",
+                  "text": " If selling price < PV → value decreases ",
+                  "bbox": [
+                    116.91,
+                    408.09,
+                    485.61,
+                    434.9
+                  ],
+                  "font": "Aptos",
+                  "size": 21.96,
+                  "style": [
+                    "serif"
+                  ],
+                  "color": 0
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "embedded_image_count": 0,
+      "rendered_image": "artifacts/fm_npv-pages/page-599.png",
+      "heading_candidates": [
+        {
+          "text": "2. Rejecting Negative NPV Increases Firm Value",
+          "size": 26.04,
+          "style": [
+            "bold",
+            "serif"
+          ],
+          "bbox": [
+            73.2,
+            141.65,
+            627.83,
+            173.44
+          ],
+          "signals": [
+            "bold"
+          ]
+        },
+        {
+          "text": "avoids a negative NPV project",
+          "size": 21.96,
+          "style": [
+            "bold",
+            "serif"
+          ],
+          "bbox": [
+            202.82,
+            172.6,
+            501.32,
+            199.41
+          ],
+          "signals": [
+            "bold"
+          ]
+        },
+        {
+          "text": "accepts a negative NPV project",
+          "size": 21.98,
+          "style": [
+            "bold",
+            "serif"
+          ],
+          "bbox": [
+            160.94,
+            198.62,
+            474.92,
+            225.46
+          ],
+          "signals": [
+            "bold"
+          ]
+        },
+        {
+          "text": "3. Accepting Positive NPV Increases Firm Value",
+          "size": 26.04,
+          "style": [
+            "bold",
+            "serif"
+          ],
+          "bbox": [
+            73.2,
+            254.96,
+            625.27,
+            286.75
+          ],
+          "signals": [
+            "bold"
+          ]
+        },
+        {
+          "text": "add wealth to shareholders",
+          "size": 21.96,
+          "style": [
+            "bold",
+            "serif"
+          ],
+          "bbox": [
+            333.29,
+            285.91,
+            605.46,
+            312.72
+          ],
+          "signals": [
+            "bold"
+          ]
+        },
+        {
+          "text": "4. Divestment Decisions Affect Value",
+          "size": 26.06,
+          "style": [
+            "bold",
+            "serif"
+          ],
+          "bbox": [
+            73.2,
+            316.02,
+            508.23,
+            347.84
+          ],
+          "signals": [
+            "bold"
+          ]
+        }
+      ],
+      "needs_ocr": false
+    },
+    {
+      "page": 600,
+      "width": 960.0,
+      "height": 540.0,
+      "native_text_chars": 506,
+      "native_text": "5. Acquisitions and Overpayment\n• If a firm pays more than the PV of expected cash flows:\n• It is like taking a negative NPV project\nResult:\n• Firm value decreases\n6. Intermediate Cash Flows are Reinvested at Cost of Capital\n• NPV assumes reinvestment at the discount rate (cost of capital)\n7. NPV Can Handle Changing Discount Rates\n•  Discount rate need not be constant\n• Can vary over time based on:\n• Interest rate changes\n• Risk changes\n• Project characteristics\n• This makes NPV flexible and realistic",
+      "blocks": [
+        {
+          "id": "block-0",
+          "bbox": [
+            73.2,
+            19.97,
+            493.24,
+            54.1
+          ],
+          "text": "5. Acquisitions and Overpayment",
+          "lines": [
+            {
+              "bbox": [
+                73.2,
+                19.97,
+                493.24,
+                54.1
+              ],
+              "text": "5. Acquisitions and Overpayment",
+              "spans": [
+                {
+                  "id": "b0-l0-s0",
+                  "text": "5. Acquisitions and Overpayment",
+                  "bbox": [
+                    73.2,
+                    19.97,
+                    493.24,
+                    54.1
+                  ],
+                  "font": "Aptos,Bold",
+                  "size": 27.96,
+                  "style": [
+                    "bold",
+                    "serif"
+                  ],
+                  "color": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "block-1",
+          "bbox": [
+            73.2,
+            52.72,
+            841.29,
+            203.17
+          ],
+          "text": "• If a firm pays more than the PV of expected cash flows:\n• It is like taking a negative NPV project\nResult:\n• Firm value decreases\n6. Intermediate Cash Flows are Reinvested at Cost of Capital",
+          "lines": [
+            {
+              "bbox": [
+                109.22,
+                52.72,
+                710.16,
+                82.03
+              ],
+              "text": "• If a firm pays more than the PV of expected cash flows:",
+              "spans": [
+                {
+                  "id": "b1-l0-s0",
+                  "text": "•",
+                  "bbox": [
+                    109.22,
+                    53.54,
+                    117.62,
+                    80.3
+                  ],
+                  "font": "ArialMT",
+                  "size": 24.0,
+                  "style": [],
+                  "color": 0
+                },
+                {
+                  "id": "b1-l0-s1",
+                  "text": " If a firm pays ",
+                  "bbox": [
+                    117.62,
+                    52.72,
+                    262.89,
+                    82.03
+                  ],
+                  "font": "Aptos",
+                  "size": 24.0,
+                  "style": [
+                    "serif"
+                  ],
+                  "color": 0
+                },
+                {
+                  "id": "b1-l0-s2",
+                  "text": "more than the PV of expected cash flows",
+                  "bbox": [
+                    263.06,
+                    52.72,
+                    703.8,
+                    82.03
+                  ],
+                  "font": "Aptos,Bold",
+                  "size": 24.0,
+                  "style": [
+                    "bold",
+                    "serif"
+                  ],
+                  "color": 0
+                },
+                {
+                  "id": "b1-l0-s3",
+                  "text": ":",
+                  "bbox": [
+                    703.3,
+                    52.72,
+                    710.16,
+                    82.03
+                  ],
+                  "font": "Aptos",
+                  "size": 24.0,
+                  "style": [
+                    "serif"
+                  ],
+                  "color": 0
+                }
+              ]
+            },
+            {
+              "bbox": [
+                109.22,
+                80.66,
+                520.36,
+                109.99
+              ],
+              "text": "• It is like taking a negative NPV project",
+              "spans": [
+                {
+                  "id": "b1-l1-s0",
+                  "text": "•",
+                  "bbox": [
+                    109.22,
+                    81.48,
+                    117.63,
+                    108.27
+                  ],
+                  "font": "ArialMT",
+                  "size": 24.02,
+                  "style": [],
+                  "color": 0
+                },
+                {
+                  "id": "b1-l1-s1",
+                  "text": " It is like taking a ",
+                  "bbox": [
+                    117.63,
+                    80.66,
+                    294.02,
+                    109.99
+                  ],
+                  "font": "Aptos",
+                  "size": 24.02,
+                  "style": [
+                    "serif"
+                  ],
+                  "color": 0
+                },
+                {
+                  "id": "b1-l1-s2",
+                  "text": "negative NPV project",
+                  "bbox": [
+                    294.05,
+                    80.66,
+                    520.36,
+                    109.99
+                  ],
+                  "font": "Aptos,Bold",
+                  "size": 24.02,
+                  "style": [
+                    "bold",
+                    "serif"
+                  ],
+                  "color": 0
+                }
+              ]
+            },
+            {
+              "bbox": [
+                109.22,
+                108.79,
+                182.28,
+                138.1
+              ],
+              "text": "Result:",
+              "spans": [
+                {
+                  "id": "b1-l2-s0",
+                  "text": "Result:",
+                  "bbox": [
+                    109.22,
+                    108.79,
+                    182.28,
+                    138.1
+                  ],
+                  "font": "Aptos",
+                  "size": 24.0,
+                  "style": [
+                    "serif"
+                  ],
+                  "color": 0
+                }
+              ]
+            },
+            {
+              "bbox": [
+                109.22,
+                136.87,
+                346.8,
+                166.18
+              ],
+              "text": "• Firm value decreases",
+              "spans": [
+                {
+                  "id": "b1-l3-s0",
+                  "text": "•",
+                  "bbox": [
+                    109.22,
+                    137.69,
+                    117.62,
+                    164.45
+                  ],
+                  "font": "ArialMT",
+                  "size": 24.0,
+                  "style": [],
+                  "color": 0
+                },
+                {
+                  "id": "b1-l3-s1",
+                  "text": " Firm value decreases",
+                  "bbox": [
+                    117.62,
+                    136.87,
+                    346.8,
+                    166.18
+                  ],
+                  "font": "Aptos",
+                  "size": 24.0,
+                  "style": [
+                    "serif"
+                  ],
+                  "color": 0
+                }
+              ]
+            },
+            {
+              "bbox": [
+                73.2,
+                169.04,
+                841.29,
+                203.17
+              ],
+              "text": "6. Intermediate Cash Flows are Reinvested at Cost of Capital",
+              "spans": [
+                {
+                  "id": "b1-l4-s0",
+                  "text": "6. Intermediate Cash Flows are Reinvested at Cost of Capital",
+                  "bbox": [
+                    73.2,
+                    169.04,
+                    841.29,
+                    203.17
+                  ],
+                  "font": "Aptos,Bold",
+                  "size": 27.96,
+                  "style": [
+                    "bold",
+                    "serif"
+                  ],
+                  "color": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "block-2",
+          "bbox": [
+            73.2,
+            201.77,
+            797.57,
+            268.11
+          ],
+          "text": "• NPV assumes reinvestment at the discount rate (cost of capital)\n7. NPV Can Handle Changing Discount Rates",
+          "lines": [
+            {
+              "bbox": [
+                109.22,
+                201.77,
+                797.57,
+                231.1
+              ],
+              "text": "• NPV assumes reinvestment at the discount rate (cost of capital)",
+              "spans": [
+                {
+                  "id": "b2-l0-s0",
+                  "text": "•",
+                  "bbox": [
+                    109.22,
+                    202.59,
+                    117.63,
+                    229.38
+                  ],
+                  "font": "ArialMT",
+                  "size": 24.02,
+                  "style": [],
+                  "color": 0
+                },
+                {
+                  "id": "b2-l0-s1",
+                  "text": " NPV assumes reinvestment at the ",
+                  "bbox": [
+                    117.63,
+                    201.77,
+                    480.13,
+                    231.1
+                  ],
+                  "font": "Aptos",
+                  "size": 24.02,
+                  "style": [
+                    "serif"
+                  ],
+                  "color": 0
+                },
+                {
+                  "id": "b2-l0-s2",
+                  "text": "discount rate (cost of capital)",
+                  "bbox": [
+                    480.19,
+                    201.77,
+                    797.57,
+                    231.1
+                  ],
+                  "font": "Aptos,Bold",
+                  "size": 24.02,
+                  "style": [
+                    "bold",
+                    "serif"
+                  ],
+                  "color": 0
+                }
+              ]
+            },
+            {
+              "bbox": [
+                73.2,
+                233.98,
+                638.02,
+                268.11
+              ],
+              "text": "7. NPV Can Handle Changing Discount Rates",
+              "spans": [
+                {
+                  "id": "b2-l1-s0",
+                  "text": "7. NPV Can Handle Changing Discount Rates",
+                  "bbox": [
+                    73.2,
+                    233.98,
+                    638.02,
+                    268.11
+                  ],
+                  "font": "Aptos,Bold",
+                  "size": 27.96,
+                  "style": [
+                    "bold",
+                    "serif"
+                  ],
+                  "color": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "block-3",
+          "bbox": [
+            109.22,
+            266.73,
+            523.1,
+            436.23
+          ],
+          "text": "•  Discount rate need not be constant\n• Can vary over time based on:\n• Interest rate changes\n• Risk changes\n• Project characteristics\n• This makes NPV flexible and realistic",
+          "lines": [
+            {
+              "bbox": [
+                109.22,
+                266.73,
+                506.26,
+                296.04
+              ],
+              "text": "•  Discount rate need not be constant",
+              "spans": [
+                {
+                  "id": "b3-l0-s0",
+                  "text": "•",
+                  "bbox": [
+                    109.22,
+                    267.55,
+                    117.62,
+                    294.31
+                  ],
+                  "font": "ArialMT",
+                  "size": 24.0,
+                  "style": [],
+                  "color": 0
+                },
+                {
+                  "id": "b3-l0-s1",
+                  "text": "  Discount rate ",
+                  "bbox": [
+                    117.62,
+                    266.73,
+                    276.07,
+                    296.04
+                  ],
+                  "font": "Aptos",
+                  "size": 24.0,
+                  "style": [
+                    "serif"
+                  ],
+                  "color": 0
+                },
+                {
+                  "id": "b3-l0-s2",
+                  "text": "need not be constant",
+                  "bbox": [
+                    276.05,
+                    266.73,
+                    506.26,
+                    296.04
+                  ],
+                  "font": "Aptos,Bold",
+                  "size": 24.0,
+                  "style": [
+                    "bold",
+                    "serif"
+                  ],
+                  "color": 0
+                }
+              ]
+            },
+            {
+              "bbox": [
+                109.22,
+                294.69,
+                425.13,
+                324.0
+              ],
+              "text": "• Can vary over time based on:",
+              "spans": [
+                {
+                  "id": "b3-l1-s0",
+                  "text": "•",
+                  "bbox": [
+                    109.22,
+                    295.51,
+                    117.62,
+                    322.27
+                  ],
+                  "font": "ArialMT",
+                  "size": 24.0,
+                  "style": [],
+                  "color": 0
+                },
+                {
+                  "id": "b3-l1-s1",
+                  "text": " Can vary over time based on:",
+                  "bbox": [
+                    117.62,
+                    294.69,
+                    425.13,
+                    324.0
+                  ],
+                  "font": "Aptos",
+                  "size": 24.0,
+                  "style": [
+                    "serif"
+                  ],
+                  "color": 0
+                }
+              ]
+            },
+            {
+              "bbox": [
+                109.22,
+                322.75,
+                343.92,
+                352.08
+              ],
+              "text": "• Interest rate changes",
+              "spans": [
+                {
+                  "id": "b3-l2-s0",
+                  "text": "•",
+                  "bbox": [
+                    109.22,
+                    323.57,
+                    117.63,
+                    350.36
+                  ],
+                  "font": "ArialMT",
+                  "size": 24.02,
+                  "style": [],
+                  "color": 0
+                },
+                {
+                  "id": "b3-l2-s1",
+                  "text": " Interest rate changes",
+                  "bbox": [
+                    117.63,
+                    322.75,
+                    343.92,
+                    352.08
+                  ],
+                  "font": "Aptos",
+                  "size": 24.02,
+                  "style": [
+                    "serif"
+                  ],
+                  "color": 0
+                }
+              ]
+            },
+            {
+              "bbox": [
+                109.22,
+                350.88,
+                263.13,
+                380.19
+              ],
+              "text": "• Risk changes",
+              "spans": [
+                {
+                  "id": "b3-l3-s0",
+                  "text": "•",
+                  "bbox": [
+                    109.22,
+                    351.7,
+                    117.62,
+                    378.46
+                  ],
+                  "font": "ArialMT",
+                  "size": 24.0,
+                  "style": [],
+                  "color": 0
+                },
+                {
+                  "id": "b3-l3-s1",
+                  "text": " Risk changes",
+                  "bbox": [
+                    117.62,
+                    350.88,
+                    263.13,
+                    380.19
+                  ],
+                  "font": "Aptos",
+                  "size": 24.0,
+                  "style": [
+                    "serif"
+                  ],
+                  "color": 0
+                }
+              ]
+            },
+            {
+              "bbox": [
+                109.22,
+                378.84,
+                359.95,
+                408.15
+              ],
+              "text": "• Project characteristics",
+              "spans": [
+                {
+                  "id": "b3-l4-s0",
+                  "text": "•",
+                  "bbox": [
+                    109.22,
+                    379.66,
+                    117.62,
+                    406.42
+                  ],
+                  "font": "ArialMT",
+                  "size": 24.0,
+                  "style": [],
+                  "color": 0
+                },
+                {
+                  "id": "b3-l4-s1",
+                  "text": " Project characteristics",
+                  "bbox": [
+                    117.62,
+                    378.84,
+                    359.95,
+                    408.15
+                  ],
+                  "font": "Aptos",
+                  "size": 24.0,
+                  "style": [
+                    "serif"
+                  ],
+                  "color": 0
+                }
+              ]
+            },
+            {
+              "bbox": [
+                109.22,
+                406.92,
+                523.1,
+                436.23
+              ],
+              "text": "• This makes NPV flexible and realistic",
+              "spans": [
+                {
+                  "id": "b3-l5-s0",
+                  "text": "•",
+                  "bbox": [
+                    109.22,
+                    407.74,
+                    117.62,
+                    434.5
+                  ],
+                  "font": "ArialMT",
+                  "size": 24.0,
+                  "style": [],
+                  "color": 0
+                },
+                {
+                  "id": "b3-l5-s1",
+                  "text": " This makes NPV ",
+                  "bbox": [
+                    117.62,
+                    406.92,
+                    297.07,
+                    436.23
+                  ],
+                  "font": "Aptos",
+                  "size": 24.0,
+                  "style": [
+                    "serif"
+                  ],
+                  "color": 0
+                },
+                {
+                  "id": "b3-l5-s2",
+                  "text": "flexible and realistic",
+                  "bbox": [
+                    297.17,
+                    406.92,
+                    518.11,
+                    436.23
+                  ],
+                  "font": "Aptos,Bold",
+                  "size": 24.0,
+                  "style": [
+                    "bold",
+                    "serif"
+                  ],
+                  "color": 0
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "embedded_image_count": 0,
+      "rendered_image": "artifacts/fm_npv-pages/page-600.png",
+      "heading_candidates": [
+        {
+          "text": "5. Acquisitions and Overpayment",
+          "size": 27.96,
+          "style": [
+            "bold",
+            "serif"
+          ],
+          "bbox": [
+            73.2,
+            19.97,
+            493.24,
+            54.1
+          ],
+          "signals": [
+            "bold"
+          ]
+        },
+        {
+          "text": "more than the PV of expected cash flows",
+          "size": 24.0,
+          "style": [
+            "bold",
+            "serif"
+          ],
+          "bbox": [
+            263.06,
+            52.72,
+            703.8,
+            82.03
+          ],
+          "signals": [
+            "bold"
+          ]
+        },
+        {
+          "text": "negative NPV project",
+          "size": 24.02,
+          "style": [
+            "bold",
+            "serif"
+          ],
+          "bbox": [
+            294.05,
+            80.66,
+            520.36,
+            109.99
+          ],
+          "signals": [
+            "bold"
+          ]
+        },
+        {
+          "text": "6. Intermediate Cash Flows are Reinvested at Cost of Capital",
+          "size": 27.96,
+          "style": [
+            "bold",
+            "serif"
+          ],
+          "bbox": [
+            73.2,
+            169.04,
+            841.29,
+            203.17
+          ],
+          "signals": [
+            "bold"
+          ]
+        },
+        {
+          "text": "discount rate (cost of capital)",
+          "size": 24.02,
+          "style": [
+            "bold",
+            "serif"
+          ],
+          "bbox": [
+            480.19,
+            201.77,
+            797.57,
+            231.1
+          ],
+          "signals": [
+            "bold"
+          ]
+        },
+        {
+          "text": "7. NPV Can Handle Changing Discount Rates",
+          "size": 27.96,
+          "style": [
+            "bold",
+            "serif"
+          ],
+          "bbox": [
+            73.2,
+            233.98,
+            638.02,
+            268.11
+          ],
+          "signals": [
+            "bold"
+          ]
+        },
+        {
+          "text": "need not be constant",
+          "size": 24.0,
+          "style": [
+            "bold",
+            "serif"
+          ],
+          "bbox": [
+            276.05,
+            266.73,
+            506.26,
+            296.04
+          ],
+          "signals": [
+            "bold"
+          ]
+        },
+        {
+          "text": "flexible and realistic",
+          "size": 24.0,
+          "style": [
+            "bold",
+            "serif"
+          ],
+          "bbox": [
+            297.17,
+            406.92,
+            518.11,
+            436.23
+          ],
+          "signals": [
+            "bold"
+          ]
+        }
+      ],
+      "needs_ocr": false
+    },
+    {
+      "page": 601,
+      "width": 960.0,
+      "height": 540.0,
+      "native_text_chars": 361,
+      "native_text": "Limitations of NPV\n• 1. Absolute Measure\n• NPV gives value in ₹, not %\n• Doesn’t consider scale of investment\nExample:\n• Project A: NPV = ₹5000 (investment ₹50,000)\n• Project B: NPV = ₹2500 (investment ₹10,000)\n• 2. Ignores Project Life Differences\nNot suitable for comparing:\n• Projects with different durations\n• Mutually exclusive projects with unequal lives",
+      "blocks": [
+        {
+          "id": "block-0",
+          "bbox": [
+            73.2,
+            51.34,
+            401.91,
+            105.11
+          ],
+          "text": "Limitations of NPV",
+          "lines": [
+            {
+              "bbox": [
+                73.2,
+                51.34,
+                401.91,
+                105.11
+              ],
+              "text": "Limitations of NPV",
+              "spans": [
+                {
+                  "id": "b0-l0-s0",
+                  "text": "Limitations of NPV",
+                  "bbox": [
+                    73.2,
+                    51.34,
+                    401.91,
+                    105.11
+                  ],
+                  "font": "Aptos Display",
+                  "size": 44.04,
+                  "style": [
+                    "serif"
+                  ],
+                  "color": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "block-1",
+          "bbox": [
+            73.2,
+            141.29,
+            350.44,
+            175.42
+          ],
+          "text": "• 1. Absolute Measure",
+          "lines": [
+            {
+              "bbox": [
+                73.2,
+                141.29,
+                350.44,
+                175.42
+              ],
+              "text": "• 1. Absolute Measure",
+              "spans": [
+                {
+                  "id": "b1-l0-s0",
+                  "text": "•",
+                  "bbox": [
+                    73.2,
+                    142.24,
+                    82.99,
+                    173.41
+                  ],
+                  "font": "ArialMT",
+                  "size": 27.96,
+                  "style": [],
+                  "color": 0
+                },
+                {
+                  "id": "b1-l0-s1",
+                  "text": " 1. Absolute Measure",
+                  "bbox": [
+                    82.99,
+                    141.29,
+                    350.44,
+                    175.42
+                  ],
+                  "font": "Aptos,Bold",
+                  "size": 27.96,
+                  "style": [
+                    "bold",
+                    "serif"
+                  ],
+                  "color": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "block-2",
+          "bbox": [
+            73.2,
+            174.04,
+            586.2,
+            352.58
+          ],
+          "text": "• NPV gives value in ₹, not %\n• Doesn’t consider scale of investment\nExample:\n• Project A: NPV = ₹5000 (investment ₹50,000)\n• Project B: NPV = ₹2500 (investment ₹10,000)\n• 2. Ignores Project Life Differences",
+          "lines": [
+            {
+              "bbox": [
+                109.22,
+                174.04,
+                401.97,
+                203.35
+              ],
+              "text": "• NPV gives value in ₹, not %",
+              "spans": [
+                {
+                  "id": "b2-l0-s0",
+                  "text": "•",
+                  "bbox": [
+                    109.22,
+                    174.86,
+                    117.62,
+                    201.62
+                  ],
+                  "font": "ArialMT",
+                  "size": 24.0,
+                  "style": [],
+                  "color": 0
+                },
+                {
+                  "id": "b2-l0-s1",
+                  "text": " NPV gives value in ₹, not %",
+                  "bbox": [
+                    117.62,
+                    174.04,
+                    401.97,
+                    203.35
+                  ],
+                  "font": "Aptos",
+                  "size": 24.0,
+                  "style": [
+                    "serif"
+                  ],
+                  "color": 0
+                }
+              ]
+            },
+            {
+              "bbox": [
+                109.22,
+                201.98,
+                522.07,
+                231.31
+              ],
+              "text": "• Doesn’t consider scale of investment",
+              "spans": [
+                {
+                  "id": "b2-l1-s0",
+                  "text": "•",
+                  "bbox": [
+                    109.22,
+                    202.8,
+                    117.63,
+                    229.59
+                  ],
+                  "font": "ArialMT",
+                  "size": 24.02,
+                  "style": [],
+                  "color": 0
+                },
+                {
+                  "id": "b2-l1-s1",
+                  "text": " Doesn’t consider ",
+                  "bbox": [
+                    117.63,
+                    201.98,
+                    308.22,
+                    231.31
+                  ],
+                  "font": "Aptos",
+                  "size": 24.02,
+                  "style": [
+                    "serif"
+                  ],
+                  "color": 0
+                },
+                {
+                  "id": "b2-l1-s2",
+                  "text": "scale of investment",
+                  "bbox": [
+                    308.45,
+                    201.98,
+                    522.07,
+                    231.31
+                  ],
+                  "font": "Aptos,Bold",
+                  "size": 24.02,
+                  "style": [
+                    "bold",
+                    "serif"
+                  ],
+                  "color": 0
+                }
+              ]
+            },
+            {
+              "bbox": [
+                109.22,
+                230.11,
+                205.41,
+                259.42
+              ],
+              "text": "Example:",
+              "spans": [
+                {
+                  "id": "b2-l2-s0",
+                  "text": "Example:",
+                  "bbox": [
+                    109.22,
+                    230.11,
+                    205.41,
+                    259.42
+                  ],
+                  "font": "Aptos",
+                  "size": 24.0,
+                  "style": [
+                    "serif"
+                  ],
+                  "color": 0
+                }
+              ]
+            },
+            {
+              "bbox": [
+                109.22,
+                258.19,
+                585.84,
+                287.5
+              ],
+              "text": "• Project A: NPV = ₹5000 (investment ₹50,000)",
+              "spans": [
+                {
+                  "id": "b2-l3-s0",
+                  "text": "•",
+                  "bbox": [
+                    109.22,
+                    259.01,
+                    117.62,
+                    285.77
+                  ],
+                  "font": "ArialMT",
+                  "size": 24.0,
+                  "style": [],
+                  "color": 0
+                },
+                {
+                  "id": "b2-l3-s1",
+                  "text": " Project A: NPV = ₹5000 (investment ₹50,000)",
+                  "bbox": [
+                    117.62,
+                    258.19,
+                    585.84,
+                    287.5
+                  ],
+                  "font": "Aptos",
+                  "size": 24.0,
+                  "style": [
+                    "serif"
+                  ],
+                  "color": 0
+                }
+              ]
+            },
+            {
+              "bbox": [
+                109.22,
+                286.15,
+                586.2,
+                315.46
+              ],
+              "text": "• Project B: NPV = ₹2500 (investment ₹10,000)",
+              "spans": [
+                {
+                  "id": "b2-l4-s0",
+                  "text": "•",
+                  "bbox": [
+                    109.22,
+                    286.97,
+                    117.62,
+                    313.73
+                  ],
+                  "font": "ArialMT",
+                  "size": 24.0,
+                  "style": [],
+                  "color": 0
+                },
+                {
+                  "id": "b2-l4-s1",
+                  "text": " Project B: NPV = ₹2500 (investment ₹10,000)",
+                  "bbox": [
+                    117.62,
+                    286.15,
+                    586.2,
+                    315.46
+                  ],
+                  "font": "Aptos",
+                  "size": 24.0,
+                  "style": [
+                    "serif"
+                  ],
+                  "color": 0
+                }
+              ]
+            },
+            {
+              "bbox": [
+                73.2,
+                318.41,
+                518.88,
+                352.58
+              ],
+              "text": "• 2. Ignores Project Life Differences",
+              "spans": [
+                {
+                  "id": "b2-l5-s0",
+                  "text": "•",
+                  "bbox": [
+                    73.2,
+                    319.36,
+                    82.99,
+                    350.57
+                  ],
+                  "font": "ArialMT",
+                  "size": 27.98,
+                  "style": [],
+                  "color": 0
+                },
+                {
+                  "id": "b2-l5-s1",
+                  "text": " 2. Ignores Project Life Differences",
+                  "bbox": [
+                    82.99,
+                    318.41,
+                    518.88,
+                    352.58
+                  ],
+                  "font": "Aptos,Bold",
+                  "size": 27.98,
+                  "style": [
+                    "bold",
+                    "serif"
+                  ],
+                  "color": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "block-3",
+          "bbox": [
+            109.22,
+            351.09,
+            602.06,
+            436.56
+          ],
+          "text": "Not suitable for comparing:\n• Projects with different durations\n• Mutually exclusive projects with unequal lives",
+          "lines": [
+            {
+              "bbox": [
+                109.22,
+                351.09,
+                391.58,
+                380.4
+              ],
+              "text": "Not suitable for comparing:",
+              "spans": [
+                {
+                  "id": "b3-l0-s0",
+                  "text": "Not suitable for comparing:",
+                  "bbox": [
+                    109.22,
+                    351.09,
+                    391.58,
+                    380.4
+                  ],
+                  "font": "Aptos",
+                  "size": 24.0,
+                  "style": [
+                    "serif"
+                  ],
+                  "color": 0
+                }
+              ]
+            },
+            {
+              "bbox": [
+                109.22,
+                379.17,
+                456.36,
+                408.48
+              ],
+              "text": "• Projects with different durations",
+              "spans": [
+                {
+                  "id": "b3-l1-s0",
+                  "text": "•",
+                  "bbox": [
+                    109.22,
+                    379.99,
+                    117.62,
+                    406.75
+                  ],
+                  "font": "ArialMT",
+                  "size": 24.0,
+                  "style": [],
+                  "color": 0
+                },
+                {
+                  "id": "b3-l1-s1",
+                  "text": " Projects with different durations",
+                  "bbox": [
+                    117.62,
+                    379.17,
+                    456.36,
+                    408.48
+                  ],
+                  "font": "Aptos",
+                  "size": 24.0,
+                  "style": [
+                    "serif"
+                  ],
+                  "color": 0
+                }
+              ]
+            },
+            {
+              "bbox": [
+                109.22,
+                407.25,
+                602.06,
+                436.56
+              ],
+              "text": "• Mutually exclusive projects with unequal lives",
+              "spans": [
+                {
+                  "id": "b3-l2-s0",
+                  "text": "•",
+                  "bbox": [
+                    109.22,
+                    408.07,
+                    117.62,
+                    434.83
+                  ],
+                  "font": "ArialMT",
+                  "size": 24.0,
+                  "style": [],
+                  "color": 0
+                },
+                {
+                  "id": "b3-l2-s1",
+                  "text": " Mutually exclusive projects with unequal lives ",
+                  "bbox": [
+                    117.62,
+                    407.25,
+                    602.06,
+                    436.56
+                  ],
+                  "font": "Aptos",
+                  "size": 24.0,
+                  "style": [
+                    "serif"
+                  ],
+                  "color": 0
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "embedded_image_count": 0,
+      "rendered_image": "artifacts/fm_npv-pages/page-601.png",
+      "heading_candidates": [
+        {
+          "text": "Limitations of NPV",
+          "size": 44.04,
+          "style": [
+            "serif"
+          ],
+          "bbox": [
+            73.2,
+            51.34,
+            401.91,
+            105.11
+          ],
+          "signals": [
+            "large"
+          ]
+        },
+        {
+          "text": "1. Absolute Measure",
+          "size": 27.96,
+          "style": [
+            "bold",
+            "serif"
+          ],
+          "bbox": [
+            82.99,
+            141.29,
+            350.44,
+            175.42
+          ],
+          "signals": [
+            "bold"
+          ]
+        },
+        {
+          "text": "scale of investment",
+          "size": 24.02,
+          "style": [
+            "bold",
+            "serif"
+          ],
+          "bbox": [
+            308.45,
+            201.98,
+            522.07,
+            231.31
+          ],
+          "signals": [
+            "bold"
+          ]
+        },
+        {
+          "text": "2. Ignores Project Life Differences",
+          "size": 27.98,
+          "style": [
+            "bold",
+            "serif"
+          ],
+          "bbox": [
+            82.99,
+            318.41,
+            518.88,
+            352.58
+          ],
+          "signals": [
+            "bold"
+          ]
+        }
+      ],
+      "needs_ocr": false
+    },
+    {
+      "page": 602,
+      "width": 960.0,
+      "height": 540.0,
+      "native_text_chars": 127,
+      "native_text": "• “BCR addresses the scale limitation of NPV by converting\nabsolute returns into relative returns.”\n• Comparing with Investment",
+      "blocks": [
+        {
+          "id": "block-0",
+          "bbox": [
+            73.2,
+            143.81,
+            782.16,
+            177.94
+          ],
+          "text": "• “BCR addresses the scale limitation of NPV by converting",
+          "lines": [
+            {
+              "bbox": [
+                73.2,
+                143.81,
+                782.16,
+                177.94
+              ],
+              "text": "• “BCR addresses the scale limitation of NPV by converting",
+              "spans": [
+                {
+                  "id": "b0-l0-s0",
+                  "text": "•",
+                  "bbox": [
+                    73.2,
+                    144.76,
+                    82.99,
+                    175.93
+                  ],
+                  "font": "ArialMT",
+                  "size": 27.96,
+                  "style": [],
+                  "color": 0
+                },
+                {
+                  "id": "b0-l0-s1",
+                  "text": " “BCR addresses the scale limitation of NPV by converting ",
+                  "bbox": [
+                    82.99,
+                    143.81,
+                    782.16,
+                    177.94
+                  ],
+                  "font": "Aptos",
+                  "size": 27.96,
+                  "style": [
+                    "serif"
+                  ],
+                  "color": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "block-1",
+          "bbox": [
+            91.22,
+            174.05,
+            548.78,
+            208.18
+          ],
+          "text": "absolute returns into relative returns.”",
+          "lines": [
+            {
+              "bbox": [
+                91.22,
+                174.05,
+                548.78,
+                208.18
+              ],
+              "text": "absolute returns into relative returns.”",
+              "spans": [
+                {
+                  "id": "b1-l0-s0",
+                  "text": "absolute returns into relative returns.”",
+                  "bbox": [
+                    91.22,
+                    174.05,
+                    548.78,
+                    208.18
+                  ],
+                  "font": "Aptos",
+                  "size": 27.96,
+                  "style": [
+                    "serif"
+                  ],
+                  "color": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "block-2",
+          "bbox": [
+            73.2,
+            254.6,
+            423.16,
+            288.73
+          ],
+          "text": "• Comparing with Investment",
+          "lines": [
+            {
+              "bbox": [
+                73.2,
+                254.6,
+                423.16,
+                288.73
+              ],
+              "text": "• Comparing with Investment",
+              "spans": [
+                {
+                  "id": "b2-l0-s0",
+                  "text": "•",
+                  "bbox": [
+                    73.2,
+                    255.55,
+                    82.99,
+                    286.72
+                  ],
+                  "font": "ArialMT",
+                  "size": 27.96,
+                  "style": [],
+                  "color": 0
+                },
+                {
+                  "id": "b2-l0-s1",
+                  "text": " Comparing with Investment",
+                  "bbox": [
+                    82.99,
+                    254.6,
+                    423.16,
+                    288.73
+                  ],
+                  "font": "Aptos",
+                  "size": 27.96,
+                  "style": [
+                    "serif"
+                  ],
+                  "color": 0
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "embedded_image_count": 0,
+      "rendered_image": "artifacts/fm_npv-pages/page-602.png",
+      "heading_candidates": [],
+      "needs_ocr": false
+    }
+  ]
+}

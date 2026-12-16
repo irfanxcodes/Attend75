@@ -1,0 +1,548 @@
+{
+  "status": "ok",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "alias": "groq-120b",
+  "run": 1,
+  "source_file": "ob5-source.txt",
+  "prompt_chars": 13402,
+  "call_seconds": 9.706,
+  "total_seconds": 9.712,
+  "usage": {
+    "queue_time": 0.321233835,
+    "prompt_tokens": 3110,
+    "prompt_time": 0.154653143,
+    "completion_tokens": 2825,
+    "completion_time": 5.882508523,
+    "total_tokens": 5935,
+    "total_time": 6.037161666,
+    "completion_tokens_details": {
+      "reasoning_tokens": 107
+    }
+  },
+  "error": null,
+  "result": {
+    "chapter_title": "GROUP THEORY AND PROCESS",
+    "chapter_nature": "theory",
+    "source_order_topic_ids": [
+      "t1",
+      "t2",
+      "t3",
+      "t4",
+      "t5",
+      "t6",
+      "t7",
+      "t8",
+      "t9"
+    ],
+    "topics": [
+      {
+        "id": "t1",
+        "title": "GROUPS",
+        "parent_id": null,
+        "source_pages": [
+          2
+        ],
+        "source_headings": [
+          "GROUPS"
+        ],
+        "side_headings": [
+          {
+            "title": "Formal group",
+            "meaning_from_source": "Defined by organization’s structure with designated work assignments.",
+            "source_pages": [
+              2
+            ]
+          },
+          {
+            "title": "Informal group",
+            "meaning_from_source": "Natural formation not formally structured, arising for social contact.",
+            "source_pages": [
+              2
+            ]
+          }
+        ],
+        "must_cover_claims": [
+          {
+            "claim": "A group is two or more individuals, interacting and interdependent, who have come together to achieve particular objectives.",
+            "source_pages": [
+              2
+            ]
+          }
+        ],
+        "material_emphasis": {
+          "rank": 1,
+          "level": "high",
+          "reasons": [
+            "Foundational definition; appears at start of chapter and underpins all later topics."
+          ],
+          "confidence": 1.0
+        },
+        "natural_structures": [
+          "definition"
+        ],
+        "teaching_plan": [
+          {
+            "block_type": "direct_explanation",
+            "purpose": "Introduce the basic concept and differentiate formal vs informal groups as described.",
+            "source_pages": [
+              2
+            ]
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "title": "The Group Development Model",
+        "parent_id": null,
+        "source_pages": [
+          3,
+          4,
+          5,
+          6
+        ],
+        "source_headings": [
+          "The Group Development Model",
+          "The Five-Stage Model"
+        ],
+        "side_headings": [
+          {
+            "title": "Forming stage",
+            "meaning_from_source": "Uncertainty about purpose, structure, leadership; members test acceptable behaviors.",
+            "source_pages": [
+              3
+            ]
+          },
+          {
+            "title": "Storming stage",
+            "meaning_from_source": "Intragroup conflict; resistance to constraints; hierarchy emerges.",
+            "source_pages": [
+              3
+            ]
+          },
+          {
+            "title": "Norming stage",
+            "meaning_from_source": "Close relationships, cohesion, solidified expectations.",
+            "source_pages": [
+              4
+            ]
+          },
+          {
+            "title": "Performing stage",
+            "meaning_from_source": "Fully functional structure; focus on task performance.",
+            "source_pages": [
+              4
+            ]
+          },
+          {
+            "title": "Adjourning stage",
+            "meaning_from_source": "Wrap‑up activities and disbanding; mixed emotional responses.",
+            "source_pages": [
+              5
+            ]
+          }
+        ],
+        "must_cover_claims": [
+          {
+            "claim": "The model consists of five stages that describe group evolution from formation to dissolution.",
+            "source_pages": [
+              3,
+              4,
+              5
+            ]
+          }
+        ],
+        "material_emphasis": {
+          "rank": 2,
+          "level": "medium",
+          "reasons": [
+            "Multiple pages and distinct stages; later topics (e.g., decision making) depend on understanding group maturity."
+          ],
+          "confidence": 1.0
+        },
+        "natural_structures": [
+          "hierarchy",
+          "process"
+        ],
+        "teaching_plan": [
+          {
+            "block_type": "hierarchy",
+            "purpose": "Show the ordered sequence of stages as presented.",
+            "source_pages": [
+              3,
+              4,
+              5
+            ]
+          },
+          {
+            "block_type": "process_flow",
+            "purpose": "Explain transitions and criteria for stage completion.",
+            "source_pages": [
+              3,
+              4,
+              5
+            ]
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "title": "Group Properties",
+        "parent_id": null,
+        "source_pages": [
+          7,
+          8,
+          10,
+          11,
+          12,
+          13
+        ],
+        "source_headings": [
+          "Group Properties"
+        ],
+        "side_headings": [
+          {
+            "title": "Roles",
+            "meaning_from_source": "Expected behavior patterns for a position; role clarity essential for performance.",
+            "source_pages": [
+              7
+            ]
+          },
+          {
+            "title": "Norms",
+            "meaning_from_source": "Shared standards of behavior influencing members with minimal external control.",
+            "source_pages": [
+              8
+            ]
+          },
+          {
+            "title": "Status",
+            "meaning_from_source": "Socially defined rank based on power, contribution, and personal characteristics.",
+            "source_pages": [
+              10
+            ]
+          },
+          {
+            "title": "Size",
+            "meaning_from_source": "Affects speed and problem‑solving ability; relates to social loafing.",
+            "source_pages": [
+              11
+            ]
+          },
+          {
+            "title": "Cohesiveness",
+            "meaning_from_source": "Degree of attraction and motivation to stay; influenced by time together, size, and external threats.",
+            "source_pages": [
+              12,
+              13
+            ]
+          }
+        ],
+        "must_cover_claims": [
+          {
+            "claim": "Each property influences overall group behavior and effectiveness.",
+            "source_pages": [
+              7,
+              8,
+              10,
+              11,
+              12
+            ]
+          }
+        ],
+        "material_emphasis": {
+          "rank": 3,
+          "level": "medium",
+          "reasons": [
+            "Multiple distinct properties each with its own description; foundational for later decision‑making discussion."
+          ],
+          "confidence": 1.0
+        },
+        "natural_structures": [
+          "hierarchy",
+          "definition"
+        ],
+        "teaching_plan": [
+          {
+            "block_type": "hierarchy",
+            "purpose": "List properties in the order presented and show their interrelations.",
+            "source_pages": [
+              7,
+              8,
+              10,
+              11,
+              12
+            ]
+          },
+          {
+            "block_type": "direct_explanation",
+            "purpose": "Define each property and note its impact on group dynamics.",
+            "source_pages": [
+              7,
+              8,
+              10,
+              11,
+              12
+            ]
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "title": "Group Decision Making",
+        "parent_id": null,
+        "source_pages": [
+          14,
+          15,
+          16
+        ],
+        "source_headings": [
+          "Group Decision Making",
+          "GROUP DECISION MAKING"
+        ],
+        "side_headings": [
+          {
+            "title": "Strengths",
+            "meaning_from_source": "More complete information, diverse views, higher acceptance of solution.",
+            "source_pages": [
+              15
+            ]
+          },
+          {
+            "title": "Weaknesses",
+            "meaning_from_source": "Time‑consuming, conformity pressure, possible dominance by a member.",
+            "source_pages": [
+              16
+            ]
+          }
+        ],
+        "must_cover_claims": [
+          {
+            "claim": "Group decision‑making is a collaborative process where the final choice is not attributable to a single individual.",
+            "source_pages": [
+              15
+            ]
+          }
+        ],
+        "material_emphasis": {
+          "rank": 4,
+          "level": "high",
+          "reasons": [
+            "Core concept linking group properties to outcomes; includes both pros and cons."
+          ],
+          "confidence": 1.0
+        },
+        "natural_structures": [
+          "definition",
+          "comparison"
+        ],
+        "teaching_plan": [
+          {
+            "block_type": "direct_explanation",
+            "purpose": "State the definition and why it matters.",
+            "source_pages": [
+              15
+            ]
+          },
+          {
+            "block_type": "comparison",
+            "purpose": "Contrast strengths vs weaknesses as listed.",
+            "source_pages": [
+              15,
+              16
+            ]
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "title": "Group Decision‑Making Techniques",
+        "parent_id": "t4",
+        "source_pages": [
+          17
+        ],
+        "source_headings": [
+          "GROUP DECISION MAKING TECHNIQUES"
+        ],
+        "side_headings": [
+          {
+            "title": "Brainstorming",
+            "meaning_from_source": "Free idea generation without judgment.",
+            "source_pages": [
+              17
+            ]
+          },
+          {
+            "title": "Delphi Technique",
+            "meaning_from_source": "Iterative anonymous questionnaires to reach consensus.",
+            "source_pages": [
+              17
+            ]
+          },
+          {
+            "title": "Nominal Group Technique (NGT)",
+            "meaning_from_source": "Independent idea generation followed by group discussion and ranking.",
+            "source_pages": [
+              17
+            ]
+          },
+          {
+            "title": "Consensus Decision Making",
+            "meaning_from_source": "Collaborative process aiming for agreement supported by all.",
+            "source_pages": [
+              17
+            ]
+          },
+          {
+            "title": "Majority Rule",
+            "meaning_from_source": "Decision based on preference of the majority; quick but may ignore minorities.",
+            "source_pages": [
+              17
+            ]
+          }
+        ],
+        "must_cover_claims": [
+          {
+            "claim": "These five techniques represent common structured approaches to group decision making.",
+            "source_pages": [
+              17
+            ]
+          }
+        ],
+        "material_emphasis": {
+          "rank": 5,
+          "level": "medium",
+          "reasons": [
+            "Enumerated list with distinct descriptions; directly supports decision‑making topic."
+          ],
+          "confidence": 1.0
+        },
+        "natural_structures": [
+          "list",
+          "definition"
+        ],
+        "teaching_plan": [
+          {
+            "block_type": "hierarchy",
+            "purpose": "Present techniques as separate items under the decision‑making umbrella.",
+            "source_pages": [
+              17
+            ]
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "title": "Related Concepts in Group Decision Making",
+        "parent_id": "t4",
+        "source_pages": [
+          18,
+          19
+        ],
+        "source_headings": [
+          "GROUP DECISION MAKING – RELATED CONCEPTS"
+        ],
+        "side_headings": [
+          {
+            "title": "Groupthink",
+            "meaning_from_source": "Conformity pressures deter critical appraisal of minority or unpopular views; harms performance.",
+            "source_pages": [
+              18
+            ]
+          },
+          {
+            "title": "Group shift",
+            "meaning_from_source": "Attitudes or strategies become more extreme after discussion; can lead to polarization.",
+            "source_pages": [
+              19
+            ]
+          }
+        ],
+        "must_cover_claims": [
+          {
+            "claim": "Both phenomena illustrate how group dynamics can negatively affect decision quality.",
+            "source_pages": [
+              18,
+              19
+            ]
+          }
+        ],
+        "material_emphasis": {
+          "rank": 6,
+          "level": "low",
+          "reasons": [
+            "Brief mentions; important for nuance but less extensive than core techniques."
+          ],
+          "confidence": 1.0
+        },
+        "natural_structures": [
+          "comparison",
+          "definition"
+        ],
+        "teaching_plan": [
+          {
+            "block_type": "comparison",
+            "purpose": "Contrast the two concepts and their impact on decision quality.",
+            "source_pages": [
+              18,
+              19
+            ]
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "title": "2018 Google Walkouts",
+        "parent_id": null,
+        "source_pages": [
+          20,
+          21
+        ],
+        "source_headings": [
+          "2018 GOOGLE WALKOUTS"
+        ],
+        "side_headings": [],
+        "must_cover_claims": [
+          {
+            "claim": "More than 20,000 Google employees staged a worldwide walkout on Nov 1 2018 to protest handling of sexual‑harassment cases.",
+            "source_pages": [
+              20
+            ]
+          },
+          {
+            "claim": "The walkout lasted half an hour and was organized in less than three days.",
+            "source_pages": [
+              21
+            ]
+          }
+        ],
+        "material_emphasis": {
+          "rank": 7,
+          "level": "low",
+          "reasons": [
+            "Single‑event case study; not central to theoretical framework but illustrates real‑world group action."
+          ],
+          "confidence": 1.0
+        },
+        "natural_structures": [
+          "direct_explanation",
+          "case"
+        ],
+        "teaching_plan": [
+          {
+            "block_type": "source_case",
+            "purpose": "Provide a concrete example of group action and its outcomes.",
+            "source_pages": [
+              20,
+              21
+            ]
+          }
+        ]
+      }
+    ],
+    "numerical_families": [],
+    "source_contradictions": [],
+    "uncertainties": []
+  },
+  "raw_text": null
+}

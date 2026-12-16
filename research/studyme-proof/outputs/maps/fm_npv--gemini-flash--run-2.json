@@ -1,0 +1,16 @@
+{
+  "status": "failed",
+  "provider": "gemini",
+  "model": "gemini-3.8-flash",
+  "alias": "gemini-flash",
+  "run": 2,
+  "source_file": "fm_npv-source-complete.txt",
+  "prompt_chars": 10496,
+  "call_seconds": 0.0,
+  "total_seconds": 256.452,
+  "usage": {},
+  "json_repaired": false,
+  "error": "ReadTimeout: HTTPSConnectionPool(host='generativelanguage.googleapis.com', port=443): Read timed out. (read timeout=240)",
+  "result": null,
+  "raw_text": ""
+}

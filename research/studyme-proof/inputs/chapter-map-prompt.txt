@@ -1,0 +1,78 @@
+You are building a source-faithful chapter map for a learning application.
+
+Your task is NOT to summarise the document and NOT to force every topic into the same teaching template.
+
+A student studies this way:
+1. Identify the actual topics and side headings in the source.
+2. Rank what deserves the most study attention from the material's own evidence: depth, number of distinct pages, meaningful side headings, named stages/types, formulas, worked examples, recurrence, and dependence by later topics.
+3. Explain each topic according to its natural structure. A definition may need direct prose; an ordered method may need a flow; types may need a hierarchy; alternatives may need a comparison; a numerical method may need a formula and verified worked example. Include only representations that fit the source.
+
+Rules:
+- Preserve source order and hierarchy unless the source explicitly says otherwise.
+- Treat [[page:N]] as the only valid citation IDs.
+- Every topic, side heading, must-cover claim and teaching block must cite supporting pages.
+- Do not invent examples, stages, comparisons, formulas, variations, exam questions or facts.
+- Rank MATERIAL EMPHASIS, not exam probability. Never claim examination likelihood without past-paper evidence.
+- A short topic may still be foundational. Account for dependency, not only length.
+- Detect contradictions, numerical inconsistencies and unreadable/ambiguous source material. Do not silently repair them.
+- For numerical content, distinguish a genuine method variation from the same method with different numbers.
+- Use concise labels, but do not omit source distinctions that change meaning.
+
+Return valid JSON only, with this shape:
+{
+  "chapter_title": "string",
+  "chapter_nature": "theory | numerical | mixed",
+  "source_order_topic_ids": ["t1"],
+  "topics": [
+    {
+      "id": "t1",
+      "title": "string",
+      "parent_id": null,
+      "source_pages": [1],
+      "source_headings": ["string"],
+      "side_headings": [
+        {"title": "string", "meaning_from_source": "string", "source_pages": [1]}
+      ],
+      "must_cover_claims": [
+        {"claim": "string", "source_pages": [1]}
+      ],
+      "material_emphasis": {
+        "rank": 1,
+        "level": "high | medium | low",
+        "reasons": ["specific source-based reason"],
+        "confidence": 0.0
+      },
+      "natural_structures": ["definition | process | hierarchy | comparison | causal | formula_method | worked_problem | decision_rule | case | direct_explanation"],
+      "teaching_plan": [
+        {
+          "block_type": "direct_explanation | process_flow | hierarchy | comparison | causal_chain | formula_method | verified_worked_example | decision_rule | source_case | visual_reference",
+          "purpose": "why this representation fits this topic",
+          "source_pages": [1]
+        }
+      ]
+    }
+  ],
+  "numerical_families": [
+    {
+      "title": "string",
+      "source_pages": [1],
+      "recognition_cues": ["string"],
+      "formula_as_printed": "string",
+      "method_steps_as_printed": ["string"],
+      "observed_variations": [
+        {"variation": "string", "what_changes_in_method": "string", "source_pages": [1]}
+      ],
+      "verification_needed": ["string"]
+    }
+  ],
+  "source_contradictions": [
+    {"description": "string", "source_pages": [1], "impact": "string"}
+  ],
+  "uncertainties": [
+    {"description": "string", "source_pages": [1], "impact": "string"}
+  ]
+}
+
+Do not create empty filler topics. For fields that do not apply, use an empty array. A topic's teaching_plan can contain one block or several; there is no required block sequence.
+
+SOURCE MATERIAL FOLLOWS:

@@ -1,0 +1,93 @@
+[
+  {
+    "engine": "EasyOCR",
+    "score": 36.4,
+    "seconds": 99.19,
+    "pages": [
+      591,
+      592,
+      593
+    ],
+    "checks": {
+      "all_three_pages": true,
+      "title_and_definition": true,
+      "formula_summation": false,
+      "formula_discount_power": false,
+      "formula_initial_subtraction": false,
+      "rupee_symbol_preserved": false,
+      "source_initial_exact": false,
+      "all_cash_flows": true,
+      "discount_rate": true,
+      "timeline_periods": false,
+      "timeline_relationships": false
+    }
+  },
+  {
+    "engine": "Gemini 3.8 Flash vision",
+    "score": 100.0,
+    "seconds": 115.17,
+    "pages": [
+      591,
+      592,
+      593
+    ],
+    "checks": {
+      "all_three_pages": true,
+      "title_and_definition": true,
+      "formula_summation": true,
+      "formula_discount_power": true,
+      "formula_initial_subtraction": true,
+      "rupee_symbol_preserved": true,
+      "source_initial_exact": true,
+      "all_cash_flows": true,
+      "discount_rate": true,
+      "timeline_periods": true,
+      "timeline_relationships": true
+    }
+  },
+  {
+    "engine": "Gemini Flash-Lite vision",
+    "score": 90.9,
+    "seconds": 5.06,
+    "pages": [
+      591,
+      592,
+      593
+    ],
+    "checks": {
+      "all_three_pages": true,
+      "title_and_definition": true,
+      "formula_summation": true,
+      "formula_discount_power": true,
+      "formula_initial_subtraction": true,
+      "rupee_symbol_preserved": true,
+      "source_initial_exact": true,
+      "all_cash_flows": true,
+      "discount_rate": true,
+      "timeline_periods": true,
+      "timeline_relationships": false
+    }
+  },
+  {
+    "engine": "PaddleOCR basic",
+    "score": 27.3,
+    "seconds": 21.35,
+    "pages": [
+      591,
+      592
+    ],
+    "checks": {
+      "all_three_pages": false,
+      "title_and_definition": true,
+      "formula_summation": false,
+      "formula_discount_power": false,
+      "formula_initial_subtraction": false,
+      "rupee_symbol_preserved": false,
+      "source_initial_exact": false,
+      "all_cash_flows": true,
+      "discount_rate": true,
+      "timeline_periods": false,
+      "timeline_relationships": false
+    }
+  }
+]

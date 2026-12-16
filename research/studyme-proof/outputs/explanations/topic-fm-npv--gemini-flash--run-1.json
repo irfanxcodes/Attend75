@@ -1,0 +1,253 @@
+{
+  "status": "ok",
+  "provider": "gemini",
+  "model": "gemini-3.8-flash",
+  "alias": "gemini-flash",
+  "run": 1,
+  "packet": "topic-fm-npv.txt",
+  "prompt_chars": 7540,
+  "call_seconds": 55.384,
+  "total_seconds": 55.391,
+  "usage": {
+    "promptTokenCount": 2862,
+    "candidatesTokenCount": 2467,
+    "totalTokenCount": 6779,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 2862
+      }
+    ],
+    "thoughtsTokenCount": 1450,
+    "serviceTier": "standard"
+  },
+  "json_repaired": false,
+  "error": null,
+  "result": {
+    "topic_title": "Net Present Value (NPV) Method",
+    "central_idea": "Net Present Value assesses project viability by discounting all future cash inflows to the present at the cost of capital and subtracting the initial investment.",
+    "why_this_shape": "The topic proceeds logically from the fundamental definition and formula, to problem visualization, numerical solution steps with ledger reconciliation, and finally the formal decision criteria.",
+    "blocks": [
+      {
+        "type": "prose",
+        "title": "What is Net Present Value (NPV)?",
+        "source_pages": [
+          591
+        ],
+        "data": {
+          "text": "Net Present Value (NPV) is the sum of the present values of all cash inflows and outflows of a project."
+        }
+      },
+      {
+        "type": "formula",
+        "title": "NPV Formula",
+        "source_pages": [
+          591
+        ],
+        "data": {
+          "expression": "NPV = \\sum_{t=1}^{n} \\frac{C_t}{(1+r)^t} - I_0",
+          "symbols": [
+            {
+              "symbol": "C_t",
+              "meaning": "Cash inflow in year t"
+            },
+            {
+              "symbol": "I_0",
+              "meaning": "Initial investment"
+            },
+            {
+              "symbol": "r",
+              "meaning": "Discount rate (required return, cost of capital)"
+            },
+            {
+              "symbol": "t",
+              "meaning": "Time period/year"
+            },
+            {
+              "symbol": "n",
+              "meaning": "Life of the project"
+            }
+          ]
+        }
+      },
+      {
+        "type": "source_visual",
+        "title": "Cash Flow Timeline",
+        "source_pages": [
+          593
+        ],
+        "data": {
+          "description": "A horizontal timeline from period 0 through 5 showing an initial cash outflow at time 0 (-₹1,00,000) followed by positive cash inflows at years 1 through 5 (₹200,000, ₹200,000, ₹300,000, ₹300,000, and ₹350,000) evaluated at a 10% discount rate.",
+          "learning_value": "Separates the timing and direction of initial capital outlay from subsequent multi-year operating inflows prior to discounting."
+        }
+      },
+      {
+        "type": "source_warning",
+        "title": "Initial Investment Inconsistency in Source",
+        "source_pages": [
+          592,
+          593,
+          596
+        ],
+        "data": {
+          "source_says": "The problem statement on pages 592 and 593 lists initial investment as ₹1,00,000, but Step 3 on page 596 subtracts ₹10,00,000.",
+          "verified_finding": "The verification ledger evaluates initial investment as 1,000,000 (₹10,00,000), which matches the calculation on page 596.",
+          "impact": "If the initial investment were ₹1,00,000, NPV would be strongly positive (+₹8,95,208); at ₹10,00,000, NPV is negative (-₹5,272), leading to project rejection."
+        }
+      },
+      {
+        "type": "worked_steps",
+        "title": "NPV Calculation",
+        "source_pages": [
+          594,
+          595,
+          596
+        ],
+        "data": {
+          "givens": [
+            "Initial investment (I_0) = ₹10,00,000 (stated as ₹1,00,000 on pp. 592-593)",
+            "Cost of capital (r) = 10% (0.10)",
+            "Cash inflows: Year 1 = ₹2,00,000; Year 2 = ₹2,00,000; Year 3 = ₹3,00,000; Year 4 = ₹3,00,000; Year 5 = ₹3,50,000"
+          ],
+          "steps": [
+            {
+              "label": "Step 1: Present Value of Year 1 Cash Flow",
+              "calculation": "PV_1 = \\frac{200000}{(1.10)^1} = 181,818.18",
+              "why": "Discount Year 1 cash flow by 1 period at 10%",
+              "source_pages": [
+                594,
+                595
+              ],
+              "verified": true
+            },
+            {
+              "label": "Step 1: Present Value of Year 2 Cash Flow",
+              "calculation": "PV_2 = \\frac{200000}{(1.10)^2} = 165,289.26",
+              "why": "Discount Year 2 cash flow by 2 periods at 10%",
+              "source_pages": [
+                594,
+                595
+              ],
+              "verified": true
+            },
+            {
+              "label": "Step 1: Present Value of Year 3 Cash Flow",
+              "calculation": "PV_3 = \\frac{300000}{(1.10)^3} = 225,394.44",
+              "why": "Discount Year 3 cash flow by 3 periods at 10%",
+              "source_pages": [
+                594,
+                595
+              ],
+              "verified": true
+            },
+            {
+              "label": "Step 1: Present Value of Year 4 Cash Flow",
+              "calculation": "PV_4 = \\frac{300000}{(1.10)^4} = 204,904.04",
+              "why": "Discount Year 4 cash flow by 4 periods at 10%",
+              "source_pages": [
+                594,
+                595
+              ],
+              "verified": true
+            },
+            {
+              "label": "Step 1: Present Value of Year 5 Cash Flow",
+              "calculation": "PV_5 = \\frac{350000}{(1.10)^5} = 217,322.46",
+              "why": "Discount Year 5 cash flow by 5 periods at 10%",
+              "source_pages": [
+                594,
+                595
+              ],
+              "verified": true
+            },
+            {
+              "label": "Step 2: Total Present Value",
+              "calculation": "Total PV = 181,818.18 + 165,289.26 + 225,394.44 + 204,904.04 + 217,322.46 = 994,728.38",
+              "why": "Sum discounted cash flows across all 5 years",
+              "source_pages": [
+                596
+              ],
+              "verified": true
+            },
+            {
+              "label": "Step 3: Subtract Initial Investment",
+              "calculation": "NPV = 994,728.38 - 1,000,000 = -5,271.62",
+              "why": "Subtract initial capital expenditure from total PV of cash inflows",
+              "source_pages": [
+                596
+              ],
+              "verified": true
+            }
+          ],
+          "result": "NPV = ₹ -5,272 (Negative); Project should be REJECTED"
+        }
+      },
+      {
+        "type": "source_warning",
+        "title": "Year 5 Discounting and Total PV Discrepancy",
+        "source_pages": [
+          595,
+          596
+        ],
+        "data": {
+          "source_says": "Year 5 PV is printed as 2,17,802 and Total PV as 9,95,208.",
+          "verified_finding": "Year 5 PV is mathematically 217,322.46 (difference of +480 in source), yielding an actual Total PV of 994,728.38.",
+          "impact": "The final rounded NPV is ₹ -5,272 in both cases, so the project rejection decision remains unchanged."
+        }
+      },
+      {
+        "type": "decision_rule",
+        "title": "Decision Rule",
+        "source_pages": [
+          597
+        ],
+        "data": {
+          "rules": [
+            {
+              "condition": "NPV > 0",
+              "action": "Accept",
+              "source_pages": [
+                597
+              ]
+            },
+            {
+              "condition": "NPV < 0",
+              "action": "Reject",
+              "source_pages": [
+                597
+              ]
+            },
+            {
+              "condition": "NPV = 0",
+              "action": "Indifferent",
+              "source_pages": [
+                597
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "coverage": {
+      "source_headings_covered": [
+        "What is Net Present Value (NPV)?",
+        "NPV Calculation – Problem Statement",
+        "Solution",
+        "Step 1: Bring Each Cash Flow to Present",
+        "Step 2: Total Present Value",
+        "Step 3: Subtract Initial Investment",
+        "Final Answer",
+        "Decision Rule"
+      ],
+      "source_points_intentionally_not_repeated": [
+        "Duplicate bullet text of discount rate on timeline visual page 593",
+        "Incomplete interim calculation table slide 594"
+      ],
+      "unresolved_source_issues": [
+        "The source problem statements on pages 592 and 593 state initial investment as ₹1,00,000, whereas page 596 and the verification ledger use ₹10,00,000.",
+        "The source prints Year 5 PV as 2,17,802 instead of verified 217,322, which propagates into a Total PV of 9,95,208 instead of 994,728."
+      ]
+    }
+  },
+  "raw_text": null
+}

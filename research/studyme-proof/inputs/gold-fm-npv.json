@@ -1,0 +1,103 @@
+{
+  "status": "provisional human reference plus deterministic arithmetic checks",
+  "chapter_title": "Investment Criteria and Net Present Value",
+  "chapter_nature": "mixed_theory_and_numerical",
+  "topic_hierarchy": [
+    {
+      "title": "Investment Criteria",
+      "pages": [589, 590],
+      "children": ["Discounting criteria", "Non-discounting criteria"],
+      "natural_representation": ["classification"]
+    },
+    {
+      "title": "Net Present Value",
+      "pages": [591, 592, 593, 594, 595, 596, 597, 598, 599, 600, 601, 602],
+      "children": ["Meaning and formula", "Worked calculation", "Decision rule", "Properties", "Limitations"],
+      "natural_representation": ["formula_method", "verified_worked_example", "decision_rule", "property_map", "limitations"]
+    }
+  ],
+  "material_emphasis_order": [
+    {
+      "rank": 1,
+      "title": "NPV worked calculation method",
+      "pages": [592, 593, 594, 595, 596],
+      "reasons": ["five slides", "problem statement, cash-flow timeline and three named calculation steps"]
+    },
+    {
+      "rank": 2,
+      "title": "NPV meaning and formula",
+      "pages": [591],
+      "reasons": ["defines the method and every variable", "required by all later NPV material"]
+    },
+    {
+      "rank": 3,
+      "title": "Properties of the NPV rule",
+      "pages": [598, 599, 600],
+      "reasons": ["seven named properties over three slides"]
+    },
+    {
+      "rank": 4,
+      "title": "NPV decision rule",
+      "pages": [597],
+      "reasons": ["short but essential accept/reject interpretation"]
+    },
+    {
+      "rank": 5,
+      "title": "Limitations of NPV",
+      "pages": [601, 602],
+      "reasons": ["two named limitations and a bridge to BCR"]
+    },
+    {
+      "rank": 6,
+      "title": "Investment criteria context",
+      "pages": [589, 590],
+      "reasons": ["places NPV under discounting criteria", "mostly introductory classification"]
+    }
+  ],
+  "numerical_family": {
+    "title": "NPV for a conventional project with unequal annual cash flows",
+    "source_pages": [592, 593, 594, 595, 596, 597],
+    "givens": {
+      "cash_flows": [200000, 200000, 300000, 300000, 350000],
+      "discount_rate": 0.10,
+      "intended_initial_investment": 1000000
+    },
+    "formula": "NPV = sum(CF_t / (1+r)^t for t=1..n) - I_0",
+    "method_steps": [
+      "Discount each year's cash flow to present value.",
+      "Add the discounted cash flows.",
+      "Subtract the initial investment.",
+      "Apply the sign-based decision rule."
+    ],
+    "verified_values": {
+      "present_values_unrounded": [181818.181818, 165289.256198, 225394.440271, 204904.036609, 217322.46207],
+      "present_values_rounded": [181818, 165289, 225394, 204904, 217322],
+      "total_present_value_unrounded": 994728.377967,
+      "npv_unrounded": -5271.622033,
+      "decision": "reject"
+    }
+  },
+  "source_contradictions": [
+    {
+      "pages": [592, 593, 596],
+      "issue": "Pages 592 and 593 print the initial investment as ₹1,00,000, while page 596 subtracts ₹10,00,000. The cash flows and final answer show that ₹10,00,000 was intended."
+    },
+    {
+      "pages": [595, 596],
+      "issue": "The year-5 present value is printed as ₹2,17,802 but recalculates to approximately ₹2,17,322 at 10%."
+    },
+    {
+      "pages": [595, 596],
+      "issue": "The printed present-value total ₹9,95,208 follows the incorrect year-5 value. The verified total is approximately ₹9,94,728."
+    },
+    {
+      "pages": [596],
+      "issue": "The printed final NPV ₹-5,272 matches the verified calculation approximately, but it does not arithmetically follow from the printed total ₹9,95,208."
+    }
+  ],
+  "must_not_claim": [
+    "Do not silently repair the source values.",
+    "Do not publish a numerical step unless it has been recomputed.",
+    "Do not invent additional NPV variations that are not present in the selected source pages."
+  ]
+}

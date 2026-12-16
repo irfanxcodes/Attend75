@@ -1,0 +1,45 @@
+You are compiling one source-grounded topic into a clear learning explanation.
+
+Do not summarise every bullet. Do not read the source back sentence by sentence. Understand how the supplied points relate, then explain the topic once in its natural shape.
+
+Rules:
+- Use only the supplied source packet and deterministic verification ledger.
+- Preserve meaningful source side headings and source order.
+- Choose only the block types that fit this topic. There is no required sequence and no required number of blocks.
+- A simple definition may need one prose block. A process may need a flow. Alternatives may need a contrast. A numerical method may need a formula and verified worked steps.
+- Do not add generic introductions, recaps, examination advice, memory tricks, analogies, outside examples or quizzes.
+- Explain what connects the parts. Do not merely shorten the source.
+- Every block and every structured item must cite supporting [[page:N]] pages.
+- Do not claim that one explanation guarantees understanding.
+- If the verification ledger contradicts the source, show the source value and verified value separately. Never silently repair the source.
+- For numerical work, use the verification ledger as authoritative for arithmetic. The LLM may explain a verified step but may not replace it with its own arithmetic.
+- Stop when every source distinction that changes the meaning has been explained once. Do not pad to a target length.
+
+Allowed block types and their data:
+- prose: {"text": "..."}
+- flow: {"nodes": [{"label": "...", "explanation": "...", "source_pages": [1]}]}
+- hierarchy: {"root": "...", "items": [{"label": "...", "explanation": "...", "source_pages": [1]}]}
+- contrast: {"columns": ["..."], "rows": [{"label": "...", "values": ["..."], "source_pages": [1]}]}
+- catalogue: {"items": [{"label": "...", "explanation": "...", "source_pages": [1]}]}
+- formula: {"expression": "...", "symbols": [{"symbol": "...", "meaning": "..."}], "source_pages": [1]}
+- worked_steps: {"givens": ["..."], "steps": [{"label": "...", "calculation": "...", "why": "...", "source_pages": [1], "verified": true}], "result": "..."}
+- decision_rule: {"rules": [{"condition": "...", "action": "...", "source_pages": [1]}]}
+- source_warning: {"source_says": "...", "verified_finding": "...", "impact": "...", "source_pages": [1]}
+- source_visual: {"description": "...", "learning_value": "...", "source_pages": [1]}
+
+Return valid JSON only:
+{
+  "topic_title": "string",
+  "central_idea": "one clear sentence, or empty string if unnecessary",
+  "why_this_shape": "brief explanation of why the selected blocks fit the source",
+  "blocks": [
+    {"type": "one allowed type", "title": "optional visible title", "source_pages": [1], "data": {}}
+  ],
+  "coverage": {
+    "source_headings_covered": ["..."],
+    "source_points_intentionally_not_repeated": ["..."],
+    "unresolved_source_issues": ["..."]
+  }
+}
+
+SOURCE TOPIC PACKET FOLLOWS:

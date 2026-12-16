@@ -1,0 +1,69 @@
+{
+  "status": "provisional human reference for the proof, not an exam-probability label",
+  "chapter_title": "Group Theory and Process",
+  "chapter_nature": "theory",
+  "topic_hierarchy": [
+    {
+      "title": "Groups",
+      "pages": [2],
+      "children": ["Meaning of a group", "Formal groups", "Informal groups"],
+      "natural_representation": ["direct_explanation", "two_branch_classification"]
+    },
+    {
+      "title": "The Group Development Model",
+      "pages": [3, 4, 5, 6],
+      "children": ["Forming", "Storming", "Norming", "Performing", "Adjourning"],
+      "natural_representation": ["ordered_process"]
+    },
+    {
+      "title": "Group Properties",
+      "pages": [7, 8, 9, 10, 11, 12, 13],
+      "children": ["Roles", "Norms", "Status", "Size", "Cohesiveness"],
+      "natural_representation": ["topic_hub", "adaptive_per_property"]
+    },
+    {
+      "title": "Group Decision Making",
+      "pages": [14, 15, 16, 17, 18, 19],
+      "children": ["Meaning", "Strengths", "Weaknesses", "Techniques", "Groupthink", "Group shift"],
+      "natural_representation": ["direct_explanation", "contrast", "technique_catalogue", "related_concepts"]
+    },
+    {
+      "title": "2018 Google Walkouts",
+      "pages": [20, 21],
+      "children": [],
+      "natural_representation": ["source_case"]
+    }
+  ],
+  "material_emphasis_order": [
+    {
+      "rank": 1,
+      "title": "Group Decision Making",
+      "reasons": ["six explanatory pages", "definition, strengths, weaknesses, five techniques and two related concepts"]
+    },
+    {
+      "rank": 2,
+      "title": "Group Properties",
+      "reasons": ["seven pages", "five named properties with nested distinctions and consequences"]
+    },
+    {
+      "rank": 3,
+      "title": "The Group Development Model",
+      "reasons": ["five named stages", "ordered process explained over four pages"]
+    },
+    {
+      "rank": 4,
+      "title": "Groups",
+      "reasons": ["foundational definition and formal/informal distinction", "one explanatory page"]
+    },
+    {
+      "rank": 5,
+      "title": "2018 Google Walkouts",
+      "reasons": ["two source-case slides", "the slides do not explicitly connect the case to a named chapter concept"]
+    }
+  ],
+  "must_not_claim": [
+    "Do not call the material-emphasis ranking an exam probability.",
+    "Do not invent a conceptual link between the Google Walkouts case and a chapter topic unless labelled as an interpretation.",
+    "Do not add examples, comparisons or stages that are absent from the source."
+  ]
+}

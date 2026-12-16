@@ -1,0 +1,244 @@
+SOURCE: Group Theory and Process
+SOURCE_ID: ob5
+Every statement below is source material. [[page:N]] is a stable citation ID.
+
+[[page:1]]
+HEADING CANDIDATES: GROUP THEORY AND; PROCESS; Chapter – 5
+GROUP THEORY AND
+PROCESS
+Chapter – 5
+
+[[page:2]]
+HEADING CANDIDATES: GROUPS; Group -; Formal group; Informal group
+GROUPS
+Group - two or more individuals, interacting and interdependent, who have come
+together to achieve particular objectives
+o Formal group - One defined by the organization’s structure, with designated work
+assignments establishing tasks.
+o In formal groups, the behaviors team members should engage in are stipulated by
+and directed toward the organizational goal
+o Informal group is neither formally structured nor organizationally determined.
+o Informal groups are natural formations in the work environment that appear in
+response to the need for social contact
+
+[[page:3]]
+HEADING CANDIDATES: The Group Development Model; The Five-Stage Model; forming stage; storming stage
+The Group Development Model
+The Five-Stage Model
+1. The first stage, forming stage, is characterized by a great deal of uncertainty
+about the group’s purpose, structure, and leadership.
+Members “test the waters” to determine what types of behaviors are acceptable.
+This stage is complete when members have begun to think of themselves as part of a
+group.
+2. The storming stage is one of intragroup conflict.
+Members accept the existence of the group but resist the constraints it imposes on
+individuality.
+There is conflict over who will control the group.
+This stage is complete when   there is a relatively clear hierarchy of leadership within the
+group
+
+[[page:4]]
+HEADING CANDIDATES: The Group Development Model; The Five-Stage Model; Norming Stage:; Performing
+The Group Development Model
+The Five-Stage Model
+3. Norming Stage: close relationships develop and the group demonstrates
+cohesiveness.  There is now a strong sense of group identity and camaraderie.
+This stage is complete when the group structure solidifies and the group has
+assimilated a common set of expectations of what defines correct member behavior
+4. Performing: The structure at this point is fully functional and accepted.
+Group energy has moved from getting to know and understand each other to
+performing the task at hand
+
+[[page:5]]
+HEADING CANDIDATES: The Group Development Model; The Five-Stage Model; Adjourning stage (For Temporary Groups) :; adjourning stage
+The Group Development Model
+The Five-Stage Model
+5. Adjourning stage (For Temporary Groups) : the adjourning stage is for wrapping
+up activities
+and preparing to disband.
+Some group members are upbeat, basking in the group’s accomplishments.
+Others may be depressed over the loss of camaraderie and friendships gained during
+the work group’s life
+
+[[page:6]]
+HEADING CANDIDATES: The Group Development Model
+The Group Development Model
+Source- 16e Robbins & Judge <used for academic purpose>
+
+[[page:7]]
+HEADING CANDIDATES: Group Properties; Group Property 1 : Roles
+Group Properties
+Group Property 1 : Roles
+•
+Set of expected behavior patterns attributed to someone
+occupying a given position in a social unit.
+• Each individual has to take up a role in the group, for the
+group to function well
+•
+Role clarity is essential for effective role performance
+
+[[page:8]]
+HEADING CANDIDATES: Group Properties; Group Property 2 : Norms
+Group Properties
+Group Property 2 : Norms
+•
+Acceptable standards of behavior shared by their members that express what they
+ought and ought not to do under certain circumstances.
+•
+When agreed to and accepted by the group, norms influence members’ behavior with
+a minimum of external controls
+•
+Performance norm
+•
+Appearance norms (dress codes, unspoken rules about when to look busy)
+•
+social arrangement norms (with whom to eat lunch, whether to form friendships on
+and off the job
+•
+Resource allocation norms
+(assignment of difficult jobs, distribution of resources like pay or equipment)
+
+[[page:9]]
+HEADING CANDIDATES: GROUPS & NORMS
+GROUPS & NORMS
+Source- 16e Robbins & Judge <used for academic purpose>
+
+[[page:10]]
+HEADING CANDIDATES: Group Properties; Group Property 3; Status; What entails status :; The power a person wields over others.; 2. A person’s ability to contribute to a group’s goals.; 3. An individual’s personal characteristics.
+Group Properties
+Group Property 3: Status
+•
+a socially defined position or rank given to groups or group members by
+others
+•
+What entails status :
+•
+The power a person wields over others. Because they likely
+control the
+group’s resources, people who control the outcomes tend to be
+perceived as high status.
+2. A person’s ability to contribute to a group’s goals. People
+whose
+contributions are critical to the group’s success tend to have high
+status.
+3. An individual’s personal characteristics. Someone whose
+personal
+characteristics are positively valued by the group (good looks,
+intelligence, money, or a friendly personality) typically has a higher
+status than someone with fewer valued attributes
+
+[[page:11]]
+HEADING CANDIDATES: Group Properties; Group Property 4; Size
+Group Properties
+Group Property 4: Size
+• Does the size of a group affect the group’s
+overall behavior
+Smaller groups are found to be faster in terms of
+completing tasks
+• Large group , however, are found to be better in
+problem solving
+• Social Loafing is a concern  with respect to group
+size
+
+[[page:12]]
+HEADING CANDIDATES: Group Properties; Group Property 5; Cohesiveness; —the degree to which members are attracted to; each other and motivated to stay in the group
+Group Properties
+Group Property 5: Cohesiveness
+•
+Cohesiveness—the degree to which members are attracted to
+each other and motivated to stay in the group
+Some groups are cohesive because
+•
+The members have spent a great deal of time together
+• the group’s small size facilitates high interaction
+• external threats have brought members close together
+Cohesiveness and productivity norms have an influence on productivity
+
+[[page:13]]
+HEADING CANDIDATES: Group Properties; Group Property 5; Cohesiveness
+Group Properties
+Group Property 5: Cohesiveness
+•
+Source- 16e Robbins & Judge <used for academic purpose>
+
+[[page:14]]
+HEADING CANDIDATES: Group Decision Making
+Group Decision Making
+
+[[page:15]]
+HEADING CANDIDATES: GROUP DECISION MAKING; Strengths of Group Decision Making
+GROUP DECISION MAKING
+•Group decision-making (also known as collaborative decision-making
+or collective decision-making) is a situation faced when individuals
+collectively make a choice from the alternatives before them.
+•The decision is then no longer attributable to any single individual who
+is a member of the group
+• Strengths of Group Decision Making
+•more complete information and knowledge.
+• diverse views
+•acceptance of a solution
+
+[[page:16]]
+HEADING CANDIDATES: GROUP DECISION MAKING; Weaknesses of Group Decision Making
+GROUP DECISION MAKING
+•Weaknesses of Group Decision Making
+•Time consuming
+• Conformity pressure
+• dominance of a group member (if exists)
+
+[[page:17]]
+HEADING CANDIDATES: GROUP DECISION MAKING TECHNIQUES; 1. Brainstorming; 2. Delphi Technique; Nominal Group Technique (NGT); Consensus Decision Making; Majority Rule
+GROUP DECISION MAKING TECHNIQUES
+1. Brainstorming
+A creative group technique where members freely suggest ideas without judgment. It encourages a flow
+of diverse thoughts to solve a problem or generate options.
+2. Delphi Technique
+A structured communication method where experts respond to questionnaires in multiple rounds. Feedback
+is shared anonymously to reach a consensus.
+3. Nominal Group Technique (NGT)
+A structured method where individuals first generate ideas independently and then discuss as a group.
+Ideas are ranked or voted on to reach a decision.
+4. Consensus Decision Making
+A collaborative process where the group works together to reach an agreement that everyone can support.
+It emphasizes group unity and shared commitment.
+5.  Majority Rule
+Decisions are made based on the preference of the majority of group members. It is quick and democratic
+but may overlook minority opinions.
+
+[[page:18]]
+HEADING CANDIDATES: GROUP DECISION MAKING – RELATED CONCEPTS; Groupthink
+GROUP DECISION MAKING – RELATED CONCEPTS
+• Groupthink
+• It relates to norms.
+•It describes situations in which group pressures for conformity deter the
+group from critically appraising unusual, minority, or unpopular views.
+•Groupthink is a disease that attacks many groups and can dramatically
+hinder their performance
+
+[[page:19]]
+HEADING CANDIDATES: GROUP DECISION MAKING – RELATED CONCEPTS; Group shift
+GROUP DECISION MAKING – RELATED CONCEPTS
+• Group shift
+• Group shift is a psychological phenomenon that occurs when group members’
+attitudes or decision-making strategies shift and become more extreme after group
+discussion, compared to their initial individual preferences
+• Shift can be towards caution or risk
+• Group shift can also lead to group polarization
+
+[[page:20]]
+HEADING CANDIDATES: 2018 GOOGLE WALKOUTS
+2018 GOOGLE WALKOUTS
+o On November 1, 2018, more than 20,000 Google employees engaged in a
+worldwide walkout to protest the way in which the company handled cases of
+sexual harassment, and other grievances
+o The protest came one week after a New York Times report named Andy
+Rubin as having been paid a $90 million severance package despite being
+asked to resign due to sexual misconduct allegations
+oAs well as other executives with similar allegations towards them who also
+received severance packages.
+
+[[page:21]]
+HEADING CANDIDATES: 2018 GOOGLE WALKOUTS
+2018 GOOGLE WALKOUTS
+o The walkout was organized in less than three days and lasted for a half hour.
+Google employees waiting to see how company will respond to walkout - YouTube

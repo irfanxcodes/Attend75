@@ -1,0 +1,156 @@
+SOURCE: Investment Criteria and Net Present Value
+SOURCE_ID: fm_npv
+Every statement below is source material. [[page:N]] is a stable citation ID.
+
+[[page:589]]
+HEADING CANDIDATES: Investment Criteria; methods; evaluate; project is; Two Types of Investment Criteria; Discounting Criteria; Non-Discounting Criteria; worthwhile or not.
+Investment Criteria
+• Investment criteria are methods used to evaluate whether a
+project is
+Two Types of Investment Criteria
+• Discounting Criteria → considers time value of money
+• Non-Discounting Criteria → ignores time value of money
+• worthwhile or not.
+
+[[page:590]]
+HEADING CANDIDATES: Considers; Ignores
+Considers time value of money
+Ignores time value of money
+
+[[page:591]]
+[NO NATIVE TEXT: page image requires OCR or vision extraction]
+
+[[page:592]]
+[NO NATIVE TEXT: page image requires OCR or vision extraction]
+
+[[page:593]]
+[NO NATIVE TEXT: page image requires OCR or vision extraction]
+
+[[page:594]]
+HEADING CANDIDATES: Solution; Year; Cash Flow; Present Value; 2,00,000; Step 1: Bring Each Cash Flow to Present; 𝑃𝑉=; 3,00,000
+Solution
+Year
+Cash Flow
+Present Value
+1
+2,00,000
+Step 1: Bring Each Cash Flow to Present
+2
+2,00,000
+• 𝑃𝑉=
+𝐶𝐹𝑡
+1+𝑟𝑡
+3
+3,00,000
+4
+3,00,000
+5
+3,50,000
+
+[[page:595]]
+HEADING CANDIDATES: Solution; Year; Cash Flow; Present Value; 2,00,000; 1,81,818; Step 1: Bring Each Cash Flow to Present; 1,65,289
+Solution
+Year
+Cash Flow
+Present Value
+1
+2,00,000
+1,81,818
+Step 1: Bring Each Cash Flow to Present
+2
+2,00,000
+1,65,289
+• 𝑃𝑉=
+𝐶𝐹𝑡
+1+𝑟𝑡
+3
+3,00,000
+2,25,395
+4
+3,00,000
+2,04,904
+5
+3,50,000
+2,17,802
+
+[[page:596]]
+HEADING CANDIDATES: Step 2: Total Present Value; Step 3: Subtract Initial Investment; 𝑁𝑃𝑉= 9,95,208 −10,00,000 = −5,272; Final Answer; NPV = ₹ –5,272 (Negative); REJECTED
+Step 2: Total Present Value
+• 𝑇𝑜𝑡𝑎𝑙𝑃𝑉= 1,81,818 + 1,65,289 + 2,25,395 + 2,04,904 + 2,17,802
+• = 9,95,208
+Step 3: Subtract Initial Investment
+• 𝑁𝑃𝑉= 9,95,208 −10,00,000 = −5,272
+•
+Final Answer
+•
+NPV = ₹ –5,272 (Negative)
+•
+Project should be REJECTED
+
+[[page:597]]
+HEADING CANDIDATES: Decision Rule; NPV > 0 → Accept; NPV < 0 → Reject; NPV = 0 → Indifferent
+Decision Rule
+•
+NPV > 0 → Accept
+•
+NPV < 0 → Reject
+•
+NPV = 0 → Indifferent
+
+[[page:598]]
+HEADING CANDIDATES: Properties of the NPV Rule; 1. Net Present Values are Additive; Implications:; PV of existing projects + NPV of future projects
+Properties of the NPV Rule
+1. Net Present Values are Additive
+The NPV of a combination of projects = Sum of individual NPVs
+• Implications:
+• Value of firm =PV of existing projects + NPV of future projects
+• “Value comes from both current assets and future opportunities.”
+
+[[page:599]]
+HEADING CANDIDATES: 2. Rejecting Negative NPV Increases Firm Value; avoids a negative NPV project; accepts a negative NPV project; 3. Accepting Positive NPV Increases Firm Value; add wealth to shareholders; 4. Divestment Decisions Affect Value
+2. Rejecting Negative NPV Increases Firm Value
+• If a firm avoids a negative NPV project → value increases
+• If it accepts a negative NPV project → value decreases
+• Negative NPV = destruction of wealth
+3. Accepting Positive NPV Increases Firm Value
+• Positive NPV projects add wealth to shareholders
+4. Divestment Decisions Affect Value
+Selling a project:
+• If selling price > PV of future cash flows → value increases
+• If selling price < PV → value decreases
+
+[[page:600]]
+HEADING CANDIDATES: 5. Acquisitions and Overpayment; more than the PV of expected cash flows; negative NPV project; 6. Intermediate Cash Flows are Reinvested at Cost of Capital; discount rate (cost of capital); 7. NPV Can Handle Changing Discount Rates; need not be constant; flexible and realistic
+5. Acquisitions and Overpayment
+• If a firm pays more than the PV of expected cash flows:
+• It is like taking a negative NPV project
+Result:
+• Firm value decreases
+6. Intermediate Cash Flows are Reinvested at Cost of Capital
+• NPV assumes reinvestment at the discount rate (cost of capital)
+7. NPV Can Handle Changing Discount Rates
+•  Discount rate need not be constant
+• Can vary over time based on:
+• Interest rate changes
+• Risk changes
+• Project characteristics
+• This makes NPV flexible and realistic
+
+[[page:601]]
+HEADING CANDIDATES: Limitations of NPV; 1. Absolute Measure; scale of investment; 2. Ignores Project Life Differences
+Limitations of NPV
+• 1. Absolute Measure
+• NPV gives value in ₹, not %
+• Doesn’t consider scale of investment
+Example:
+• Project A: NPV = ₹5000 (investment ₹50,000)
+• Project B: NPV = ₹2500 (investment ₹10,000)
+• 2. Ignores Project Life Differences
+Not suitable for comparing:
+• Projects with different durations
+• Mutually exclusive projects with unequal lives
+
+[[page:602]]
+• “BCR addresses the scale limitation of NPV by converting
+absolute returns into relative returns.”
+• Comparing with Investment
