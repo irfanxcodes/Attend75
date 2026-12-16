@@ -142,7 +142,7 @@ function ItemSheet({ item, contact, items, onClose, onSelect }) {
             <p className="text-[10px] font-black uppercase tracking-[0.12em] opacity-70">{soldOut ? 'Was' : 'Price range'}</p>
             <p className={`font-['Space_Grotesk'] text-2xl font-bold leading-tight ${soldOut ? 'opacity-60' : ''}`}>{formatPriceRange(item.price)}</p>
             <p className="mt-0.5 text-[12px] leading-snug opacity-75">
-              {soldOut ? 'This piece is sold out right now.' : 'The exact price depends on the design. Ask on WhatsApp.'}
+              {soldOut ? 'This piece is sold out right now.' : 'The exact price depends on delivery or shipping charges. Ask on WhatsApp.'}
             </p>
           </div>
 
@@ -258,7 +258,7 @@ function Shop() {
           className="mt-4 -rotate-[0.6deg] rounded-2xl border-2 bg-[#FFE08A] px-3.5 py-2.5 text-[12.5px] font-bold"
           style={{ borderColor: INK, boxShadow: `3px 3px 0 ${INK}` }}
         >
-          ✦ Prices vary by design. Tap a piece to ask for the exact price on WhatsApp.
+          ✦ The final price depends on delivery charges. Tap a piece to ask on WhatsApp.
         </p>
 
         <div role="group" aria-label="Collections" className="mt-5 grid grid-cols-2 gap-3 sm:max-w-md">
