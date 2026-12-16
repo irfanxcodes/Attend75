@@ -9,8 +9,7 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "vitest run",
-    "test:watch": "vitest",
-    "jewel-box": "node scripts/jewel-box-editor.mjs"
+    "test:watch": "vitest"
   },
   "dependencies": {
     "@fontsource/caveat": "^5.3.1",

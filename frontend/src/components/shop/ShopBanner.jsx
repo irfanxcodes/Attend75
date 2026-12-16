@@ -2,7 +2,9 @@ import '@fontsource/playfair-display/700.css'
 import { useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import useInView from '../../hooks/useInView'
-import { SHOP, SHOP_ITEMS } from '../../constants/shopItems'
+import { SHOP } from '../../constants/shopItems'
+import useJewelBox from '../../hooks/useJewelBox'
+import { photoUrl } from '../../services/jewelBoxApi'
 import { featuredPhotos, lowestPrice } from '../../utils/shop'
 
 // Fanned photo positions: left offset, top offset and tilt
@@ -26,9 +28,10 @@ function ShopBanner() {
   const navigate = useNavigate()
   const ref = useRef(null)
   const inView = useInView(ref)
-  const photos = featuredPhotos(SHOP_ITEMS)
-  const from = lowestPrice(SHOP_ITEMS)
-  if (!SHOP_ITEMS.length) return null
+  const { items } = useJewelBox()
+  const photos = featuredPhotos(items)
+  const from = lowestPrice(items)
+  if (!items.length) return null
   const playState = inView ? 'running' : 'paused'
 
   return (
@@ -67,7 +70,7 @@ function ShopBanner() {
             className="absolute h-[74px] w-[56px] overflow-hidden rounded-xl border-2 border-white bg-[#F6E7D8] shadow-[0_8px_16px_rgba(0,0,0,0.3)] [transform:rotate(var(--r))] motion-safe:animate-fan-float"
             style={{ left: FAN[i].left, top: FAN[i].top, zIndex: i === 1 ? 2 : 1, '--r': FAN[i].r, animationDelay: FAN[i].delay, animationPlayState: playState }}
           >
-            <img src={src} alt="" loading="lazy" className="h-full w-full object-cover" />
+            <img src={photoUrl(src)} alt="" loading="lazy" className="h-full w-full object-cover" />
           </span>
         ))}
       </span>

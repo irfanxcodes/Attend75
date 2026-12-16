@@ -45,13 +45,13 @@ function whatsappDigits(contact) {
 }
 
 /** WhatsApp link with the message filled in, or null when no number is set. */
-export function whatsappLink(message, contact = SHOP.contact) {
+export function whatsappLink(message, contact) {
   const digits = whatsappDigits(contact)
   return digits ? `https://wa.me/${digits}?text=${encodeURIComponent(message)}` : null
 }
 
 /** Contact links for one piece: WhatsApp first, then Call. Only the ones set up. */
-export function contactLinks(item, contact = SHOP.contact) {
+export function contactLinks(item, contact) {
   const links = []
   const whatsapp = whatsappLink(inquiryMessage(item), contact)
   if (whatsapp) links.push({ key: 'whatsapp', label: 'WhatsApp', href: whatsapp })

@@ -42,6 +42,9 @@ from db.models.notes_problem_set import NotesProblemSet
 from db.models.notes_problem import NotesProblem
 from db.models.notes_solution_step import NotesSolutionStep
 
+# The Jewel Box
+from db.models.jewel_box import JewelBoxPiece, JewelBoxSettings
+
 __all__ = [
     "AttendanceAlertState",
     "BackgroundFetchState",
@@ -80,4 +83,7 @@ __all__ = [
     "NotesProblemSet",
     "NotesProblem",
     "NotesSolutionStep",
+    # The Jewel Box
+    "JewelBoxPiece",
+    "JewelBoxSettings",
 ]

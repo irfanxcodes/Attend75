@@ -45,6 +45,7 @@ export const SECTION_SCOPE = {
   'college-interest': 'shared',
   'support-contributions': 'shared',
   advertisements: 'shared',
+  'jewel-box': 'shared',
 }
 
 export function sectionNote(sectionId, collegeId) {

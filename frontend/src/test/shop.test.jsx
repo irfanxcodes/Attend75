@@ -16,7 +16,14 @@ vi.mock('../constants/shopItems', () => ({
   ],
 }))
 
+const fetchJewelBox = vi.fn(() => Promise.reject(new Error('offline')))
+vi.mock('../services/jewelBoxApi', () => ({
+  fetchJewelBox: () => fetchJewelBox(),
+  photoUrl: (p) => (String(p).startsWith('/uploads/') ? `https://api.test${p}` : p),
+}))
+
 const { default: Shop } = await import('../pages/Shop')
+const { refreshJewelBox } = await import('../hooks/useJewelBox')
 const { default: ShopBanner } = await import('../components/shop/ShopBanner')
 const shop = await import('../utils/shop')
 
@@ -123,5 +130,22 @@ describe('ShopBanner', () => {
     expect(container.querySelectorAll('img')).toHaveLength(3)
     fireEvent.click(banner)
     expect(screen.getByText('Shop page')).toBeInTheDocument()
+  })
+})
+
+describe('pieces from the admin page', () => {
+  it('replaces the bundled pieces with the API copy, including uploaded photos', async () => {
+    fetchJewelBox.mockResolvedValueOnce({
+      contact: { whatsapp: '+91 90000 00000', phone: '' },
+      items: [{ id: 7, name: 'Kundan Choker', collection: 'daily', type: 'Necklaces', images: ['/uploads/jewel_box/abc.jpg'], price: { min: 500, max: 800 }, stock: 'in_stock', addedOn: '2020-01-01' }],
+    })
+    await refreshJewelBox()
+    const { container } = renderShop()
+    expect(cardNames()).toEqual(['Kundan Choker, ₹500 – ₹800'])
+    expect(container.querySelector('ul img').getAttribute('src')).toBe('https://api.test/uploads/jewel_box/abc.jpg')
+    fireEvent.click(screen.getByRole('button', { name: /Kundan Choker/ }))
+    const ask = within(screen.getByRole('dialog')).getByRole('link', { name: /Ask the price on WhatsApp/ })
+    expect(ask.getAttribute('href').startsWith('https://wa.me/919000000000?')).toBe(true)
+    expect(JSON.parse(localStorage.getItem('attend75.jewelBox.v1')).items[0].id).toBe(7)
   })
 })

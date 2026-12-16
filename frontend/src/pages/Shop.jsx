@@ -4,7 +4,9 @@ import { useNavigate } from 'react-router-dom'
 import { BellRing, Check, ChevronLeft, Gem, MessageCircle, Phone } from 'lucide-react'
 import StickerSheet from '../components/common/StickerSheet'
 import { INK } from '../components/common/stickerTokens'
-import { COLLECTIONS, SHOP, SHOP_ITEMS } from '../constants/shopItems'
+import { COLLECTIONS, SHOP } from '../constants/shopItems'
+import useJewelBox from '../hooks/useJewelBox'
+import { photoUrl } from '../services/jewelBoxApi'
 import { GENERAL_MESSAGE, contactLinks, formatPriceRange, isSoldOut, markShopSeen, pieceBadge, similarItems, whatsappLink } from '../utils/shop'
 
 const PAPER = '#FFF8EC'
@@ -23,7 +25,7 @@ function ProductImage({ src, alt, className = '' }) {
       </div>
     )
   }
-  return <img src={src} alt={alt} loading="lazy" onError={() => setFailed(true)} className={`object-cover ${className}`} />
+  return <img src={photoUrl(src)} alt={alt} loading="lazy" onError={() => setFailed(true)} className={`object-cover ${className}`} />
 }
 
 function Polaroid({ item, index, onOpen }) {
@@ -67,7 +69,7 @@ function Polaroid({ item, index, onOpen }) {
   )
 }
 
-function ItemSheet({ item, onClose, onSelect }) {
+function ItemSheet({ item, contact, items, onClose, onSelect }) {
   const [imageIndex, setImageIndex] = useState(0)
   const [shownItem, setShownItem] = useState(item)
   // Each newly opened piece starts on its first photo
@@ -76,13 +78,13 @@ function ItemSheet({ item, onClose, onSelect }) {
     setImageIndex(0)
   }
   const images = item?.images?.length ? item.images : [null]
-  const links = item ? contactLinks(item) : []
+  const links = item ? contactLinks(item, contact) : []
   const whatsapp = links.find((link) => link.key === 'whatsapp')
   const call = links.find((link) => link.key === 'phone')
   const collection = COLLECTIONS.find((c) => c.id === item?.collection)
   const soldOut = isSoldOut(item)
   const badge = pieceBadge(item)
-  const alsoLike = soldOut ? similarItems(item, SHOP_ITEMS) : []
+  const alsoLike = soldOut ? similarItems(item, items) : []
 
   const handleGalleryScroll = (event) => {
     const el = event.currentTarget
@@ -213,7 +215,8 @@ function Shop() {
   const navigate = useNavigate()
   const [collectionId, setCollectionId] = useState(COLLECTIONS[0].id)
   const [openItem, setOpenItem] = useState(null)
-  const generalWhatsapp = whatsappLink(GENERAL_MESSAGE)
+  const { contact, items } = useJewelBox()
+  const generalWhatsapp = whatsappLink(GENERAL_MESSAGE, contact)
 
   // Opening the shop clears the "new" dot on the desktop gem button
   useEffect(() => { markShopSeen() }, [])
@@ -221,10 +224,10 @@ function Shop() {
   const collection = COLLECTIONS.find((c) => c.id === collectionId) || COLLECTIONS[0]
   // In-stock pieces first, sold-out ones at the end
   const visibleItems = useMemo(
-    () => SHOP_ITEMS
+    () => items
       .filter((item) => item.collection === collectionId)
       .sort((a, b) => Number(isSoldOut(a)) - Number(isSoldOut(b))),
-    [collectionId],
+    [collectionId, items],
   )
 
   return (
@@ -306,7 +309,7 @@ function Shop() {
         </div>
       ) : null}
 
-      <ItemSheet item={openItem} onClose={() => setOpenItem(null)} onSelect={setOpenItem} />
+      <ItemSheet item={openItem} contact={contact} items={items} onClose={() => setOpenItem(null)} onSelect={setOpenItem} />
     </section>
   )
 }
