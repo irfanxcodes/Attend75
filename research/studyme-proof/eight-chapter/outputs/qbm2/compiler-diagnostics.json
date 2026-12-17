@@ -1,0 +1,9 @@
+{
+  "model": "gemini-3.8-flash",
+  "seconds": 212.729,
+  "errors": [
+    "gemini-3.8-flash: pruned repetitive blocks ['Key Graphical Concepts']"
+  ],
+  "valid_page_citations": true,
+  "block_count": 2
+}

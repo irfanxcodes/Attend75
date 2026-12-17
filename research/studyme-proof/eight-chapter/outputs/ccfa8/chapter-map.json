@@ -1,0 +1,929 @@
+{
+  "chapter_title": "Computer System Architecture",
+  "chapter_nature": "mixed",
+  "source_order_topic_ids": [
+    "t1",
+    "t2",
+    "t3",
+    "t4",
+    "t5",
+    "t6",
+    "t7",
+    "t8",
+    "t9",
+    "t10",
+    "t11",
+    "t12",
+    "t13"
+  ],
+  "topics": [
+    {
+      "id": "t1",
+      "title": "Computer System Architecture Foundations",
+      "parent_id": null,
+      "source": {
+        "pages": [
+          1,
+          2
+        ],
+        "span_ids": []
+      },
+      "side_headings": [
+        {
+          "title": "Instruction Set Architecture (ISA)",
+          "simplified_meaning": "Defines user ISA for apps and full ISA for OS acting as a boundary.",
+          "source": {
+            "pages": [
+              1
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "title": "Execution Modes",
+          "simplified_meaning": "User mode for apps and kernel mode for OS with system calls shifting control.",
+          "source": {
+            "pages": [
+              1
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "title": "Key Interfaces in Architecture",
+          "simplified_meaning": "API, ABI, and ISA form the overall architectural layers.",
+          "source": {
+            "pages": [
+              1,
+              2
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "must_cover": [
+        "OS acts as a bridge between hardware and user programs.",
+        "User ISA and Full ISA separation.",
+        "User mode and kernel mode transition via system calls."
+      ],
+      "emphasis": {
+        "rank": 3,
+        "level": "foundation",
+        "source_depth": "Introduces hardware, OS, ISA, execution modes, and architectural flow.",
+        "confidence": 1.0
+      },
+      "representations": [
+        {
+          "type": "flow",
+          "purpose": "Shows overall software-to-hardware architectural stack.",
+          "source": {
+            "pages": [
+              2
+            ],
+            "span_ids": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Application Programming Interface (API)",
+      "parent_id": null,
+      "source": {
+        "pages": [
+          2,
+          3,
+          4,
+          5
+        ],
+        "span_ids": []
+      },
+      "side_headings": [
+        {
+          "title": "What is API?",
+          "simplified_meaning": "Rules and functions allowing software components to talk without internal details.",
+          "source": {
+            "pages": [
+              2,
+              3,
+              5
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "title": "Real-Life Example",
+          "simplified_meaning": "Restaurant analogy where a waiter acts as the API between customer and kitchen.",
+          "source": {
+            "pages": [
+              3
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "title": "What API Does",
+          "simplified_meaning": "Helps programs open files, access databases, display graphics, and use internet services.",
+          "source": {
+            "pages": [
+              4
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "title": "Real-World API Examples",
+          "simplified_meaning": "POSIX, Windows API, Java API, Google Maps API, and YouTube API.",
+          "source": {
+            "pages": [
+              4,
+              5
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "must_cover": [
+        "API operates at the source code level.",
+        "Provides ready-made functions to save time and effort."
+      ],
+      "emphasis": {
+        "rank": 7,
+        "level": "medium",
+        "source_depth": "Details source-level software interfaces and examples across systems.",
+        "confidence": 1.0
+      },
+      "representations": [
+        {
+          "type": "source_case",
+          "purpose": "Compares API interaction to a restaurant waiter taking orders.",
+          "source": {
+            "pages": [
+              3
+            ],
+            "span_ids": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "Application Binary Interface (ABI)",
+      "parent_id": null,
+      "source": {
+        "pages": [
+          5,
+          6,
+          7
+        ],
+        "span_ids": []
+      },
+      "side_headings": [
+        {
+          "title": "What is ABI?",
+          "simplified_meaning": "Defines how compiled binaries interact with OS, libraries, and hardware.",
+          "source": {
+            "pages": [
+              5,
+              6
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "title": "What ABI Includes",
+          "simplified_meaning": "Calling conventions, system calls, memory usage, and binary-level data types.",
+          "source": {
+            "pages": [
+              6
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "title": "ISA Dependency",
+          "simplified_meaning": "Binaries depend on OS and ISA, requiring interpretation or binary translation for different ISAs.",
+          "source": {
+            "pages": [
+              7
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "must_cover": [
+        "ABI works at the compiled binary level.",
+        "Includes calling conventions and system calls."
+      ],
+      "emphasis": {
+        "rank": 8,
+        "level": "medium",
+        "source_depth": "Explains binary-level interfaces, system calls, and ISA dependency.",
+        "confidence": 1.0
+      },
+      "representations": [
+        {
+          "type": "contrast",
+          "purpose": "Contrasts API source-level role with ABI binary-level execution role.",
+          "source": {
+            "pages": [
+              7
+            ],
+            "span_ids": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Instruction Set Architecture (ISA)",
+      "parent_id": null,
+      "source": {
+        "pages": [
+          7,
+          8,
+          9
+        ],
+        "span_ids": []
+      },
+      "side_headings": [
+        {
+          "title": "What is ISA?",
+          "simplified_meaning": "The set of instructions understood and executed by the CPU.",
+          "source": {
+            "pages": [
+              7,
+              8
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "title": "What ISA Defines",
+          "simplified_meaning": "Instruction format, data types, registers, addressing modes, and interrupts.",
+          "source": {
+            "pages": [
+              8
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "title": "Example of ISA",
+          "simplified_meaning": "Intel IA-32 used across compatible processors.",
+          "source": {
+            "pages": [
+              9
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "must_cover": [
+        "ISA connects software (OS) with hardware (CPU).",
+        "Defines registers, instruction formats, and addressing modes."
+      ],
+      "emphasis": {
+        "rank": 5,
+        "level": "medium",
+        "source_depth": "Defines CPU language, specification elements, and hardware connection.",
+        "confidence": 1.0
+      },
+      "representations": [
+        {
+          "type": "catalogue",
+          "purpose": "Lists specific properties and components defined by an ISA.",
+          "source": {
+            "pages": [
+              8
+            ],
+            "span_ids": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "Virtual Machines Fundamentals",
+      "parent_id": null,
+      "source": {
+        "pages": [
+          9,
+          10,
+          11,
+          12
+        ],
+        "span_ids": []
+      },
+      "side_headings": [
+        {
+          "title": "What is a Virtual Machine?",
+          "simplified_meaning": "A software-based computer running inside another computer.",
+          "source": {
+            "pages": [
+              9
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "title": "Important Features",
+          "simplified_meaning": "Isolation, resource sharing, hardware independence, and encapsulation.",
+          "source": {
+            "pages": [
+              10
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "title": "Traditional Approach vs Virtualization Approach",
+          "simplified_meaning": "Comparison table showing differences in machine creation, resource allocation, and failure handling.",
+          "source": {
+            "pages": [
+              11
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "title": "Snapshots & Cloning",
+          "simplified_meaning": "Saving states and creating duplicate VMs for backup, testing, and migration.",
+          "source": {
+            "pages": [
+              12
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "must_cover": [
+        "Host machine vs guest machine architecture.",
+        "Core features include isolation, encapsulation, and resource sharing."
+      ],
+      "emphasis": {
+        "rank": 2,
+        "level": "high",
+        "source_depth": "Covers VM definitions, structures, comparative features, and snapshots.",
+        "confidence": 1.0
+      },
+      "representations": [
+        {
+          "type": "contrast",
+          "purpose": "Compares traditional deployment against virtualization features.",
+          "source": {
+            "pages": [
+              11
+            ],
+            "span_ids": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "t6",
+      "title": "Types of Virtual Machines",
+      "parent_id": null,
+      "source": {
+        "pages": [
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18
+        ],
+        "span_ids": []
+      },
+      "side_headings": [
+        {
+          "title": "Process Virtual Machine (PVM)",
+          "simplified_meaning": "Virtual environment supporting a single program instance like JVM or CLR.",
+          "source": {
+            "pages": [
+              12,
+              13,
+              14
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "title": "System Virtual Machine (SVM)",
+          "simplified_meaning": "Full computer system with its own guest OS running applications.",
+          "source": {
+            "pages": [
+              14,
+              15,
+              16
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "title": "Process Virtual Machine vs System Virtual Machine",
+          "simplified_meaning": "Detailed feature comparison between PVM and SVM across level, OS requirement, and lifetime.",
+          "source": {
+            "pages": [
+              16,
+              17
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "must_cover": [
+        "PVM runs a single program and uses API interfaces.",
+        "SVM runs a complete OS and uses ABI interfaces."
+      ],
+      "emphasis": {
+        "rank": 1,
+        "level": "high",
+        "source_depth": "Extensively details PVM and SVM characteristics, flows, and feature contrasts.",
+        "confidence": 1.0
+      },
+      "representations": [
+        {
+          "type": "contrast",
+          "purpose": "Contrasts PVM and SVM across purpose, OS requirement, and efficiency.",
+          "source": {
+            "pages": [
+              16,
+              17
+            ],
+            "span_ids": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "t7",
+      "title": "Virtualization Software (Hypervisors and VMMs)",
+      "parent_id": null,
+      "source": {
+        "pages": [
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23
+        ],
+        "span_ids": []
+      },
+      "side_headings": [
+        {
+          "title": "Types of Virtualization Software",
+          "simplified_meaning": "Type II VMM running on a host OS and Type I hypervisor running directly on hardware.",
+          "source": {
+            "pages": [
+              17,
+              18,
+              20
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "title": "Three Important Properties (Popek & Goldberg)",
+          "simplified_meaning": "Efficiency, resource control, and equivalence properties for virtualization.",
+          "source": {
+            "pages": [
+              20
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "title": "VMM vs Hypervisor (Easy Table)",
+          "simplified_meaning": "Comparison table evaluating location, performance, ISA support, and hardware requirements.",
+          "source": {
+            "pages": [
+              21
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "must_cover": [
+        "Type I hypervisor runs directly on hardware.",
+        "Type II VMM runs on top of a host operating system.",
+        "Popek and Goldberg properties: efficiency, resource control, and equivalence."
+      ],
+      "emphasis": {
+        "rank": 4,
+        "level": "high",
+        "source_depth": "Covers VMM/hypervisor types, Popek & Goldberg properties, and structural comparisons.",
+        "confidence": 1.0
+      },
+      "representations": [
+        {
+          "type": "contrast",
+          "purpose": "Compares Type I and Type II virtualization software across performance and location.",
+          "source": {
+            "pages": [
+              21
+            ],
+            "span_ids": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "t8",
+      "title": "Resource Virtualization Principles",
+      "parent_id": null,
+      "source": {
+        "pages": [
+          23,
+          24,
+          25,
+          26
+        ],
+        "span_ids": []
+      },
+      "side_headings": [
+        {
+          "title": "What is Resource Virtualization?",
+          "simplified_meaning": "Dividing physical computer resources into multiple virtual parts.",
+          "source": {
+            "pages": [
+              23
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "title": "Key Concepts",
+          "simplified_meaning": "Outward appearance, dedicated vs time-shared resource allocation, state management, and indirection.",
+          "source": {
+            "pages": [
+              24,
+              25
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "must_cover": [
+        "Dedicated resource assignment vs time-sharing slots.",
+        "State management via context switching and copying."
+      ],
+      "emphasis": {
+        "rank": 6,
+        "level": "medium",
+        "source_depth": "Explains hardware resource division, allocation methods, and state handling.",
+        "confidence": 1.0
+      },
+      "representations": [
+        {
+          "type": "catalogue",
+          "purpose": "Outlines resource allocation strategies like dedicated use and time-sharing.",
+          "source": {
+            "pages": [
+              24,
+              25
+            ],
+            "span_ids": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "t9",
+      "title": "Processor Virtualization",
+      "parent_id": null,
+      "source": {
+        "pages": [
+          26,
+          27,
+          28,
+          29
+        ],
+        "span_ids": []
+      },
+      "side_headings": [
+        {
+          "title": "What is Processor Virtualization?",
+          "simplified_meaning": "Sharing one physical CPU among multiple virtual machines.",
+          "source": {
+            "pages": [
+              26
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "title": "Types of Instructions",
+          "simplified_meaning": "Privileged instructions triggering traps and sensitive instructions needing monitoring.",
+          "source": {
+            "pages": [
+              27
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "title": "Main Components of VMM",
+          "simplified_meaning": "Dispatcher, allocator, and interpreter routines handling traps and resources.",
+          "source": {
+            "pages": [
+              28
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "title": "Handling Special Case (Critical Instructions)",
+          "simplified_meaning": "Scanning and patching sensitive non-privileged instructions.",
+          "source": {
+            "pages": [
+              28
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "must_cover": [
+        "Privileged vs sensitive instruction handling via traps.",
+        "Same ISA direct execution versus different ISA emulation.",
+        "VMM components: Dispatcher, Allocator, and Interpreter Routines."
+      ],
+      "emphasis": {
+        "rank": 9,
+        "level": "medium",
+        "source_depth": "Covers CPU sharing, instruction categories, trap mechanisms, and code patching.",
+        "confidence": 1.0
+      },
+      "representations": [
+        {
+          "type": "flow",
+          "purpose": "Shows control flow when a virtual machine executes a privileged instruction.",
+          "source": {
+            "pages": [
+              27,
+              28
+            ],
+            "span_ids": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "t10",
+      "title": "Memory Virtualization",
+      "parent_id": null,
+      "source": {
+        "pages": [
+          29,
+          30,
+          31
+        ],
+        "span_ids": []
+      },
+      "side_headings": [
+        {
+          "title": "What is Memory Virtualization?",
+          "simplified_meaning": "Sharing physical RAM among multiple VMs or processes with virtual memory views.",
+          "source": {
+            "pages": [
+              29
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "title": "How OS Manages Memory",
+          "simplified_meaning": "Logical to physical address translation using paging, page tables, and TLB.",
+          "source": {
+            "pages": [
+              29,
+              30
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "title": "Key Concepts in Memory Virtualization",
+          "simplified_meaning": "Abstraction, isolation, sharing, and mapping between logical and physical addresses.",
+          "source": {
+            "pages": [
+              30,
+              31
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "must_cover": [
+        "Address translation mapping logical addresses to physical locations.",
+        "Page tables, TLB caching, and page faults."
+      ],
+      "emphasis": {
+        "rank": 10,
+        "level": "medium",
+        "source_depth": "Explains RAM sharing, paging mechanisms, page tables, and TLB operation.",
+        "confidence": 1.0
+      },
+      "representations": [
+        {
+          "type": "catalogue",
+          "purpose": "Lists components like TLB, page tables, and address translation steps.",
+          "source": {
+            "pages": [
+              30
+            ],
+            "span_ids": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "t11",
+      "title": "Storage Virtualization",
+      "parent_id": null,
+      "source": {
+        "pages": [
+          31,
+          32,
+          33
+        ],
+        "span_ids": []
+      },
+      "side_headings": [
+        {
+          "title": "What is Storage Virtualization?",
+          "simplified_meaning": "Combining physical storage devices into one virtual storage pool.",
+          "source": {
+            "pages": [
+              31,
+              32
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "title": "Storage Area Network (SAN)",
+          "simplified_meaning": "High-speed network connecting storage devices using iSCSI or Fibre Channel.",
+          "source": {
+            "pages": [
+              32
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "must_cover": [
+        "Storage pool creation and logical storage abstraction.",
+        "Technologies like iSCSI and Fibre Channel."
+      ],
+      "emphasis": {
+        "rank": 11,
+        "level": "low",
+        "source_depth": "Covers storage pools, SAN technologies, and advantages/disadvantages.",
+        "confidence": 1.0
+      },
+      "representations": [
+        {
+          "type": "source_case",
+          "purpose": "Compares physical storage combination to a water tank system.",
+          "source": {
+            "pages": [
+              32
+            ],
+            "span_ids": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "t12",
+      "title": "Network and I/O Virtualization",
+      "parent_id": null,
+      "source": {
+        "pages": [
+          33,
+          34,
+          35,
+          36,
+          37,
+          38
+        ],
+        "span_ids": []
+      },
+      "side_headings": [
+        {
+          "title": "Network Virtualization",
+          "simplified_meaning": "Creating virtual networks using VNICs, virtual switches, and physical NICs.",
+          "source": {
+            "pages": [
+              33,
+              34,
+              35
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "title": "Input/Output (I/O) Virtualization",
+          "simplified_meaning": "Managing and sharing dedicated, shared, and spooled I/O devices among VMs.",
+          "source": {
+            "pages": [
+              36,
+              37,
+              38
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "must_cover": [
+        "VNICs and virtual switches for internal and external network communication.",
+        "Dedicated, shared, and spooled device classifications for I/O virtualization."
+      ],
+      "emphasis": {
+        "rank": 12,
+        "level": "low",
+        "source_depth": "Details network components, switch bridging, and I/O device sharing models.",
+        "confidence": 1.0
+      },
+      "representations": [
+        {
+          "type": "flow",
+          "purpose": "Illustrates packet routing from VM through virtual switch to physical network.",
+          "source": {
+            "pages": [
+              34
+            ],
+            "span_ids": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "t13",
+      "title": "Virtualization Management",
+      "parent_id": null,
+      "source": {
+        "pages": [
+          38,
+          39,
+          40
+        ],
+        "span_ids": []
+      },
+      "side_headings": [
+        {
+          "title": "What is Virtualization Management?",
+          "simplified_meaning": "Controlling, monitoring, and maintaining VMs and resources efficiently.",
+          "source": {
+            "pages": [
+              38
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "title": "Key Features",
+          "simplified_meaning": "Configuration, problem detection, capacity planning, workload balancing, and security.",
+          "source": {
+            "pages": [
+              38,
+              39,
+              40
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "must_cover": [
+        "Dynamic workload balancing and performance monitoring.",
+        "Backup, rollback, and power management features."
+      ],
+      "emphasis": {
+        "rank": 13,
+        "level": "low",
+        "source_depth": "Lists administrative management features, monitoring tasks, and maintenance tools.",
+        "confidence": 1.0
+      },
+      "representations": [
+        {
+          "type": "catalogue",
+          "purpose": "Enumerates management tasks like capacity planning and garbage collection.",
+          "source": {
+            "pages": [
+              38,
+              39,
+              40
+            ],
+            "span_ids": []
+          }
+        }
+      ]
+    }
+  ],
+  "numerical_families": [],
+  "source_issues": []
+}

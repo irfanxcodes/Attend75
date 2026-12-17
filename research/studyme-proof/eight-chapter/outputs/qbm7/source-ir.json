@@ -1,0 +1,5900 @@
+{
+  "source_id": "qbm7",
+  "title_hint": "Queuing Models and Waiting Lines",
+  "source_path": "/private/tmp/Attend75-studyme-proof/frontend/public/pdfs/qbm/qbm7.pdf",
+  "sha256": "1be3f7f56492eab3c786d5cea55ecf458b7e394a97766e984fd0ab4b529a4ce8",
+  "total_pages": 23,
+  "pages": [
+    {
+      "number": 1,
+      "width": 792.0,
+      "height": 612.0,
+      "native_text": "Queuing Models / Waiting Line Model\nWhy is there waiting?\nWaiting lines occur when there is a temporary imbalance between supply\n(service) and demand (arrival of customers).\nBecause services cannot be performed ahead of time and stored until needed, the\nsystem at times becomes temporarily overloaded, giving rise to waiting lines.\nFrom a managerial perspective, the key is to determine the balance that will provide\nan adequate level of service at a reasonable cost.",
+      "recovered_text": "",
+      "recovery_model": null,
+      "recovery_confidence": null,
+      "spans": [
+        {
+          "id": "p1-s0",
+          "text": "Queuing Models / Waiting Line Model",
+          "bbox": [
+            60.35,
+            111.84,
+            491.65,
+            141.07
+          ],
+          "font": "CIDFont+F1",
+          "font_size": 26.4,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p1-s1",
+          "text": "Why is there waiting?",
+          "bbox": [
+            60.36,
+            165.59,
+            245.49,
+            187.51
+          ],
+          "font": "CIDFont+F1",
+          "font_size": 19.8,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p1-s2",
+          "text": "",
+          "bbox": [
+            60.36,
+            209.34,
+            72.79,
+            226.89
+          ],
+          "font": "CIDFont+F2",
+          "font_size": 15.84,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p1-s3",
+          "text": "Waiting lines occur when there is a temporary imbalance between supply ",
+          "bbox": [
+            82.68,
+            205.92,
+            665.98,
+            227.84
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p1-s4",
+          "text": "(service) and demand (arrival of customers).",
+          "bbox": [
+            82.68,
+            231.24,
+            434.13,
+            253.16
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p1-s5",
+          "text": "",
+          "bbox": [
+            60.36,
+            274.98,
+            72.79,
+            292.53
+          ],
+          "font": "CIDFont+F2",
+          "font_size": 15.84,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p1-s6",
+          "text": "Because services cannot be performed ahead of time and stored until needed, the ",
+          "bbox": [
+            82.68,
+            271.55,
+            726.37,
+            293.47
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p1-s7",
+          "text": "system at times becomes temporarily overloaded, giving rise to waiting lines.",
+          "bbox": [
+            82.68,
+            297.0,
+            694.5,
+            318.92
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p1-s8",
+          "text": "From a managerial perspective, the key is to determine the balance that will provide ",
+          "bbox": [
+            60.36,
+            337.2,
+            729.79,
+            359.12
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p1-s9",
+          "text": "an adequate level of service at a reasonable cost.",
+          "bbox": [
+            60.36,
+            362.64,
+            444.08,
+            384.55
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": false
+        }
+      ],
+      "heading_candidates": [
+        "Queuing Models / Waiting Line Model",
+        "Why is there waiting?"
+      ],
+      "image_count": 0,
+      "rendered_image": null,
+      "needs_vision": false,
+      "extraction_warnings": []
+    },
+    {
+      "number": 2,
+      "width": 792.0,
+      "height": 612.0,
+      "native_text": "Queuing Models / Waiting Line Model\nCharacteristic of Waiting line\nThe main characteristics are:\n1. Population source\n2. Number of servers (channels)\n3. Arrival and service patterns\n4. Queue discipline (order of service)\n5. Queue length",
+      "recovered_text": "",
+      "recovery_model": null,
+      "recovery_confidence": null,
+      "spans": [
+        {
+          "id": "p2-s0",
+          "text": "Queuing Models / Waiting Line Model",
+          "bbox": [
+            49.93,
+            96.59,
+            481.22,
+            125.82
+          ],
+          "font": "CIDFont+F1",
+          "font_size": 26.4,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p2-s1",
+          "text": "Characteristic of Waiting line",
+          "bbox": [
+            55.08,
+            149.85,
+            315.82,
+            172.7
+          ],
+          "font": "CIDFont+F1",
+          "font_size": 20.64,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p2-s2",
+          "text": "The main characteristics are: ",
+          "bbox": [
+            49.92,
+            184.79,
+            302.36,
+            206.71
+          ],
+          "font": "CIDFont+F1",
+          "font_size": 19.8,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p2-s3",
+          "text": "1. Population source",
+          "bbox": [
+            49.92,
+            225.12,
+            212.14,
+            247.04
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p2-s4",
+          "text": "2. Number of servers (channels)",
+          "bbox": [
+            49.92,
+            265.32,
+            304.6,
+            287.24
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p2-s5",
+          "text": "3. Arrival and service patterns",
+          "bbox": [
+            49.92,
+            305.63,
+            287.89,
+            327.55
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p2-s6",
+          "text": "4. Queue discipline (order of service)",
+          "bbox": [
+            49.92,
+            345.83,
+            345.39,
+            367.75
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p2-s7",
+          "text": "5. Queue length",
+          "bbox": [
+            49.92,
+            386.16,
+            176.04,
+            408.08
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": false
+        }
+      ],
+      "heading_candidates": [
+        "Queuing Models / Waiting Line Model",
+        "Characteristic of Waiting line",
+        "The main characteristics are:"
+      ],
+      "image_count": 0,
+      "rendered_image": null,
+      "needs_vision": false,
+      "extraction_warnings": []
+    },
+    {
+      "number": 3,
+      "width": 792.0,
+      "height": 612.0,
+      "native_text": "Characteristic of Waiting line\nQueuing Models / Waiting Line Model\n1. Population source\nFinite-Source: When the potential number of customers is limited.\ne.g., If a repairman responsible for 10 machines in a company. The potential number\nof machines that might need repairs at any one time cannot exceed 10.\nInfinite-source: When the potential number of customers is unlimited.\ne.g., Supermarkets, banks, and toll bridges.",
+      "recovered_text": "",
+      "recovery_model": null,
+      "recovery_confidence": null,
+      "spans": [
+        {
+          "id": "p3-s0",
+          "text": "Characteristic of Waiting line",
+          "bbox": [
+            51.24,
+            140.37,
+            311.98,
+            163.22
+          ],
+          "font": "CIDFont+F1",
+          "font_size": 20.64,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p3-s1",
+          "text": "Queuing Models / Waiting Line Model",
+          "bbox": [
+            51.24,
+            96.0,
+            482.54,
+            125.22
+          ],
+          "font": "CIDFont+F1",
+          "font_size": 26.4,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p3-s2",
+          "text": "1. Population source",
+          "bbox": [
+            60.36,
+            175.19,
+            232.08,
+            197.11
+          ],
+          "font": "CIDFont+F1",
+          "font_size": 19.8,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p3-s3",
+          "text": "",
+          "bbox": [
+            60.36,
+            218.94,
+            72.79,
+            236.49
+          ],
+          "font": "CIDFont+F2",
+          "font_size": 15.84,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p3-s4",
+          "text": "Finite-Source: When the potential number of customers is limited.",
+          "bbox": [
+            82.68,
+            215.52,
+            606.78,
+            237.44
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p3-s5",
+          "text": "e.g., If a repairman responsible for 10 machines in a company. The potential number ",
+          "bbox": [
+            60.36,
+            255.72,
+            733.16,
+            277.64
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p3-s6",
+          "text": "of machines that might need repairs at any one time cannot exceed 10.",
+          "bbox": [
+            60.36,
+            281.15,
+            616.54,
+            303.07
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p3-s7",
+          "text": "",
+          "bbox": [
+            60.36,
+            324.9,
+            72.79,
+            342.45
+          ],
+          "font": "CIDFont+F2",
+          "font_size": 15.84,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p3-s8",
+          "text": "Infinite-source: ",
+          "bbox": [
+            82.68,
+            321.48,
+            218.11,
+            343.4
+          ],
+          "font": "CIDFont+F1",
+          "font_size": 19.8,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p3-s9",
+          "text": "When the potential number of customers is unlimited.",
+          "bbox": [
+            218.16,
+            321.48,
+            644.45,
+            343.4
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p3-s10",
+          "text": "e.g., Supermarkets, banks, and toll bridges.",
+          "bbox": [
+            60.36,
+            361.68,
+            401.71,
+            383.6
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": false
+        }
+      ],
+      "heading_candidates": [
+        "Characteristic of Waiting line",
+        "Queuing Models / Waiting Line Model",
+        "1. Population source",
+        "Infinite-source:"
+      ],
+      "image_count": 0,
+      "rendered_image": null,
+      "needs_vision": false,
+      "extraction_warnings": []
+    },
+    {
+      "number": 4,
+      "width": 792.0,
+      "height": 612.0,
+      "native_text": "Queuing Models / Waiting Line Model\nCharacteristic of Waiting line\n2. Number of servers (channels)\nSystems can be either single- or multiple-\nserver.\nExamples of single-server systems are small\ngrocery stores with one checkout counter,\nsingle-bay car washes.\nMultiple-server systems are commonly found\nin banks, at airline ticket counters, railway\nreservation counter.",
+      "recovered_text": "",
+      "recovery_model": null,
+      "recovery_confidence": null,
+      "spans": [
+        {
+          "id": "p4-s0",
+          "text": "Queuing Models / Waiting Line Model",
+          "bbox": [
+            55.08,
+            92.16,
+            486.38,
+            121.38
+          ],
+          "font": "CIDFont+F1",
+          "font_size": 26.4,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p4-s1",
+          "text": "Characteristic of Waiting line",
+          "bbox": [
+            55.08,
+            137.25,
+            315.82,
+            160.09
+          ],
+          "font": "CIDFont+F1",
+          "font_size": 20.64,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p4-s2",
+          "text": "2. Number of servers (channels)",
+          "bbox": [
+            60.36,
+            180.36,
+            329.1,
+            202.28
+          ],
+          "font": "CIDFont+F1",
+          "font_size": 19.8,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p4-s3",
+          "text": "",
+          "bbox": [
+            60.36,
+            224.09,
+            72.79,
+            241.65
+          ],
+          "font": "CIDFont+F2",
+          "font_size": 15.84,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p4-s4",
+          "text": "Systems can be either ",
+          "bbox": [
+            82.68,
+            220.67,
+            259.69,
+            242.59
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p4-s5",
+          "text": "single",
+          "bbox": [
+            259.55,
+            220.67,
+            308.12,
+            242.59
+          ],
+          "font": "CIDFont+F1",
+          "font_size": 19.8,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p4-s6",
+          "text": "- or ",
+          "bbox": [
+            308.04,
+            220.67,
+            340.91,
+            242.59
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p4-s7",
+          "text": "multiple-",
+          "bbox": [
+            340.92,
+            220.67,
+            418.0,
+            242.59
+          ],
+          "font": "CIDFont+F1",
+          "font_size": 19.8,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p4-s8",
+          "text": "server",
+          "bbox": [
+            82.68,
+            245.99,
+            135.41,
+            267.91
+          ],
+          "font": "CIDFont+F1",
+          "font_size": 19.8,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p4-s9",
+          "text": ".",
+          "bbox": [
+            135.36,
+            245.99,
+            140.31,
+            267.91
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p4-s10",
+          "text": "Examples of ",
+          "bbox": [
+            60.36,
+            286.32,
+            164.7,
+            308.24
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p4-s11",
+          "text": "single-server systems ",
+          "bbox": [
+            164.76,
+            286.32,
+            346.72,
+            308.24
+          ],
+          "font": "CIDFont+F1",
+          "font_size": 19.8,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p4-s12",
+          "text": "are small ",
+          "bbox": [
+            346.91,
+            286.32,
+            423.54,
+            308.24
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p4-s13",
+          "text": "grocery stores with one checkout counter, ",
+          "bbox": [
+            60.36,
+            311.75,
+            395.37,
+            333.67
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p4-s14",
+          "text": "single-bay car washes. ",
+          "bbox": [
+            60.36,
+            337.2,
+            243.7,
+            359.12
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p4-s15",
+          "text": "Multiple-server systems ",
+          "bbox": [
+            60.36,
+            377.4,
+            266.47,
+            399.32
+          ],
+          "font": "CIDFont+F1",
+          "font_size": 19.8,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p4-s16",
+          "text": "are commonly found ",
+          "bbox": [
+            266.64,
+            377.4,
+            436.52,
+            399.32
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p4-s17",
+          "text": "in banks, at airline ticket counters, railway ",
+          "bbox": [
+            60.36,
+            402.84,
+            401.31,
+            424.75
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p4-s18",
+          "text": "reservation counter.",
+          "bbox": [
+            60.36,
+            428.27,
+            216.58,
+            450.19
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": false
+        }
+      ],
+      "heading_candidates": [
+        "Queuing Models / Waiting Line Model",
+        "Characteristic of Waiting line",
+        "2. Number of servers (channels)",
+        "single",
+        "multiple-",
+        "server",
+        "single-server systems",
+        "Multiple-server systems"
+      ],
+      "image_count": 2,
+      "rendered_image": null,
+      "needs_vision": false,
+      "extraction_warnings": []
+    },
+    {
+      "number": 5,
+      "width": 792.0,
+      "height": 612.0,
+      "native_text": "Queuing Models / Waiting Line Model\nCharacteristic of Waiting line\n3. Arrival and service patterns\nWaiting lines are a direct result of arrival\nand service variability.\nThe variabilities can be described by\ntheoretical distributions.\nAssumption is that the arrival can be\ndescribed by a Poisson distribution and\nthe service time can be described by an\nExponential distribution.",
+      "recovered_text": "",
+      "recovery_model": null,
+      "recovery_confidence": null,
+      "spans": [
+        {
+          "id": "p5-s0",
+          "text": "Queuing Models / Waiting Line Model",
+          "bbox": [
+            21.24,
+            92.16,
+            452.54,
+            121.38
+          ],
+          "font": "CIDFont+F1",
+          "font_size": 26.4,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p5-s1",
+          "text": "Characteristic of Waiting line",
+          "bbox": [
+            32.88,
+            137.37,
+            293.63,
+            160.21
+          ],
+          "font": "CIDFont+F1",
+          "font_size": 20.64,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p5-s2",
+          "text": "3. Arrival and service patterns",
+          "bbox": [
+            21.24,
+            173.75,
+            278.03,
+            195.67
+          ],
+          "font": "CIDFont+F1",
+          "font_size": 19.8,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p5-s3",
+          "text": "",
+          "bbox": [
+            21.24,
+            217.5,
+            33.67,
+            235.05
+          ],
+          "font": "CIDFont+F2",
+          "font_size": 15.84,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p5-s4",
+          "text": "Waiting lines are a direct result of arrival ",
+          "bbox": [
+            43.56,
+            214.08,
+            372.44,
+            236.0
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p5-s5",
+          "text": "and service variability.",
+          "bbox": [
+            43.56,
+            239.4,
+            223.15,
+            261.32
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p5-s6",
+          "text": "",
+          "bbox": [
+            21.24,
+            283.14,
+            33.67,
+            300.69
+          ],
+          "font": "CIDFont+F2",
+          "font_size": 15.84,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p5-s7",
+          "text": "The variabilities can be described by ",
+          "bbox": [
+            43.56,
+            279.71,
+            338.98,
+            301.63
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p5-s8",
+          "text": "theoretical distributions.",
+          "bbox": [
+            43.56,
+            305.16,
+            236.02,
+            327.08
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p5-s9",
+          "text": "",
+          "bbox": [
+            21.24,
+            348.77,
+            33.67,
+            366.32
+          ],
+          "font": "CIDFont+F2",
+          "font_size": 15.84,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p5-s10",
+          "text": "Assumption is that the arrival can be ",
+          "bbox": [
+            43.56,
+            345.36,
+            338.58,
+            367.28
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p5-s11",
+          "text": "described by a Poisson distribution and ",
+          "bbox": [
+            43.56,
+            370.8,
+            359.37,
+            392.71
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p5-s12",
+          "text": "the service time can be described by an ",
+          "bbox": [
+            43.56,
+            396.23,
+            358.78,
+            418.15
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p5-s13",
+          "text": "Exponential distribution.",
+          "bbox": [
+            43.56,
+            421.68,
+            240.57,
+            443.6
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": false
+        }
+      ],
+      "heading_candidates": [
+        "Queuing Models / Waiting Line Model",
+        "Characteristic of Waiting line",
+        "3. Arrival and service patterns"
+      ],
+      "image_count": 2,
+      "rendered_image": null,
+      "needs_vision": false,
+      "extraction_warnings": []
+    },
+    {
+      "number": 6,
+      "width": 792.0,
+      "height": 612.0,
+      "native_text": "Queuing Models / Waiting Line Model\nCharacteristic of Waiting line\n4. Queue discipline (order of service)\nQueue discipline refers to the order in which customers are processed\nFCFS (FIFO), e.g., Banks, stores, post-office\nPriority, e.g., hospital emergency\n5. Queue length\nFinite queue length, e.g., car service centre (due to parking limitation)\nInfinite queue length, e.g., Reservation counter",
+      "recovered_text": "",
+      "recovery_model": null,
+      "recovery_confidence": null,
+      "spans": [
+        {
+          "id": "p6-s0",
+          "text": "Queuing Models / Waiting Line Model",
+          "bbox": [
+            47.04,
+            96.12,
+            478.34,
+            125.34
+          ],
+          "font": "CIDFont+F1",
+          "font_size": 26.4,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p6-s1",
+          "text": "Characteristic of Waiting line",
+          "bbox": [
+            54.24,
+            147.93,
+            314.98,
+            170.78
+          ],
+          "font": "CIDFont+F1",
+          "font_size": 20.64,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p6-s2",
+          "text": "4. Queue discipline (order of service)",
+          "bbox": [
+            60.36,
+            182.88,
+            369.89,
+            204.8
+          ],
+          "font": "CIDFont+F1",
+          "font_size": 19.8,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p6-s3",
+          "text": "",
+          "bbox": [
+            60.36,
+            226.62,
+            72.79,
+            244.17
+          ],
+          "font": "CIDFont+F2",
+          "font_size": 15.84,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p6-s4",
+          "text": "Queue discipline refers to the order in which customers are processed",
+          "bbox": [
+            82.68,
+            223.2,
+            633.12,
+            245.11
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p6-s5",
+          "text": "FCFS (FIFO)",
+          "bbox": [
+            60.36,
+            263.4,
+            167.73,
+            285.31
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p6-s6",
+          "text": ", ",
+          "bbox": [
+            167.76,
+            262.19,
+            177.18,
+            286.34
+          ],
+          "font": "CIDFont+F4",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p6-s7",
+          "text": "e.g., Banks, stores, post-office",
+          "bbox": [
+            177.24,
+            263.4,
+            416.68,
+            285.31
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p6-s8",
+          "text": "Priority",
+          "bbox": [
+            60.36,
+            303.72,
+            120.94,
+            325.64
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p6-s9",
+          "text": ", ",
+          "bbox": [
+            120.96,
+            302.51,
+            130.38,
+            326.67
+          ],
+          "font": "CIDFont+F4",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p6-s10",
+          "text": "e.g., hospital emergency",
+          "bbox": [
+            130.2,
+            303.72,
+            322.45,
+            325.64
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p6-s11",
+          "text": "5. Queue length",
+          "bbox": [
+            60.36,
+            344.04,
+            192.94,
+            365.95
+          ],
+          "font": "CIDFont+F1",
+          "font_size": 19.8,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p6-s12",
+          "text": "Finite queue length, e.g., car service centre (due to parking limitation)",
+          "bbox": [
+            60.36,
+            375.96,
+            613.82,
+            397.88
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p6-s13",
+          "text": "Infinite queue length, e.g., Reservation counter",
+          "bbox": [
+            60.36,
+            407.51,
+            432.26,
+            429.43
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": false
+        }
+      ],
+      "heading_candidates": [
+        "Queuing Models / Waiting Line Model",
+        "Characteristic of Waiting line",
+        "4. Queue discipline (order of service)",
+        "FCFS (FIFO)",
+        "5. Queue length"
+      ],
+      "image_count": 0,
+      "rendered_image": null,
+      "needs_vision": false,
+      "extraction_warnings": []
+    },
+    {
+      "number": 7,
+      "width": 792.0,
+      "height": 612.0,
+      "native_text": "Queuing Models / Waiting Line Model\nReneging, Jockeying, & Balking\nWhen customer become impatient Reneging, Jockeying, & Balking occur.\n1. Reneging: waiting customers grow impatient and leave the line\n2. Jockeying: customers switch to another line\n3. Balking: upon arriving, customers decide the line is too long and, therefore, do not\nenter the line.\nNote: The models in this chapter assume customers are patient, that is, that\ncustomers enter the waiting line and remain until they are served.",
+      "recovered_text": "",
+      "recovery_model": null,
+      "recovery_confidence": null,
+      "spans": [
+        {
+          "id": "p7-s0",
+          "text": "Queuing Models / Waiting Line Model",
+          "bbox": [
+            41.88,
+            94.73,
+            446.48,
+            122.1
+          ],
+          "font": "CIDFont+F1",
+          "font_size": 24.72,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p7-s1",
+          "text": "Reneging, Jockeying, & Balking",
+          "bbox": [
+            49.92,
+            145.44,
+            351.92,
+            171.08
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 23.16,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p7-s2",
+          "text": "",
+          "bbox": [
+            49.92,
+            195.9,
+            62.35,
+            213.45
+          ],
+          "font": "CIDFont+F2",
+          "font_size": 15.84,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p7-s3",
+          "text": "When customer become impatient ",
+          "bbox": [
+            72.24,
+            192.2,
+            378.48,
+            214.3
+          ],
+          "font": "CIDFont+F5",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p7-s4",
+          "text": "Reneging, Jockeying, & Balking occur.",
+          "bbox": [
+            378.35,
+            192.48,
+            689.81,
+            214.4
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p7-s5",
+          "text": "1. Reneging: waiting customers grow impatient and leave the line ",
+          "bbox": [
+            49.92,
+            232.52,
+            627.22,
+            254.62
+          ],
+          "font": "CIDFont+F5",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p7-s6",
+          "text": "2. Jockeying: customers switch to another line ",
+          "bbox": [
+            49.92,
+            272.72,
+            459.52,
+            294.81
+          ],
+          "font": "CIDFont+F5",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p7-s7",
+          "text": "3. Balking: upon arriving, customers decide the line is too long and, therefore, do not ",
+          "bbox": [
+            49.92,
+            313.04,
+            794.33,
+            335.14
+          ],
+          "font": "CIDFont+F5",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p7-s8",
+          "text": "enter the line.",
+          "bbox": [
+            49.92,
+            338.48,
+            170.04,
+            360.58
+          ],
+          "font": "CIDFont+F5",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p7-s9",
+          "text": "Note: The models in this chapter assume customers are patient, that is, that ",
+          "bbox": [
+            49.92,
+            378.68,
+            718.7,
+            400.78
+          ],
+          "font": "CIDFont+F5",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p7-s10",
+          "text": "customers enter the waiting line and remain until they are served.",
+          "bbox": [
+            49.92,
+            404.11,
+            622.67,
+            426.21
+          ],
+          "font": "CIDFont+F5",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": false
+        }
+      ],
+      "heading_candidates": [
+        "Queuing Models / Waiting Line Model"
+      ],
+      "image_count": 0,
+      "rendered_image": null,
+      "needs_vision": false,
+      "extraction_warnings": []
+    },
+    {
+      "number": 8,
+      "width": 792.0,
+      "height": 612.0,
+      "native_text": "Queuing Models / Waiting Line Model\nQueuing System/ Waiting Line System\nService system\nInput\nSource\nWaiting\nService\nline\nfacility\n© 1995 Corel Corp.",
+      "recovered_text": "",
+      "recovery_model": null,
+      "recovery_confidence": null,
+      "spans": [
+        {
+          "id": "p8-s0",
+          "text": "Queuing Models / Waiting Line Model",
+          "bbox": [
+            69.73,
+            92.88,
+            501.02,
+            122.1
+          ],
+          "font": "CIDFont+F1",
+          "font_size": 26.4,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p8-s1",
+          "text": "Queuing System/ Waiting Line System",
+          "bbox": [
+            105.6,
+            149.52,
+            484.1,
+            175.16
+          ],
+          "font": "CIDFont+F1",
+          "font_size": 23.16,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p8-s2",
+          "text": "Service system",
+          "bbox": [
+            319.2,
+            198.9,
+            448.66,
+            222.68
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 21.48,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p8-s3",
+          "text": "Input ",
+          "bbox": [
+            133.56,
+            216.18,
+            176.51,
+            236.23
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 18.12,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p8-s4",
+          "text": "Source",
+          "bbox": [
+            127.56,
+            238.01,
+            177.98,
+            258.07
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 18.12,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p8-s5",
+          "text": "Waiting",
+          "bbox": [
+            285.6,
+            253.68,
+            347.97,
+            275.6
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p8-s6",
+          "text": "Service ",
+          "bbox": [
+            502.67,
+            253.68,
+            567.02,
+            275.6
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p8-s7",
+          "text": "line",
+          "bbox": [
+            301.92,
+            277.43,
+            331.68,
+            299.35
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p8-s8",
+          "text": "facility",
+          "bbox": [
+            504.36,
+            277.43,
+            560.39,
+            299.35
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p8-s9",
+          "text": "© 1995 Corel Corp.",
+          "bbox": [
+            521.75,
+            515.69,
+            579.7,
+            525.05
+          ],
+          "font": "CIDFont+F6",
+          "font_size": 8.28,
+          "bold": false,
+          "italic": false
+        }
+      ],
+      "heading_candidates": [
+        "Queuing Models / Waiting Line Model",
+        "Queuing System/ Waiting Line System"
+      ],
+      "image_count": 0,
+      "rendered_image": null,
+      "needs_vision": false,
+      "extraction_warnings": []
+    },
+    {
+      "number": 9,
+      "width": 792.0,
+      "height": 612.0,
+      "native_text": "Queuing Models / Waiting Line Model\nQueuing System/ Waiting Line System\nMeasures of Waiting-line performance\nThe operations manager typically looks at three measures when evaluating existing\nor proposed service systems.\n1. The average number of customers waiting, either in line or in the system.\n2. The average time customers wait, either in line or in the system.\n3. System utilization, which refers to the percentage of capacity utilized.",
+      "recovered_text": "",
+      "recovery_model": null,
+      "recovery_confidence": null,
+      "spans": [
+        {
+          "id": "p9-s0",
+          "text": "Queuing Models / Waiting Line Model",
+          "bbox": [
+            40.55,
+            93.47,
+            471.85,
+            122.7
+          ],
+          "font": "CIDFont+F1",
+          "font_size": 26.4,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p9-s1",
+          "text": "Queuing System/ Waiting Line System",
+          "bbox": [
+            45.12,
+            150.49,
+            423.62,
+            176.12
+          ],
+          "font": "CIDFont+F1",
+          "font_size": 23.16,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p9-s2",
+          "text": "Measures of Waiting-line performance",
+          "bbox": [
+            60.36,
+            209.64,
+            385.53,
+            231.56
+          ],
+          "font": "CIDFont+F1",
+          "font_size": 19.8,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p9-s3",
+          "text": "The operations manager typically looks at three measures when evaluating existing ",
+          "bbox": [
+            60.36,
+            249.96,
+            723.46,
+            271.88
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p9-s4",
+          "text": "or proposed service systems.",
+          "bbox": [
+            60.36,
+            275.28,
+            287.46,
+            297.2
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p9-s5",
+          "text": "1. The average number of customers waiting, either in line or in the system. ",
+          "bbox": [
+            60.36,
+            315.59,
+            663.07,
+            337.51
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p9-s6",
+          "text": "2. The average time customers wait, either in line or in the system. ",
+          "bbox": [
+            60.36,
+            355.92,
+            591.19,
+            377.84
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p9-s7",
+          "text": "3. System utilization, which refers to the percentage of capacity utilized. ",
+          "bbox": [
+            60.36,
+            396.12,
+            638.12,
+            418.03
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": false
+        }
+      ],
+      "heading_candidates": [
+        "Queuing Models / Waiting Line Model",
+        "Queuing System/ Waiting Line System",
+        "Measures of Waiting-line performance"
+      ],
+      "image_count": 0,
+      "rendered_image": null,
+      "needs_vision": false,
+      "extraction_warnings": []
+    },
+    {
+      "number": 10,
+      "width": 792.0,
+      "height": 612.0,
+      "native_text": "Queuing Models / Waiting Line Model",
+      "recovered_text": "Queuing Models / Waiting Line Model\nSymbol | Represents\nλ | Customer arrival rate\nμ | Service rate per server\nLq | The average number of customers waiting for service\nLs | The average number of customers in the system (waiting and/or being served)\nr | The average number of customers being served\nρ | The system utilization\nWq | The average time customers wait in line\nWs | The average time customers spend in the system (waiting in line and service time)\n1/μ | Service time\nNote: The arrival and service rates, represented by λ and μ, must be in the same units (e.g., customers per hour, customers per minute).\nTABLE: Symbol | Represents\nTABLE: λ | Customer arrival rate\nTABLE: μ | Service rate per server\nTABLE: Lq | The average number of customers waiting for service\nTABLE: Ls | The average number of customers in the system (waiting and/or being served)\nTABLE: r | The average number of customers being served\nTABLE: ρ | The system utilization\nTABLE: Wq | The average time customers wait in line\nTABLE: Ws | The average time customers spend in the system (waiting in line and service time)\nTABLE: 1/μ | Service time",
+      "recovery_model": "gemini-3.5-flash-lite",
+      "recovery_confidence": 0.98,
+      "spans": [
+        {
+          "id": "p10-s0",
+          "text": "Queuing Models / Waiting Line Model",
+          "bbox": [
+            60.36,
+            95.24,
+            450.97,
+            121.68
+          ],
+          "font": "CIDFont+F1",
+          "font_size": 23.88,
+          "bold": true,
+          "italic": false
+        }
+      ],
+      "heading_candidates": [
+        "Queuing Models / Waiting Line Model"
+      ],
+      "image_count": 2,
+      "rendered_image": "/private/tmp/Attend75-studyme-proof/research/studyme-proof/eight-chapter/artifacts/qbm7/pages/page-10.jpg",
+      "needs_vision": true,
+      "extraction_warnings": [
+        "image-dominant page (47%)"
+      ]
+    },
+    {
+      "number": 11,
+      "width": 792.0,
+      "height": 612.0,
+      "native_text": "Queuing Models / Waiting Line Model\nThe average number of customers being served\nThe average number of customers waiting in line\nThe average number of customers waiting in the system\n௦\n௤\nThe average time customers wait in line",
+      "recovered_text": "Queuing Models / Waiting Line Model\nThe average number of customers being served\nThe average number of customers waiting in line\nThe average number of customers waiting in the system\nThe average time customers wait in\nFORMULA: r = λ / μ\nFORMULA: Lq = λ^2 / (μ(μ - λ))\nFORMULA: Ls = Lq + r\nFORMULA: Wq = Lq / λ",
+      "recovery_model": "gemini-3.5-flash-lite",
+      "recovery_confidence": 0.98,
+      "spans": [
+        {
+          "id": "p11-s0",
+          "text": "Queuing Models / Waiting Line Model",
+          "bbox": [
+            50.16,
+            92.0,
+            440.77,
+            118.44
+          ],
+          "font": "CIDFont+F1",
+          "font_size": 23.88,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p11-s1",
+          "text": "",
+          "bbox": [
+            60.36,
+            133.25,
+            72.79,
+            150.81
+          ],
+          "font": "CIDFont+F2",
+          "font_size": 15.84,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p11-s2",
+          "text": "The average number of customers being served",
+          "bbox": [
+            82.68,
+            129.83,
+            457.29,
+            151.75
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p11-s3",
+          "text": "",
+          "bbox": [
+            60.36,
+            229.38,
+            72.79,
+            246.93
+          ],
+          "font": "CIDFont+F2",
+          "font_size": 15.84,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p11-s4",
+          "text": "The average number of customers waiting in line",
+          "bbox": [
+            82.68,
+            225.96,
+            471.21,
+            247.88
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p11-s5",
+          "text": "",
+          "bbox": [
+            60.36,
+            325.38,
+            72.79,
+            342.93
+          ],
+          "font": "CIDFont+F2",
+          "font_size": 15.84,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p11-s6",
+          "text": "The average number of customers waiting in the system ",
+          "bbox": [
+            82.68,
+            321.95,
+            529.96,
+            343.87
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p11-s7",
+          "text": "௦",
+          "bbox": [
+            357.36,
+            387.92,
+            364.32,
+            402.32
+          ],
+          "font": "CIDFont+F7",
+          "font_size": 14.4,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p11-s8",
+          "text": "௤",
+          "bbox": [
+            401.76,
+            387.92,
+            410.37,
+            402.32
+          ],
+          "font": "CIDFont+F7",
+          "font_size": 14.4,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p11-s9",
+          "text": "",
+          "bbox": [
+            60.36,
+            446.94,
+            72.79,
+            464.49
+          ],
+          "font": "CIDFont+F2",
+          "font_size": 15.84,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p11-s10",
+          "text": "The average time customers wait in line",
+          "bbox": [
+            82.68,
+            443.52,
+            398.94,
+            465.44
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": false
+        }
+      ],
+      "heading_candidates": [
+        "Queuing Models / Waiting Line Model"
+      ],
+      "image_count": 3,
+      "rendered_image": "/private/tmp/Attend75-studyme-proof/research/studyme-proof/eight-chapter/artifacts/qbm7/pages/page-11.jpg",
+      "needs_vision": true,
+      "extraction_warnings": [
+        "formula symbols may be corrupted"
+      ]
+    },
+    {
+      "number": 12,
+      "width": 792.0,
+      "height": 612.0,
+      "native_text": "Queuing Models / Waiting Line Model\nThe average time customers wait in system\nSystem utilization\nProbability of zero customer in the system\nProbability of n customers in the system\nProbability of less than n customers in the system",
+      "recovered_text": "",
+      "recovery_model": null,
+      "recovery_confidence": null,
+      "spans": [
+        {
+          "id": "p12-s0",
+          "text": "Queuing Models / Waiting Line Model",
+          "bbox": [
+            49.56,
+            94.8,
+            480.86,
+            124.03
+          ],
+          "font": "CIDFont+F1",
+          "font_size": 26.4,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p12-s1",
+          "text": "",
+          "bbox": [
+            60.36,
+            135.17,
+            72.79,
+            152.72
+          ],
+          "font": "CIDFont+F2",
+          "font_size": 15.84,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p12-s2",
+          "text": "The average time customers wait in system",
+          "bbox": [
+            82.68,
+            131.76,
+            424.17,
+            153.68
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p12-s3",
+          "text": "",
+          "bbox": [
+            60.36,
+            199.25,
+            72.79,
+            216.8
+          ],
+          "font": "CIDFont+F2",
+          "font_size": 15.84,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p12-s4",
+          "text": "System utilization ",
+          "bbox": [
+            82.68,
+            195.84,
+            231.18,
+            217.75
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p12-s5",
+          "text": "",
+          "bbox": [
+            60.36,
+            263.21,
+            72.79,
+            280.77
+          ],
+          "font": "CIDFont+F2",
+          "font_size": 15.84,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p12-s6",
+          "text": "Probability of zero customer in the system",
+          "bbox": [
+            82.68,
+            259.8,
+            417.63,
+            281.72
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p12-s7",
+          "text": "",
+          "bbox": [
+            60.36,
+            359.34,
+            72.79,
+            376.89
+          ],
+          "font": "CIDFont+F2",
+          "font_size": 15.84,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p12-s8",
+          "text": "Probability of ",
+          "bbox": [
+            82.68,
+            355.92,
+            196.93,
+            377.84
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p12-s9",
+          "text": "n",
+          "bbox": [
+            196.92,
+            355.92,
+            206.82,
+            377.84
+          ],
+          "font": "CIDFont+F8",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": true
+        },
+        {
+          "id": "p12-s10",
+          "text": " customers in the system",
+          "bbox": [
+            206.82,
+            355.92,
+            401.22,
+            377.84
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p12-s11",
+          "text": "",
+          "bbox": [
+            60.36,
+            454.86,
+            72.79,
+            472.41
+          ],
+          "font": "CIDFont+F2",
+          "font_size": 15.84,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p12-s12",
+          "text": "Probability of less than ",
+          "bbox": [
+            82.68,
+            451.44,
+            270.78,
+            473.35
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p12-s13",
+          "text": "n",
+          "bbox": [
+            270.6,
+            451.44,
+            280.5,
+            473.35
+          ],
+          "font": "CIDFont+F8",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": true
+        },
+        {
+          "id": "p12-s14",
+          "text": " customers in the system",
+          "bbox": [
+            280.5,
+            451.44,
+            474.9,
+            473.35
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": false
+        }
+      ],
+      "heading_candidates": [
+        "Queuing Models / Waiting Line Model"
+      ],
+      "image_count": 5,
+      "rendered_image": null,
+      "needs_vision": false,
+      "extraction_warnings": []
+    },
+    {
+      "number": 13,
+      "width": 792.0,
+      "height": 612.0,
+      "native_text": "Queuing Models / Waiting Line Model\nQ. Customers arrive at a bakery at an average rate of 18 per hour on weekday\nmornings. The arrival distribution can be described by a Poisson distribution with a\nmean of 18. Each clerk can serve a customer in an average of three minutes; this\ntime can be described by an exponential distribution with a mean of 3.0 minutes.\na. What are the arrival and service rates?\nb. Compute the average number of customers being served at any time.\nc. Suppose the average number of customers waiting in line is 8.1. Compute the\naverage number of customers in the system\nd. Determine the system utilization for M = 1 server.",
+      "recovered_text": "",
+      "recovery_model": null,
+      "recovery_confidence": null,
+      "spans": [
+        {
+          "id": "p13-s0",
+          "text": "Queuing Models / Waiting Line Model",
+          "bbox": [
+            53.4,
+            98.24,
+            444.01,
+            124.67
+          ],
+          "font": "CIDFont+F1",
+          "font_size": 23.88,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p13-s1",
+          "text": "Q. Customers arrive at a bakery at an average rate of 18 per hour on weekday ",
+          "bbox": [
+            60.36,
+            134.28,
+            678.31,
+            156.2
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p13-s2",
+          "text": "mornings. The arrival distribution can be described by a Poisson distribution with a ",
+          "bbox": [
+            60.36,
+            159.72,
+            724.64,
+            181.63
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p13-s3",
+          "text": "mean of 18. Each clerk can serve a customer in an average of three minutes; this ",
+          "bbox": [
+            60.36,
+            185.15,
+            701.28,
+            207.07
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p13-s4",
+          "text": "time can be described by an exponential distribution with a mean of 3.0 minutes. ",
+          "bbox": [
+            60.36,
+            210.47,
+            703.85,
+            232.39
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p13-s5",
+          "text": "a. What are the arrival and service ",
+          "bbox": [
+            60.36,
+            250.8,
+            335.58,
+            272.72
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p13-s6",
+          "text": "rates?",
+          "bbox": [
+            335.52,
+            250.8,
+            385.02,
+            272.72
+          ],
+          "font": "CIDFont+F8",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": true
+        },
+        {
+          "id": "p13-s7",
+          "text": "b. Compute the average number of customers being served at any time. ",
+          "bbox": [
+            60.36,
+            291.11,
+            628.02,
+            313.03
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p13-s8",
+          "text": "c. Suppose the average number of customers waiting in line is 8.1. Compute the ",
+          "bbox": [
+            60.36,
+            331.31,
+            697.12,
+            353.23
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p13-s9",
+          "text": "average number of customers in the system ",
+          "bbox": [
+            60.36,
+            356.76,
+            407.85,
+            378.68
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p13-s10",
+          "text": "d. Determine the system utilization for ",
+          "bbox": [
+            60.36,
+            397.07,
+            370.62,
+            418.99
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p13-s11",
+          "text": "M ",
+          "bbox": [
+            370.56,
+            397.07,
+            391.95,
+            418.99
+          ],
+          "font": "CIDFont+F8",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": true
+        },
+        {
+          "id": "p13-s12",
+          "text": "= 1 server.",
+          "bbox": [
+            392.03,
+            397.07,
+            475.19,
+            418.99
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": false
+        }
+      ],
+      "heading_candidates": [
+        "Queuing Models / Waiting Line Model"
+      ],
+      "image_count": 2,
+      "rendered_image": null,
+      "needs_vision": false,
+      "extraction_warnings": []
+    },
+    {
+      "number": 14,
+      "width": 792.0,
+      "height": 612.0,
+      "native_text": "Queuing Models / Waiting Line Model",
+      "recovered_text": "",
+      "recovery_model": null,
+      "recovery_confidence": null,
+      "spans": [
+        {
+          "id": "p14-s0",
+          "text": "Queuing Models / Waiting Line Model",
+          "bbox": [
+            55.32,
+            93.56,
+            445.92,
+            120.0
+          ],
+          "font": "CIDFont+F1",
+          "font_size": 23.88,
+          "bold": true,
+          "italic": false
+        }
+      ],
+      "heading_candidates": [
+        "Queuing Models / Waiting Line Model"
+      ],
+      "image_count": 1,
+      "rendered_image": null,
+      "needs_vision": false,
+      "extraction_warnings": []
+    },
+    {
+      "number": 15,
+      "width": 792.0,
+      "height": 612.0,
+      "native_text": "Queuing Models / Waiting Line Model\nQ An airline is planning to open a ticket desk, staffed by one ticket agent. It is\nestimated that requests for tickets will average 15 per hour, and requests will have a\nPoisson distribution. Service time is assumed to be exponentially distributed.\nPrevious experience suggests that mean service time should average about 3 minutes\nper request. Determine each of the following:\na. System utilization.\nb. Percentage of time the server (agent) will be idle.\nc. The expected number of customers waiting to be served.\nd. The average time customers will spend in the system.\ne. The probability of zero customers in the system and the probability of four\ncustomers in the system.",
+      "recovered_text": "",
+      "recovery_model": null,
+      "recovery_confidence": null,
+      "spans": [
+        {
+          "id": "p15-s0",
+          "text": "Queuing Models / Waiting Line Model",
+          "bbox": [
+            60.35,
+            105.47,
+            491.65,
+            134.7
+          ],
+          "font": "CIDFont+F1",
+          "font_size": 26.4,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p15-s1",
+          "text": "Q An airline is planning to open a ticket desk, staffed by one ticket agent. It is ",
+          "bbox": [
+            60.36,
+            143.75,
+            682.27,
+            165.67
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p15-s2",
+          "text": "estimated that requests for tickets will average 15 per hour, and requests will have a ",
+          "bbox": [
+            60.36,
+            166.79,
+            727.42,
+            188.71
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p15-s3",
+          "text": "Poisson distribution. Service time is assumed to be exponentially distributed. ",
+          "bbox": [
+            60.36,
+            189.84,
+            674.75,
+            211.76
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p15-s4",
+          "text": "Previous experience suggests that mean service time should average about 3 minutes ",
+          "bbox": [
+            60.36,
+            213.0,
+            735.93,
+            234.91
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p15-s5",
+          "text": "per request. Determine each of the following: ",
+          "bbox": [
+            60.36,
+            235.56,
+            425.47,
+            257.48
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p15-s6",
+          "text": "a. System utilization. ",
+          "bbox": [
+            60.36,
+            273.48,
+            232.42,
+            295.4
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p15-s7",
+          "text": "b. Percentage of time the server (agent) will be idle. ",
+          "bbox": [
+            60.36,
+            311.28,
+            475.56,
+            333.2
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p15-s8",
+          "text": "c. The expected number of customers waiting to be served.",
+          "bbox": [
+            60.36,
+            349.2,
+            526.45,
+            371.12
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p15-s9",
+          "text": "d. The average time customers will spend in the system. ",
+          "bbox": [
+            60.36,
+            387.12,
+            507.83,
+            409.03
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p15-s10",
+          "text": "e. The probability of zero customers in the system and the probability of four ",
+          "bbox": [
+            60.36,
+            425.52,
+            674.75,
+            447.43
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p15-s11",
+          "text": "customers in the system.",
+          "bbox": [
+            60.36,
+            448.07,
+            254.4,
+            469.99
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": false
+        }
+      ],
+      "heading_candidates": [
+        "Queuing Models / Waiting Line Model"
+      ],
+      "image_count": 0,
+      "rendered_image": null,
+      "needs_vision": false,
+      "extraction_warnings": []
+    },
+    {
+      "number": 16,
+      "width": 792.0,
+      "height": 612.0,
+      "native_text": "Queuing Models / Waiting Line Model",
+      "recovered_text": "Queuing Models / Waiting Line Model\nλ = 15 customers per hour\nμ = 20 customers per hour\na. ρ = λ / Mμ = 15 / 1(20) = .75\nb. Percentage idle time = 1 - ρ = 1 - .75 = .25, or 25 percent\nc. Lq = λ^2 / (μ(μ - λ)) = 15^2 / 20(20 - 15) = 2.25 customers\nd. Ws = (Lq / λ) + (1 / μ) = (2.25 / 15) + (1 / 20) = .20 hour, or 12 minutes\ne. P0 = 1 - (λ / μ) = 1 - (15 / 20) = .25 and P4 = P0 * (λ / μ)^4 = .25 * (15 / 20)^4 = .079\nFORMULA: ρ = λ / (Mμ) = 15 / (1(20)) = .75\nFORMULA: Percentage idle time = 1 - ρ = 1 - .75 = .25\nFORMULA: Lq = λ^2 / (μ(μ - λ)) = 15^2 / (20(20 - 15)) = 2.25\nFORMULA: Ws = (Lq / λ) + (1 / μ) = (2.25 / 15) + (1 / 20) = .20\nFORMULA: P0 = 1 - (λ / μ) = 1 - (15 / 20) = .25\nFORMULA: P4 = P0 * (λ / μ)^4 = .25 * (15 / 20)^4 = .079",
+      "recovery_model": "gemini-3.5-flash-lite",
+      "recovery_confidence": 0.98,
+      "spans": [
+        {
+          "id": "p16-s0",
+          "text": "Queuing Models / Waiting Line Model",
+          "bbox": [
+            60.36,
+            101.0,
+            450.97,
+            127.44
+          ],
+          "font": "CIDFont+F1",
+          "font_size": 23.88,
+          "bold": true,
+          "italic": false
+        }
+      ],
+      "heading_candidates": [
+        "Queuing Models / Waiting Line Model"
+      ],
+      "image_count": 3,
+      "rendered_image": "/private/tmp/Attend75-studyme-proof/research/studyme-proof/eight-chapter/artifacts/qbm7/pages/page-16.jpg",
+      "needs_vision": true,
+      "extraction_warnings": [
+        "image-dominant page (35%)"
+      ]
+    },
+    {
+      "number": 17,
+      "width": 792.0,
+      "height": 612.0,
+      "native_text": "Queuing Models / Waiting Line Model\nKendall’s notation = Model M/M/1:/ (Markovian arrival/Markovian service/single\nserver: infinite queue length/infinite population)\nQ. Assume a drive-up window at a fast-food restaurant.\nCustomers arrive at the rate of 25 per hour.\nThe employee can serve one customer every two minutes.\nAssume Poisson arrival and exponential service rates\nDetermine:\nA)  What is the average utilization of the employee? (system utilization)\nB)  What is the average number of customers in line?\nC)  What is the average number of customers in the system?\nD)  What is the average waiting time in line?\nE)  What is the average waiting time in the system?\nF)  What is the probability that exactly two cars will be\nin the system?",
+      "recovered_text": "",
+      "recovery_model": null,
+      "recovery_confidence": null,
+      "spans": [
+        {
+          "id": "p17-s0",
+          "text": "Queuing Models / Waiting Line Model",
+          "bbox": [
+            34.07,
+            88.97,
+            438.67,
+            116.34
+          ],
+          "font": "CIDFont+F1",
+          "font_size": 24.72,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p17-s1",
+          "text": "Kendall’s notation = Model M/M/1:",
+          "bbox": [
+            33.96,
+            121.91,
+            332.42,
+            149.07
+          ],
+          "font": "CIDFont+F9",
+          "font_size": 20.64,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p17-s2",
+          "text": "",
+          "bbox": [
+            332.27,
+            121.93,
+            346.97,
+            147.2
+          ],
+          "font": "CIDFont+F10",
+          "font_size": 20.64,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p17-s3",
+          "text": "/ ",
+          "bbox": [
+            347.04,
+            121.91,
+            358.39,
+            149.07
+          ],
+          "font": "CIDFont+F9",
+          "font_size": 20.64,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p17-s4",
+          "text": "",
+          "bbox": [
+            357.96,
+            121.93,
+            372.66,
+            147.2
+          ],
+          "font": "CIDFont+F10",
+          "font_size": 20.64,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p17-s5",
+          "text": "(Markovian arrival/Markovian service/single ",
+          "bbox": [
+            377.76,
+            121.91,
+            760.83,
+            149.07
+          ],
+          "font": "CIDFont+F9",
+          "font_size": 20.64,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p17-s6",
+          "text": "server: infinite queue length/infinite population)",
+          "bbox": [
+            33.96,
+            146.39,
+            445.87,
+            173.55
+          ],
+          "font": "CIDFont+F9",
+          "font_size": 20.64,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p17-s7",
+          "text": "Q. Assume a drive-up window at a fast-food restaurant.",
+          "bbox": [
+            33.96,
+            178.67,
+            530.36,
+            206.94
+          ],
+          "font": "CIDFont+F9",
+          "font_size": 21.48,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p17-s8",
+          "text": "Customers arrive at the rate of 25 per hour.",
+          "bbox": [
+            60.72,
+            204.47,
+            448.64,
+            232.73
+          ],
+          "font": "CIDFont+F9",
+          "font_size": 21.48,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p17-s9",
+          "text": "The employee can serve one customer every two minutes.",
+          "bbox": [
+            66.12,
+            230.15,
+            585.72,
+            258.42
+          ],
+          "font": "CIDFont+F9",
+          "font_size": 21.48,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p17-s10",
+          "text": "Assume Poisson arrival and exponential service rates",
+          "bbox": [
+            66.12,
+            255.95,
+            537.99,
+            284.22
+          ],
+          "font": "CIDFont+F9",
+          "font_size": 21.48,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p17-s11",
+          "text": "Determine:",
+          "bbox": [
+            124.68,
+            296.76,
+            214.55,
+            321.72
+          ],
+          "font": "CIDFont+F9",
+          "font_size": 18.96,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p17-s12",
+          "text": "A)  What is the average utilization of the employee? (system utilization",
+          "bbox": [
+            124.68,
+            319.57,
+            688.08,
+            344.52
+          ],
+          "font": "CIDFont+F9",
+          "font_size": 18.96,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p17-s13",
+          "text": ")",
+          "bbox": [
+            687.96,
+            323.89,
+            693.48,
+            342.22
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 16.56,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p17-s14",
+          "text": "B)  What is the average number of customers in line?",
+          "bbox": [
+            124.68,
+            342.37,
+            544.28,
+            367.32
+          ],
+          "font": "CIDFont+F9",
+          "font_size": 18.96,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p17-s15",
+          "text": "C)  What is the average number of customers in the system?",
+          "bbox": [
+            124.68,
+            365.04,
+            599.46,
+            389.99
+          ],
+          "font": "CIDFont+F9",
+          "font_size": 18.96,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p17-s16",
+          "text": "D)  What is the average waiting time in line?",
+          "bbox": [
+            124.68,
+            387.84,
+            479.82,
+            412.79
+          ],
+          "font": "CIDFont+F9",
+          "font_size": 18.96,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p17-s17",
+          "text": "E)  What is the average waiting time in the system?",
+          "bbox": [
+            124.68,
+            410.64,
+            531.39,
+            435.6
+          ],
+          "font": "CIDFont+F9",
+          "font_size": 18.96,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p17-s18",
+          "text": "F)  What is the probability that exactly two cars will be ",
+          "bbox": [
+            124.68,
+            433.45,
+            567.4,
+            458.4
+          ],
+          "font": "CIDFont+F9",
+          "font_size": 18.96,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p17-s19",
+          "text": "in the system?         ",
+          "bbox": [
+            153.12,
+            456.13,
+            308.59,
+            481.08
+          ],
+          "font": "CIDFont+F9",
+          "font_size": 18.96,
+          "bold": false,
+          "italic": false
+        }
+      ],
+      "heading_candidates": [
+        "Queuing Models / Waiting Line Model"
+      ],
+      "image_count": 0,
+      "rendered_image": null,
+      "needs_vision": false,
+      "extraction_warnings": []
+    },
+    {
+      "number": 18,
+      "width": 792.0,
+      "height": 612.0,
+      "native_text": "Queuing Models / Waiting Line Model\nA)  What is the average utilization of the employee?\n=  25 cust / hr\n=  25 cust / hr\n\n\n\n\n=\n1 customer\n2 mins (1hr / 60 mins) =  30 cust / hr\n=\n1 customer\n2 mins (1hr / 60 mins) =  30 cust / hr\n=\n=  25 cust / hr\n=\n=  25 cust / hr\n30 cust / hr  =  .8333\n30 cust / hr  =  .8333\n\n\n\n\n\n",
+      "recovered_text": "Queuing Models / Waiting Line Model\nA) What is the average utilization of the employee?\nλ = 25 cust / hr\nμ = 1 customer / 2 mins (1hr / 60 mins) = 30 cust / hr\nρ = λ / μ = (25 cust / hr) / (30 cust / hr) = .8333\nFORMULA: μ = 1 / (2 mins (1 hr / 60 mins)) = 30 cust / hr\nFORMULA: ρ = λ / μ = 25 / 30 = .8333",
+      "recovery_model": "gemini-3.5-flash-lite",
+      "recovery_confidence": 0.98,
+      "spans": [
+        {
+          "id": "p18-s0",
+          "text": "Queuing Models / Waiting Line Model",
+          "bbox": [
+            60.36,
+            111.8,
+            450.97,
+            138.24
+          ],
+          "font": "CIDFont+F1",
+          "font_size": 23.88,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p18-s1",
+          "text": "A)  What is the average utilization of the employee?",
+          "bbox": [
+            144.48,
+            158.38,
+            629.29,
+            187.76
+          ],
+          "font": "CIDFont+F9",
+          "font_size": 22.32,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p18-s2",
+          "text": " =  25 cust / hr",
+          "bbox": [
+            166.92,
+            214.49,
+            328.93,
+            248.57
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 30.78,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p18-s3",
+          "text": " =  25 cust / hr",
+          "bbox": [
+            166.92,
+            214.49,
+            328.93,
+            248.57
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 30.78,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p18-s4",
+          "text": "",
+          "bbox": [
+            150.09,
+            210.98,
+            179.85,
+            248.66
+          ],
+          "font": "CIDFont+F10",
+          "font_size": 30.78,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p18-s5",
+          "text": "",
+          "bbox": [
+            150.09,
+            210.98,
+            179.85,
+            248.66
+          ],
+          "font": "CIDFont+F10",
+          "font_size": 30.78,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p18-s6",
+          "text": "",
+          "bbox": [
+            150.69,
+            278.66,
+            181.31,
+            316.34
+          ],
+          "font": "CIDFont+F10",
+          "font_size": 30.78,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p18-s7",
+          "text": "",
+          "bbox": [
+            150.69,
+            278.66,
+            181.31,
+            316.34
+          ],
+          "font": "CIDFont+F10",
+          "font_size": 30.78,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p18-s8",
+          "text": " =  ",
+          "bbox": [
+            168.36,
+            282.17,
+            211.76,
+            316.25
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 30.78,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p18-s9",
+          "text": "1 customer",
+          "bbox": [
+            274.32,
+            260.57,
+            392.62,
+            294.65
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 30.78,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p18-s10",
+          "text": "2 mins (1hr / 60 mins)",
+          "bbox": [
+            217.08,
+            303.65,
+            453.89,
+            337.73
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 30.78,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p18-s11",
+          "text": " =  30 cust / hr",
+          "bbox": [
+            458.04,
+            282.17,
+            620.05,
+            316.25
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 30.78,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p18-s12",
+          "text": " =  ",
+          "bbox": [
+            168.36,
+            282.17,
+            211.76,
+            316.25
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 30.78,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p18-s13",
+          "text": "1 customer",
+          "bbox": [
+            274.32,
+            260.57,
+            392.62,
+            294.65
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 30.78,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p18-s14",
+          "text": "2 mins (1hr / 60 mins)",
+          "bbox": [
+            217.08,
+            303.65,
+            453.89,
+            337.73
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 30.78,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p18-s15",
+          "text": " =  30 cust / hr",
+          "bbox": [
+            458.04,
+            282.17,
+            620.05,
+            316.25
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 30.78,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p18-s16",
+          "text": " =  ",
+          "bbox": [
+            167.52,
+            415.85,
+            210.92,
+            449.93
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 30.78,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p18-s17",
+          "text": " =  ",
+          "bbox": [
+            239.55,
+            415.85,
+            282.96,
+            449.93
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 30.78,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p18-s18",
+          "text": "25 cust / hr",
+          "bbox": [
+            288.36,
+            394.37,
+            408.2,
+            428.45
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 30.78,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p18-s19",
+          "text": " =  ",
+          "bbox": [
+            167.52,
+            415.85,
+            210.92,
+            449.93
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 30.78,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p18-s20",
+          "text": " =  ",
+          "bbox": [
+            239.55,
+            415.85,
+            282.96,
+            449.93
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 30.78,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p18-s21",
+          "text": "25 cust / hr",
+          "bbox": [
+            288.36,
+            394.37,
+            408.2,
+            428.45
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 30.78,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p18-s22",
+          "text": "30 cust / hr ",
+          "bbox": [
+            288.0,
+            415.85,
+            413.4,
+            471.41
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 30.78,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p18-s23",
+          "text": " =  ",
+          "bbox": [
+            413.4,
+            415.85,
+            456.8,
+            449.93
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 30.78,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p18-s24",
+          "text": ".8333",
+          "bbox": [
+            457.2,
+            415.85,
+            519.07,
+            449.93
+          ],
+          "font": "CIDFont+F1",
+          "font_size": 30.78,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p18-s25",
+          "text": "30 cust / hr ",
+          "bbox": [
+            288.0,
+            415.85,
+            413.4,
+            471.41
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 30.78,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p18-s26",
+          "text": " =  ",
+          "bbox": [
+            413.4,
+            415.85,
+            456.8,
+            449.93
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 30.78,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p18-s27",
+          "text": ".8333",
+          "bbox": [
+            457.2,
+            415.85,
+            519.07,
+            449.93
+          ],
+          "font": "CIDFont+F1",
+          "font_size": 30.78,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p18-s28",
+          "text": "",
+          "bbox": [
+            150.69,
+            412.34,
+            180.45,
+            450.02
+          ],
+          "font": "CIDFont+F10",
+          "font_size": 30.78,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p18-s29",
+          "text": "",
+          "bbox": [
+            214.53,
+            390.86,
+            244.29,
+            428.54
+          ],
+          "font": "CIDFont+F10",
+          "font_size": 30.78,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p18-s30",
+          "text": "",
+          "bbox": [
+            214.65,
+            433.82,
+            245.27,
+            471.5
+          ],
+          "font": "CIDFont+F10",
+          "font_size": 30.78,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p18-s31",
+          "text": "",
+          "bbox": [
+            150.69,
+            412.34,
+            180.45,
+            450.02
+          ],
+          "font": "CIDFont+F10",
+          "font_size": 30.78,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p18-s32",
+          "text": "",
+          "bbox": [
+            214.53,
+            390.86,
+            244.29,
+            428.54
+          ],
+          "font": "CIDFont+F10",
+          "font_size": 30.78,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p18-s33",
+          "text": "",
+          "bbox": [
+            214.65,
+            433.82,
+            245.27,
+            471.5
+          ],
+          "font": "CIDFont+F10",
+          "font_size": 30.78,
+          "bold": false,
+          "italic": false
+        }
+      ],
+      "heading_candidates": [
+        "Queuing Models / Waiting Line Model",
+        "= 25 cust / hr",
+        "1 customer",
+        "2 mins (1hr / 60 mins)",
+        "= 30 cust / hr",
+        "25 cust / hr",
+        "30 cust / hr",
+        ".8333",
+        "A) What is the average utilization of the employee?"
+      ],
+      "image_count": 0,
+      "rendered_image": "/private/tmp/Attend75-studyme-proof/research/studyme-proof/eight-chapter/artifacts/qbm7/pages/page-18.jpg",
+      "needs_vision": true,
+      "extraction_warnings": [
+        "formula symbols may be corrupted"
+      ]
+    },
+    {
+      "number": 19,
+      "width": 792.0,
+      "height": 612.0,
+      "native_text": "Queuing Models / Waiting Line Model\nB)  What is the average number of customers in line?\n2\n2\n2\n2\n\nLq\n\nLq\n4.167\n=\n25)\n-\n30(30\n(25)\n=\n)\n-\n(\n=\n(25)\n=\n)\n-\n(\n=\n4.167\n=\n25)\n-\n30(30\n\n\n\n\n\n\nC)  What is the average number of customers in the system?\n\nLs\n\nLs\n5\n=\n25)\n-\n(30\n5\n=\n25)\n-\n(30\n25\n=\n-\n=\n\n\n25\n=\n-\n=\n\n",
+      "recovered_text": "Queuing Models / Waiting Line Model\nB) What is the average number of customers in line?\nC) What is the average number of customers in the system?\nFORMULA: Lq = λ^2 / (μ(μ - λ)) = (25)^2 / (30(30 - 25)) = 4.167\nFORMULA: Ls = λ / (μ - λ) = 25 / (30 - 25) = 5",
+      "recovery_model": "gemini-3.5-flash-lite",
+      "recovery_confidence": 0.98,
+      "spans": [
+        {
+          "id": "p19-s0",
+          "text": "Queuing Models / Waiting Line Model",
+          "bbox": [
+            53.28,
+            97.53,
+            443.88,
+            123.96
+          ],
+          "font": "CIDFont+F1",
+          "font_size": 23.88,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p19-s1",
+          "text": "B)  What is the average number of customers in line?",
+          "bbox": [
+            115.44,
+            138.71,
+            590.82,
+            166.98
+          ],
+          "font": "CIDFont+F9",
+          "font_size": 21.48,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p19-s2",
+          "text": "2",
+          "bbox": [
+            482.04,
+            197.16,
+            491.47,
+            218.03
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 18.85,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p19-s3",
+          "text": "2 ",
+          "bbox": [
+            299.88,
+            197.16,
+            313.75,
+            218.03
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 18.85,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p19-s4",
+          "text": "2",
+          "bbox": [
+            482.04,
+            197.16,
+            491.47,
+            218.03
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 18.85,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p19-s5",
+          "text": "2 ",
+          "bbox": [
+            299.88,
+            197.16,
+            313.75,
+            218.03
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 18.85,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p19-s6",
+          "text": "",
+          "bbox": [
+            279.58,
+            195.88,
+            310.82,
+            235.44
+          ],
+          "font": "CIDFont+F10",
+          "font_size": 32.32,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p19-s7",
+          "text": "Lq",
+          "bbox": [
+            175.68,
+            219.85,
+            209.81,
+            255.62
+          ],
+          "font": "CIDFont+F8",
+          "font_size": 32.32,
+          "bold": false,
+          "italic": true
+        },
+        {
+          "id": "p19-s8",
+          "text": "",
+          "bbox": [
+            279.58,
+            195.88,
+            310.82,
+            235.44
+          ],
+          "font": "CIDFont+F10",
+          "font_size": 32.32,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p19-s9",
+          "text": "Lq",
+          "bbox": [
+            175.68,
+            219.85,
+            209.81,
+            255.62
+          ],
+          "font": "CIDFont+F8",
+          "font_size": 32.32,
+          "bold": false,
+          "italic": true
+        },
+        {
+          "id": "p19-s10",
+          "text": "4.167",
+          "bbox": [
+            564.36,
+            219.85,
+            637.07,
+            255.62
+          ],
+          "font": "CIDFont+F1",
+          "font_size": 32.32,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p19-s11",
+          "text": " =",
+          "bbox": [
+            539.4,
+            219.85,
+            565.24,
+            255.62
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 32.32,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p19-s12",
+          "text": "25)",
+          "bbox": [
+            486.72,
+            245.05,
+            529.8,
+            280.82
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 32.32,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p19-s13",
+          "text": "-",
+          "bbox": [
+            471.0,
+            245.05,
+            481.76,
+            280.82
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 32.32,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p19-s14",
+          "text": "30(30",
+          "bbox": [
+            390.48,
+            245.05,
+            466.1,
+            280.82
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 32.32,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p19-s15",
+          "text": "(25)",
+          "bbox": [
+            426.36,
+            199.57,
+            480.52,
+            235.34
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 32.32,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p19-s16",
+          "text": "=",
+          "bbox": [
+            363.36,
+            219.85,
+            381.55,
+            255.62
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 32.32,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p19-s17",
+          "text": " )",
+          "bbox": [
+            343.32,
+            219.85,
+            363.76,
+            280.82
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 32.32,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p19-s18",
+          "text": " - ",
+          "bbox": [
+            299.52,
+            245.05,
+            323.92,
+            280.82
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 32.32,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p19-s19",
+          "text": "(",
+          "bbox": [
+            267.48,
+            245.05,
+            278.24,
+            280.82
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 32.32,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p19-s20",
+          "text": " =",
+          "bbox": [
+            217.44,
+            219.85,
+            243.28,
+            255.62
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 32.32,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p19-s21",
+          "text": "(25)",
+          "bbox": [
+            426.36,
+            199.57,
+            480.52,
+            235.34
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 32.32,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p19-s22",
+          "text": "=",
+          "bbox": [
+            363.36,
+            219.85,
+            381.55,
+            255.62
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 32.32,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p19-s23",
+          "text": " )",
+          "bbox": [
+            343.32,
+            219.85,
+            363.76,
+            280.82
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 32.32,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p19-s24",
+          "text": " - ",
+          "bbox": [
+            299.52,
+            245.05,
+            323.92,
+            280.82
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 32.32,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p19-s25",
+          "text": "(",
+          "bbox": [
+            267.48,
+            245.05,
+            278.24,
+            280.82
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 32.32,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p19-s26",
+          "text": " =",
+          "bbox": [
+            217.44,
+            219.85,
+            243.28,
+            255.62
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 32.32,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p19-s27",
+          "text": "4.167",
+          "bbox": [
+            564.36,
+            219.85,
+            637.07,
+            255.62
+          ],
+          "font": "CIDFont+F1",
+          "font_size": 32.32,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p19-s28",
+          "text": " =",
+          "bbox": [
+            539.4,
+            219.85,
+            565.24,
+            255.62
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 32.32,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p19-s29",
+          "text": "25)",
+          "bbox": [
+            486.72,
+            245.05,
+            529.8,
+            280.82
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 32.32,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p19-s30",
+          "text": "-",
+          "bbox": [
+            471.0,
+            245.05,
+            481.76,
+            280.82
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 32.32,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p19-s31",
+          "text": "30(30",
+          "bbox": [
+            390.48,
+            245.05,
+            466.1,
+            280.82
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 32.32,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p19-s32",
+          "text": "",
+          "bbox": [
+            320.5,
+            241.36,
+            351.74,
+            280.92
+          ],
+          "font": "CIDFont+F10",
+          "font_size": 32.32,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p19-s33",
+          "text": "",
+          "bbox": [
+            277.3,
+            241.36,
+            309.44,
+            280.92
+          ],
+          "font": "CIDFont+F10",
+          "font_size": 32.32,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p19-s34",
+          "text": "",
+          "bbox": [
+            243.7,
+            241.36,
+            275.84,
+            280.92
+          ],
+          "font": "CIDFont+F10",
+          "font_size": 32.32,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p19-s35",
+          "text": "",
+          "bbox": [
+            320.5,
+            241.36,
+            351.74,
+            280.92
+          ],
+          "font": "CIDFont+F10",
+          "font_size": 32.32,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p19-s36",
+          "text": "",
+          "bbox": [
+            277.3,
+            241.36,
+            309.44,
+            280.92
+          ],
+          "font": "CIDFont+F10",
+          "font_size": 32.32,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p19-s37",
+          "text": "",
+          "bbox": [
+            243.7,
+            241.36,
+            275.84,
+            280.92
+          ],
+          "font": "CIDFont+F10",
+          "font_size": 32.32,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p19-s38",
+          "text": "C)  What is the average number of customers in the system?",
+          "bbox": [
+            110.4,
+            320.02,
+            648.28,
+            348.29
+          ],
+          "font": "CIDFont+F9",
+          "font_size": 21.48,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p19-s39",
+          "text": "",
+          "bbox": [
+            302.01,
+            378.59,
+            333.41,
+            418.35
+          ],
+          "font": "CIDFont+F10",
+          "font_size": 32.48,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p19-s40",
+          "text": "Ls",
+          "bbox": [
+            181.56,
+            402.7,
+            212.06,
+            438.66
+          ],
+          "font": "CIDFont+F8",
+          "font_size": 32.48,
+          "bold": false,
+          "italic": true
+        },
+        {
+          "id": "p19-s41",
+          "text": "",
+          "bbox": [
+            302.01,
+            378.59,
+            333.41,
+            418.35
+          ],
+          "font": "CIDFont+F10",
+          "font_size": 32.48,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p19-s42",
+          "text": "Ls",
+          "bbox": [
+            181.56,
+            402.7,
+            212.06,
+            438.66
+          ],
+          "font": "CIDFont+F8",
+          "font_size": 32.48,
+          "bold": false,
+          "italic": true
+        },
+        {
+          "id": "p19-s43",
+          "text": "5",
+          "bbox": [
+            612.0,
+            402.7,
+            628.24,
+            438.66
+          ],
+          "font": "CIDFont+F1",
+          "font_size": 32.48,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p19-s44",
+          "text": "=",
+          "bbox": [
+            577.2,
+            402.7,
+            595.49,
+            438.66
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 32.48,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p19-s45",
+          "text": "25)",
+          "bbox": [
+            503.76,
+            428.02,
+            547.06,
+            463.98
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 32.48,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p19-s46",
+          "text": "-",
+          "bbox": [
+            481.68,
+            428.02,
+            492.5,
+            463.98
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 32.48,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p19-s47",
+          "text": "(30",
+          "bbox": [
+            414.84,
+            428.02,
+            458.14,
+            463.98
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 32.48,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p19-s48",
+          "text": "5",
+          "bbox": [
+            612.0,
+            402.7,
+            628.24,
+            438.66
+          ],
+          "font": "CIDFont+F1",
+          "font_size": 32.48,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p19-s49",
+          "text": "=",
+          "bbox": [
+            577.2,
+            402.7,
+            595.49,
+            438.66
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 32.48,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p19-s50",
+          "text": "25)",
+          "bbox": [
+            503.76,
+            428.02,
+            547.06,
+            463.98
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 32.48,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p19-s51",
+          "text": "-",
+          "bbox": [
+            481.68,
+            428.02,
+            492.5,
+            463.98
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 32.48,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p19-s52",
+          "text": "(30",
+          "bbox": [
+            414.84,
+            428.02,
+            458.14,
+            463.98
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 32.48,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p19-s53",
+          "text": "25",
+          "bbox": [
+            467.76,
+            382.3,
+            500.24,
+            418.26
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 32.48,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p19-s54",
+          "text": "=",
+          "bbox": [
+            376.2,
+            402.7,
+            394.49,
+            438.66
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 32.48,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p19-s55",
+          "text": " - ",
+          "bbox": [
+            302.76,
+            428.02,
+            333.56,
+            463.98
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 32.48,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p19-s56",
+          "text": "=",
+          "bbox": [
+            234.96,
+            402.7,
+            253.25,
+            438.66
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 32.48,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p19-s57",
+          "text": "",
+          "bbox": [
+            332.97,
+            424.31,
+            364.37,
+            464.07
+          ],
+          "font": "CIDFont+F10",
+          "font_size": 32.48,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p19-s58",
+          "text": "",
+          "bbox": [
+            272.49,
+            424.31,
+            304.8,
+            464.07
+          ],
+          "font": "CIDFont+F10",
+          "font_size": 32.48,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p19-s59",
+          "text": "25",
+          "bbox": [
+            467.76,
+            382.3,
+            500.24,
+            418.26
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 32.48,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p19-s60",
+          "text": "=",
+          "bbox": [
+            376.2,
+            402.7,
+            394.49,
+            438.66
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 32.48,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p19-s61",
+          "text": " - ",
+          "bbox": [
+            302.76,
+            428.02,
+            333.56,
+            463.98
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 32.48,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p19-s62",
+          "text": "=",
+          "bbox": [
+            234.96,
+            402.7,
+            253.25,
+            438.66
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 32.48,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p19-s63",
+          "text": "",
+          "bbox": [
+            332.97,
+            424.31,
+            364.37,
+            464.07
+          ],
+          "font": "CIDFont+F10",
+          "font_size": 32.48,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p19-s64",
+          "text": "",
+          "bbox": [
+            272.49,
+            424.31,
+            304.8,
+            464.07
+          ],
+          "font": "CIDFont+F10",
+          "font_size": 32.48,
+          "bold": false,
+          "italic": false
+        }
+      ],
+      "heading_candidates": [
+        "Queuing Models / Waiting Line Model",
+        "4.167",
+        "25)",
+        "30(30",
+        "(25)",
+        "(30",
+        "B) What is the average number of customers in line?",
+        "C) What is the average number of customers in the system?"
+      ],
+      "image_count": 0,
+      "rendered_image": "/private/tmp/Attend75-studyme-proof/research/studyme-proof/eight-chapter/artifacts/qbm7/pages/page-19.jpg",
+      "needs_vision": true,
+      "extraction_warnings": [
+        "formula symbols may be corrupted"
+      ]
+    },
+    {
+      "number": 20,
+      "width": 792.0,
+      "height": 612.0,
+      "native_text": "Queuing Models / Waiting Line Model\nD)  What is the average waiting time in line?\nmins\n10\n=\nhrs\n.1667\n=\n=\n\nLq\nWq\nmins\n10\n=\nhrs\n.1667\n=\n=\n\nLq\nWq\nE)  What is the average waiting time in the system?\nLs\nWs\nLs\nWs\nmins\n12\n=\nhrs\n.2\n=\n= \nmins\n12\n=\nhrs\n.2\n=\n= ",
+      "recovered_text": "Queuing Models / Waiting Line Model\nD) What is the average waiting time in line?\nE) What is the average waiting time in the system?\nFORMULA: Wq = Lq / λ = .1667 hrs = 10 mins\nFORMULA: Ws = Ls / λ = .2 hrs = 12 mins",
+      "recovery_model": "gemini-3.5-flash-lite",
+      "recovery_confidence": 0.98,
+      "spans": [
+        {
+          "id": "p20-s0",
+          "text": "Queuing Models / Waiting Line Model",
+          "bbox": [
+            52.68,
+            95.75,
+            483.98,
+            124.98
+          ],
+          "font": "CIDFont+F1",
+          "font_size": 26.4,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p20-s1",
+          "text": "D)  What is the average waiting time in line?",
+          "bbox": [
+            140.15,
+            141.83,
+            542.28,
+            170.1
+          ],
+          "font": "CIDFont+F9",
+          "font_size": 21.48,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p20-s2",
+          "text": "mins",
+          "bbox": [
+            562.92,
+            217.45,
+            637.65,
+            257.84
+          ],
+          "font": "CIDFont+F1",
+          "font_size": 36.49,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p20-s3",
+          "text": "10",
+          "bbox": [
+            515.88,
+            217.45,
+            552.37,
+            257.84
+          ],
+          "font": "CIDFont+F1",
+          "font_size": 36.49,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p20-s4",
+          "text": "=",
+          "bbox": [
+            486.6,
+            217.45,
+            507.14,
+            257.84
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 36.49,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p20-s5",
+          "text": "hrs",
+          "bbox": [
+            428.64,
+            217.45,
+            473.23,
+            257.84
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 36.49,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p20-s6",
+          "text": ".1667",
+          "bbox": [
+            328.56,
+            217.45,
+            410.66,
+            257.84
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 36.49,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p20-s7",
+          "text": "=",
+          "bbox": [
+            299.28,
+            217.45,
+            319.82,
+            257.84
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 36.49,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p20-s8",
+          "text": "=",
+          "bbox": [
+            207.24,
+            217.45,
+            227.78,
+            257.84
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 36.49,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p20-s9",
+          "text": "",
+          "bbox": [
+            254.67,
+            241.73,
+            289.94,
+            286.39
+          ],
+          "font": "CIDFont+F10",
+          "font_size": 36.49,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p20-s10",
+          "text": "Lq",
+          "bbox": [
+            243.72,
+            194.41,
+            282.26,
+            234.8
+          ],
+          "font": "CIDFont+F8",
+          "font_size": 36.49,
+          "bold": false,
+          "italic": true
+        },
+        {
+          "id": "p20-s11",
+          "text": "Wq",
+          "bbox": [
+            142.8,
+            217.45,
+            191.44,
+            257.84
+          ],
+          "font": "CIDFont+F8",
+          "font_size": 36.49,
+          "bold": false,
+          "italic": true
+        },
+        {
+          "id": "p20-s12",
+          "text": "mins",
+          "bbox": [
+            562.92,
+            217.45,
+            637.65,
+            257.84
+          ],
+          "font": "CIDFont+F1",
+          "font_size": 36.49,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p20-s13",
+          "text": "10",
+          "bbox": [
+            515.88,
+            217.45,
+            552.37,
+            257.84
+          ],
+          "font": "CIDFont+F1",
+          "font_size": 36.49,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p20-s14",
+          "text": "=",
+          "bbox": [
+            486.6,
+            217.45,
+            507.14,
+            257.84
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 36.49,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p20-s15",
+          "text": "hrs",
+          "bbox": [
+            428.64,
+            217.45,
+            473.23,
+            257.84
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 36.49,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p20-s16",
+          "text": ".1667",
+          "bbox": [
+            328.56,
+            217.45,
+            410.66,
+            257.84
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 36.49,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p20-s17",
+          "text": "=",
+          "bbox": [
+            299.28,
+            217.45,
+            319.82,
+            257.84
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 36.49,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p20-s18",
+          "text": "=",
+          "bbox": [
+            207.24,
+            217.45,
+            227.78,
+            257.84
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 36.49,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p20-s19",
+          "text": "",
+          "bbox": [
+            254.67,
+            241.73,
+            289.94,
+            286.39
+          ],
+          "font": "CIDFont+F10",
+          "font_size": 36.49,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p20-s20",
+          "text": "Lq",
+          "bbox": [
+            243.72,
+            194.41,
+            282.26,
+            234.8
+          ],
+          "font": "CIDFont+F8",
+          "font_size": 36.49,
+          "bold": false,
+          "italic": true
+        },
+        {
+          "id": "p20-s21",
+          "text": "Wq",
+          "bbox": [
+            142.8,
+            217.45,
+            191.44,
+            257.84
+          ],
+          "font": "CIDFont+F8",
+          "font_size": 36.49,
+          "bold": false,
+          "italic": true
+        },
+        {
+          "id": "p20-s22",
+          "text": "E)  What is the average waiting time in the system?",
+          "bbox": [
+            140.15,
+            331.79,
+            600.49,
+            360.06
+          ],
+          "font": "CIDFont+F9",
+          "font_size": 21.48,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p20-s23",
+          "text": "Ls",
+          "bbox": [
+            254.16,
+            387.81,
+            292.0,
+            432.43
+          ],
+          "font": "CIDFont+F8",
+          "font_size": 40.3,
+          "bold": false,
+          "italic": true
+        },
+        {
+          "id": "p20-s24",
+          "text": "Ws",
+          "bbox": [
+            146.28,
+            413.13,
+            195.53,
+            457.75
+          ],
+          "font": "CIDFont+F8",
+          "font_size": 40.3,
+          "bold": false,
+          "italic": true
+        },
+        {
+          "id": "p20-s25",
+          "text": "Ls",
+          "bbox": [
+            254.16,
+            387.81,
+            292.0,
+            432.43
+          ],
+          "font": "CIDFont+F8",
+          "font_size": 40.3,
+          "bold": false,
+          "italic": true
+        },
+        {
+          "id": "p20-s26",
+          "text": "Ws",
+          "bbox": [
+            146.28,
+            413.13,
+            195.53,
+            457.75
+          ],
+          "font": "CIDFont+F8",
+          "font_size": 40.3,
+          "bold": false,
+          "italic": true
+        },
+        {
+          "id": "p20-s27",
+          "text": "mins",
+          "bbox": [
+            549.0,
+            413.13,
+            631.62,
+            457.75
+          ],
+          "font": "CIDFont+F1",
+          "font_size": 40.3,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p20-s28",
+          "text": "12",
+          "bbox": [
+            496.2,
+            413.13,
+            536.5,
+            457.75
+          ],
+          "font": "CIDFont+F1",
+          "font_size": 40.3,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p20-s29",
+          "text": "=",
+          "bbox": [
+            463.44,
+            413.13,
+            486.13,
+            457.75
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 40.3,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p20-s30",
+          "text": "hrs",
+          "bbox": [
+            398.52,
+            413.13,
+            447.77,
+            457.75
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 40.3,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p20-s31",
+          "text": ".2",
+          "bbox": [
+            355.68,
+            413.13,
+            385.91,
+            457.75
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 40.3,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p20-s32",
+          "text": "=",
+          "bbox": [
+            322.92,
+            413.13,
+            345.61,
+            457.75
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 40.3,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p20-s33",
+          "text": "=",
+          "bbox": [
+            213.36,
+            413.13,
+            236.05,
+            457.75
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 40.3,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p20-s34",
+          "text": " ",
+          "bbox": [
+            233.03,
+            408.54,
+            297.3,
+            489.31
+          ],
+          "font": "CIDFont+F10",
+          "font_size": 40.3,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p20-s35",
+          "text": "mins",
+          "bbox": [
+            549.0,
+            413.13,
+            631.62,
+            457.75
+          ],
+          "font": "CIDFont+F1",
+          "font_size": 40.3,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p20-s36",
+          "text": "12",
+          "bbox": [
+            496.2,
+            413.13,
+            536.5,
+            457.75
+          ],
+          "font": "CIDFont+F1",
+          "font_size": 40.3,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p20-s37",
+          "text": "=",
+          "bbox": [
+            463.44,
+            413.13,
+            486.13,
+            457.75
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 40.3,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p20-s38",
+          "text": "hrs",
+          "bbox": [
+            398.52,
+            413.13,
+            447.77,
+            457.75
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 40.3,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p20-s39",
+          "text": ".2",
+          "bbox": [
+            355.68,
+            413.13,
+            385.91,
+            457.75
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 40.3,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p20-s40",
+          "text": "=",
+          "bbox": [
+            322.92,
+            413.13,
+            345.61,
+            457.75
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 40.3,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p20-s41",
+          "text": "=",
+          "bbox": [
+            213.36,
+            413.13,
+            236.05,
+            457.75
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 40.3,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p20-s42",
+          "text": " ",
+          "bbox": [
+            233.03,
+            408.54,
+            297.3,
+            489.31
+          ],
+          "font": "CIDFont+F10",
+          "font_size": 40.3,
+          "bold": false,
+          "italic": false
+        }
+      ],
+      "heading_candidates": [
+        "Queuing Models / Waiting Line Model",
+        "mins",
+        "hrs",
+        ".1667",
+        "D) What is the average waiting time in line?",
+        "E) What is the average waiting time in the system?"
+      ],
+      "image_count": 0,
+      "rendered_image": "/private/tmp/Attend75-studyme-proof/research/studyme-proof/eight-chapter/artifacts/qbm7/pages/page-20.jpg",
+      "needs_vision": true,
+      "extraction_warnings": [
+        "formula symbols may be corrupted"
+      ]
+    },
+    {
+      "number": 21,
+      "width": 792.0,
+      "height": 612.0,
+      "native_text": "Queuing Models / Waiting Line Model\nF)  What is the probability that exactly two cars will be\nin the system (one being served and the other waiting in\nline)?\np\n=\n( 1 -\nn\n\n\n) (\n)\np\n=\n( 1 -\nn\nn\n\n\nn\n\n\n\n\n) (\n)\np  =  (1-\n=\n2\n25\n30\n)(\n)\n.1157\np  =  (1-\n=\n2\n2\n25\n30\n2\n25\n30\n25\n30\n)(\n)\n.1157",
+      "recovered_text": "F) What is the probability that exactly two cars will be in the system (one being served and the other waiting in line)?\nFORMULA: p_n = (1 - lambda / mu) (lambda / mu)^n\nFORMULA: p_2 = (1 - 25 / 30) (25 / 30)^2 = .1157",
+      "recovery_model": "gemini-3.5-flash-lite",
+      "recovery_confidence": 1.0,
+      "spans": [
+        {
+          "id": "p21-s0",
+          "text": "Queuing Models / Waiting Line Model",
+          "bbox": [
+            60.35,
+            103.8,
+            491.65,
+            133.02
+          ],
+          "font": "CIDFont+F1",
+          "font_size": 26.4,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p21-s1",
+          "text": "F)  What is the probability that exactly two cars will be ",
+          "bbox": [
+            145.08,
+            148.55,
+            646.42,
+            176.82
+          ],
+          "font": "CIDFont+F9",
+          "font_size": 21.48,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p21-s2",
+          "text": "in the system (one being served and the other waiting in ",
+          "bbox": [
+            145.08,
+            174.35,
+            656.31,
+            202.62
+          ],
+          "font": "CIDFont+F9",
+          "font_size": 21.48,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p21-s3",
+          "text": "line)?",
+          "bbox": [
+            145.08,
+            200.03,
+            194.72,
+            228.3
+          ],
+          "font": "CIDFont+F9",
+          "font_size": 21.48,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p21-s4",
+          "text": "p",
+          "bbox": [
+            164.04,
+            277.14,
+            180.5,
+            313.59
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 32.93,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p21-s5",
+          "text": " =",
+          "bbox": [
+            223.97,
+            277.14,
+            274.78,
+            313.59
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 32.93,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p21-s6",
+          "text": " ( 1 -",
+          "bbox": [
+            309.25,
+            277.14,
+            392.66,
+            313.59
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 32.93,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p21-s7",
+          "text": "n",
+          "bbox": [
+            202.44,
+            307.22,
+            209.3,
+            322.4
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 13.72,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p21-s8",
+          "text": "",
+          "bbox": [
+            517.25,
+            250.35,
+            549.08,
+            290.65
+          ],
+          "font": "CIDFont+F10",
+          "font_size": 32.93,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p21-s9",
+          "text": "",
+          "bbox": [
+            517.61,
+            296.31,
+            550.37,
+            336.61
+          ],
+          "font": "CIDFont+F10",
+          "font_size": 32.93,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p21-s10",
+          "text": ") (",
+          "bbox": [
+            468.36,
+            277.14,
+            500.07,
+            313.59
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 32.93,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p21-s11",
+          "text": ")",
+          "bbox": [
+            567.8,
+            277.14,
+            578.77,
+            313.59
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 32.93,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p21-s12",
+          "text": "p",
+          "bbox": [
+            164.04,
+            277.14,
+            180.5,
+            313.59
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 32.93,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p21-s13",
+          "text": " =",
+          "bbox": [
+            223.97,
+            277.14,
+            274.78,
+            313.59
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 32.93,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p21-s14",
+          "text": " ( 1 -",
+          "bbox": [
+            309.25,
+            277.14,
+            392.66,
+            313.59
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 32.93,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p21-s15",
+          "text": "n",
+          "bbox": [
+            202.44,
+            307.22,
+            209.3,
+            322.4
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 13.72,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p21-s16",
+          "text": "n",
+          "bbox": [
+            593.52,
+            270.98,
+            600.38,
+            286.16
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 13.72,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p21-s17",
+          "text": "",
+          "bbox": [
+            418.01,
+            250.35,
+            449.84,
+            290.65
+          ],
+          "font": "CIDFont+F10",
+          "font_size": 32.93,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p21-s18",
+          "text": "",
+          "bbox": [
+            418.25,
+            296.31,
+            451.01,
+            336.61
+          ],
+          "font": "CIDFont+F10",
+          "font_size": 32.93,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p21-s19",
+          "text": "n",
+          "bbox": [
+            593.52,
+            270.98,
+            600.38,
+            286.16
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 13.72,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p21-s20",
+          "text": "",
+          "bbox": [
+            418.01,
+            250.35,
+            449.84,
+            290.65
+          ],
+          "font": "CIDFont+F10",
+          "font_size": 32.93,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p21-s21",
+          "text": "",
+          "bbox": [
+            418.25,
+            296.31,
+            451.01,
+            336.61
+          ],
+          "font": "CIDFont+F10",
+          "font_size": 32.93,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p21-s22",
+          "text": "",
+          "bbox": [
+            517.25,
+            250.35,
+            549.08,
+            290.65
+          ],
+          "font": "CIDFont+F10",
+          "font_size": 32.93,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p21-s23",
+          "text": "",
+          "bbox": [
+            517.61,
+            296.31,
+            550.37,
+            336.61
+          ],
+          "font": "CIDFont+F10",
+          "font_size": 32.93,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p21-s24",
+          "text": ") (",
+          "bbox": [
+            468.36,
+            277.14,
+            500.07,
+            313.59
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 32.93,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p21-s25",
+          "text": ")",
+          "bbox": [
+            567.8,
+            277.14,
+            578.77,
+            313.59
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 32.93,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p21-s26",
+          "text": "p  =  (1-",
+          "bbox": [
+            164.88,
+            408.84,
+            310.03,
+            449.69
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 36.91,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p21-s27",
+          "text": " =  ",
+          "bbox": [
+            468.25,
+            408.84,
+            529.88,
+            449.69
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 36.91,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p21-s28",
+          "text": "2",
+          "bbox": [
+            188.16,
+            442.54,
+            195.85,
+            459.56
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 15.38,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p21-s29",
+          "text": "25",
+          "bbox": [
+            394.68,
+            383.04,
+            432.69,
+            423.89
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 36.91,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p21-s30",
+          "text": "30",
+          "bbox": [
+            393.6,
+            434.64,
+            431.61,
+            475.49
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 36.91,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p21-s31",
+          "text": ")(",
+          "bbox": [
+            363.6,
+            408.84,
+            388.81,
+            449.69
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 36.91,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p21-s32",
+          "text": ")",
+          "bbox": [
+            437.04,
+            408.84,
+            449.33,
+            449.69
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 36.91,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p21-s33",
+          "text": ".1157",
+          "bbox": [
+            532.68,
+            408.84,
+            619.78,
+            449.69
+          ],
+          "font": "CIDFont+F1",
+          "font_size": 36.91,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p21-s34",
+          "text": "p  =  (1-",
+          "bbox": [
+            164.88,
+            408.84,
+            310.03,
+            449.69
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 36.91,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p21-s35",
+          "text": " =  ",
+          "bbox": [
+            468.25,
+            408.84,
+            529.88,
+            449.69
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 36.91,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p21-s36",
+          "text": "2",
+          "bbox": [
+            188.16,
+            442.54,
+            195.85,
+            459.56
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 15.38,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p21-s37",
+          "text": "2",
+          "bbox": [
+            452.64,
+            401.86,
+            460.33,
+            418.88
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 15.38,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p21-s38",
+          "text": "25",
+          "bbox": [
+            321.12,
+            383.04,
+            359.13,
+            423.89
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 36.91,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p21-s39",
+          "text": "30",
+          "bbox": [
+            320.16,
+            434.64,
+            358.17,
+            475.49
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 36.91,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p21-s40",
+          "text": "2",
+          "bbox": [
+            452.64,
+            401.86,
+            460.33,
+            418.88
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 15.38,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p21-s41",
+          "text": "25",
+          "bbox": [
+            321.12,
+            383.04,
+            359.13,
+            423.89
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 36.91,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p21-s42",
+          "text": "30",
+          "bbox": [
+            320.16,
+            434.64,
+            358.17,
+            475.49
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 36.91,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p21-s43",
+          "text": "25",
+          "bbox": [
+            394.68,
+            383.04,
+            432.69,
+            423.89
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 36.91,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p21-s44",
+          "text": "30",
+          "bbox": [
+            393.6,
+            434.64,
+            431.61,
+            475.49
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 36.91,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p21-s45",
+          "text": ")(",
+          "bbox": [
+            363.6,
+            408.84,
+            388.81,
+            449.69
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 36.91,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p21-s46",
+          "text": ")",
+          "bbox": [
+            437.04,
+            408.84,
+            449.33,
+            449.69
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 36.91,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p21-s47",
+          "text": ".1157",
+          "bbox": [
+            532.68,
+            408.84,
+            619.78,
+            449.69
+          ],
+          "font": "CIDFont+F1",
+          "font_size": 36.91,
+          "bold": true,
+          "italic": false
+        }
+      ],
+      "heading_candidates": [
+        "Queuing Models / Waiting Line Model",
+        "( 1 -",
+        ") (",
+        "p = (1-",
+        ".1157"
+      ],
+      "image_count": 0,
+      "rendered_image": "/private/tmp/Attend75-studyme-proof/research/studyme-proof/eight-chapter/artifacts/qbm7/pages/page-21.jpg",
+      "needs_vision": true,
+      "extraction_warnings": [
+        "formula symbols may be corrupted"
+      ]
+    },
+    {
+      "number": 22,
+      "width": 792.0,
+      "height": 612.0,
+      "native_text": "Queuing Models / Waiting Line Model\nQ. Customers arrive at a clinic at the rate of 8/hour (Poisson arrival) and the doctor\ncan serve at the rate of 9/hour (exponential).\n(a) What is the probability that a customer does not join the queue and walks into the\ndoctor’s  room?\n(b) What is the probability that there is no queue?\n(c) What is the probability that there are 10 customers in the system?\n(d) What is the expected number in the system?\n(e) What is the expected waiting time in the queue?",
+      "recovered_text": "",
+      "recovery_model": null,
+      "recovery_confidence": null,
+      "spans": [
+        {
+          "id": "p22-s0",
+          "text": "Queuing Models / Waiting Line Model",
+          "bbox": [
+            43.8,
+            99.08,
+            434.4,
+            125.51
+          ],
+          "font": "CIDFont+F1",
+          "font_size": 23.88,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p22-s1",
+          "text": "Q. Customers arrive at a clinic at the rate of 8/hour (Poisson arrival) and the doctor ",
+          "bbox": [
+            60.36,
+            133.68,
+            722.47,
+            155.6
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p22-s2",
+          "text": "can serve at the rate of 9/hour (exponential). ",
+          "bbox": [
+            60.36,
+            157.43,
+            415.96,
+            179.35
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p22-s3",
+          "text": "(a)",
+          "bbox": [
+            60.36,
+            193.01,
+            77.99,
+            210.54
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 15.84,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p22-s4",
+          "text": " What is the probability that a customer does not join the queue and walks into the ",
+          "bbox": [
+            77.99,
+            189.47,
+            732.91,
+            211.4
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p22-s5",
+          "text": "doctor’s  room? ",
+          "bbox": [
+            82.68,
+            213.24,
+            212.57,
+            235.16
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p22-s6",
+          "text": "(b)",
+          "bbox": [
+            60.36,
+            248.81,
+            78.78,
+            266.34
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 15.84,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p22-s7",
+          "text": " What is the probability that there is no queue? ",
+          "bbox": [
+            78.78,
+            245.28,
+            452.34,
+            267.2
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p22-s8",
+          "text": "(c)",
+          "bbox": [
+            60.36,
+            280.84,
+            77.99,
+            298.38
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 15.84,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p22-s9",
+          "text": " What is the probability that there are 10 customers in the system? ",
+          "bbox": [
+            77.99,
+            277.32,
+            605.2,
+            299.24
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p22-s10",
+          "text": "(d) What is the expected number in the system?",
+          "bbox": [
+            60.36,
+            309.24,
+            436.42,
+            331.16
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p22-s11",
+          "text": "(e) What is the expected waiting time in the queue?",
+          "bbox": [
+            60.36,
+            341.28,
+            466.91,
+            363.2
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": false
+        }
+      ],
+      "heading_candidates": [
+        "Queuing Models / Waiting Line Model"
+      ],
+      "image_count": 0,
+      "rendered_image": null,
+      "needs_vision": false,
+      "extraction_warnings": []
+    },
+    {
+      "number": 23,
+      "width": 792.0,
+      "height": 612.0,
+      "native_text": "Solution: Given = 8/hour, = 9/hour\n(a) The customer goes directly to the doctor when there is no one in the system. The\nprobability is:\n(b) There is no queue when there is either no one in the system or there is one\nperson in the system. The probability is:\n(c) The probability that there are 10 customers in the system is:",
+      "recovered_text": "",
+      "recovery_model": null,
+      "recovery_confidence": null,
+      "spans": [
+        {
+          "id": "p23-s0",
+          "text": "Solution: Given = 8/hour, = 9/hour",
+          "bbox": [
+            60.36,
+            116.04,
+            336.03,
+            137.96
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p23-s1",
+          "text": "(a) The customer goes directly to the doctor when there is no one in the system. The ",
+          "bbox": [
+            60.36,
+            137.39,
+            729.79,
+            159.31
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p23-s2",
+          "text": "probability is:",
+          "bbox": [
+            60.36,
+            158.76,
+            170.78,
+            180.68
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p23-s3",
+          "text": "(b) There is no queue when there is either no one in the system or there is one ",
+          "bbox": [
+            60.36,
+            269.04,
+            679.9,
+            290.96
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p23-s4",
+          "text": "person in the system. The probability is:",
+          "bbox": [
+            60.36,
+            290.4,
+            378.09,
+            312.32
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p23-s5",
+          "text": "(c) The probability that there are 10 customers in the system is:",
+          "bbox": [
+            60.36,
+            408.96,
+            560.24,
+            430.87
+          ],
+          "font": "CIDFont+F3",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": false
+        }
+      ],
+      "heading_candidates": [],
+      "image_count": 3,
+      "rendered_image": null,
+      "needs_vision": false,
+      "extraction_warnings": []
+    }
+  ],
+  "parser_version": "source-ir-v2"
+}

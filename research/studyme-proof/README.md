@@ -86,3 +86,24 @@ python3 -m http.server 5199 --bind ::1 --directory dist
 ```
 
 The V2 implementation is not imported by production code. See `V2_REDESIGN.md` for the source-content contract and interaction changes.
+
+## Reusable compiler and eight-chapter test
+
+The next private phase lives under:
+
+- `compiler/`: strict source, map, adaptive block, routing, verification and publish-gate modules.
+- `eight-chapter/outputs/`: source IR, chapter maps, representative lessons, deterministic overlays and learner-safe projections.
+- `eight-chapter/reports/`: grounding/readability audit and KaTeX formula validation.
+- `eight-chapter/preview/`: generic React renderer for all eight chapters.
+- `EIGHT_CHAPTER_REPORT.md`: results and remaining limitations.
+
+Run the generic preview after building it:
+
+```bash
+python3 research/studyme-proof/scripts/build_eight_preview_data.py
+cd research/studyme-proof/eight-chapter/preview
+npm run build
+python3 -m http.server 5200 --bind ::1 --directory dist
+```
+
+The private URL is `http://localhost:5200/`. No compiler or preview module is imported by production StudyMe.

@@ -1,0 +1,558 @@
+{
+  "chapter_title": "Transportation Problem",
+  "chapter_nature": "mixed",
+  "source_order_topic_ids": [
+    "t1",
+    "t2",
+    "t3",
+    "t4",
+    "t5",
+    "t6",
+    "t7",
+    "t8"
+  ],
+  "topics": [
+    {
+      "id": "t1",
+      "title": "Introduction and Objectives",
+      "parent_id": null,
+      "source": {
+        "pages": [
+          2
+        ],
+        "span_ids": []
+      },
+      "side_headings": [],
+      "must_cover": [
+        "Transportation involves moving goods from one place to another across cities, places, or countries",
+        "Movement incurs costs or expenses, making it a minimization type of problem"
+      ],
+      "emphasis": {
+        "rank": 8,
+        "level": "foundation",
+        "source_depth": "Basic definition and identification as a minimization problem.",
+        "confidence": 0.95
+      },
+      "representations": [
+        {
+          "type": "direct_explanation",
+          "purpose": "Define transportation and its cost-minimization objective",
+          "source": {
+            "pages": [
+              2
+            ],
+            "span_ids": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Problem Formulation",
+      "parent_id": null,
+      "source": {
+        "pages": [
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "span_ids": []
+      },
+      "side_headings": [
+        {
+          "title": "Formulation",
+          "simplified_meaning": "Mathematical setup of supply, demand, and variables",
+          "source": {
+            "pages": [
+              4,
+              5,
+              7
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "title": "Details of Transportation Problem",
+          "simplified_meaning": "Contextual example involving shoe manufacturing and mall demand",
+          "source": {
+            "pages": [
+              8
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "must_cover": [
+        "Supply locations have limited goods and demand locations have known required quantities",
+        "Objective is to minimize shipping cost from origins to destinations",
+        "Variables like X11 denote units shipped from origin 1 to destination 1",
+        "Linear programming formulation with objective function MIN Z and supply/demand equality constraints"
+      ],
+      "emphasis": {
+        "rank": 3,
+        "level": "high",
+        "source_depth": "Detailed mathematical formulation with objective function, constraints, and tabular network diagrams.",
+        "confidence": 0.98
+      },
+      "representations": [
+        {
+          "type": "formula_method",
+          "purpose": "State objective function and constraints",
+          "source": {
+            "pages": [
+              7
+            ],
+            "span_ids": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "Balanced and Unbalanced Transportation Problems",
+      "parent_id": null,
+      "source": {
+        "pages": [
+          9,
+          52,
+          53,
+          54,
+          65
+        ],
+        "span_ids": []
+      },
+      "side_headings": [
+        {
+          "title": "Balanced transportation problem",
+          "simplified_meaning": "Condition where total supply equals total demand",
+          "source": {
+            "pages": [
+              9
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "title": "Unbalanced matrix",
+          "simplified_meaning": "Handling problems where supply does not equal demand using dummy rows or columns",
+          "source": {
+            "pages": [
+              9,
+              52
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "must_cover": [
+        "Balanced problem occurs when total supply equals total demand",
+        "Unbalanced problems must be balanced before solving",
+        "If sum of supplies > sum of demands, add a dummy demand point (column) with zero transportation cost",
+        "If sum of supplies < sum of demands, add a dummy supply point (row) with zero transportation cost"
+      ],
+      "emphasis": {
+        "rank": 4,
+        "level": "high",
+        "source_depth": "Explicit branching rules for balancing matrix and handling excess supply or demand.",
+        "confidence": 0.98
+      },
+      "representations": [
+        {
+          "type": "decision_rule",
+          "purpose": "Provide rules for balancing unbalanced transportation matrices",
+          "source": {
+            "pages": [
+              52
+            ],
+            "span_ids": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Solution Methods Overview",
+      "parent_id": null,
+      "source": {
+        "pages": [
+          10,
+          11
+        ],
+        "span_ids": []
+      },
+      "side_headings": [
+        {
+          "title": "How to solve Transportation Problem?",
+          "simplified_meaning": "Overview of Initial Feasible and Optimal solution techniques",
+          "source": {
+            "pages": [
+              10,
+              11
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "must_cover": [
+        "Initial Feasible solutions use NWCM, LCM, or VAM",
+        "Optimum solutions use MODI method",
+        "Condition for feasibility: number of allocations equals m + n - 1 where m is rows and n is columns"
+      ],
+      "emphasis": {
+        "rank": 7,
+        "level": "foundation",
+        "source_depth": "Classification tree of solution methods and feasibility condition formula.",
+        "confidence": 0.95
+      },
+      "representations": [
+        {
+          "type": "hierarchy",
+          "purpose": "Map out solution categories and specific methods",
+          "source": {
+            "pages": [
+              10,
+              11
+            ],
+            "span_ids": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "North-West Corner Method (NWCM)",
+      "parent_id": null,
+      "source": {
+        "pages": [
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31
+        ],
+        "span_ids": []
+      },
+      "side_headings": [
+        {
+          "title": "North - West Corner Method",
+          "simplified_meaning": "Step-by-step procedure starting from the upper left cell",
+          "source": {
+            "pages": [
+              13
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "must_cover": [
+        "Select upper left cell and allocate min(a1, b1)",
+        "Move vertically down if supply is exhausted, horizontally if demand is exhausted, or to cell (2,2) if equal",
+        "Continue until allocation is made in the south-east corner cell",
+        "Applied across multiple worked examples"
+      ],
+      "emphasis": {
+        "rank": 2,
+        "level": "high",
+        "source_depth": "Extensive worked examples and step instructions for NWCM.",
+        "confidence": 0.98
+      },
+      "representations": [
+        {
+          "type": "worked_problem",
+          "purpose": "Demonstrate finding initial basic feasible solution using NWCM",
+          "source": {
+            "pages": [
+              20,
+              21,
+              22,
+              23,
+              24
+            ],
+            "span_ids": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "t6",
+      "title": "Least Cost Method (LCM)",
+      "parent_id": null,
+      "source": {
+        "pages": [
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39,
+          40,
+          41
+        ],
+        "span_ids": []
+      },
+      "side_headings": [
+        {
+          "title": "Least Cost Method",
+          "simplified_meaning": "Step-by-step procedure prioritizing the lowest unit cost cells",
+          "source": {
+            "pages": [
+              32
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "must_cover": [
+        "Select the cell having lowest unit cost in the entire table and allocate minimum of supply or demand",
+        "Eliminate exhausted row or column; if costs tie, select cell with maximum allocation",
+        "Repeat process until all supply and demand are satisfied",
+        "Yields lower cost than North-West Corner Method in comparison"
+      ],
+      "emphasis": {
+        "rank": 5,
+        "level": "medium",
+        "source_depth": "Method steps and comparative cost evaluation against NWCM.",
+        "confidence": 0.98
+      },
+      "representations": [
+        {
+          "type": "formula_method",
+          "purpose": "Outline LCM steps and compute total transportation cost",
+          "source": {
+            "pages": [
+              32,
+              37,
+              41
+            ],
+            "span_ids": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "t7",
+      "title": "Vogel's Approximation Method (VAM)",
+      "parent_id": null,
+      "source": {
+        "pages": [
+          42,
+          43,
+          44,
+          45,
+          46,
+          47,
+          48,
+          49,
+          50,
+          51
+        ],
+        "span_ids": []
+      },
+      "side_headings": [
+        {
+          "title": "Vogel's Approximation Method",
+          "simplified_meaning": "Penalty-based method for initial basic feasible solution",
+          "source": {
+            "pages": [
+              42
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "must_cover": [
+        "Calculate penalty for each row and column by taking difference between two smallest unit costs",
+        "Select row or column with highest penalty and allocate to minimum unit cost cell",
+        "Adjust supply/demand, eliminate satisfied rows/columns, and repeat",
+        "Involves lowest cost compared to LCM and NWCM, making it the most preferred method"
+      ],
+      "emphasis": {
+        "rank": 1,
+        "level": "high",
+        "source_depth": "Detailed penalty calculation steps, iterative tables, and preference ranking.",
+        "confidence": 0.98
+      },
+      "representations": [
+        {
+          "type": "worked_problem",
+          "purpose": "Show penalty iterations and optimal initial allocation selection",
+          "source": {
+            "pages": [
+              46,
+              47
+            ],
+            "span_ids": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "t8",
+      "title": "Unbalanced Problems Solved via Methods",
+      "parent_id": "t3",
+      "source": {
+        "pages": [
+          55,
+          56,
+          57,
+          58,
+          59,
+          60,
+          61,
+          62,
+          63,
+          64,
+          66,
+          67
+        ],
+        "span_ids": []
+      },
+      "side_headings": [
+        {
+          "title": "Unbalanced Transportation problems",
+          "simplified_meaning": "Solving unbalanced matrices using NWCM, LCM, and VAM",
+          "source": {
+            "pages": [
+              55,
+              58,
+              61,
+              66
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "must_cover": [
+        "Apply North-West Corner Method to unbalanced problems after adding dummy rows/columns",
+        "Apply Least Cost Method to unbalanced problems after balancing",
+        "Apply Vogel's Approximation Method to unbalanced problems with penalty calculations on balanced matrices"
+      ],
+      "emphasis": {
+        "rank": 6,
+        "level": "case",
+        "source_depth": "Step-by-step tabular iterations applying NWCM, LCM, and VAM to unbalanced matrices.",
+        "confidence": 0.98
+      },
+      "representations": [
+        {
+          "type": "worked_problem",
+          "purpose": "Demonstrate application of allocation methods on balanced dummy matrices",
+          "source": {
+            "pages": [
+              56,
+              60,
+              66
+            ],
+            "span_ids": []
+          }
+        }
+      ]
+    }
+  ],
+  "numerical_families": [
+    {
+      "id": "n1",
+      "title": "North-West Corner Method (NWCM)",
+      "source": {
+        "pages": [
+          13,
+          20,
+          24
+        ],
+        "span_ids": []
+      },
+      "recognition_cues": [
+        "Initial Basic Feasible Solution",
+        "North-West Corner"
+      ],
+      "formula_as_printed": "X11 = min(a1, b1)",
+      "method_steps_as_printed": [
+        "Select upper left cell and allocate min(a1, b1)",
+        "Move down if row supply is exhausted, move right if column demand is exhausted",
+        "Continue until south-east corner is reached"
+      ],
+      "observed_variations": [
+        "Standard balanced table",
+        "Unbalanced table with dummy row/column"
+      ],
+      "verification_plugin": "transportation"
+    },
+    {
+      "id": "n2",
+      "title": "Least Cost Method (LCM)",
+      "source": {
+        "pages": [
+          32,
+          37,
+          41
+        ],
+        "span_ids": []
+      },
+      "recognition_cues": [
+        "Lowest unit cost in entire table",
+        "Least Cost Method"
+      ],
+      "formula_as_printed": "No. of allocations = m + n - 1",
+      "method_steps_as_printed": [
+        "Select cell with lowest unit cost and allocate minimum of supply or demand",
+        "Eliminate exhausted row or column",
+        "Repeat with next lowest unit cost"
+      ],
+      "observed_variations": [
+        "Standard balanced table",
+        "Unbalanced table with dummy row/column"
+      ],
+      "verification_plugin": "transportation"
+    },
+    {
+      "id": "n3",
+      "title": "Vogel's Approximation Method (VAM)",
+      "source": {
+        "pages": [
+          42,
+          46,
+          47,
+          61,
+          62,
+          63
+        ],
+        "span_ids": []
+      },
+      "recognition_cues": [
+        "Penalty for each row and column",
+        "Difference between two smallest unit costs"
+      ],
+      "formula_as_printed": "Penalty = difference between two smallest unit costs in row/column",
+      "method_steps_as_printed": [
+        "Calculate penalties for rows and columns",
+        "Select row/column with highest penalty",
+        "Allocate to minimum unit cost cell in that row/column and adjust"
+      ],
+      "observed_variations": [
+        "Standard balanced table",
+        "Unbalanced table with dummy row/column"
+      ],
+      "verification_plugin": "transportation"
+    }
+  ],
+  "source_issues": []
+}

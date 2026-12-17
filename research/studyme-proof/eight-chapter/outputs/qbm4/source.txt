@@ -1,0 +1,1782 @@
+SOURCE_ID: qbm4
+TITLE_HINT: Transportation Problem
+Use only the source below. [[page:N]] is the required citation format.
+
+[[page:1]]
+HEADING CANDIDATES: TRANSPORTATION PROBLEM | Finding Initial Basic Feasible Solution
+TRANSPORTATION PROBLEM
+Finding Initial Basic Feasible Solution
+
+[[page:2]]
+HEADING CANDIDATES: Transportation Problem
+Transportation Problem
+Transportation means movement of goods from one place
+to another place.
+– It can be from one city to the next city.
+– It can be from one place to the next place.
+– It can be from one country to another country.
+So, movement is going to incur some costs or some
+expenses and we always try to minimize this expenses.
+In
+transportation of goods its going to incur some costs
+and we are going to minimize that costs that is why this is
+also known as minimization type of problem.
+2
+
+[[page:3]]
+500
+600
+600
+400
+200
+250
+150
+[VISION RECOVERY: gemini-3.5-flash-lite; confidence=0.95]
+m-supply points
+n-demand points
+500
+O1
+600
+D1
+600
+O2
+D2
+400
+D3
+200
+250
+O3
+D4
+150
+VISUAL: Arrows from supply points O1, O2, O3 pointing to demand points D1, D2, D3, D4 with cost labels C11, C12, C13, C14, C21, C22, C23, C24, C31, C32, C33, C34
+EXTRACTION WARNING: image-dominant page (91%)
+
+[[page:4]]
+HEADING CANDIDATES: Formulation
+Formulation
+•
+The quantity of goods available at each supply location (origin) is limited, and the
+quantity of goods needed at each of several demand locations (destinations) is
+known.
+•
+The usual objective in a transportation problem is to minimize the cost of shipping
+goods from the origins to the destinations.
+X11 denoting the number of units shipped from Origin 1 to Destination 1
+X12 denoting the number of units shipped from Origin 1 to Destination 2
+X13 denoting the number of units shipped from Origin 1 to Destination 3
+X14 denoting the number of units shipped from Origin 1 to Destination 1
+
+[[page:5]]
+HEADING CANDIDATES: Formulation
+Formulation
+X21 denoting the number of units shipped from Origin 2 to Destination 1
+X22 denoting the number of units shipped from Origin 2 to Destination 2
+X23 denoting the number of units shipped from Origin 2 to Destination 3
+X24 denoting the number of units shipped from Origin 2 to Destination 4
+X31 denoting the number of units shipped from Origin 3 to Destination 1
+X32 denoting the number of units shipped from Origin 3 to Destination 2
+X33 denoting the number of units shipped from Origin 3 to Destination 3
+X34 denoting the number of units shipped from Origin 3 to Destination 4
+
+[[page:6]]
+HEADING CANDIDATES: Demand points | Supply | Supply Points | C11 | X11 | C12 | X12 | C13 | X13 | C14 | X14 | C21
+Demand points
+D1
+D2
+D3
+D4
+Supply
+Supply Points
+500
+S1
+C11
+X11
+C12
+X12
+C13
+X13
+C14
+X14
+600
+S2
+C21
+X21
+C22
+X22
+C23
+X23
+C24
+X24
+250
+S3
+C31
+X31
+C32
+X32
+C33
+X33
+C34
+X34
+Demand
+600
+400
+200
+150
+Total=
+1350
+
+[[page:7]]
+HEADING CANDIDATES: Formulation
+Formulation
+[VISION RECOVERY: gemini-3.5-flash-lite; confidence=0.98]
+MIN. Z = C11X11 + C12X12 + C13X13 + C14X14 + C21X21 + C22X22 + C23X23 + C24X24 + C31X31 + C32X32 + C33X33 + C34X34
+X11 + X12 + X13 + X14 = 500
+X21 + X22 + X23 + X24 = 600
+X31 + X32 + X33 + X34 = 250
+X11 + X21 + X31 = 600
+X12 + X22 + X32 = 400
+X13 + X23 + X33 = 200
+X14 + X24 + X34 = 150
+FORMULA: MIN. Z = C11X11 + C12X12 + C13X13 + C14X14 + C21X21 + C22X22 + C23X23 + C24X24 + C31X31 + C32X32 + C33X33 + C34X34
+FORMULA: X11 + X12 + X13 + X14 = 500
+FORMULA: X21 + X22 + X23 + X24 = 600
+FORMULA: X31 + X32 + X33 + X34 = 250
+FORMULA: X11 + X21 + X31 = 600
+FORMULA: X12 + X22 + X32 = 400
+FORMULA: X13 + X23 + X33 = 200
+FORMULA: X14 + X24 + X34 = 150
+EXTRACTION WARNING: image-dominant page (72%)
+
+[[page:8]]
+HEADING CANDIDATES: Details of Transportation | Problem
+Details of Transportation
+Problem
+Destinations
+Sources
+maximum
+supply which
+means that
+Dhulikhel
+based
+manufacturing
+company can
+supply
+maximum 10
+units of shoes.
+Maximum Demand which means Civil Mall has
+maximum demand of 15 units and Kathmandu Mall
+has maximum demand of 30 units.
+8
+
+[[page:9]]
+HEADING CANDIDATES: Details of Transportation Problem | Balanced transportation problem. | Unbalanced matrix
+Details of Transportation Problem
+When the total supply is equal to total demands than this is Balanced type of
+matrix / Balanced transportation problem.
+While solving transportation problem if we have Unbalanced matrix then we
+should balance it and then solve it.
+Aim of transportation problem is to find out minimum costs in transporting
+shoes from Different city-based manufacturing company to different malls in
+Kathmandu city.
+9
+
+[[page:10]]
+HEADING CANDIDATES: How to solve Transportation | Problem ? | best solution | NWCM | MODI | LCM | VAM
+How to solve Transportation
+Problem ?
+Solutions
+Initial Feasible
+Optimum
+(Optimum solution is always
+the best solution of our
+transportation problem)
+(This gives one solution for our
+transportation problem but this
+may not be our best solution.)
+NWCM
+MODI
+Using this we can find out
+LCM
+best solution  of
+transportation problem
+VAM
+10
+
+[[page:11]]
+HEADING CANDIDATES: How to solve Transportation | Problem ? | Initial Basic Feasible Solution
+How to solve Transportation
+Problem ?
+We cannot directly find out optimum solution, first step is
+to find out Initial Basic Feasible Solution and depending
+upon that solution we can infer if its optimum solution
+exists or not and then we may find optimal solution.
+Initial Feasible :
+NWCM (Northwest – Corner Method)
+LCM (Least – Cost Method)
+VAM (Vogel Approximation Method)
+Condition for feasibility; no. of allocations = m+n-1; where
+m= no. of rows and n= no. of columns
+Optimum :
+MODI (Modified Distribution Method)
+11
+
+[[page:12]]
+HEADING CANDIDATES: Northwest | Corner Method | Northwest - Corner Method
+Northwest
+–
+Corner Method
+12
+[VISION RECOVERY: gemini-3.5-flash-lite; confidence=0.98]
+N
+NW
+NE
+W
+E
+SW
+SE
+S
+12
+VISUAL: Compass rose graphic with directional markers N, NE, E, SE, S, SW, W, NW
+EXTRACTION WARNING: image-dominant page (57%)
+
+[[page:13]]
+HEADING CANDIDATES: North | West Corner Method | Step1: | Select the upper left (north-west) cell of the | transportation matrix and allocate the possible value to X | which is equal to min(a | Step2: | • If allocation made | is equal to | the supply available at the | first source (a | in first row), then move vertically down to
+North
+-
+West Corner Method
+Step1: Select the upper left (north-west) cell of the
+transportation matrix and allocate the possible value to X11
+which is equal to min(a1,b1).
+Step2:
+• If allocation madeis equal tothe supply available at the
+first source (a1 in first row), then move vertically down to
+the cell (2,1).
+• If allocation madeis equal todemand of the first
+destination (b1 in first column), then move horizontally to
+the cell (1,2).
+• If a1=b1 , then allocate X11= a1 or b1 and move to cell (2,2).
+Step3: Continue the process until an allocation is made in
+the south-east corner cell of the transportation table.
+
+[[page:14]]
+[VISION RECOVERY: gemini-3.5-flash-lite; confidence=0.98]
+Civil Mall
+Kathmandu Mall
+People's Plaza
+Supply
+Dhulikhel
+2
+3
+4
+10
+Hetauda
+11
+10
+2
+20
+Bharatpur
+4
+5
+6
+30
+Demand
+15
+30
+15
+60
+60
+TABLE: Columns: Civil Mall, Kathmandu Mall, People's Plaza, Supply
+TABLE: Row Dhulikhel: 2, 3, 4, 10
+TABLE: Row Hetauda: 11, 10, 2, 20
+TABLE: Row Bharatpur: 4, 5, 6, 30
+TABLE: Row Demand: 15, 30, 15, 60
+EXTRACTION WARNING: no native text
+
+[[page:15]]
+[VISION RECOVERY: gemini-3.5-flash-lite; confidence=0.98]
+Civil Mall
+Kathmandu Mall
+People's Plaza
+Supply
+Dhulikhel
+2
+3
+4
+10
+Hetauda
+11
+10
+2
+20
+Bharatpur
+4
+5
+6
+30
+Demand
+15
+30
+15
+60
+60
+TABLE: Columns: Civil Mall, Kathmandu Mall, People's Plaza, Supply
+TABLE: Row Dhulikhel: 2, 3, 4, 10
+TABLE: Row Hetauda: 11, 10, 2, 20
+TABLE: Row Bharatpur: 4, 5, 6, 30
+TABLE: Row Demand: 15, 30, 15, 60
+EXTRACTION WARNING: no native text
+
+[[page:16]]
+[VISION RECOVERY: gemini-3.5-flash-lite; confidence=0.98]
+Civil Mall
+Kathmandu Mall
+People's Plaza
+Supply
+Dhulikhel
+2
+3
+4
+10
+Hetauda
+11
+10
+2
+20
+Bharatpur
+4
+5
+6
+30
+Demand
+15
+30
+15
+60
+60
+TABLE: Columns: Civil Mall, Kathmandu Mall, People's Plaza, Supply
+TABLE: Row Dhulikhel: 2, 3, 4, 10
+TABLE: Row Hetauda: 11, 10, 2, 20
+TABLE: Row Bharatpur: 4, 5, 6, 30
+TABLE: Row Demand: 15, 30, 15, 60
+EXTRACTION WARNING: no native text
+
+[[page:17]]
+[VISION RECOVERY: gemini-3.5-flash-lite; confidence=1.0]
+Civil Mall
+Kathmandu Mall
+People’s Plaza
+Supply
+Dhulikhel
+2
+3
+4
+10
+Hetauda
+11
+10
+2
+20
+Bharatpur
+4
+5
+6
+30
+Demand
+15
+30
+15
+60
+60
+TABLE: Civil Mall | Kathmandu Mall | People’s Plaza | Supply
+TABLE: Dhulikhel | 2 | 3 | 4 | 10
+TABLE: Hetauda | 11 | 10 | 2 | 20
+TABLE: Bharatpur | 4 | 5 | 6 | 30
+TABLE: Demand | 15 | 30 | 15 | 60 / 60
+EXTRACTION WARNING: no native text
+
+[[page:18]]
+[VISION RECOVERY: gemini-3.5-flash-lite; confidence=1.0]
+Civil Mall
+Kathmandu Mall
+People’s Plaza
+Supply
+Dhulikhel
+2
+3
+4
+10
+Hetauda
+11
+10
+2
+20
+Bharatpur
+4
+5
+6
+30
+Demand
+15
+30
+15
+60
+60
+TABLE: Civil Mall | Kathmandu Mall | People’s Plaza | Supply
+TABLE: Dhulikhel | 2 | 3 | 4 | 10
+TABLE: Hetauda | 11 | 10 | 2 | 20
+TABLE: Bharatpur | 4 | 5 | 6 | 30
+TABLE: Demand | 15 | 30 | 15 | 60 / 60
+EXTRACTION WARNING: no native text
+
+[[page:19]]
+[VISION RECOVERY: gemini-3.8-flash; confidence=1.0]
+[VISION CONFIRMED: no readable instructional text on this page]
+EXTRACTION WARNING: no native text
+
+[[page:20]]
+HEADING CANDIDATES: Example
+Example
+:
+Solve the Transportation Table to find Initial Basic Feasible
+Solution using North
+-
+West Corner Method.
+D1
+D2
+D3
+D4
+S1
+7
+S2
+9
+S3
+18
+Supply
+19
+30
+50
+10
+5
+2
+70
+30
+40
+60
+6
+3
+40
+8
+70
+20
+4
+14
+Demand
+34
+5
+8
+7
+14
+
+[[page:21]]
+HEADING CANDIDATES: Example: Solve the Transportation Table to find Initial Basic Feasible Solution using North-West Corner Method.
+[VISION RECOVERY: gemini-3.5-flash-lite; confidence=1.0]
+Example: Solve the Transportation Table to find Initial Basic Feasible Solution using North-West Corner Method.
+D1
+D2
+D3
+D4
+Supply
+S1
+19
+30
+50
+10
+7
+S2
+70
+30
+40
+60
+9
+S3
+40
+8
+70
+20
+18
+Demand
+5
+8
+7
+14
+34
+TABLE:  | D1 | D2 | D3 | D4 | Supply
+TABLE: S1 | 19 | 30 | 50 | 10 | 7
+TABLE: S2 | 70 | 30 | 40 | 60 | 9
+TABLE: S3 | 40 | 8 | 70 | 20 | 18
+TABLE: Demand | 5 | 8 | 7 | 14 | 34
+EXTRACTION WARNING: no native text
+
+[[page:22]]
+HEADING CANDIDATES: Example: Solve the Transportation Table to find Initial Basic Feasible Solution using North-West Corner Method.
+[VISION RECOVERY: gemini-3.5-flash-lite; confidence=1.0]
+Example: Solve the Transportation Table to find Initial Basic Feasible Solution using North-West Corner Method.
+D1
+D2
+D3
+D4
+Supply
+S1
+19
+30
+50
+10
+7
+S2
+70
+30
+40
+60
+9
+S3
+40
+8
+70
+20
+18
+Demand
+5
+8
+7
+14
+34
+TABLE:  | D1 | D2 | D3 | D4 | Supply
+TABLE: S1 | 19 | 30 | 50 | 10 | 7
+TABLE: S2 | 70 | 30 | 40 | 60 | 9
+TABLE: S3 | 40 | 8 | 70 | 20 | 18
+TABLE: Demand | 5 | 8 | 7 | 14 | 34
+EXTRACTION WARNING: no native text
+
+[[page:23]]
+HEADING CANDIDATES: Example: Solve the Transportation Table to find Initial Basic Feasible Solution using North-West Corner Method.
+[VISION RECOVERY: gemini-3.5-flash-lite; confidence=1.0]
+Example: Solve the Transportation Table to find Initial Basic Feasible Solution using North-West Corner Method.
+D1
+D2
+D3
+D4
+Supply
+S1
+19
+30
+50
+10
+7
+S2
+70
+30
+40
+60
+9
+S3
+40
+8
+70
+20
+18
+Demand
+5
+8
+7
+14
+34
+TABLE:  | D1 | D2 | D3 | D4 | Supply
+TABLE: S1 | 19 | 30 | 50 | 10 | 7
+TABLE: S2 | 70 | 30 | 40 | 60 | 9
+TABLE: S3 | 40 | 8 | 70 | 20 | 18
+TABLE: Demand | 5 | 8 | 7 | 14 | 34
+EXTRACTION WARNING: no native text
+
+[[page:24]]
+HEADING CANDIDATES: Example
+Example
+:
+Solve the Transportation Table to find Initial Basic Feasible
+Solution using North
+-
+West Corner Method.
+Total Cost =19*5+30*2+30*6+40*3+70*4+20*14
+= Rs. 1015
+Feasibility: No. of allocations = m+n
+-
+1
+6 = 3+4
+-
+1
+6 = 6
+D1
+D2
+D3
+D4
+S1
+7
+S2
+9
+S3
+18
+Supply
+19
+30
+50
+10
+5
+2
+70
+30
+40
+60
+6
+3
+40
+8
+70
+20
+4
+14
+Demand
+34
+5
+8
+7
+14
+
+[[page:25]]
+HEADING CANDIDATES: Problem
+Problem
+Civil Mall
+Kathmandu Mall
+People’s Plaza
+Supply
+20
+Dhulikhel
+3
+2
+1
+Hetauda
+40
+2
+4
+1
+Bharatpur
+3
+5
+2
+40
+7
+6
+4
+25
+Pokhara
+Demand
+40
+30
+55
+25
+
+[[page:26]]
+[VISION RECOVERY: gemini-3.5-flash-lite; confidence=1.0]
+Civil Mall Kathmandu Mall People's Plaza Supply
+Dhulikhel 3 2 1 20
+Hetauda 2 4 1 40
+Bharatpur 3 5 2 40
+Pokhara 4 6 7 25
+Demand 40 30 55
+TABLE: Civil Mall | Kathmandu Mall | People's Plaza | Supply
+TABLE: Dhulikhel | 3 | 2 | 1 | 20
+TABLE: Hetauda | 2 | 4 | 1 | 40
+TABLE: Bharatpur | 3 | 5 | 2 | 40
+TABLE: Pokhara | 4 | 6 | 7 | 25
+TABLE: Demand | 40 | 30 | 55 | 
+EXTRACTION WARNING: no native text; image-dominant page (33%)
+
+[[page:27]]
+[VISION RECOVERY: gemini-3.5-flash-lite; confidence=1.0]
+Civil Mall Kathmandu Mall People's Plaza Supply
+Dhulikhel 3 2 1 20
+Hetauda 2 4 1 40
+Bharatpur 3 5 2 40
+Pokhara 4 6 7 25
+Demand 40 30 55
+TABLE: Civil Mall | Kathmandu Mall | People's Plaza | Supply
+TABLE: Dhulikhel | 3 | 2 | 1 | 20
+TABLE: Hetauda | 2 | 4 | 1 | 40
+TABLE: Bharatpur | 3 | 5 | 2 | 40
+TABLE: Pokhara | 4 | 6 | 7 | 25
+TABLE: Demand | 40 | 30 | 55 | 
+EXTRACTION WARNING: no native text; image-dominant page (33%)
+
+[[page:28]]
+HEADING CANDIDATES: Problem
+Problem
+Total Cost : 20*3+20*2+20*4+10* 5+ 30*2+25*7=465
+BFS: No. of allocations = m+n-1
+6   = 4+3-1=6
+Civil Mall
+Kathmandu Mall
+People’s Plaza
+Supply
+20
+20
+Dhulikhel
+3
+2
+1
+20
+20
+Hetauda
+40
+2
+4
+1
+30
+Bharatpur
+10
+3
+5
+2
+40
+25
+7
+6
+4
+25
+Pokhara
+Demand
+40
+30
+55
+125
+125
+28
+
+[[page:29]]
+HEADING CANDIDATES: Problem
+Problem
+[VISION RECOVERY: gemini-3.5-flash-lite; confidence=1.0]
+Problem
+D1 D2 D3 D4 Supply
+O1 5 3 6 2 19
+O2 4 7 9 1 37
+O3 3 4 7 5 34
+Demand 16 18 31 25
+TABLE: D1 | D2 | D3 | D4 | Supply
+TABLE: O1 | 5 | 3 | 6 | 2 | 19
+TABLE: O2 | 4 | 7 | 9 | 1 | 37
+TABLE: O3 | 3 | 4 | 7 | 5 | 34
+TABLE: Demand | 16 | 18 | 31 | 25 | 
+EXTRACTION WARNING: image-dominant page (47%)
+
+[[page:30]]
+[VISION RECOVERY: gemini-3.5-flash-lite; confidence=1.0]
+D1 D2 D3 D4 Supply
+O1 5 3 6 2 19
+O2 4 7 9 1 37
+O3 3 4 7 5 34
+Demand 16 18 31 25
+TABLE: D1 | D2 | D3 | D4 | Supply
+TABLE: O1 | 5 | 3 | 6 | 2 | 19
+TABLE: O2 | 4 | 7 | 9 | 1 | 37
+TABLE: O3 | 3 | 4 | 7 | 5 | 34
+TABLE: Demand | 16 | 18 | 31 | 25 | 
+EXTRACTION WARNING: no native text
+
+[[page:31]]
+[VISION RECOVERY: gemini-3.5-flash-lite; confidence=1.0]
+D1 D2 D3 D4 Supply
+O1 5 3 6 2 19
+O2 4 7 9 1 37
+O3 3 4 7 5 34
+Demand 16 18 31 25
+TABLE: D1 | D2 | D3 | D4 | Supply
+TABLE: O1 | 5 | 3 | 6 | 2 | 19
+TABLE: O2 | 4 | 7 | 9 | 1 | 37
+TABLE: O3 | 3 | 4 | 7 | 5 | 34
+TABLE: Demand | 16 | 18 | 31 | 25 | 
+EXTRACTION WARNING: no native text
+
+[[page:32]]
+HEADING CANDIDATES: Least Cost Method | Step1: | Select the cell having lowest unit cost in the entire | table and allocate the minimum of supply or demand values | in that cell. | Step2: | Then eliminate the row or column in which supply or | demand is exhausted. If both the supply and demand | values are same, either of the row or column can be | eliminated. | In case, the smallest unit cost is not unique, then select the | cell where maximum allocation can be made.
+Least Cost Method
+Step1: Select the cell having lowest unit cost in the entire
+table and allocate the minimum of supply or demand values
+in that cell.
+Step2: Then eliminate the row or column in which supply or
+demand is exhausted. If both the supply and demand
+values are same, either of the row or column can be
+eliminated.
+In case, the smallest unit cost is not unique, then select the
+cell where maximum allocation can be made.
+Step3: Repeat the process with next lowest unit cost and
+continue until the entire available supply at various sources
+and demand at various destinations is satisfied.
+
+[[page:33]]
+HEADING CANDIDATES: Example: Solve the Transportation Table to find Initial Basic Feasible Solution using North-West Comer Method.
+[VISION RECOVERY: gemini-3.5-flash-lite; confidence=1.0]
+Example: Solve the Transportation Table to find Initial Basic Feasible Solution using North-West Comer Method.
+D1 D2 D3 D4 Supply
+S1 19 30 50 10 7
+S2 70 30 40 60 9
+S3 40 8 70 20 18
+Demand 5 8 7 14 34
+TABLE:  | D1 | D2 | D3 | D4 | Supply
+TABLE: S1 | 19 | 30 | 50 | 10 | 7
+TABLE: S2 | 70 | 30 | 40 | 60 | 9
+TABLE: S3 | 40 | 8 | 70 | 20 | 18
+TABLE: Demand | 5 | 8 | 7 | 14 | 34
+EXTRACTION WARNING: no native text
+
+[[page:34]]
+[VISION RECOVERY: gemini-3.5-flash-lite; confidence=1.0]
+Example: Solve the Transportation Table to find Initial Basic Feasible Solution using North-West Corner Method.
+TABLE: Header: , D1, D2, D3, D4, Supply
+TABLE: Row S1: S1, 19, 30, 50, 10, 7
+TABLE: Row S2: S2, 70, 30, 40, 60, 9
+TABLE: Row S3: S3, 40, 8, 70, 20, 18
+TABLE: Row Demand: Demand, 5, 8, 7, 14, 34
+EXTRACTION WARNING: no native text
+
+[[page:35]]
+[VISION RECOVERY: gemini-3.5-flash-lite; confidence=1.0]
+Example: Solve the Transportation Table to find Initial Basic Feasible Solution using North-West Corner Method.
+TABLE: Header: , D1, D2, D3, D4, Supply
+TABLE: Row S1: S1, 19, 30, 50, 10, 7
+TABLE: Row S2: S2, 70, 30, 40, 60, 9
+TABLE: Row S3: S3, 40, 8, 70, 20, 18
+TABLE: Row Demand: Demand, 5, 8, 7, 14, 34
+EXTRACTION WARNING: no native text
+
+[[page:36]]
+Supply
+D1
+D2
+D3
+D4
+19
+30
+50
+10
+S1
+7
+70
+30
+40
+60
+S2
+9
+S3
+18
+40
+8
+70
+20
+8
+Demand
+34
+5
+8
+7
+14
+Supply
+D1
+D3
+D4
+Supply
+D1
+D3
+D4
+19
+50
+10
+S1
+7
+70
+40
+60
+7
+S2
+9
+70
+40
+60
+S2
+9
+40
+70
+20
+S3
+10
+40
+70
+20
+S3
+10
+7
+Demand
+34
+5
+7
+7
+Demand
+34
+5
+7
+14
+Supply
+D1
+Supply
+D1
+D3
+70
+70
+40
+S2
+2
+S2
+9
+7
+2
+40
+40
+70
+S3
+3
+3
+S3
+3
+Demand
+34
+5
+Demand
+34
+5
+7
+
+[[page:37]]
+HEADING CANDIDATES: The total transportation cost obtained by this method | = 8*8+10*7+20*7+40*7+70*2+40*3 | = Rs.814 | BFS; no. of allocations = m+n | 6 = 3+4 | 6 = 6 | Here, we can see that the | Least Cost Method | involves a | North | West Corner Method | lower cost than the
+The total transportation cost obtained by this method
+= 8*8+10*7+20*7+40*7+70*2+40*3
+= Rs.814
+BFS; no. of allocations = m+n
+-
+1
+6 = 3+4
+-
+1
+6 = 6
+Here, we can see that the
+Least Cost Method
+involves a
+North
+-
+West Corner Method
+lower cost than the
+.
+
+[[page:38]]
+HEADING CANDIDATES: Problem 2
+Problem 2
+[VISION RECOVERY: gemini-3.5-flash-lite; confidence=1.0]
+TABLE: Header: , D1, D2, D3, D4, Supply
+TABLE: Row O1: O1, 5, 3, 6, 2, 19
+TABLE: Row O2: O2, 4, 7, 9, 1, 37
+TABLE: Row O3: O3, 3, 4, 7, 5, 34
+TABLE: Row Demand: Demand, 16, 18, 31, 25, 
+EXTRACTION WARNING: image-dominant page (48%)
+
+[[page:39]]
+[VISION RECOVERY: gemini-3.5-flash-lite; confidence=1.0]
+TABLE: Header: , D1, D2, D3, D4, Supply
+TABLE: Row O1: O1, 5, 3, 6, 2, 19
+TABLE: Row O2: O2, 4, 7, 9, 1, 37
+TABLE: Row O3: O3, 3, 4, 7, 5, 34
+TABLE: Row Demand: Demand, 16, 18, 31, 25, 
+EXTRACTION WARNING: no native text
+
+[[page:40]]
+[VISION RECOVERY: gemini-3.5-flash-lite; confidence=1.0]
+TABLE: Header: , D1, D2, D3, D4, Supply
+TABLE: Row O1: O1, 5, 3, 6, 2, 19
+TABLE: Row O2: O2, 4, 7, 9, 1, 37
+TABLE: Row O3: O3, 3, 4, 7, 5, 34
+TABLE: Row Demand: Demand, 16, 18, 31, 25, 
+EXTRACTION WARNING: no native text
+
+[[page:41]]
+HEADING CANDIDATES: Problem 2
+Problem 2
+Total cost = 18*3+1*6+12*9+25*1+16*3+18*7=367
+BFS: No. Allocations = m+n-1
+6  = 3+4-1=6
+18
+1
+1
+0
+12
+25
+12
+18
+16
+18
+0
+30
+0
+0
+[VISION RECOVERY: gemini-3.5-flash-lite; confidence=1.0]
+Total cost = 18*3+1*6+12*9+25*1+16*3+18*7=367
+BFS: No. Allocations = m+n-1
+6 = 3+4-1=6
+0
+0
+30
+0
+19 1 0
+37 12
+34 18
+FORMULA: Total cost = 18*3+1*6+12*9+25*1+16*3+18*7=367
+FORMULA: No. Allocations = m+n-1
+FORMULA: 6 = 3+4-1=6
+TABLE: Header: , D1, D2, D3, D4, Supply
+TABLE: Row O1: O1, 5, 18 3, 1 6, 2, 19 1 0
+TABLE: Row O2: O2, 4, 7, 12 9, 25 1, 37 12
+TABLE: Row O3: O3, 16 3, 4, 18 7, 5, 34 18
+TABLE: Row Demand: Demand, 16 0, 18 0, 31 30, 25 0
+EXTRACTION WARNING: image-dominant page (55%)
+
+[[page:42]]
+HEADING CANDIDATES: Vogel’s Approximation Method | Step1: | Calculate penalty for each row and column by taking the | difference between the two smallest unit costs. This penalty or | extra cost has to be paid if one fails to allocate the minimum | unit transportation cost. | Step2: | Select the row or column with the highest penalty and | select the minimum unit cost of that row or column. Then, | allocate the minimum of supply or demand values in that cell. If | there is a tie, then select the cell where maximum allocation | could be made.
+Vogel’s Approximation Method
+Step1: Calculate penalty for each row and column by taking the
+difference between the two smallest unit costs. This penalty or
+extra cost has to be paid if one fails to allocate the minimum
+unit transportation cost.
+Step2: Select the row or column with the highest penalty and
+select the minimum unit cost of that row or column. Then,
+allocate the minimum of supply or demand values in that cell. If
+there is a tie, then select the cell where maximum allocation
+could be made.
+Step3: Adjust the supply and demand and eliminate the satisfied
+row or column. If a row and column are satisfied
+simultaneously, only of them is eliminated and the other one is
+assigned a zero value. Any row or column having zero supply
+or demand, can not be used in calculating future penalties.
+Step4: Repeat the process until all the supply sources and
+demand destinations are satisfied.
+
+[[page:43]]
+HEADING CANDIDATES: Example: Solve the Transportation Table to find Initial Basic Feasible Solution using North-West Comer Method.
+[VISION RECOVERY: gemini-3.5-flash-lite; confidence=0.95]
+Example: Solve the Transportation Table to find Initial Basic Feasible Solution using North-West Comer Method.
+TABLE: | | D1 | D2 | D3 | D4 | Supply |
+| S1 | 19 | 30 | 50 | 10 | 7 |
+| S2 | 70 | 30 | 40 | 60 | 9 |
+| S3 | 40 | 8 | 70 | 20 | 18 |
+| Demand | 5 | 8 | 7 | 14 | 34 |
+EXTRACTION WARNING: no native text
+
+[[page:44]]
+HEADING CANDIDATES: Example: Solve the Transportation Table to find Initial Basic Feasible Solution using North-West Comer Method.
+[VISION RECOVERY: gemini-3.5-flash-lite; confidence=0.95]
+Example: Solve the Transportation Table to find Initial Basic Feasible Solution using North-West Comer Method.
+TABLE: | | D1 | D2 | D3 | D4 | Supply |
+| S1 | 19 | 30 | 50 | 10 | 7 |
+| S2 | 70 | 30 | 40 | 60 | 9 |
+| S3 | 40 | 8 | 70 | 20 | 18 |
+| Demand | 5 | 8 | 7 | 14 | 34 |
+EXTRACTION WARNING: no native text
+
+[[page:45]]
+HEADING CANDIDATES: Example: Solve the Transportation Table to find Initial Basic Feasible Solution using North-West Comer Method.
+[VISION RECOVERY: gemini-3.5-flash-lite; confidence=0.95]
+Example: Solve the Transportation Table to find Initial Basic Feasible Solution using North-West Comer Method.
+TABLE: | | D1 | D2 | D3 | D4 | Supply |
+| S1 | 19 | 30 | 50 | 10 | 7 |
+| S2 | 70 | 30 | 40 | 60 | 9 |
+| S3 | 40 | 8 | 70 | 20 | 18 |
+| Demand | 5 | 8 | 7 | 14 | 34 |
+EXTRACTION WARNING: no native text
+
+[[page:46]]
+D1
+D2
+D3
+D4
+Supply Penalty
+Supply
+D1
+D2
+D3
+D4
+19
+30
+50
+10
+19
+30
+50
+10
+S1
+7
+9
+S1
+7
+70
+30
+40
+60
+70
+30
+40
+60
+S2
+9
+10
+S2
+9
+40
+8
+70
+20
+40
+8
+70
+20
+S3
+10
+12
+S3
+18
+8
+Demand
+5
+0
+7
+14
+Demand
+34
+5
+8
+7
+14
+penalty
+21
+22
+10
+10
+D1
+D3
+D4
+Supply Penalty
+Supply
+D1
+D3
+D4
+19
+50
+10
+19
+50
+10
+S1
+2
+9
+S1
+7
+5
+70
+40
+60
+70
+40
+60
+S2
+9
+20
+S2
+9
+40
+70
+20
+40
+70
+20
+S3
+10
+20
+S3
+10
+Demand
+0
+7
+14
+Demand
+5
+7
+14
+Penalty
+21
+10
+10
+Supply
+D3
+D4
+Supply Penalty
+D3
+D4
+50
+10
+50
+10
+S1
+2
+S1
+2
+40
+40
+60
+40
+60
+S2
+9
+S2
+9
+20
+70
+20
+S3
+10
+70
+20
+S3
+0
+50
+Demand
+14
+7
+10
+Demand
+7
+4
+Penalty
+10
+10
+
+[[page:47]]
+D3
+D4
+Supply
+D3
+D4
+Supply Penalty
+50
+10
+50
+10
+S1
+0
+40
+S1
+2
+2
+40
+60
+40
+60
+S2
+9
+20
+S2
+9
+Demand
+7
+2
+Demand
+7
+4
+Penlty
+10
+50
+Supply
+Supply
+D3
+D4
+D3
+D4
+40
+60
+40
+60
+S2
+9
+S2
+2
+Demand
+7
+Demand
+7
+2
+0
+2
+Penalty
+Penalty
+Supply
+D4
+60
+S2
+0
+2
+Demand
+0
+Penalty
+The total transportation cost = 8*8+19*5+20*10+10*2+40*7+60*2 = Rs.779
+BFS: No. of allocations = m+n-1
+6=3+4-1=6
+
+[[page:48]]
+HEADING CANDIDATES: The total transportation cost obtained by this method | = 8*8+19*5+20*10+10*2+40*7+60*2 | = Rs.779 | BFS: No. of allocations = m+n | 6=3+4 | 1=6 | Here, we can see that | Vogel’s Approximation Method | North | West Corner Method | involves the lowest cost than | Least Cost Method
+The total transportation cost obtained by this method
+= 8*8+19*5+20*10+10*2+40*7+60*2
+= Rs.779
+BFS: No. of allocations = m+n
+-
+1
+6=3+4
+-
+1=6
+Here, we can see that
+Vogel’s Approximation Method
+North
+-
+West Corner Method
+involves the lowest cost than
+Least Cost Method
+and
+and hence is the most preferred
+method of finding initial basic feasible solution.
+
+[[page:49]]
+HEADING CANDIDATES: Supply
+D1
+D2
+D3
+D4
+Supply
+S1
+6
+1
+9
+3
+70
+S2
+11
+5
+2
+8
+55
+S3
+10
+12
+4
+7
+70
+Demand
+85
+35
+50
+45
+
+[[page:50]]
+HEADING CANDIDATES: Supply
+D1
+D2
+D3
+D4
+Supply
+S1
+6
+1
+9
+3
+70
+S2
+11
+5
+2
+8
+55
+S3
+10
+12
+4
+7
+70
+Demand
+85
+35
+50
+45
+
+[[page:51]]
+HEADING CANDIDATES: Supply
+D1
+D2
+D3
+D4
+Supply
+S1
+6
+1
+9
+3
+70
+S2
+11
+5
+2
+8
+55
+S3
+10
+12
+4
+7
+70
+Demand 85
+35
+50
+45
+
+[[page:52]]
+HEADING CANDIDATES: Unbalanced Transportation problems | Balance Problem | Unbalanced problem
+Unbalanced Transportation problems
+[VISION RECOVERY: gemini-3.5-flash-lite; confidence=0.95]
+Unbalanced Transportation problems
+Balance Problem
+Sum Supplies = Sum Demands
+Unbalanced problem
+Sum Supplies != Sum Demands
+Sum Supplies > Sum Demands
+1. Add one additional dummy demand point (or Coloumn)
+2. Dummy coloumn value shall be ( Sum Supplies - Sum Demands ) and, for its each cell, assume 'zero' unit transportation cost
+Sum Supplies < Sum Demands
+1. Add one additional dummy supply point (or Row)
+2. Dummy row value shall be ( Sum Demands - Sum Supplies ) and, for its each cell, assume 'zero' unit transportation cost
+FORMULA: Sum Supplies = Sum Demands
+FORMULA: Sum Supplies != Sum Demands
+FORMULA: Sum Supplies > Sum Demands
+FORMULA: ( Sum Supplies - Sum Demands )
+FORMULA: Sum Supplies < Sum Demands
+FORMULA: ( Sum Demands - Sum Supplies )
+VISUAL: Transportation problems branches into Balance Problem and Unbalanced problem. Unbalanced problem further branches into Sum Supplies > Sum Demands and Sum Supplies < Sum Demands.
+EXTRACTION WARNING: image-dominant page (94%)
+
+[[page:53]]
+HEADING CANDIDATES: Unbalanced Transportation problems | Example of unbalanced problem
+Unbalanced Transportation problems
+[VISION RECOVERY: gemini-3.5-flash-lite; confidence=0.95]
+Unbalanced Transportation problems
+Example of unbalanced problem
+Sum Supplies = 70 + 55 + 70 = 195
+Sum Demands = 85 + 35 + 50 + 45 = 215
+Sum Demands > Sum Supplies
+Excess = Sum Demands - Sum Supplies = 215 - 195 = 20
+Add 'dummy supply point' (or extra row) with supply capacity 20.
+FORMULA: Sum Supplies = 70 + 55 + 70 = 195
+FORMULA: Sum Demands = 85 + 35 + 50 + 45 = 215
+FORMULA: Sum Demands > Sum Supplies
+FORMULA: Excess = Sum Demands - Sum Supplies = 215 - 195 = 20
+TABLE: | | D1 | D2 | D3 | D4 | Supply |
+| S1 | 6 | 1 | 9 | 3 | 70 |
+| S2 | 11 | 5 | 2 | 8 | 55 |
+| S3 | 10 | 12 | 4 | 7 | 70 |
+| Demand | 85 | 35 | 50 | 45 | |
+EXTRACTION WARNING: image-dominant page (95%)
+
+[[page:54]]
+HEADING CANDIDATES: Unbalanced Transportation problems
+Unbalanced Transportation problems
+[VISION RECOVERY: gemini-3.5-flash-lite; confidence=0.95]
+Unbalanced Transportation problems
+Now, Sum Demands = Sum Supplies, 215 = 215
+FORMULA: Sum Demands = Sum Supplies, 215 = 215
+TABLE: | | D1 | D2 | D3 | D4 | Supply |
+| S1 | 6 | 1 | 9 | 3 | 70 |
+| S2 | 11 | 5 | 2 | 8 | 55 |
+| S3 | 10 | 12 | 4 | 7 | 70 |
+| Demand | 85 | 35 | 50 | 45 | |
+
+| | D1 | D2 | D3 | D4 | Supply |
+| S1 | 6 | 1 | 9 | 3 | 70 |
+| S2 | 11 | 5 | 2 | 8 | 55 |
+| S3 | 10 | 12 | 4 | 7 | 70 |
+| S4 | 0 | 0 | 0 | 0 | 20 |
+| Demand | 85 | 35 | 50 | 45 | |
+VISUAL: Two tables side by side showing the addition of S4 (dummy row) to balance the table.
+EXTRACTION WARNING: image-dominant page (65%)
+
+[[page:55]]
+HEADING CANDIDATES: Unbalanced Transportation problems | North-West corner method
+Unbalanced Transportation problems
+[VISION RECOVERY: gemini-3.5-flash-lite; confidence=1.0]
+Unbalanced Transportation problems
+North-West corner method
+TABLE: | | D1 | D2 | D3 | D4 | Supply |
+TABLE: | S1 | 6 | 1 | 9 | 3 | 70 |
+TABLE: | S2 | 11 | 5 | 2 | 8 | 55 |
+TABLE: | S3 | 10 | 12 | 4 | 7 | 70 |
+TABLE: | S4 | 0 | 0 | 0 | 0 | 20 |
+TABLE: | Demand | 85 | 35 | 50 | 45 | |
+EXTRACTION WARNING: image-dominant page (82%)
+
+[[page:56]]
+HEADING CANDIDATES: Unbalanced Transportation problems
+Unbalanced Transportation problems
+[VISION RECOVERY: gemini-3.5-flash-lite; confidence=1.0]
+Unbalanced Transportation problems
+TABLE: | | D1 | D2 | D3 | D4 | Supply |
+TABLE: | S1 | 6 | 1 | 9 | 3 | 70 |
+TABLE: | S2 | 11 | 5 | 2 | 8 | 55 |
+TABLE: | S3 | 10 | 12 | 4 | 7 | 70 |
+TABLE: | S4 | 0 | 0 | 0 | 0 | 20 |
+TABLE: | Demand | 85 | 35 | 50 | 45 | |
+TABLE: | | D1 | D2 | D3 | D4 | Supply |
+TABLE: | S2 | 11 | 5 | 2 | 8 | 55 |
+TABLE: | S3 | 10 | 12 | 4 | 7 | 70 |
+TABLE: | S4 | 0 | 0 | 0 | 0 | 20 |
+TABLE: | Demand | 15 | 35 | 50 | 45 | |
+TABLE: | | D2 | D3 | D4 | Supply |
+TABLE: | S2 | 5 | 2 | 8 | 40 |
+TABLE: | S3 | 12 | 4 | 7 | 70 |
+TABLE: | S4 | 0 | 0 | 0 | 20 |
+TABLE: | Demand | 35 | 50 | 45 | |
+EXTRACTION WARNING: image-dominant page (86%)
+
+[[page:57]]
+HEADING CANDIDATES: Unbalanced Transportation problems
+Unbalanced Transportation problems
+[VISION RECOVERY: gemini-3.5-flash-lite; confidence=1.0]
+Unbalanced Transportation problems
+TABLE: | | D3 | D4 | Supply |
+TABLE: | S2 | 2 | 8 | 5 |
+TABLE: | S3 | 4 | 7 | 70 |
+TABLE: | S4 | 0 | 0 | 20 |
+TABLE: | Demand | 50 | 45 | |
+TABLE: | | D3 | D4 | Supply |
+TABLE: | S3 | 4 | 7 | 70 |
+TABLE: | S4 | 0 | 0 | 20 |
+TABLE: | Demand | 45 | 45 | |
+TABLE: | | D4 | Supply |
+TABLE: | S3 | 7 | 25 |
+TABLE: | S4 | 0 | 20 |
+TABLE: | Demand | 45 | |
+EXTRACTION WARNING: image-dominant page (60%)
+
+[[page:58]]
+HEADING CANDIDATES: Unbalanced Transportation problems | Least cost Method
+Unbalanced Transportation problems
+[VISION RECOVERY: gemini-3.5-flash-lite; confidence=1.0]
+Unbalanced Transportation problems
+Least cost Method
+TABLE: | | D1 | D2 | D3 | D4 | Supply |
+TABLE: | S1 | 6 | 1 | 9 | 3 | 70 |
+TABLE: | S2 | 11 | 5 | 2 | 8 | 55 |
+TABLE: | S3 | 10 | 12 | 4 | 7 | 70 |
+TABLE: | S4 | 0 | 0 | 0 | 0 | 20 |
+TABLE: | Demand | 85 | 35 | 50 | 45 | |
+EXTRACTION WARNING: image-dominant page (56%)
+
+[[page:59]]
+HEADING CANDIDATES: Unbalanced Transportation problems
+Unbalanced Transportation problems
+[VISION RECOVERY: gemini-3.5-flash-lite; confidence=1.0]
+Unbalanced Transportation problems
+TABLE: | | D1 | D2 | D3 | D4 | Supply |
+TABLE: | S1 | 6 | 1 | 9 | 3 | 70 |
+TABLE: | S2 | 11 | 5 | 2 | 8 | 55 |
+TABLE: | S3 | 10 | 12 | 4 | 7 | 70 |
+TABLE: | S4 | 0 | 0 | 0 | 0 | 20 |
+TABLE: | Demand | 85 | 35 | 50 | 45 | |
+TABLE: | | D1 | D2 | D3 | D4 | Supply |
+TABLE: | S1 | 6 | 1 | 9 | 3 | 70 |
+TABLE: | S2 | 11 | 5 | 2 | 8 | 55 |
+TABLE: | S3 | 10 | 12 | 4 | 7 | 70 |
+TABLE: | Demand | 85 | 35 | 50 | 25 | |
+TABLE: | | D1 | D3 | D4 | Supply |
+TABLE: | S1 | 6 | 9 | 3 | 35 |
+TABLE: | S2 | 11 | 2 | 8 | 55 |
+TABLE: | S3 | 10 | 4 | 7 | 70 |
+TABLE: | Demand | 85 | 50 | 25 | |
+EXTRACTION WARNING: image-dominant page (79%)
+
+[[page:60]]
+HEADING CANDIDATES: Unbalanced Transportation problems
+Unbalanced Transportation problems
+[VISION RECOVERY: gemini-3.5-flash-lite; confidence=1.0]
+Unbalanced Transportation problems
+TABLE: | | D1 | D4 | Supply |
+TABLE: | S1 | 6 | 3 | 35 |
+TABLE: | S2 | 11 | 8 | 5 |
+TABLE: | S3 | 10 | 7 | 70 |
+TABLE: | Demand | 85 | 25 | |
+TABLE: | | D1 | Supply |
+TABLE: | S1 | 6 | 10 |
+TABLE: | S2 | 11 | 5 |
+TABLE: | S3 | 10 | 70 |
+TABLE: | Demand | 85 | |
+TABLE: | | D1 | Supply |
+TABLE: | S2 | 11 | 5 |
+TABLE: | S3 | 10 | 70 |
+TABLE: | Demand | 75 | |
+EXTRACTION WARNING: image-dominant page (84%)
+
+[[page:61]]
+HEADING CANDIDATES: Unbalanced Transportation problems | Vogel's Approximation Method
+Unbalanced Transportation problems
+[VISION RECOVERY: gemini-3.8-flash; confidence=0.98]
+Unbalanced Transportation problems
+Vogel's Approximation Method
+| | D1 | D2 | D3 | D4 | Supply |
+| S1 | 6 | 1 | 9 | 3 | 70 |
+| S2 | 11 | 5 | 2 | 8 | 55 |
+| S3 | 10 | 12 | 4 | 7 | 70 |
+| S4 | 0 | 0 | 0 | 0 | 20 |
+| Demand | 85 | 35 | 50 | 45 | |
+TABLE: Row Headers: [S1, S2, S3, S4, Demand]; Col Headers: [D1, D2, D3, D4, Supply]; S1: [6, 1, 9, 3, 70]; S2: [11, 5, 2, 8, 55]; S3: [10, 12, 4, 7, 70]; S4: [0, 0, 0, 0, 20]; Demand: [85, 35, 50, 45, -]
+EXTRACTION WARNING: image-dominant page (62%)
+
+[[page:62]]
+HEADING CANDIDATES: Unbalanced Transportation problems
+Unbalanced Transportation problems
+[VISION RECOVERY: gemini-3.8-flash; confidence=0.98]
+Unbalanced Transportation problems
+| | D1 | D2 | D3 | D4 | Supply | Penalty |
+| S1 | 6 | 1 | 9 | 3 | 70 | |
+| S2 | 11 | 5 | 2 | 8 | 55 | |
+| S3 | 10 | 12 | 4 | 7 | 70 | |
+| S4 | 0 | 0 | 0 | 0 | 20 | |
+| Demand | 85 | 35 | 50 | 45 | | |
+| Penalty | | | | | | |
+| | D1 | D2 | D3 | D4 | Supply | Penalty |
+| S1 | 6 | 1 | 9 | 3 | 70 | |
+| S2 | 11 | 5 | 2 | 8 | 55 | |
+| S3 | 10 | 12 | 4 | 7 | 70 | |
+| Demand | 65 | 35 | 50 | 45 | | |
+| Penalty | | | | | | |
+TABLE: Table 1 (Left) -> Row Headers: [S1, S2, S3, S4, Demand, Penalty]; Col Headers: [D1, D2, D3, D4, Supply, Penalty]; S1: [6, 1, 9, 3, 70, -]; S2: [11, 5, 2, 8, 55, -]; S3: [10, 12, 4, 7, 70, -]; S4: [0, 0, 0, 0, 20, -]; Demand: [85, 35, 50, 45, -, -]; Penalty: [-, -, -, -, -, -]
+TABLE: Table 2 (Right) -> Row Headers: [S1, S2, S3, Demand, Penalty]; Col Headers: [D1, D2, D3, D4, Supply, Penalty]; S1: [6, 1, 9, 3, 70, -]; S2: [11, 5, 2, 8, 55, -]; S3: [10, 12, 4, 7, 70, -]; Demand: [65, 35, 50, 45, -, -]; Penalty: [-, -, -, -, -, -]
+VISUAL: Table 1 is displayed on the left and Table 2 is displayed on the right representing successive iterations of the transportation problem.
+EXTRACTION WARNING: image-dominant page (65%)
+
+[[page:63]]
+HEADING CANDIDATES: Unbalanced Transportation problems
+Unbalanced Transportation problems
+[VISION RECOVERY: gemini-3.8-flash; confidence=0.98]
+Unbalanced Transportation problems
+| | D1 | D3 | D4 | Supply | Penalty |
+| S1 | 6 | 9 | 3 | 35 | |
+| S2 | 11 | 2 | 8 | 55 | |
+| S3 | 10 | 4 | 7 | 70 | |
+| Demand | 65 | 50 | 45 | | |
+| Penalty | | | | | |
+| | D1 | D4 | Supply | Penalty |
+| S1 | 6 | 3 | 35 | |
+| S2 | 11 | 8 | 5 | |
+| S3 | 10 | 7 | 70 | |
+| Demand | 65 | 45 | | |
+| Penalty | | | | |
+| | D1 | D4 | Supply | Penalty |
+| S2 | 11 | 8 | 5 | |
+| S3 | 10 | 7 | 70 | |
+| Demand | 65 | 10 | | |
+| Penalty | | | | |
+TABLE: Table 1 (Top) -> Row Headers: [S1, S2, S3, Demand, Penalty]; Col Headers: [D1, D3, D4, Supply, Penalty]; S1: [6, 9, 3, 35, -]; S2: [11, 2, 8, 55, -]; S3: [10, 4, 7, 70, -]; Demand: [65, 50, 45, -, -]; Penalty: [-, -, -, -, -]
+TABLE: Table 2 (Bottom-Left) -> Row Headers: [S1, S2, S3, Demand, Penalty]; Col Headers: [D1, D4, Supply, Penalty]; S1: [6, 3, 35, -]; S2: [11, 8, 5, -]; S3: [10, 7, 70, -]; Demand: [65, 45, -, -]; Penalty: [-, -, -, -]
+TABLE: Table 3 (Bottom-Right) -> Row Headers: [S2, S3, Demand, Penalty]; Col Headers: [D1, D4, Supply, Penalty]; S2: [11, 8, 5, -]; S3: [10, 7, 70, -]; Demand: [65, 10, -, -]; Penalty: [-, -, -, -]
+VISUAL: Top table reduces to bottom-left table, which reduces to bottom-right table across iterations.
+EXTRACTION WARNING: image-dominant page (91%)
+
+[[page:64]]
+HEADING CANDIDATES: Unbalanced Transportation problems
+Unbalanced Transportation problems
+
+[[page:65]]
+HEADING CANDIDATES: Unbalanced Transportation problems | Example of unbalanced problem
+Unbalanced Transportation problems
+[VISION RECOVERY: gemini-3.8-flash; confidence=0.98]
+Unbalanced Transportation problems
+Example of unbalanced problem
+| | D1 | D2 | D3 | Supply |
+| S1 | 6 | 1 | 9 | 70 |
+| S2 | 11 | 5 | 2 | 55 |
+| S3 | 10 | 12 | 4 | 70 |
+| Demand | 85 | 35 | 50 | |
+∑ Supplies = 70 + 55 + 70 = 195
+∑ Demands = 85 + 35 + 50 = 170
+∑ Demands < ∑ Supplies
+Excess = ∑ Supplies − ∑ Demand = 195 − 170 = 25
+| | D1 | D2 | D3 | D4 | Supply |
+| S1 | 6 | 1 | 9 | 0 | 70 |
+| S2 | 11 | 5 | 2 | 0 | 55 |
+| S3 | 10 | 12 | 4 | 0 | 70 |
+| Demand | 85 | 35 | 50 | 25 | |
+Now, ∑ Demands = ∑ Supplies, 195 = 195
+FORMULA: ∑ Supplies = 70 + 55 + 70 = 195
+FORMULA: ∑ Demands = 85 + 35 + 50 = 170
+FORMULA: ∑ Demands < ∑ Supplies
+FORMULA: Excess = ∑ Supplies − ∑ Demand = 195 − 170 = 25
+FORMULA: Now, ∑ Demands = ∑ Supplies, 195 = 195
+TABLE: Table 1 (Initial Problem) -> Row Headers: [S1, S2, S3, Demand]; Col Headers: [D1, D2, D3, Supply]; S1: [6, 1, 9, 70]; S2: [11, 5, 2, 55]; S3: [10, 12, 4, 70]; Demand: [85, 35, 50, -]
+TABLE: Table 2 (Balanced Problem with Dummy Column D4) -> Row Headers: [S1, S2, S3, Demand]; Col Headers: [D1, D2, D3, D4, Supply]; S1: [6, 1, 9, 0, 70]; S2: [11, 5, 2, 0, 55]; S3: [10, 12, 4, 0, 70]; Demand: [85, 35, 50, 25, -]
+EXTRACTION WARNING: image-dominant page (71%)
+
+[[page:66]]
+HEADING CANDIDATES: Unbalanced Transportation problems | NWCM
+Unbalanced Transportation problems
+[VISION RECOVERY: gemini-3.8-flash; confidence=0.98]
+Unbalanced Transportation problems
+NWCM
+| | D1 | D2 | D3 | D4 | Supply |
+| S1 | 6 | 1 | 9 | 0 | 70 |
+| S2 | 11 | 5 | 2 | 0 | 55 |
+| S3 | 10 | 12 | 4 | 0 | 70 |
+| Demand | 85 | 35 | 50 | 25 | |
+| | D1 | D2 | D3 | D4 | Supply |
+| S2 | 11 | 5 | 2 | 0 | 55 |
+| S3 | 10 | 12 | 4 | 0 | 70 |
+| Demand | 15 | 35 | 50 | 25 | |
+| | D2 | D3 | D4 | Supply |
+| S2 | 5 | 2 | 0 | 40 |
+| S3 | 12 | 4 | 0 | 70 |
+| Demand | 35 | 50 | 25 | |
+TABLE: Table 1 (Top) -> Row Headers: [S1, S2, S3, Demand]; Col Headers: [D1, D2, D3, D4, Supply]; S1: [6, 1, 9, 0, 70]; S2: [11, 5, 2, 0, 55]; S3: [10, 12, 4, 0, 70]; Demand: [85, 35, 50, 25, -]
+TABLE: Table 2 (Bottom-Left) -> Row Headers: [S2, S3, Demand]; Col Headers: [D1, D2, D3, D4, Supply]; S2: [11, 5, 2, 0, 55]; S3: [10, 12, 4, 0, 70]; Demand: [15, 35, 50, 25, -]
+TABLE: Table 3 (Bottom-Right) -> Row Headers: [S2, S3, Demand]; Col Headers: [D2, D3, D4, Supply]; S2: [5, 2, 0, 40]; S3: [12, 4, 0, 70]; Demand: [35, 50, 25, -]
+VISUAL: Top table is reduced to bottom-left table after allocating to (S1, D1), which is then reduced to bottom-right table after allocating to (S2, D1).
+EXTRACTION WARNING: image-dominant page (86%)
+
+[[page:67]]
+HEADING CANDIDATES: Unbalanced Transportation problems
+Unbalanced Transportation problems
+[VISION RECOVERY: gemini-3.8-flash; confidence=0.98]
+Unbalanced Transportation problems
+| | D3 | D4 | Supply |
+| S2 | 2 | 0 | 5 |
+| S3 | 4 | 0 | 70 |
+| Demand | 50 | 25 | |
+| | D3 | D4 | Supply |
+| S3 | 4 | 0 | 70 |
+| Demand | 45 | 25 | |
+TABLE: Table 1 (Left) -> Row Headers: [S2, S3, Demand]; Col Headers: [D3, D4, Supply]; S2: [2, 0, 5]; S3: [4, 0, 70]; Demand: [50, 25, -]
+TABLE: Table 2 (Right) -> Row Headers: [S3, Demand]; Col Headers: [D3, D4, Supply]; S3: [4, 0, 70]; Demand: [45, 25, -]
+VISUAL: Left table reduces to right table during NWCM allocations.
+EXTRACTION WARNING: image-dominant page (49%)

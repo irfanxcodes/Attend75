@@ -1,0 +1,452 @@
+{
+  "chapter_title": "Theories of Motivation",
+  "chapter_nature": "theory",
+  "source_order_topic_ids": [
+    "t1",
+    "t2",
+    "t3",
+    "t4",
+    "t5",
+    "t6",
+    "t7"
+  ],
+  "topics": [
+    {
+      "id": "t1",
+      "title": "Introduction to Motivation",
+      "parent_id": null,
+      "source": {
+        "pages": [
+          2,
+          3
+        ],
+        "span_ids": []
+      },
+      "side_headings": [
+        {
+          "title": "Why do we do what we do ?",
+          "simplified_meaning": "Banker discussion on reasons for human motivation",
+          "source": {
+            "pages": [
+              2
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "must_cover": [
+        "Motivation is the driving force behind human actions and initiates, guides, and maintains goal-oriented behaviors.",
+        "Different perspectives exist on why people work, ranging from wealth protection and basic survival to achievement, social connection, and respect."
+      ],
+      "emphasis": {
+        "rank": 7,
+        "level": "foundation",
+        "source_depth": "Introductory banking group discussion and basic definitions of motivation.",
+        "confidence": 0.95
+      },
+      "representations": [
+        {
+          "type": "direct_explanation",
+          "purpose": "Define the concept of motivation",
+          "source": {
+            "pages": [
+              3
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "type": "source_case",
+          "purpose": "Illustrate diverse human work drivers through a banker discussion",
+          "source": {
+            "pages": [
+              2
+            ],
+            "span_ids": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Maslow's Need Hierarchy Theory",
+      "parent_id": null,
+      "source": {
+        "pages": [
+          4,
+          5,
+          6
+        ],
+        "span_ids": []
+      },
+      "side_headings": [
+        {
+          "title": "1) Maslow’s need hierarchy theory",
+          "simplified_meaning": "Hierarchical arrangement of human needs from survival to self-actualization",
+          "source": {
+            "pages": [
+              4
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "title": "Maslow’s Theory at Work",
+          "simplified_meaning": "Mapping Maslow hierarchy levels to workplace organizational equivalents",
+          "source": {
+            "pages": [
+              6
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "must_cover": [
+        "Human needs are arranged in a hierarchy with physiological needs at the bottom and self-actualization at the top.",
+        "Lower survival needs must be satisfied before higher needs can be addressed.",
+        "Higher needs become more difficult to satisfy due to interpersonal and environmental barriers.",
+        "Workplace application maps needs like physiological, safety, social, esteem, and self-actualization to organizational rewards and job characteristics."
+      ],
+      "emphasis": {
+        "rank": 2,
+        "level": "high",
+        "source_depth": "Detailed hierarchical levels, pyramid breakdown, and workplace application table.",
+        "confidence": 0.95
+      },
+      "representations": [
+        {
+          "type": "hierarchy",
+          "purpose": "Show the progression of human needs from physiological to self-actualization",
+          "source": {
+            "pages": [
+              4,
+              5
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "type": "contrast",
+          "purpose": "Map psychological needs to workplace equivalents",
+          "source": {
+            "pages": [
+              6
+            ],
+            "span_ids": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "Herzberg's Two-Factor Theory",
+      "parent_id": null,
+      "source": {
+        "pages": [
+          7,
+          8,
+          9,
+          10
+        ],
+        "span_ids": []
+      },
+      "side_headings": [
+        {
+          "title": "2) Hertzberg’s two-factor theory",
+          "simplified_meaning": "Distinction between job satisfaction and job dissatisfaction factors",
+          "source": {
+            "pages": [
+              7,
+              8
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "title": "Motivation factors",
+          "simplified_meaning": "Intrinsic factors related to workplace satisfaction and growth",
+          "source": {
+            "pages": [
+              9,
+              10
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "title": "Hygiene factors",
+          "simplified_meaning": "Extrinsic factors required to prevent job dissatisfaction",
+          "source": {
+            "pages": [
+              9,
+              10
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "must_cover": [
+        "Factors that satisfy people are distinct from factors that dissatisfy them.",
+        "Motivation factors cover intrinsic needs like achievement, recognition, and advancement that promote growth.",
+        "Hygiene factors cover extrinsic needs like pay, company policy, and relationships that must be present to prevent dissatisfaction."
+      ],
+      "emphasis": {
+        "rank": 3,
+        "level": "high",
+        "source_depth": "Explanation of psychological interviews and a comprehensive two-column factor list.",
+        "confidence": 0.95
+      },
+      "representations": [
+        {
+          "type": "contrast",
+          "purpose": "Differentiate between motivation factors and hygiene factors",
+          "source": {
+            "pages": [
+              9,
+              10
+            ],
+            "span_ids": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Reinforcement Theory of Motivation",
+      "parent_id": null,
+      "source": {
+        "pages": [
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
+        ],
+        "span_ids": []
+      },
+      "side_headings": [
+        {
+          "title": "3) Reinforcement theory of Motivation",
+          "simplified_meaning": "Behavior is driven by its consequences through reinforcement, punishment, and extinction",
+          "source": {
+            "pages": [
+              11,
+              12
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "title": "Reinforcement",
+          "simplified_meaning": "Positive and negative reinforcement used to increase desired behavior",
+          "source": {
+            "pages": [
+              13
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "title": "Punishment",
+          "simplified_meaning": "Positive and negative punishment used to reduce undesirable behavior",
+          "source": {
+            "pages": [
+              15
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "title": "Extinction",
+          "simplified_meaning": "Absence of reinforcements to end a learned behavior",
+          "source": {
+            "pages": [
+              16
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "must_cover": [
+        "Behavior is driven by its consequences, where positive behaviors should be rewarded and negative behaviors punished or ignored.",
+        "Positive reinforcement encourages desired behavior using rewards like extra days off.",
+        "Negative reinforcement encourages desired behavior by removing an aversive stimulus.",
+        "Positive punishment involves delivering an aversive stimulus, while negative punishment removes a pleasant stimulus.",
+        "Extinction implies the absence of reinforcements, ending a learned behavior when incentives stop."
+      ],
+      "emphasis": {
+        "rank": 1,
+        "level": "high",
+        "source_depth": "Detailed breakdown of reinforcement, punishment types, extinction, and real-world corporate policies.",
+        "confidence": 0.95
+      },
+      "representations": [
+        {
+          "type": "catalogue",
+          "purpose": "List the methods of behavior modification including reinforcement, punishment, and extinction",
+          "source": {
+            "pages": [
+              13,
+              15,
+              16
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "type": "source_case",
+          "purpose": "Provide real-world context via Microsoft's discretionary time policy",
+          "source": {
+            "pages": [
+              14
+            ],
+            "span_ids": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "Goal-Setting Theory",
+      "parent_id": null,
+      "source": {
+        "pages": [
+          17,
+          18
+        ],
+        "span_ids": []
+      },
+      "side_headings": [
+        {
+          "title": "Goal-setting theory",
+          "simplified_meaning": "Intentions to work toward a goal serve as a major source of work motivation",
+          "source": {
+            "pages": [
+              17,
+              18
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "must_cover": [
+        "Intentions to work toward a goal are a major source of work motivation.",
+        "Specific goals produce a higher level of output than generalized goals.",
+        "More difficult goals within capabilities lead to higher performance levels once accepted.",
+        "Feedback improves progress tracking toward goals."
+      ],
+      "emphasis": {
+        "rank": 5,
+        "level": "medium",
+        "source_depth": "Core principles of goal specificity, difficulty, and feedback proposed by Edwin Locke.",
+        "confidence": 0.95
+      },
+      "representations": [
+        {
+          "type": "catalogue",
+          "purpose": "Outline important aspects of goal-setting theory",
+          "source": {
+            "pages": [
+              18
+            ],
+            "span_ids": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "t6",
+      "title": "SMART Goals",
+      "parent_id": "t5",
+      "source": {
+        "pages": [
+          19
+        ],
+        "span_ids": []
+      },
+      "side_headings": [
+        {
+          "title": "What does SMART stand for?",
+          "simplified_meaning": "Acronym defining criteria for effective goals with examples",
+          "source": {
+            "pages": [
+              19
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "must_cover": [
+        "SMART stands for Specific, Measurable, Attainable, Relevant, and Time-bound.",
+        "Each component is illustrated with a practical data processing example."
+      ],
+      "emphasis": {
+        "rank": 6,
+        "level": "medium",
+        "source_depth": "Definitions and worked examples for each letter of the SMART framework.",
+        "confidence": 0.95
+      },
+      "representations": [
+        {
+          "type": "worked_problem",
+          "purpose": "Demonstrate how to write and evaluate SMART goals using an Excel data processing scenario",
+          "source": {
+            "pages": [
+              19
+            ],
+            "span_ids": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "t7",
+      "title": "Management by Objectives (MBO)",
+      "parent_id": null,
+      "source": {
+        "pages": [
+          20
+        ],
+        "span_ids": []
+      },
+      "side_headings": [
+        {
+          "title": "Management by Objectives (MBO)",
+          "simplified_meaning": "System for setting and achieving goals through employee involvement",
+          "source": {
+            "pages": [
+              20
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "must_cover": [
+        "MBO is also known as Management by Results (MBR).",
+        "Process includes setting specific and agreed goals, developing action plans, monitoring progress, evaluating performance, and rewarding achievements.",
+        "Benefits include encouraging participation, promoting self-growth, enhancing communication, aligning objectives, and motivating employees."
+      ],
+      "emphasis": {
+        "rank": 4,
+        "level": "medium",
+        "source_depth": "Operational steps and organizational benefits of Management by Objectives.",
+        "confidence": 0.95
+      },
+      "representations": [
+        {
+          "type": "flow",
+          "purpose": "Illustrate the sequential workflow of how MBO operates",
+          "source": {
+            "pages": [
+              20
+            ],
+            "span_ids": []
+          }
+        }
+      ]
+    }
+  ],
+  "numerical_families": [],
+  "source_issues": []
+}

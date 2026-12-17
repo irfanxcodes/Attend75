@@ -1,0 +1,483 @@
+{
+  "chapter_title": "Organizational Culture",
+  "chapter_nature": "theory",
+  "source_order_topic_ids": [
+    "t1_concept_of_organizational_culture",
+    "t2_workplace_culture_realities_and_cases",
+    "t3_creating_and_sustaining_culture",
+    "t4_stages_in_socialization_process",
+    "t5_elements_and_transmission_of_culture",
+    "t6_cross_cultural_dimensions_and_communication"
+  ],
+  "topics": [
+    {
+      "id": "t1_concept_of_organizational_culture",
+      "title": "Concept and Role of Organizational Culture",
+      "parent_id": null,
+      "source": {
+        "pages": [
+          1,
+          2
+        ],
+        "span_ids": []
+      },
+      "side_headings": [
+        {
+          "title": "Organizational Culture Definition",
+          "simplified_meaning": "Core definition of culture and how it prescribes employee behavior.",
+          "source": {
+            "pages": [
+              2
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "must_cover": [
+        "Organizational culture consists of shared beliefs and values established by leaders and founders.",
+        "Culture is communicated and reinforced to shape employee perceptions, behaviors, and understanding.",
+        "Culture defines the proper way to behave within the organization."
+      ],
+      "emphasis": {
+        "rank": 5,
+        "level": "foundation",
+        "source_depth": "Core definitional statements establishing shared beliefs, founder influence, and behavioral expectations.",
+        "confidence": 0.95
+      },
+      "representations": [
+        {
+          "type": "direct_explanation",
+          "purpose": "Define organizational culture and state its behavioral governing function.",
+          "source": {
+            "pages": [
+              2
+            ],
+            "span_ids": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "t2_workplace_culture_realities_and_cases",
+      "title": "Workplace Culture and Work-Life Cases",
+      "parent_id": null,
+      "source": {
+        "pages": [
+          3,
+          4,
+          5,
+          6
+        ],
+        "span_ids": []
+      },
+      "side_headings": [
+        {
+          "title": "Night Shift Workplace Exploitation",
+          "simplified_meaning": "Viral case on extended shifts without rest sparking toxicity debate.",
+          "source": {
+            "pages": [
+              3
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "title": "Termination Over Overtime Refusal",
+          "simplified_meaning": "Case of employee let go after rejecting overtime under budget pretext.",
+          "source": {
+            "pages": [
+              4
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "title": "Tata Motors Employer Branding",
+          "simplified_meaning": "Strategic narrative framing work environment and values to engage Gen Z.",
+          "source": {
+            "pages": [
+              5
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "title": "Motilal Oswal Switch-Off Policy",
+          "simplified_meaning": "Corporate policy directing employees to disconnect post-shift to improve wellness.",
+          "source": {
+            "pages": [
+              6
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "must_cover": [
+        "Social media controversy over a night-shift employee forced to work overnight until noon without break.",
+        "Discharge of an MNC employee officially attributed to budget cuts after refusing overtime demands.",
+        "Employer branding as a strategic narrative communicating company values, work environment, and experiences.",
+        "Motilal Oswal's switch-off from work rule for employees from senior manager and below to support wellness."
+      ],
+      "emphasis": {
+        "rank": 4,
+        "level": "case",
+        "source_depth": "Four real-world news articles illustrating workplace toxicity, dismissal, branding, and disconnect policies.",
+        "confidence": 0.92
+      },
+      "representations": [
+        {
+          "type": "source_case",
+          "purpose": "Illustrate corporate culture tensions regarding work-life balance and employer brand policies.",
+          "source": {
+            "pages": [
+              3,
+              4,
+              5,
+              6
+            ],
+            "span_ids": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "t3_creating_and_sustaining_culture",
+      "title": "Creating and Sustaining Culture",
+      "parent_id": null,
+      "source": {
+        "pages": [
+          7,
+          8,
+          9,
+          10
+        ],
+        "span_ids": []
+      },
+      "side_headings": [
+        {
+          "title": "1. How Culture Begins",
+          "simplified_meaning": "The founder-led initiation and internalization of organizational culture.",
+          "source": {
+            "pages": [
+              9
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "title": "2. Keeping Culture Alive",
+          "simplified_meaning": "Three ongoing mechanisms that maintain and reinforce organizational culture.",
+          "source": {
+            "pages": [
+              10
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "must_cover": [
+        "Founders hire and retain employees who think and feel the way they do.",
+        "Founders indoctrinate and socialize employees to their way of thinking and feeling.",
+        "Founder behavior serves as a role model for employees to internalize beliefs, values, and assumptions.",
+        "Selection evaluates candidate fit and communicates organizational reality.",
+        "Top management sets behavioral norms adopted across the organization.",
+        "Socialization helps new employees adapt to the established organizational culture."
+      ],
+      "emphasis": {
+        "rank": 3,
+        "level": "high",
+        "source_depth": "Numbered two-part framework covering founder actions and three sustaining organizational mechanisms.",
+        "confidence": 0.96
+      },
+      "representations": [
+        {
+          "type": "causal_chain",
+          "purpose": "Trace founder actions leading to culture adoption and ongoing sustaining levers.",
+          "source": {
+            "pages": [
+              9,
+              10
+            ],
+            "span_ids": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "t4_stages_in_socialization_process",
+      "title": "Stages in the Socialization Process",
+      "parent_id": null,
+      "source": {
+        "pages": [
+          11,
+          12
+        ],
+        "span_ids": []
+      },
+      "side_headings": [
+        {
+          "title": "Prearrival Stage",
+          "simplified_meaning": "Learning phase taking place prior to joining the firm.",
+          "source": {
+            "pages": [
+              11
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "title": "Encounter Stage",
+          "simplified_meaning": "Confronting actual workplace reality versus prior expectations.",
+          "source": {
+            "pages": [
+              11
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "title": "Metamorphosis Stage",
+          "simplified_meaning": "Adjusting and internalizing changes to fit work and group norms.",
+          "source": {
+            "pages": [
+              11
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "title": "A Socialization Model",
+          "simplified_meaning": "Framework overview representing the employee socialization process.",
+          "source": {
+            "pages": [
+              12
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "must_cover": [
+        "Prearrival is the period of learning that occurs before an employee joins.",
+        "Encounter occurs when the employee confronts differences between expectations and workplace reality.",
+        "Metamorphosis occurs when the employee adjusts and changes to the work, group, and organization."
+      ],
+      "emphasis": {
+        "rank": 2,
+        "level": "high",
+        "source_depth": "Formal definitions for three sequential stages of socialization plus a model slide.",
+        "confidence": 0.96
+      },
+      "representations": [
+        {
+          "type": "flow",
+          "purpose": "Depict the sequential progression from prearrival through encounter to metamorphosis.",
+          "source": {
+            "pages": [
+              11,
+              12
+            ],
+            "span_ids": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "t5_elements_and_transmission_of_culture",
+      "title": "Elements and Transmission of Culture",
+      "parent_id": null,
+      "source": {
+        "pages": [
+          13,
+          14,
+          15,
+          16
+        ],
+        "span_ids": []
+      },
+      "side_headings": [
+        {
+          "title": "How Employees Learn Culture",
+          "simplified_meaning": "Four media through which organizational culture is transmitted.",
+          "source": {
+            "pages": [
+              13
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "title": "Elements of Culture (Iceberg Model)",
+          "simplified_meaning": "Division of culture into tangible surface artifacts and intangible deep artifacts.",
+          "source": {
+            "pages": [
+              14
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "title": "Rituals",
+          "simplified_meaning": "Workplace ritual examples including celebrations and outings.",
+          "source": {
+            "pages": [
+              15
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "title": "Conveying Culture Through Stories",
+          "simplified_meaning": "Southwest Airlines profile demonstrating cultural values in practice.",
+          "source": {
+            "pages": [
+              16
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "must_cover": [
+        "Employees learn culture through stories, rituals, material symbols, and language.",
+        "Tangible artifacts visible above the surface comprise physical structures, rituals/ceremonies, stories, and language.",
+        "Intangible artifacts beneath the surface consist of beliefs, values, and assumptions.",
+        "Workplace rituals are exemplified by birthday celebrations, team outings, and fun games.",
+        "Southwest Airlines 'Star of the Month' story (DeAnte Green) illustrates servant leadership, dedication during crises, and the 'one Team, all Heart' ethos."
+      ],
+      "emphasis": {
+        "rank": 1,
+        "level": "high",
+        "source_depth": "Multi-slide breakdown of cultural elements, iceberg artifacts, rituals, and Southwest story case.",
+        "confidence": 0.98
+      },
+      "representations": [
+        {
+          "type": "hierarchy",
+          "purpose": "Classify elements of culture into tangible surface artifacts versus intangible underwater layers.",
+          "source": {
+            "pages": [
+              14
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "type": "catalogue",
+          "purpose": "List the four primary vehicles through which employees learn culture.",
+          "source": {
+            "pages": [
+              13
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "type": "source_case",
+          "purpose": "Exemplify how cultural narratives convey core organizational values via Southwest Airlines.",
+          "source": {
+            "pages": [
+              16
+            ],
+            "span_ids": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "t6_cross_cultural_dimensions_and_communication",
+      "title": "Cross-Cultural Dimensions and Communication",
+      "parent_id": null,
+      "source": {
+        "pages": [
+          17,
+          18,
+          19
+        ],
+        "span_ids": []
+      },
+      "side_headings": [
+        {
+          "title": "Hofstede’s Cultural Dimensions",
+          "simplified_meaning": "Slide marker for cross-cultural comparative dimensions.",
+          "source": {
+            "pages": [
+              18
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "title": "Cultural Differences When Communicating",
+          "simplified_meaning": "Behavioral contrasts in greetings, etiquette, and personal space.",
+          "source": {
+            "pages": [
+              19
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "must_cover": [
+        "Hofstede's Cultural Dimensions introduces macro-level comparative culture analysis.",
+        "Interpersonal cross-cultural differences manifest in greetings (handshake vs bow), card exchange etiquette, and comfort with physical proximity."
+      ],
+      "emphasis": {
+        "rank": 6,
+        "level": "low",
+        "source_depth": "Slide headings for Hofstede and culture formation plus visual communication vignettes.",
+        "confidence": 0.85
+      },
+      "representations": [
+        {
+          "type": "contrast",
+          "purpose": "Contrast differing cultural norms around physical greetings, personal proximity, and business card exchanges.",
+          "source": {
+            "pages": [
+              19
+            ],
+            "span_ids": []
+          }
+        }
+      ]
+    }
+  ],
+  "numerical_families": [],
+  "source_issues": [
+    {
+      "kind": "missing_context",
+      "description": "Page 12 contains the heading 'A Socialization Model' without providing any accompanying text, stages diagram, or model details.",
+      "impact": "The visual socialization model referenced by the heading is absent from the slide text.",
+      "source": {
+        "pages": [
+          12
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "kind": "missing_context",
+      "description": "Page 17 repeats the heading 'How Organization Cultures Form' and Page 18 lists 'Hofstede’s Cultural Dimensions' as a standalone slide title with no explanatory text or listed dimensions.",
+      "impact": "Specific Hofstede dimensions (e.g., power distance, individualism) are not defined or detailed in the source.",
+      "source": {
+        "pages": [
+          17,
+          18
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "kind": "unreadable",
+      "description": "Pages 3, 4, 5, and 6 contain cropped news excerpts that end abruptly in mid-sentence.",
+      "impact": "Complete textual sentences for the case narratives are truncated at the bottom of the clipping images.",
+      "source": {
+        "pages": [
+          3,
+          4,
+          5,
+          6
+        ],
+        "span_ids": []
+      }
+    }
+  ]
+}

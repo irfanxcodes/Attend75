@@ -1,0 +1,53 @@
+{
+  "normalization": "manually normalized from the cited source pages for this proof",
+  "source_pages": [
+    6,
+    11,
+    13
+  ],
+  "result": {
+    "plugin": "transportation",
+    "supported": true,
+    "verified": true,
+    "normalized_inputs": {
+      "supply": [
+        500.0,
+        600.0,
+        250.0
+      ],
+      "demand": [
+        600.0,
+        400.0,
+        200.0,
+        150.0
+      ],
+      "costs": null
+    },
+    "computed_outputs": {
+      "allocation": [
+        [
+          500.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          100.0,
+          400.0,
+          100.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          100.0,
+          150.0
+        ]
+      ],
+      "allocation_count": 6,
+      "required_basic_allocations": 6
+    },
+    "discrepancies": [],
+    "error": null
+  }
+}

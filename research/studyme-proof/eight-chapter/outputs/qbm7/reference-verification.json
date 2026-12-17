@@ -1,0 +1,31 @@
+{
+  "normalization": "manually normalized from the cited source pages for this proof",
+  "source_pages": [
+    17,
+    18,
+    19,
+    20,
+    21
+  ],
+  "result": {
+    "plugin": "queue_mm1",
+    "supported": true,
+    "verified": true,
+    "normalized_inputs": {
+      "arrival_rate": 25.0,
+      "service_rate": 30.0,
+      "probability_n": 2
+    },
+    "computed_outputs": {
+      "utilization": 0.8333333333333334,
+      "Lq": 4.166666666666667,
+      "Ls": 5.0,
+      "Wq_hours": 0.16666666666666669,
+      "Ws_hours": 0.2,
+      "P0": 0.16666666666666663,
+      "P2": 0.11574074074074073
+    },
+    "discrepancies": [],
+    "error": null
+  }
+}

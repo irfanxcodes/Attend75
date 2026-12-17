@@ -1,0 +1,4807 @@
+{
+  "source_id": "ob2",
+  "title_hint": "Personality, Attitude and Values",
+  "source_path": "/private/tmp/Attend75-studyme-proof/frontend/public/pdfs/ob/ob2.pdf",
+  "sha256": "bd955911c78aa6d3b3e8802699f59b335bc1f7a12d36550cf467777be705332c",
+  "total_pages": 33,
+  "pages": [
+    {
+      "number": 1,
+      "width": 960.0,
+      "height": 540.0,
+      "native_text": "CHAPTER -2\nPERSONALITY, ATTITUDE, & VALUES",
+      "recovered_text": "CHAPTER -2\nPERSONALITY, ATTITUDE, & VALUES",
+      "recovery_model": "gemini-3.5-flash-lite",
+      "recovery_confidence": 1.0,
+      "spans": [
+        {
+          "id": "p1-s0",
+          "text": "CHAPTER -2",
+          "bbox": [
+            350.9,
+            195.19,
+            595.32,
+            245.35
+          ],
+          "font": "Tw Cen MT,Bold",
+          "font_size": 48.0,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p1-s1",
+          "text": "PERSONALITY, ATTITUDE, & VALUES ",
+          "bbox": [
+            101.23,
+            328.12,
+            777.18,
+            374.05
+          ],
+          "font": "Tw Cen MT,Bold",
+          "font_size": 43.94,
+          "bold": true,
+          "italic": false
+        }
+      ],
+      "heading_candidates": [
+        "CHAPTER -2",
+        "PERSONALITY, ATTITUDE, & VALUES"
+      ],
+      "image_count": 3,
+      "rendered_image": "/private/tmp/Attend75-studyme-proof/research/studyme-proof/eight-chapter/artifacts/ob2/pages/page-1.jpg",
+      "needs_vision": true,
+      "extraction_warnings": [
+        "image-dominant page (100%)"
+      ]
+    },
+    {
+      "number": 2,
+      "width": 960.0,
+      "height": 540.0,
+      "native_text": "AGENDA\nPERSONALITY\nA) DEFINITION & DETERMINANTS\nB) BIG 5 PERSONALITY THEORY\nB) HOLLAND’S JOB TYPOLOGY\nVALUES\nI. TERMINAL VALUES, INSTRUMENTAL VALUES\nII. DOMINANT VALUES OF TODAY’S WORKFORCE\nATTITUDE\nI. DEFINITIONS & FACTORS INFLUENCING ATTITUDE\nII. COMPONENTS OF ATTITUDE\nIII MAJOR JOB ATTITUDES",
+      "recovered_text": "",
+      "recovery_model": null,
+      "recovery_confidence": null,
+      "spans": [
+        {
+          "id": "p2-s0",
+          "text": "AGENDA ",
+          "bbox": [
+            299.5,
+            25.74,
+            477.02,
+            71.64
+          ],
+          "font": "Tw Cen MT,Bold",
+          "font_size": 43.92,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p2-s1",
+          "text": "PERSONALITY",
+          "bbox": [
+            7.2,
+            85.26,
+            160.81,
+            112.37
+          ],
+          "font": "Tw Cen MT,Bold",
+          "font_size": 25.94,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p2-s2",
+          "text": "A) DEFINITION & DETERMINANTS",
+          "bbox": [
+            13.44,
+            126.04,
+            306.91,
+            149.11
+          ],
+          "font": "Tw Cen MT",
+          "font_size": 22.08,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p2-s3",
+          "text": "B) BIG 5 PERSONALITY THEORY",
+          "bbox": [
+            13.44,
+            162.54,
+            294.14,
+            185.61
+          ],
+          "font": "Tw Cen MT",
+          "font_size": 22.08,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p2-s4",
+          "text": "B) HOLLAND’S JOB TYPOLOGY",
+          "bbox": [
+            13.44,
+            198.76,
+            293.63,
+            221.86
+          ],
+          "font": "Tw Cen MT",
+          "font_size": 22.1,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p2-s5",
+          "text": "VALUES",
+          "bbox": [
+            7.2,
+            271.79,
+            78.92,
+            294.86
+          ],
+          "font": "Tw Cen MT,Bold",
+          "font_size": 22.08,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p2-s6",
+          "text": "I. TERMINAL VALUES, INSTRUMENTAL VALUES",
+          "bbox": [
+            7.2,
+            308.01,
+            405.36,
+            331.11
+          ],
+          "font": "Tw Cen MT",
+          "font_size": 22.1,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p2-s7",
+          "text": "II. DOMINANT VALUES OF TODAY’S WORKFORCE",
+          "bbox": [
+            7.2,
+            344.51,
+            451.82,
+            367.61
+          ],
+          "font": "Tw Cen MT",
+          "font_size": 22.1,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p2-s8",
+          "text": "ATTITUDE",
+          "bbox": [
+            13.44,
+            417.26,
+            103.01,
+            440.36
+          ],
+          "font": "Tw Cen MT,Bold",
+          "font_size": 22.1,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p2-s9",
+          "text": "I. DEFINITIONS & FACTORS INFLUENCING ATTITUDE",
+          "bbox": [
+            7.2,
+            453.76,
+            465.62,
+            476.86
+          ],
+          "font": "Tw Cen MT",
+          "font_size": 22.1,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p2-s10",
+          "text": "II. COMPONENTS OF ATTITUDE",
+          "bbox": [
+            7.2,
+            490.28,
+            283.91,
+            513.36
+          ],
+          "font": "Tw Cen MT",
+          "font_size": 22.08,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p2-s11",
+          "text": "III MAJOR JOB ATTITUDES",
+          "bbox": [
+            7.2,
+            526.55,
+            241.56,
+            549.62
+          ],
+          "font": "Tw Cen MT",
+          "font_size": 22.08,
+          "bold": false,
+          "italic": false
+        }
+      ],
+      "heading_candidates": [
+        "AGENDA",
+        "PERSONALITY",
+        "A) DEFINITION & DETERMINANTS",
+        "B) BIG 5 PERSONALITY THEORY",
+        "B) HOLLAND’S JOB TYPOLOGY",
+        "VALUES",
+        "I. TERMINAL VALUES, INSTRUMENTAL VALUES",
+        "II. DOMINANT VALUES OF TODAY’S WORKFORCE",
+        "ATTITUDE",
+        "I. DEFINITIONS & FACTORS INFLUENCING ATTITUDE",
+        "II. COMPONENTS OF ATTITUDE",
+        "III MAJOR JOB ATTITUDES"
+      ],
+      "image_count": 2,
+      "rendered_image": null,
+      "needs_vision": false,
+      "extraction_warnings": []
+    },
+    {
+      "number": 3,
+      "width": 960.0,
+      "height": 540.0,
+      "native_text": "PERSONALITY",
+      "recovered_text": "PERSONALITY",
+      "recovery_model": "gemini-3.5-flash-lite",
+      "recovery_confidence": 1.0,
+      "spans": [
+        {
+          "id": "p3-s0",
+          "text": "PERSONALITY",
+          "bbox": [
+            248.02,
+            203.45,
+            675.19,
+            278.71
+          ],
+          "font": "Tw Cen MT,Bold",
+          "font_size": 72.02,
+          "bold": true,
+          "italic": false
+        }
+      ],
+      "heading_candidates": [
+        "PERSONALITY"
+      ],
+      "image_count": 2,
+      "rendered_image": "/private/tmp/Attend75-studyme-proof/research/studyme-proof/eight-chapter/artifacts/ob2/pages/page-3.jpg",
+      "needs_vision": true,
+      "extraction_warnings": [
+        "image-dominant page (100%)"
+      ]
+    },
+    {
+      "number": 4,
+      "width": 960.0,
+      "height": 540.0,
+      "native_text": "PERSONALITY\nSource- Can I change my personality? | Umbrella Wellbeing Ltd (Used for academic\npurposes)",
+      "recovered_text": "PERSONALITY\nMr. Quiet\nMR. HAPPY\nUR\nMR. STUBBORN\nMr.\nRush\nMr. Perfect\nMr. Scatterbrain\nMr. Messy\nMr. Nosy\nSource- Can I change my personality? | Umbrella Wellbeing Ltd (Used for academic purposes)",
+      "recovery_model": "gemini-3.5-flash-lite",
+      "recovery_confidence": 0.9,
+      "spans": [
+        {
+          "id": "p4-s0",
+          "text": "PERSONALITY",
+          "bbox": [
+            373.27,
+            91.08,
+            586.96,
+            128.73
+          ],
+          "font": "Tw Cen MT,Bold",
+          "font_size": 36.02,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p4-s1",
+          "text": "Source-",
+          "bbox": [
+            77.02,
+            475.9,
+            129.81,
+            494.71
+          ],
+          "font": "Tw Cen MT,Italic",
+          "font_size": 18.0,
+          "bold": false,
+          "italic": true
+        },
+        {
+          "id": "p4-s2",
+          "text": " Can I change my personality? | Umbrella Wellbeing Ltd",
+          "bbox": [
+            129.81,
+            475.9,
+            524.17,
+            494.71
+          ],
+          "font": "Tw Cen MT,Italic",
+          "font_size": 18.0,
+          "bold": false,
+          "italic": true
+        },
+        {
+          "id": "p4-s3",
+          "text": " (Used for academic ",
+          "bbox": [
+            524.17,
+            475.9,
+            670.03,
+            494.71
+          ],
+          "font": "Tw Cen MT,Italic",
+          "font_size": 18.0,
+          "bold": false,
+          "italic": true
+        },
+        {
+          "id": "p4-s4",
+          "text": "purposes)",
+          "bbox": [
+            77.02,
+            497.5,
+            144.12,
+            516.31
+          ],
+          "font": "Tw Cen MT,Italic",
+          "font_size": 18.0,
+          "bold": false,
+          "italic": true
+        }
+      ],
+      "heading_candidates": [
+        "PERSONALITY"
+      ],
+      "image_count": 3,
+      "rendered_image": "/private/tmp/Attend75-studyme-proof/research/studyme-proof/eight-chapter/artifacts/ob2/pages/page-4.jpg",
+      "needs_vision": true,
+      "extraction_warnings": [
+        "image-dominant page (100%)"
+      ]
+    },
+    {
+      "number": 5,
+      "width": 960.0,
+      "height": 540.0,
+      "native_text": "PERSONALITY\n“PERSONALITY IS THE SUM TOTAL OF\nWAYS IN WHICH AN INDIVIDUAL\nREACTS TO AND INTERACTS WITH\nOTHERS”",
+      "recovered_text": "PERSONALITY\n\"PERSONALITY IS THE SUM TOTAL OF WAYS IN WHICH AN INDIVIDUAL REACTS TO AND INTERACTS WITH\npersonality Enduring characteristics that describe an individual's behavior.",
+      "recovery_model": "gemini-3.5-flash-lite",
+      "recovery_confidence": 1.0,
+      "spans": [
+        {
+          "id": "p5-s0",
+          "text": "PERSONALITY",
+          "bbox": [
+            349.51,
+            86.46,
+            610.27,
+            132.39
+          ],
+          "font": "Tw Cen MT,Bold",
+          "font_size": 43.94,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p5-s1",
+          "text": "“",
+          "bbox": [
+            60.55,
+            192.99,
+            71.36,
+            222.34
+          ],
+          "font": "Tw Cen MT",
+          "font_size": 28.08,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p5-s2",
+          "text": "PERSONALITY ",
+          "bbox": [
+            71.35,
+            180.76,
+            366.58,
+            225.45
+          ],
+          "font": "Arial,BoldItalic",
+          "font_size": 40.08,
+          "bold": true,
+          "italic": true
+        },
+        {
+          "id": "p5-s3",
+          "text": "IS THE SUM TOTAL OF ",
+          "bbox": [
+            365.9,
+            180.76,
+            807.28,
+            225.37
+          ],
+          "font": "Arial,Italic",
+          "font_size": 40.08,
+          "bold": false,
+          "italic": true
+        },
+        {
+          "id": "p5-s4",
+          "text": "WAYS IN WHICH AN INDIVIDUAL ",
+          "bbox": [
+            60.55,
+            238.37,
+            683.78,
+            283.0
+          ],
+          "font": "Arial,Italic",
+          "font_size": 40.1,
+          "bold": false,
+          "italic": true
+        },
+        {
+          "id": "p5-s5",
+          "text": "REACTS TO AND INTERACTS WITH ",
+          "bbox": [
+            60.55,
+            295.99,
+            744.89,
+            340.62
+          ],
+          "font": "Arial,Italic",
+          "font_size": 40.1,
+          "bold": false,
+          "italic": true
+        },
+        {
+          "id": "p5-s6",
+          "text": "OTHERS”",
+          "bbox": [
+            60.55,
+            353.61,
+            240.99,
+            398.24
+          ],
+          "font": "Arial,Italic",
+          "font_size": 40.1,
+          "bold": false,
+          "italic": true
+        }
+      ],
+      "heading_candidates": [
+        "PERSONALITY",
+        "IS THE SUM TOTAL OF",
+        "WAYS IN WHICH AN INDIVIDUAL",
+        "REACTS TO AND INTERACTS WITH",
+        "OTHERS”"
+      ],
+      "image_count": 4,
+      "rendered_image": "/private/tmp/Attend75-studyme-proof/research/studyme-proof/eight-chapter/artifacts/ob2/pages/page-5.jpg",
+      "needs_vision": true,
+      "extraction_warnings": [
+        "image-dominant page (100%)"
+      ]
+    },
+    {
+      "number": 6,
+      "width": 960.0,
+      "height": 540.0,
+      "native_text": "DETERMINANTS OF PERSONALITY\n1. HEREDITY\n• TRAITS DETERMINED AT CONCEPTION, INFLUENCED BY GENETIC FACTORS.\n• INCLUDES PHYSICAL ATTRIBUTES, TEMPERAMENT, ENERGY LEVELS, AND BIOLOGICAL\nRHYTHMS.\n2. Environment\n•Culture: Shapes values, attitudes, and behavior.\n•Family: Early conditioning, role models, and reinforcement patterns from parents and siblings.\n•Social Groups: Peer influences and societal norms.\n•Life Experiences: Impact of significant life events and education.\n3. Situation\n•Personality can be dynamic and vary based on situational factors.\n•Certain traits may be expressed more strongly in specific contexts (e.g., stress, workplace, or social settings).\nThese determinants interact to shape an individual’s personality, with heredity providing the foundational traits\nand environment and situational factors influencing their expression and development.",
+      "recovered_text": "",
+      "recovery_model": null,
+      "recovery_confidence": null,
+      "spans": [
+        {
+          "id": "p6-s0",
+          "text": "DETERMINANTS OF PERSONALITY ",
+          "bbox": [
+            172.2,
+            7.3,
+            700.38,
+            44.95
+          ],
+          "font": "Tw Cen MT,Bold",
+          "font_size": 36.02,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p6-s1",
+          "text": "1. HEREDITY",
+          "bbox": [
+            25.22,
+            61.98,
+            128.85,
+            82.79
+          ],
+          "font": "Tw Cen MT,Bold",
+          "font_size": 19.92,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p6-s2",
+          "text": "•",
+          "bbox": [
+            19.7,
+            99.91,
+            26.68,
+            122.12
+          ],
+          "font": "Arial",
+          "font_size": 19.92,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p6-s3",
+          "text": " TRAITS DETERMINED AT CONCEPTION, INFLUENCED BY GENETIC FACTORS.",
+          "bbox": [
+            26.68,
+            100.89,
+            643.07,
+            121.7
+          ],
+          "font": "Tw Cen MT",
+          "font_size": 19.92,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p6-s4",
+          "text": "•",
+          "bbox": [
+            19.7,
+            138.57,
+            26.68,
+            160.78
+          ],
+          "font": "Arial",
+          "font_size": 19.92,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p6-s5",
+          "text": " INCLUDES PHYSICAL ATTRIBUTES, TEMPERAMENT, ENERGY LEVELS, AND BIOLOGICAL ",
+          "bbox": [
+            26.68,
+            139.55,
+            728.09,
+            160.36
+          ],
+          "font": "Tw Cen MT",
+          "font_size": 19.92,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p6-s6",
+          "text": "RHYTHMS.",
+          "bbox": [
+            37.7,
+            168.35,
+            120.75,
+            189.16
+          ],
+          "font": "Tw Cen MT",
+          "font_size": 19.92,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p6-s7",
+          "text": "2. Environment",
+          "bbox": [
+            33.65,
+            168.98,
+            146.89,
+            187.79
+          ],
+          "font": "Tw Cen MT,Bold",
+          "font_size": 18.0,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p6-s8",
+          "text": "•",
+          "bbox": [
+            33.65,
+            200.53,
+            39.95,
+            220.6
+          ],
+          "font": "Arial",
+          "font_size": 18.0,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p6-s9",
+          "text": "Culture",
+          "bbox": [
+            39.89,
+            201.41,
+            93.49,
+            220.22
+          ],
+          "font": "Tw Cen MT,Bold",
+          "font_size": 18.0,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p6-s10",
+          "text": ": Shapes values, attitudes, and behavior.",
+          "bbox": [
+            93.43,
+            201.41,
+            380.48,
+            220.22
+          ],
+          "font": "Tw Cen MT",
+          "font_size": 18.0,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p6-s11",
+          "text": "•",
+          "bbox": [
+            33.65,
+            232.91,
+            39.96,
+            253.01
+          ],
+          "font": "Arial",
+          "font_size": 18.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p6-s12",
+          "text": "Family",
+          "bbox": [
+            39.89,
+            233.79,
+            91.08,
+            252.63
+          ],
+          "font": "Tw Cen MT,Bold",
+          "font_size": 18.02,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p6-s13",
+          "text": ": Early conditioning, role models, and reinforcement patterns from parents and siblings.",
+          "bbox": [
+            91.03,
+            233.79,
+            708.71,
+            252.63
+          ],
+          "font": "Tw Cen MT",
+          "font_size": 18.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p6-s14",
+          "text": "•",
+          "bbox": [
+            33.65,
+            265.35,
+            39.95,
+            285.42
+          ],
+          "font": "Arial",
+          "font_size": 18.0,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p6-s15",
+          "text": "Social Groups",
+          "bbox": [
+            39.89,
+            266.23,
+            143.53,
+            285.04
+          ],
+          "font": "Tw Cen MT,Bold",
+          "font_size": 18.0,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p6-s16",
+          "text": ": Peer influences and societal norms.",
+          "bbox": [
+            143.38,
+            266.23,
+            398.71,
+            285.04
+          ],
+          "font": "Tw Cen MT",
+          "font_size": 18.0,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p6-s17",
+          "text": "•",
+          "bbox": [
+            33.65,
+            297.73,
+            39.96,
+            317.83
+          ],
+          "font": "Arial",
+          "font_size": 18.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p6-s18",
+          "text": "Life Experiences",
+          "bbox": [
+            39.89,
+            298.61,
+            159.93,
+            317.45
+          ],
+          "font": "Tw Cen MT,Bold",
+          "font_size": 18.02,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p6-s19",
+          "text": ": Impact of significant life events and education.",
+          "bbox": [
+            159.7,
+            298.61,
+            500.86,
+            317.45
+          ],
+          "font": "Tw Cen MT",
+          "font_size": 18.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p6-s20",
+          "text": "3. Situation",
+          "bbox": [
+            30.72,
+            325.39,
+            115.35,
+            344.23
+          ],
+          "font": "Tw Cen MT,Bold",
+          "font_size": 18.02,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p6-s21",
+          "text": "•",
+          "bbox": [
+            30.72,
+            353.36,
+            37.02,
+            373.43
+          ],
+          "font": "Arial",
+          "font_size": 18.0,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p6-s22",
+          "text": "Personality can be dynamic and vary based on situational factors.",
+          "bbox": [
+            36.96,
+            354.24,
+            507.98,
+            373.05
+          ],
+          "font": "Tw Cen MT",
+          "font_size": 18.0,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p6-s23",
+          "text": "•",
+          "bbox": [
+            30.72,
+            385.74,
+            37.03,
+            405.84
+          ],
+          "font": "Arial",
+          "font_size": 18.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p6-s24",
+          "text": "Certain traits may be expressed more strongly in specific contexts (e.g., stress, workplace, or social settings).",
+          "bbox": [
+            36.96,
+            386.62,
+            806.39,
+            405.46
+          ],
+          "font": "Tw Cen MT",
+          "font_size": 18.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p6-s25",
+          "text": "These determinants interact to shape an individual’s personality, with heredity providing the foundational traits ",
+          "bbox": [
+            30.72,
+            419.06,
+            823.54,
+            437.87
+          ],
+          "font": "Tw Cen MT",
+          "font_size": 18.0,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p6-s26",
+          "text": "and environment and situational factors influencing their expression and development.",
+          "bbox": [
+            30.72,
+            451.49,
+            642.56,
+            470.3
+          ],
+          "font": "Tw Cen MT",
+          "font_size": 18.0,
+          "bold": false,
+          "italic": false
+        }
+      ],
+      "heading_candidates": [
+        "DETERMINANTS OF PERSONALITY",
+        "1. HEREDITY",
+        "TRAITS DETERMINED AT CONCEPTION, INFLUENCED BY GENETIC FACTORS.",
+        "INCLUDES PHYSICAL ATTRIBUTES, TEMPERAMENT, ENERGY LEVELS, AND BIOLOGICAL",
+        "RHYTHMS.",
+        "2. Environment",
+        "Culture",
+        "Family",
+        "Social Groups",
+        "Life Experiences",
+        "3. Situation"
+      ],
+      "image_count": 2,
+      "rendered_image": null,
+      "needs_vision": false,
+      "extraction_warnings": []
+    },
+    {
+      "number": 7,
+      "width": 960.0,
+      "height": 540.0,
+      "native_text": "MEASURING PERSONALITY\nTHE BIG FIVE PERSONALITY MODEL\nBIG FIVE PERSONALITY MODEL IS A PERSONALITY ASSESSMENT MODEL\nTHAT TAPS FIVE BASIC DIMENSIONS OF HUMAN PERSONALITY\nDimension\nDefinition\n1) Extraversion\ndimension captures our comfort level with relationships.\nExtraverts tend to be gregarious, assertive, and sociable. Introverts tend to be reserved, timid, and\nquiet\n2) Agreeableness\ndimension refers to an individual’s propensity to defer to others.\nHighly agreeable people are cooperative, warm, and trusting. People who score low on agreeableness\nare cold,\ndisagreeable, and antagonistic.",
+      "recovered_text": "",
+      "recovery_model": null,
+      "recovery_confidence": null,
+      "spans": [
+        {
+          "id": "p7-s0",
+          "text": "MEASURING PERSONALITY ",
+          "bbox": [
+            259.85,
+            4.9,
+            682.7,
+            42.55
+          ],
+          "font": "Tw Cen MT,Bold",
+          "font_size": 36.02,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p7-s1",
+          "text": "THE BIG FIVE PERSONALITY MODEL",
+          "bbox": [
+            145.82,
+            42.04,
+            787.23,
+            82.21
+          ],
+          "font": "Arial,Bold",
+          "font_size": 36.02,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p7-s2",
+          "text": "",
+          "bbox": [
+            22.63,
+            104.14,
+            47.67,
+            135.17
+          ],
+          "font": "Wingdings",
+          "font_size": 28.1,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p7-s3",
+          "text": "BIG FIVE PERSONALITY MODEL IS A PERSONALITY ASSESSMENT MODEL ",
+          "bbox": [
+            55.27,
+            105.35,
+            879.8,
+            134.72
+          ],
+          "font": "Tw Cen MT",
+          "font_size": 28.1,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p7-s4",
+          "text": "THAT TAPS FIVE BASIC DIMENSIONS OF HUMAN PERSONALITY ",
+          "bbox": [
+            40.63,
+            145.71,
+            761.84,
+            175.06
+          ],
+          "font": "Tw Cen MT",
+          "font_size": 28.08,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p7-s5",
+          "text": "Dimension",
+          "bbox": [
+            7.2,
+            191.21,
+            86.99,
+            210.02
+          ],
+          "font": "Tw Cen MT,Bold",
+          "font_size": 18.0,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p7-s6",
+          "text": "Definition",
+          "bbox": [
+            207.55,
+            191.21,
+            280.16,
+            210.02
+          ],
+          "font": "Tw Cen MT,Bold",
+          "font_size": 18.0,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p7-s7",
+          "text": "1) Extraversion",
+          "bbox": [
+            7.2,
+            270.02,
+            120.1,
+            288.83
+          ],
+          "font": "Tw Cen MT,Bold",
+          "font_size": 18.0,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p7-s8",
+          "text": "dimension captures our comfort level with relationships.",
+          "bbox": [
+            207.55,
+            270.02,
+            598.23,
+            288.83
+          ],
+          "font": "Tw Cen MT",
+          "font_size": 18.0,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p7-s9",
+          "text": "Extraverts tend to be gregarious, assertive, and sociable. Introverts tend to be reserved, timid, and ",
+          "bbox": [
+            212.59,
+            313.25,
+            922.49,
+            332.06
+          ],
+          "font": "Tw Cen MT",
+          "font_size": 18.0,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p7-s10",
+          "text": "quiet",
+          "bbox": [
+            207.55,
+            334.83,
+            243.13,
+            353.67
+          ],
+          "font": "Tw Cen MT",
+          "font_size": 18.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p7-s11",
+          "text": "2) ",
+          "bbox": [
+            7.2,
+            390.12,
+            26.81,
+            408.96
+          ],
+          "font": "Tw Cen MT",
+          "font_size": 18.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p7-s12",
+          "text": "Agreeableness",
+          "bbox": [
+            26.88,
+            390.12,
+            138.16,
+            408.96
+          ],
+          "font": "Tw Cen MT,Bold",
+          "font_size": 18.02,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p7-s13",
+          "text": "dimension refers to an individual’s propensity to defer to others.",
+          "bbox": [
+            212.59,
+            390.12,
+            668.95,
+            408.96
+          ],
+          "font": "Tw Cen MT",
+          "font_size": 18.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p7-s14",
+          "text": "Highly agreeable people are cooperative, warm, and trusting. People who score low on agreeableness ",
+          "bbox": [
+            207.55,
+            433.37,
+            951.08,
+            452.18
+          ],
+          "font": "Tw Cen MT",
+          "font_size": 18.0,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p7-s15",
+          "text": "are cold,",
+          "bbox": [
+            207.55,
+            454.95,
+            270.98,
+            473.78
+          ],
+          "font": "Tw Cen MT",
+          "font_size": 18.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p7-s16",
+          "text": "disagreeable, and antagonistic.",
+          "bbox": [
+            207.55,
+            476.59,
+            433.4,
+            495.4
+          ],
+          "font": "Tw Cen MT",
+          "font_size": 18.0,
+          "bold": false,
+          "italic": false
+        }
+      ],
+      "heading_candidates": [
+        "MEASURING PERSONALITY",
+        "THE BIG FIVE PERSONALITY MODEL",
+        "BIG FIVE PERSONALITY MODEL IS A PERSONALITY ASSESSMENT MODEL",
+        "THAT TAPS FIVE BASIC DIMENSIONS OF HUMAN PERSONALITY",
+        "Dimension",
+        "Definition",
+        "1) Extraversion",
+        "Agreeableness"
+      ],
+      "image_count": 2,
+      "rendered_image": null,
+      "needs_vision": false,
+      "extraction_warnings": []
+    },
+    {
+      "number": 8,
+      "width": 960.0,
+      "height": 540.0,
+      "native_text": "MEASURING PERSONALITY\nTHE BIG FIVE PERSONALITY MODEL\nBIG FIVE PERSONALITY MODEL IS A PERSONALITY ASSESSMENT MODEL\nTHAT TAPS FIVE BASIC DIMENSIONS OF HUMAN PERSONALITY\nDimension\nDefinition\n3) Conscientiousness\ndimension is a measure of reliability.\nA highly conscientious person is responsible, organized, dependable, and persistent.\nThose who score low on this dimension are easily distracted, disorganized, and unreliable\n4) Emotional stability\nThe emotional stability dimension—often labeled by its converse, neuroticism—taps a person’s ability to\nwithstand stress.\nPeople with positive emotional stability tend to be calm, self-confident, and secure. Those with high\nnegative scores tend to be nervous, anxious, depressed, and insecure",
+      "recovered_text": "",
+      "recovery_model": null,
+      "recovery_confidence": null,
+      "spans": [
+        {
+          "id": "p8-s0",
+          "text": "MEASURING PERSONALITY ",
+          "bbox": [
+            218.78,
+            6.74,
+            641.63,
+            44.39
+          ],
+          "font": "Tw Cen MT,Bold",
+          "font_size": 36.02,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p8-s1",
+          "text": "THE BIG FIVE PERSONALITY MODEL",
+          "bbox": [
+            104.5,
+            43.91,
+            746.24,
+            84.05
+          ],
+          "font": "Arial,Bold",
+          "font_size": 36.0,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p8-s2",
+          "text": "",
+          "bbox": [
+            22.63,
+            135.75,
+            47.67,
+            166.78
+          ],
+          "font": "Wingdings",
+          "font_size": 28.1,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p8-s3",
+          "text": "BIG FIVE PERSONALITY MODEL IS A PERSONALITY ASSESSMENT MODEL ",
+          "bbox": [
+            55.27,
+            136.96,
+            879.8,
+            166.33
+          ],
+          "font": "Tw Cen MT",
+          "font_size": 28.1,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p8-s4",
+          "text": "THAT TAPS FIVE BASIC DIMENSIONS OF HUMAN PERSONALITY ",
+          "bbox": [
+            40.63,
+            177.32,
+            761.84,
+            206.67
+          ],
+          "font": "Tw Cen MT",
+          "font_size": 28.08,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p8-s5",
+          "text": "Dimension",
+          "bbox": [
+            7.2,
+            202.08,
+            86.99,
+            220.89
+          ],
+          "font": "Tw Cen MT,Bold",
+          "font_size": 18.0,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p8-s6",
+          "text": "Definition",
+          "bbox": [
+            207.55,
+            202.08,
+            280.16,
+            220.89
+          ],
+          "font": "Tw Cen MT,Bold",
+          "font_size": 18.0,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p8-s7",
+          "text": "3)",
+          "bbox": [
+            7.2,
+            273.45,
+            21.92,
+            292.26
+          ],
+          "font": "Tw Cen MT",
+          "font_size": 18.0,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p8-s8",
+          "text": " Conscientiousness ",
+          "bbox": [
+            21.92,
+            273.45,
+            168.63,
+            292.26
+          ],
+          "font": "Tw Cen MT,Bold",
+          "font_size": 18.0,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p8-s9",
+          "text": "dimension is a measure of reliability. ",
+          "bbox": [
+            207.55,
+            273.45,
+            472.99,
+            292.26
+          ],
+          "font": "Tw Cen MT",
+          "font_size": 18.0,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p8-s10",
+          "text": "A highly conscientious person is responsible, organized, dependable, and persistent. ",
+          "bbox": [
+            207.55,
+            316.68,
+            809.09,
+            335.49
+          ],
+          "font": "Tw Cen MT",
+          "font_size": 18.0,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p8-s11",
+          "text": "Those who score low on this dimension are easily distracted, disorganized, and unreliable",
+          "bbox": [
+            207.55,
+            359.86,
+            843.74,
+            378.7
+          ],
+          "font": "Tw Cen MT",
+          "font_size": 18.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p8-s12",
+          "text": "4) Emotional stability",
+          "bbox": [
+            7.2,
+            431.93,
+            165.72,
+            450.74
+          ],
+          "font": "Tw Cen MT,Bold",
+          "font_size": 18.0,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p8-s13",
+          "text": "The ",
+          "bbox": [
+            207.55,
+            431.93,
+            237.45,
+            450.74
+          ],
+          "font": "Tw Cen MT",
+          "font_size": 18.0,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p8-s14",
+          "text": "emotional stability ",
+          "bbox": [
+            237.31,
+            431.93,
+            380.7,
+            450.74
+          ],
+          "font": "Tw Cen MT,Bold",
+          "font_size": 18.0,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p8-s15",
+          "text": "dimension—often labeled ",
+          "bbox": [
+            380.88,
+            431.93,
+            570.63,
+            450.74
+          ],
+          "font": "Tw Cen MT",
+          "font_size": 18.0,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p8-s16",
+          "text": "by its converse, neuroticism",
+          "bbox": [
+            571.01,
+            431.93,
+            757.22,
+            450.74
+          ],
+          "font": "Tw Cen MT,BoldItalic",
+          "font_size": 18.0,
+          "bold": true,
+          "italic": true
+        },
+        {
+          "id": "p8-s17",
+          "text": "—taps a person’s ability to ",
+          "bbox": [
+            757.54,
+            431.93,
+            957.06,
+            450.74
+          ],
+          "font": "Tw Cen MT",
+          "font_size": 18.0,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p8-s18",
+          "text": "withstand stress. ",
+          "bbox": [
+            207.55,
+            453.53,
+            326.31,
+            472.34
+          ],
+          "font": "Tw Cen MT",
+          "font_size": 18.0,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p8-s19",
+          "text": "People with positive emotional stability tend to be calm, self-confident, and secure. Those with high ",
+          "bbox": [
+            207.55,
+            496.75,
+            916.86,
+            515.56
+          ],
+          "font": "Tw Cen MT",
+          "font_size": 18.0,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p8-s20",
+          "text": "negative scores tend to be nervous, anxious, depressed, and insecure",
+          "bbox": [
+            207.55,
+            518.33,
+            698.99,
+            537.17
+          ],
+          "font": "Tw Cen MT",
+          "font_size": 18.02,
+          "bold": false,
+          "italic": false
+        }
+      ],
+      "heading_candidates": [
+        "MEASURING PERSONALITY",
+        "THE BIG FIVE PERSONALITY MODEL",
+        "BIG FIVE PERSONALITY MODEL IS A PERSONALITY ASSESSMENT MODEL",
+        "THAT TAPS FIVE BASIC DIMENSIONS OF HUMAN PERSONALITY",
+        "Dimension",
+        "Definition",
+        "Conscientiousness",
+        "4) Emotional stability",
+        "emotional stability",
+        "by its converse, neuroticism"
+      ],
+      "image_count": 2,
+      "rendered_image": null,
+      "needs_vision": false,
+      "extraction_warnings": []
+    },
+    {
+      "number": 9,
+      "width": 960.0,
+      "height": 540.0,
+      "native_text": "MEASURING PERSONALITY\nTHE BIG FIVE PERSONALITY MODEL\nBIG FIVE PERSONALITY MODEL IS A PERSONALITY ASSESSMENT MODEL\nTHAT TAPS FIVE BASIC DIMENSIONS OF HUMAN PERSONALITY\nDimension\nDefinition\n5) Openness to\nexperience\ndimension addresses range of interests and fascination with novelty.\nExtremely open people are creative, curious, and artistically sensitive.\nThose at the other end of the category are conventional and find comfort in the familiar",
+      "recovered_text": "",
+      "recovery_model": null,
+      "recovery_confidence": null,
+      "spans": [
+        {
+          "id": "p9-s0",
+          "text": "MEASURING PERSONALITY ",
+          "bbox": [
+            218.78,
+            6.74,
+            641.63,
+            44.39
+          ],
+          "font": "Tw Cen MT,Bold",
+          "font_size": 36.02,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p9-s1",
+          "text": "THE BIG FIVE PERSONALITY MODEL",
+          "bbox": [
+            104.5,
+            43.91,
+            746.24,
+            84.05
+          ],
+          "font": "Arial,Bold",
+          "font_size": 36.0,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p9-s2",
+          "text": "",
+          "bbox": [
+            22.63,
+            110.02,
+            47.67,
+            141.05
+          ],
+          "font": "Wingdings",
+          "font_size": 28.1,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p9-s3",
+          "text": "BIG FIVE PERSONALITY MODEL IS A PERSONALITY ASSESSMENT MODEL ",
+          "bbox": [
+            55.27,
+            111.23,
+            879.8,
+            140.6
+          ],
+          "font": "Tw Cen MT",
+          "font_size": 28.1,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p9-s4",
+          "text": "THAT TAPS FIVE BASIC DIMENSIONS OF HUMAN PERSONALITY ",
+          "bbox": [
+            40.63,
+            151.59,
+            761.84,
+            180.94
+          ],
+          "font": "Tw Cen MT",
+          "font_size": 28.08,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p9-s5",
+          "text": "Dimension",
+          "bbox": [
+            7.2,
+            202.08,
+            86.99,
+            220.89
+          ],
+          "font": "Tw Cen MT,Bold",
+          "font_size": 18.0,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p9-s6",
+          "text": "Definition",
+          "bbox": [
+            207.55,
+            202.08,
+            280.16,
+            220.89
+          ],
+          "font": "Tw Cen MT,Bold",
+          "font_size": 18.0,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p9-s7",
+          "text": "5) Openness to ",
+          "bbox": [
+            7.2,
+            316.01,
+            125.15,
+            334.82
+          ],
+          "font": "Tw Cen MT,Bold",
+          "font_size": 18.0,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p9-s8",
+          "text": "experience",
+          "bbox": [
+            7.2,
+            337.59,
+            87.39,
+            356.43
+          ],
+          "font": "Tw Cen MT,Bold",
+          "font_size": 18.02,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p9-s9",
+          "text": "dimension addresses range of interests and fascination with novelty. ",
+          "bbox": [
+            207.55,
+            316.01,
+            695.76,
+            334.82
+          ],
+          "font": "Tw Cen MT",
+          "font_size": 18.0,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p9-s10",
+          "text": "Extremely open people are creative, curious, and artistically sensitive. ",
+          "bbox": [
+            207.55,
+            337.59,
+            708.96,
+            356.43
+          ],
+          "font": "Tw Cen MT",
+          "font_size": 18.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p9-s11",
+          "text": "Those at the other end of the category are conventional and find comfort in the familiar",
+          "bbox": [
+            207.55,
+            380.83,
+            834.33,
+            399.64
+          ],
+          "font": "Tw Cen MT",
+          "font_size": 18.0,
+          "bold": false,
+          "italic": false
+        }
+      ],
+      "heading_candidates": [
+        "MEASURING PERSONALITY",
+        "THE BIG FIVE PERSONALITY MODEL",
+        "BIG FIVE PERSONALITY MODEL IS A PERSONALITY ASSESSMENT MODEL",
+        "THAT TAPS FIVE BASIC DIMENSIONS OF HUMAN PERSONALITY",
+        "Dimension",
+        "Definition",
+        "5) Openness to",
+        "experience"
+      ],
+      "image_count": 2,
+      "rendered_image": null,
+      "needs_vision": false,
+      "extraction_warnings": []
+    },
+    {
+      "number": 10,
+      "width": 960.0,
+      "height": 540.0,
+      "native_text": "Source- Robbins &\nJudge, 16e",
+      "recovered_text": "Exhibit 5-2 Model of How Big Five Traits Influence OB Criteria\nBIG FIVE TRAITS\nWHY IS IT RELEVANT?\nWHAT DOES IT AFFECT?\nEmotional stability\n• Less negative thinking and fewer negative emotions • Less hyper-vigilant\n• Higher job & life satisfaction • Lower stress levels\nExtroversion\n• Better interpersonal skills • Greater social dominance • More emotionally expressive\n• Higher performance* • Enhanced leadership • Higher job & life satisfaction\nOpenness\n• Increased learning • More creative • More flexible & autonomous\n• Training performance • Enhanced leadership • More adaptable to change\nAgreeableness\n• Better liked • More compliant and conforming\n• Higher performance* • Lower levels of deviant behavior\nConscientiousness\n• Greater effort & persistence • More drive and discipline • Better organized & planning\n• Higher performance • Enhanced leadership • Greater longevity\n* In jobs requiring significant teamwork or frequent interpersonal interactions.\nSource- Robbins & Judge, 16e\nTABLE: BIG FIVE TRAITS | WHY IS IT RELEVANT? | WHAT DOES IT AFFECT?\nTABLE: Emotional stability | • Less negative thinking and fewer negative emotions • Less hyper-vigilant | • Higher job & life satisfaction • Lower stress levels\nTABLE: Extroversion | • Better interpersonal skills • Greater social dominance • More emotionally expressive | • Higher performance* • Enhanced leadership • Higher job & life satisfaction\nTABLE: Openness | • Increased learning • More creative • More flexible & autonomous | • Training performance • Enhanced leadership • More adaptable to change\nTABLE: Agreeableness | • Better liked • More compliant and conforming | • Higher performance* • Lower levels of deviant behavior\nTABLE: Conscientiousness | • Greater effort & persistence • More drive and discipline • Better organized & planning | • Higher performance • Enhanced leadership • Greater longevity\nVISUAL: Emotional stability points to Less negative thinking... which points to Higher job & life satisfaction...",
+      "recovery_model": "gemini-3.5-flash-lite",
+      "recovery_confidence": 0.95,
+      "spans": [
+        {
+          "id": "p10-s0",
+          "text": "Source- Robbins &",
+          "bbox": [
+            830.18,
+            488.3,
+            960.73,
+            507.11
+          ],
+          "font": "Tw Cen MT",
+          "font_size": 18.0,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p10-s1",
+          "text": "Judge, 16e",
+          "bbox": [
+            830.18,
+            509.88,
+            910.23,
+            528.72
+          ],
+          "font": "Tw Cen MT",
+          "font_size": 18.02,
+          "bold": false,
+          "italic": false
+        }
+      ],
+      "heading_candidates": [
+        "Exhibit 5-2 Model of How Big Five Traits Influence OB Criteria"
+      ],
+      "image_count": 3,
+      "rendered_image": "/private/tmp/Attend75-studyme-proof/research/studyme-proof/eight-chapter/artifacts/ob2/pages/page-10.jpg",
+      "needs_vision": true,
+      "extraction_warnings": [
+        "image-dominant page (100%)"
+      ]
+    },
+    {
+      "number": 11,
+      "width": 960.0,
+      "height": 540.0,
+      "native_text": "THE BIG FIVE PERSONALITY TRAITS (OCEAN)",
+      "recovered_text": "THE BIG FIVE PERSONALITY TRAITS (OCEAN)",
+      "recovery_model": "gemini-3.5-flash-lite",
+      "recovery_confidence": 1.0,
+      "spans": [
+        {
+          "id": "p11-s0",
+          "text": "THE BIG FIVE PERSONALITY TRAITS (OCEAN)",
+          "bbox": [
+            300.79,
+            206.77,
+            659.01,
+            227.58
+          ],
+          "font": "Tw Cen MT",
+          "font_size": 19.92,
+          "bold": false,
+          "italic": false
+        }
+      ],
+      "heading_candidates": [
+        "THE BIG FIVE PERSONALITY TRAITS (OCEAN)"
+      ],
+      "image_count": 2,
+      "rendered_image": "/private/tmp/Attend75-studyme-proof/research/studyme-proof/eight-chapter/artifacts/ob2/pages/page-11.jpg",
+      "needs_vision": true,
+      "extraction_warnings": [
+        "image-dominant page (100%)"
+      ]
+    },
+    {
+      "number": 12,
+      "width": 960.0,
+      "height": 540.0,
+      "native_text": "ACTIVITY\nFUTURE OF WORK: 39% JOB SKILLS TO BECOME OUTDATED BY 2030? | VANTAGE WITH PALKI\nSHARMA",
+      "recovered_text": "ACTIVITY\nFUTURE OF WORK: 39% JOB SKILLS TO BECOME OUTDATED BY 2030? | VANTAGE WITH PALKI SHARMA",
+      "recovery_model": "gemini-3.5-flash-lite",
+      "recovery_confidence": 1.0,
+      "spans": [
+        {
+          "id": "p12-s0",
+          "text": "ACTIVITY",
+          "bbox": [
+            414.34,
+            91.08,
+            545.65,
+            128.73
+          ],
+          "font": "Tw Cen MT",
+          "font_size": 36.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p12-s1",
+          "text": "FUTURE OF WORK: 39% JOB SKILLS TO BECOME OUTDATED BY 2030? | VANTAGE WITH PALKI ",
+          "bbox": [
+            79.18,
+            290.29,
+            864.38,
+            311.1
+          ],
+          "font": "Tw Cen MT",
+          "font_size": 19.92,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p12-s2",
+          "text": "SHARMA",
+          "bbox": [
+            79.18,
+            319.07,
+            150.7,
+            339.91
+          ],
+          "font": "Tw Cen MT",
+          "font_size": 19.94,
+          "bold": false,
+          "italic": false
+        }
+      ],
+      "heading_candidates": [
+        "ACTIVITY",
+        "FUTURE OF WORK: 39% JOB SKILLS TO BECOME OUTDATED BY 2030? | VANTAGE WITH PALKI",
+        "SHARMA"
+      ],
+      "image_count": 2,
+      "rendered_image": "/private/tmp/Attend75-studyme-proof/research/studyme-proof/eight-chapter/artifacts/ob2/pages/page-12.jpg",
+      "needs_vision": true,
+      "extraction_warnings": [
+        "image-dominant page (100%)"
+      ]
+    },
+    {
+      "number": 13,
+      "width": 960.0,
+      "height": 540.0,
+      "native_text": "",
+      "recovered_text": "Top IT firms add just 17 staff in nine months, hiring nearly freezes\nT Online • Last Updated: Jan 17, 2026, 05:55:00 PM IST\nPreferred on G\nFOLLOW US\nSHARE\nFONT SIZE\nSAVE\nPRINT\nCOMMENT\nSynopsis\nIndia's top IT companies saw a dramatic hiring slowdown, adding only 17 net employees in nine months, a stark contrast to last year's 17,764. This shift, driven by tighter demand and Al adoption, is reshaping the industry. TCS alone shed over 25,000 staff, signaling a move away from traditional growth models towards efficiency and productivity.\nET AI Briefing\nListen to this article in summarized format\nListen\niStock\nIndia's top five companies added just 17 net employees in the first nine months of the 2025-26 financial year,",
+      "recovery_model": "gemini-3.5-flash-lite",
+      "recovery_confidence": 0.95,
+      "spans": [],
+      "heading_candidates": [
+        "Top IT firms add just 17 staff in nine months, hiring nearly freezes",
+        "Synopsis",
+        "ET AI Briefing"
+      ],
+      "image_count": 3,
+      "rendered_image": "/private/tmp/Attend75-studyme-proof/research/studyme-proof/eight-chapter/artifacts/ob2/pages/page-13.jpg",
+      "needs_vision": true,
+      "extraction_warnings": [
+        "no native text",
+        "image-dominant page (100%)"
+      ]
+    },
+    {
+      "number": 14,
+      "width": 960.0,
+      "height": 540.0,
+      "native_text": "HOLLAND'S JOB TYPOLOGY\n•\nJOHN HOLLAND, PH.D., PROFESSOR EMERITUS AT JOHNS HOPKINS UNIVERSITY, WAS A PSYCHOLOGIST WHO\nDEVOTED HIS PROFESSIONAL LIFE TO RESEARCHING ISSUES RELATED TO CAREER CHOICE AND SATISFACTION.\n•\nIt emphasizes the alignment between personality traits and work environments, suggesting better job\nsatisfaction and performance when a person's type matches their occupational environment. It’s widely\nused in career counseling\n•\nHOLLAND FOUND THAT PEOPLE NEEDING HELP WITH CAREER DECISIONS CAN BE SUPPORTED BY UNDERSTANDING THEIR RESEMBLANCE\nTO THE FOLLOWING SIX IDEAL VOCATIONAL PERSONALITY TYPES\n•\nREALISTIC, INVESTIGATIVE, ARTISTIC, SOCIAL, ENTERPRISING, AND CONVENTIONAL. SOME REFER TO\nTHESE AS HOLLAND CODES OR RIASEC.\n• HTTPS://OPENPSYCHOMETRICS.ORG/TESTS/RIASEC/",
+      "recovered_text": "",
+      "recovery_model": null,
+      "recovery_confidence": null,
+      "spans": [
+        {
+          "id": "p14-s0",
+          "text": "HOLLAND'S JOB TYPOLOGY",
+          "bbox": [
+            164.18,
+            37.66,
+            594.38,
+            75.31
+          ],
+          "font": "Tw Cen MT,Bold",
+          "font_size": 36.02,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p14-s1",
+          "text": "•",
+          "bbox": [
+            23.95,
+            109.2,
+            29.59,
+            127.15
+          ],
+          "font": "Arial",
+          "font_size": 16.1,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p14-s2",
+          "text": "JOHN HOLLAND, PH.D., PROFESSOR EMERITUS AT JOHNS HOPKINS UNIVERSITY, WAS A PSYCHOLOGIST WHO ",
+          "bbox": [
+            46.27,
+            107.52,
+            911.42,
+            127.36
+          ],
+          "font": "Tw Cen MT",
+          "font_size": 18.98,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p14-s3",
+          "text": "DEVOTED HIS PROFESSIONAL LIFE TO RESEARCHING ISSUES RELATED TO CAREER CHOICE AND SATISFACTION.",
+          "bbox": [
+            41.95,
+            130.36,
+            896.4,
+            150.17
+          ],
+          "font": "Tw Cen MT",
+          "font_size": 18.96,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p14-s4",
+          "text": "•",
+          "bbox": [
+            23.95,
+            195.2,
+            30.6,
+            216.37
+          ],
+          "font": "Arial",
+          "font_size": 18.98,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p14-s5",
+          "text": "It emphasizes the alignment between personality traits and work environments, suggesting better job ",
+          "bbox": [
+            47.23,
+            195.2,
+            900.24,
+            216.37
+          ],
+          "font": "Arial",
+          "font_size": 18.98,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p14-s6",
+          "text": "satisfaction and performance when a person's type matches their occupational environment. It’s widely ",
+          "bbox": [
+            41.95,
+            218.28,
+            911.57,
+            239.42
+          ],
+          "font": "Arial",
+          "font_size": 18.96,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p14-s7",
+          "text": "used in career counseling",
+          "bbox": [
+            41.95,
+            241.08,
+            259.2,
+            262.22
+          ],
+          "font": "Arial",
+          "font_size": 18.96,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p14-s8",
+          "text": "•",
+          "bbox": [
+            23.95,
+            306.12,
+            30.6,
+            327.29
+          ],
+          "font": "Arial",
+          "font_size": 18.98,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p14-s9",
+          "text": "HOLLAND FOUND THAT PEOPLE NEEDING HELP WITH CAREER DECISIONS CAN BE SUPPORTED BY UNDERSTANDING THEIR RESEMBLANCE ",
+          "bbox": [
+            47.23,
+            309.51,
+            945.07,
+            326.34
+          ],
+          "font": "Tw Cen MT",
+          "font_size": 16.1,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p14-s10",
+          "text": "TO THE FOLLOWING SIX IDEAL VOCATIONAL PERSONALITY TYPES",
+          "bbox": [
+            41.95,
+            329.73,
+            474.48,
+            346.53
+          ],
+          "font": "Tw Cen MT",
+          "font_size": 16.08,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p14-s11",
+          "text": "•",
+          "bbox": [
+            23.95,
+            386.56,
+            29.58,
+            404.49
+          ],
+          "font": "Arial",
+          "font_size": 16.08,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p14-s12",
+          "text": "R",
+          "bbox": [
+            46.27,
+            387.72,
+            55.92,
+            404.47
+          ],
+          "font": "Courier New,Bold",
+          "font_size": 16.08,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p14-s13",
+          "text": "EALISTIC",
+          "bbox": [
+            55.87,
+            387.72,
+            132.72,
+            404.13
+          ],
+          "font": "Courier New",
+          "font_size": 16.08,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p14-s14",
+          "text": ",",
+          "bbox": [
+            132.7,
+            387.72,
+            142.35,
+            404.13
+          ],
+          "font": "Courier New",
+          "font_size": 16.08,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p14-s15",
+          "text": " I",
+          "bbox": [
+            142.35,
+            387.72,
+            161.79,
+            404.47
+          ],
+          "font": "Courier New,Bold",
+          "font_size": 16.08,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p14-s16",
+          "text": "NVESTIGATIVE",
+          "bbox": [
+            161.74,
+            387.72,
+            276.99,
+            404.13
+          ],
+          "font": "Courier New",
+          "font_size": 16.08,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p14-s17",
+          "text": ",",
+          "bbox": [
+            276.98,
+            387.72,
+            286.63,
+            404.13
+          ],
+          "font": "Courier New",
+          "font_size": 16.08,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p14-s18",
+          "text": " A",
+          "bbox": [
+            286.63,
+            387.72,
+            306.31,
+            404.47
+          ],
+          "font": "Courier New,Bold",
+          "font_size": 16.08,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p14-s19",
+          "text": "RTISTIC",
+          "bbox": [
+            306.26,
+            387.72,
+            373.51,
+            404.13
+          ],
+          "font": "Courier New",
+          "font_size": 16.08,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p14-s20",
+          "text": ",",
+          "bbox": [
+            373.49,
+            387.72,
+            383.14,
+            404.13
+          ],
+          "font": "Courier New",
+          "font_size": 16.08,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p14-s21",
+          "text": " S",
+          "bbox": [
+            383.14,
+            387.72,
+            402.58,
+            404.47
+          ],
+          "font": "Courier New,Bold",
+          "font_size": 16.08,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p14-s22",
+          "text": "OCIAL",
+          "bbox": [
+            402.53,
+            387.72,
+            450.58,
+            404.13
+          ],
+          "font": "Courier New",
+          "font_size": 16.08,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p14-s23",
+          "text": ",",
+          "bbox": [
+            450.53,
+            387.72,
+            460.18,
+            404.13
+          ],
+          "font": "Courier New",
+          "font_size": 16.08,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p14-s24",
+          "text": " E",
+          "bbox": [
+            460.18,
+            387.72,
+            479.64,
+            404.47
+          ],
+          "font": "Courier New,Bold",
+          "font_size": 16.08,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p14-s25",
+          "text": "NTERPRISING",
+          "bbox": [
+            479.59,
+            387.72,
+            585.24,
+            404.13
+          ],
+          "font": "Courier New",
+          "font_size": 16.08,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p14-s26",
+          "text": ", AND",
+          "bbox": [
+            585.22,
+            387.72,
+            633.49,
+            404.13
+          ],
+          "font": "Courier New",
+          "font_size": 16.08,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p14-s27",
+          "text": " C",
+          "bbox": [
+            633.49,
+            387.72,
+            652.95,
+            404.47
+          ],
+          "font": "Courier New,Bold",
+          "font_size": 16.08,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p14-s28",
+          "text": "ONVENTIONAL",
+          "bbox": [
+            652.9,
+            387.72,
+            758.79,
+            404.13
+          ],
+          "font": "Courier New",
+          "font_size": 16.08,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p14-s29",
+          "text": ". SOME REFER TO ",
+          "bbox": [
+            758.52,
+            387.72,
+            913.05,
+            404.13
+          ],
+          "font": "Courier New",
+          "font_size": 16.08,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p14-s30",
+          "text": "THESE AS",
+          "bbox": [
+            41.95,
+            406.68,
+            119.07,
+            423.09
+          ],
+          "font": "Courier New",
+          "font_size": 16.08,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p14-s31",
+          "text": " HOLLAND CODES",
+          "bbox": [
+            119.07,
+            406.68,
+            253.69,
+            423.09
+          ],
+          "font": "Courier New",
+          "font_size": 16.08,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p14-s32",
+          "text": " OR",
+          "bbox": [
+            253.69,
+            406.68,
+            282.55,
+            423.09
+          ],
+          "font": "Courier New",
+          "font_size": 16.08,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p14-s33",
+          "text": " RIASEC",
+          "bbox": [
+            282.55,
+            406.68,
+            349.99,
+            423.09
+          ],
+          "font": "Courier New",
+          "font_size": 16.08,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p14-s34",
+          "text": ".",
+          "bbox": [
+            349.94,
+            406.68,
+            359.59,
+            423.09
+          ],
+          "font": "Courier New",
+          "font_size": 16.08,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p14-s35",
+          "text": "•",
+          "bbox": [
+            23.95,
+            464.8,
+            29.59,
+            482.76
+          ],
+          "font": "Arial",
+          "font_size": 16.1,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p14-s36",
+          "text": " HTTPS://OPENPSYCHOMETRICS.ORG/TESTS/RIASEC/",
+          "bbox": [
+            29.59,
+            465.59,
+            393.74,
+            482.42
+          ],
+          "font": "Tw Cen MT",
+          "font_size": 16.1,
+          "bold": false,
+          "italic": false
+        }
+      ],
+      "heading_candidates": [
+        "HOLLAND'S JOB TYPOLOGY",
+        "JOHN HOLLAND, PH.D., PROFESSOR EMERITUS AT JOHNS HOPKINS UNIVERSITY, WAS A PSYCHOLOGIST WHO",
+        "DEVOTED HIS PROFESSIONAL LIFE TO RESEARCHING ISSUES RELATED TO CAREER CHOICE AND SATISFACTION.",
+        "HOLLAND FOUND THAT PEOPLE NEEDING HELP WITH CAREER DECISIONS CAN BE SUPPORTED BY UNDERSTANDING THEIR RESEMBLANCE",
+        "TO THE FOLLOWING SIX IDEAL VOCATIONAL PERSONALITY TYPES",
+        "EALISTIC",
+        "NVESTIGATIVE",
+        "RTISTIC",
+        "OCIAL",
+        "NTERPRISING",
+        ", AND",
+        "ONVENTIONAL"
+      ],
+      "image_count": 2,
+      "rendered_image": null,
+      "needs_vision": false,
+      "extraction_warnings": []
+    },
+    {
+      "number": 15,
+      "width": 960.0,
+      "height": 540.0,
+      "native_text": "Source - Holland's Theory of Career Choice — University Career\nCenter (louisville.edu) <Used for academic pupose>",
+      "recovered_text": "Holland's Theory of Career Choice\nREALISTIC\nDoers\nINVESTIGATIVE\nThinkers\nCONVENTIONAL\nOrganizers\nENTERPRISING\nPersuaders\nARTISTIC\nCreators\nSOCIAL\nHelpers\nSource - Holland's Theory of Career Choice - University Career Center (louisville.edu) <Used for academic pupose>\nVISUAL: Hexagon representing Holland's RIASEC model with vertices: REALISTIC (Doers), INVESTIGATIVE (Thinkers), ARTISTIC (Creators), SOCIAL (Helpers), ENTERPRISING (Persuaders), CONVENTIONAL (Organizers)",
+      "recovery_model": "gemini-3.5-flash-lite",
+      "recovery_confidence": 0.98,
+      "spans": [
+        {
+          "id": "p15-s0",
+          "text": "Source -",
+          "bbox": [
+            535.61,
+            508.47,
+            574.67,
+            521.03
+          ],
+          "font": "Tw Cen MT",
+          "font_size": 12.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p15-s1",
+          "text": " Holland's Theory of Career Choice — University Career ",
+          "bbox": [
+            574.67,
+            508.47,
+            848.11,
+            521.03
+          ],
+          "font": "Tw Cen MT",
+          "font_size": 12.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p15-s2",
+          "text": "Center (louisville.edu)",
+          "bbox": [
+            535.61,
+            522.91,
+            637.63,
+            535.45
+          ],
+          "font": "Tw Cen MT",
+          "font_size": 12.0,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p15-s3",
+          "text": " <Used for academic pupose>",
+          "bbox": [
+            637.63,
+            522.91,
+            784.4,
+            535.45
+          ],
+          "font": "Tw Cen MT",
+          "font_size": 12.0,
+          "bold": false,
+          "italic": false
+        }
+      ],
+      "heading_candidates": [
+        "Holland's Theory of Career Choice"
+      ],
+      "image_count": 3,
+      "rendered_image": "/private/tmp/Attend75-studyme-proof/research/studyme-proof/eight-chapter/artifacts/ob2/pages/page-15.jpg",
+      "needs_vision": true,
+      "extraction_warnings": [
+        "image-dominant page (100%)"
+      ]
+    },
+    {
+      "number": 16,
+      "width": 960.0,
+      "height": 540.0,
+      "native_text": "Source -Find Your\nField - The New York\nTimes (nytimes.com)",
+      "recovered_text": "Sample careers Accountant, archivist, librarian, financial analyst, statistician, database administrator, auditor, web administrator, loan officer\nConventional (or Organizer)\nLikes well-structured tasks, working with data; is responsible, detail-oriented, conscientious, compliant, careful, organized\nRealistic (or Doer)\nSample careers Civil engineer, museum conservator, airline pilot, fish and game warden, surveyor, electrician, musical instrument tuner, referee or sports official, restaurant cook\nLikes concrete over abstract problems, working outdoors with machines, tools, animals or plants; is physical, practical, hands-on\nEnterprising (or Persuader)\nSample careers Chief executive, sales manager, real estate agent, securities and commodities trader, air traffic controller, sheriff, school administrator, lawyer, chef\nLikes to lead, manage or influence others; is competitive, assertive, confident, outgoing, energetic, optimistic, ambitious\nInvestigative (or Thinker)\nSample careers Surgeon, geneticist, molecular or cellular biologist, robotics engineer, intelligence analyst, transportation planner, archaeologist, historian, economist\nLikes to observe, research, analyze; is curious, reserved, logical, unconventional, explorative, scholarly, intellectual\nSocial (or Helper)\nLikes helping others, using interpersonal skills; is friendly, patient, responsible, caring, generous, cooperative\nLikes unstructured challenges that call for creative solutions; is imaginative, intellectual, original, impulsive, expressive\nArtistic (or Creator)\nSample careers Nurse practitioner, teacher, dental hygienist, midwife, cleric, athletic trainer, substance abuse counselor, acupuncturist, arbitrator\nSample careers Architect, actor, singer, fashion designer, editor, video game designer, interior designer, poet, private cook\nSource -Find Your Field - The New York Times (nytimes.com)\nVISUAL: Hexagonal framework mapping RIASEC personality types to characteristics and sample careers",
+      "recovery_model": "gemini-3.5-flash-lite",
+      "recovery_confidence": 0.95,
+      "spans": [
+        {
+          "id": "p16-s0",
+          "text": "Source -",
+          "bbox": [
+            792.79,
+            467.55,
+            851.59,
+            486.38
+          ],
+          "font": "Tw Cen MT",
+          "font_size": 18.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p16-s1",
+          "text": "Find Your ",
+          "bbox": [
+            851.59,
+            467.55,
+            922.5,
+            486.38
+          ],
+          "font": "Tw Cen MT",
+          "font_size": 18.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p16-s2",
+          "text": "Field - The New York ",
+          "bbox": [
+            792.79,
+            489.19,
+            947.67,
+            508.0
+          ],
+          "font": "Tw Cen MT",
+          "font_size": 18.0,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p16-s3",
+          "text": "Times (nytimes.com)",
+          "bbox": [
+            792.79,
+            510.77,
+            930.33,
+            529.61
+          ],
+          "font": "Tw Cen MT",
+          "font_size": 18.02,
+          "bold": false,
+          "italic": false
+        }
+      ],
+      "heading_candidates": [],
+      "image_count": 3,
+      "rendered_image": "/private/tmp/Attend75-studyme-proof/research/studyme-proof/eight-chapter/artifacts/ob2/pages/page-16.jpg",
+      "needs_vision": true,
+      "extraction_warnings": [
+        "image-dominant page (100%)"
+      ]
+    },
+    {
+      "number": 17,
+      "width": 960.0,
+      "height": 540.0,
+      "native_text": "HOLLAND'S JOB TYPOLOGY\nTAKE A TEST\nHTTPS://OPENPSYCHOMETRICS.ORG/TESTS/RIASEC/",
+      "recovered_text": "HOLLAND'S JOB TYPOLOGY\nTAKE A TEST\nHTTPS://OPENPSYCHOMETRICS.ORG/TESTS/RIASEC/",
+      "recovery_model": "gemini-3.5-flash-lite",
+      "recovery_confidence": 1.0,
+      "spans": [
+        {
+          "id": "p17-s0",
+          "text": "HOLLAND'S JOB TYPOLOGY",
+          "bbox": [
+            265.01,
+            91.08,
+            695.21,
+            128.73
+          ],
+          "font": "Tw Cen MT,Bold",
+          "font_size": 36.02,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p17-s1",
+          "text": "TAKE A TEST ",
+          "bbox": [
+            60.55,
+            181.89,
+            262.55,
+            219.51
+          ],
+          "font": "Tw Cen MT,Bold",
+          "font_size": 36.0,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p17-s2",
+          "text": "HTTPS://OPENPSYCHOMETRICS.ORG/TESTS/RIASEC/",
+          "bbox": [
+            205.06,
+            340.89,
+            643.15,
+            361.73
+          ],
+          "font": "Tw Cen MT",
+          "font_size": 19.94,
+          "bold": false,
+          "italic": false
+        }
+      ],
+      "heading_candidates": [
+        "HOLLAND'S JOB TYPOLOGY",
+        "TAKE A TEST",
+        "HTTPS://OPENPSYCHOMETRICS.ORG/TESTS/RIASEC/"
+      ],
+      "image_count": 2,
+      "rendered_image": "/private/tmp/Attend75-studyme-proof/research/studyme-proof/eight-chapter/artifacts/ob2/pages/page-17.jpg",
+      "needs_vision": true,
+      "extraction_warnings": [
+        "image-dominant page (100%)"
+      ]
+    },
+    {
+      "number": 18,
+      "width": 960.0,
+      "height": 540.0,
+      "native_text": "VALUES",
+      "recovered_text": "VALUES",
+      "recovery_model": "gemini-3.5-flash-lite",
+      "recovery_confidence": 1.0,
+      "spans": [
+        {
+          "id": "p18-s0",
+          "text": "VALUES",
+          "bbox": [
+            351.05,
+            172.7,
+            566.35,
+            241.7
+          ],
+          "font": "Tw Cen MT,Bold",
+          "font_size": 66.02,
+          "bold": true,
+          "italic": false
+        }
+      ],
+      "heading_candidates": [
+        "VALUES"
+      ],
+      "image_count": 2,
+      "rendered_image": "/private/tmp/Attend75-studyme-proof/research/studyme-proof/eight-chapter/artifacts/ob2/pages/page-18.jpg",
+      "needs_vision": true,
+      "extraction_warnings": [
+        "image-dominant page (100%)"
+      ]
+    },
+    {
+      "number": 19,
+      "width": 960.0,
+      "height": 540.0,
+      "native_text": "VALUES\n• Values are long lasting and stable beliefs about what is good or what is bad.\n• Values are defined in organizational behavior as the collective\nconceptions of what is considered good, desirable, and proper\nor bad, undesirable, and improper in a culture.\n• Contains a judgmental element\n• Individual’s ideas as to what is right, good, or desirable",
+      "recovered_text": "",
+      "recovery_model": null,
+      "recovery_confidence": null,
+      "spans": [
+        {
+          "id": "p19-s0",
+          "text": "VALUES",
+          "bbox": [
+            401.04,
+            52.85,
+            518.26,
+            90.5
+          ],
+          "font": "Tw Cen MT,Bold",
+          "font_size": 36.02,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p19-s1",
+          "text": "•",
+          "bbox": [
+            21.91,
+            151.01,
+            28.55,
+            172.15
+          ],
+          "font": "Arial",
+          "font_size": 18.96,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p19-s2",
+          "text": " Values are ",
+          "bbox": [
+            28.55,
+            151.01,
+            134.69,
+            172.15
+          ],
+          "font": "Arial",
+          "font_size": 18.96,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p19-s3",
+          "text": "long lasting and stable beliefs ",
+          "bbox": [
+            134.98,
+            151.01,
+            411.64,
+            172.15
+          ],
+          "font": "Arial,Bold",
+          "font_size": 18.96,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p19-s4",
+          "text": "about what is good or what is bad.",
+          "bbox": [
+            412.01,
+            151.01,
+            700.71,
+            172.15
+          ],
+          "font": "Arial",
+          "font_size": 18.96,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p19-s5",
+          "text": "•",
+          "bbox": [
+            21.91,
+            210.07,
+            28.55,
+            231.21
+          ],
+          "font": "Arial",
+          "font_size": 18.96,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p19-s6",
+          "text": " Values are defined in organizational behavior as",
+          "bbox": [
+            28.55,
+            200.08,
+            681.37,
+            233.53
+          ],
+          "font": "Arial",
+          "font_size": 30.0,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p19-s7",
+          "text": " the collective ",
+          "bbox": [
+            681.37,
+            200.08,
+            872.44,
+            233.53
+          ],
+          "font": "Arial",
+          "font_size": 30.0,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p19-s8",
+          "text": "conceptions of ",
+          "bbox": [
+            39.91,
+            254.11,
+            241.39,
+            287.56
+          ],
+          "font": "Arial",
+          "font_size": 30.0,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p19-s9",
+          "text": "what is considered good, desirable, and proper ",
+          "bbox": [
+            241.56,
+            254.11,
+            923.28,
+            287.56
+          ],
+          "font": "Arial,BoldItalic",
+          "font_size": 30.0,
+          "bold": true,
+          "italic": true
+        },
+        {
+          "id": "p19-s10",
+          "text": "or bad, undesirable, and improper in a culture.",
+          "bbox": [
+            39.91,
+            308.13,
+            652.57,
+            341.58
+          ],
+          "font": "Arial",
+          "font_size": 30.0,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p19-s11",
+          "text": "•",
+          "bbox": [
+            21.91,
+            371.99,
+            32.41,
+            405.44
+          ],
+          "font": "Arial",
+          "font_size": 30.0,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p19-s12",
+          "text": " Contains a judgmental element",
+          "bbox": [
+            32.41,
+            371.99,
+            461.38,
+            405.44
+          ],
+          "font": "Arial",
+          "font_size": 30.0,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p19-s13",
+          "text": "•",
+          "bbox": [
+            21.91,
+            436.08,
+            32.42,
+            469.55
+          ],
+          "font": "Arial",
+          "font_size": 30.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p19-s14",
+          "text": " Individual’s ideas as to what is right, good, or desirable",
+          "bbox": [
+            32.42,
+            436.08,
+            765.53,
+            469.55
+          ],
+          "font": "Arial",
+          "font_size": 30.02,
+          "bold": false,
+          "italic": false
+        }
+      ],
+      "heading_candidates": [
+        "VALUES",
+        "long lasting and stable beliefs",
+        "Values are defined in organizational behavior as",
+        "the collective",
+        "conceptions of",
+        "what is considered good, desirable, and proper",
+        "or bad, undesirable, and improper in a culture.",
+        "Contains a judgmental element",
+        "Individual’s ideas as to what is right, good, or desirable"
+      ],
+      "image_count": 2,
+      "rendered_image": null,
+      "needs_vision": false,
+      "extraction_warnings": []
+    },
+    {
+      "number": 20,
+      "width": 960.0,
+      "height": 540.0,
+      "native_text": "VALUES\nValues lay the foundation for our understanding of people’s attitudes\nand motivation and influence our perceptions\n\nCan you identify a value in this image?\nWhat could be the probable effect on work related attitudes?\nSource -Businessman with Seniority System Stock Vector -\nIllustration of background, invest: 89959283 (dreamstime.com)",
+      "recovered_text": "",
+      "recovery_model": null,
+      "recovery_confidence": null,
+      "spans": [
+        {
+          "id": "p20-s0",
+          "text": "VALUES",
+          "bbox": [
+            401.5,
+            42.36,
+            518.72,
+            80.01
+          ],
+          "font": "Tw Cen MT,Bold",
+          "font_size": 36.02,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p20-s1",
+          "text": "",
+          "bbox": [
+            13.06,
+            119.87,
+            41.64,
+            159.61
+          ],
+          "font": "Wingdings",
+          "font_size": 36.0,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p20-s2",
+          "text": "Values lay the foundation for our understanding of people’s attitudes ",
+          "bbox": [
+            51.48,
+            126.82,
+            903.86,
+            158.13
+          ],
+          "font": "Arial",
+          "font_size": 28.08,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p20-s3",
+          "text": "and motivation and influence our perceptions",
+          "bbox": [
+            31.08,
+            170.05,
+            589.54,
+            201.36
+          ],
+          "font": "Arial",
+          "font_size": 28.08,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p20-s4",
+          "text": "",
+          "bbox": [
+            13.06,
+            223.65,
+            47.95,
+            272.17
+          ],
+          "font": "Wingdings",
+          "font_size": 43.94,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p20-s5",
+          "text": "Can you identify a value in this image?",
+          "bbox": [
+            332.11,
+            264.03,
+            626.98,
+            282.87
+          ],
+          "font": "Tw Cen MT,Bold",
+          "font_size": 18.02,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p20-s6",
+          "text": "What could be the probable effect on work related attitudes? ",
+          "bbox": [
+            332.11,
+            285.67,
+            787.44,
+            304.48
+          ],
+          "font": "Tw Cen MT,Bold",
+          "font_size": 18.0,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p20-s7",
+          "text": "Source -",
+          "bbox": [
+            42.96,
+            492.17,
+            101.78,
+            510.98
+          ],
+          "font": "Tw Cen MT",
+          "font_size": 18.0,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p20-s8",
+          "text": "Businessman with Seniority System Stock Vector -",
+          "bbox": [
+            101.78,
+            492.17,
+            448.17,
+            510.98
+          ],
+          "font": "Tw Cen MT",
+          "font_size": 18.0,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p20-s9",
+          "text": "Illustration of background, invest: 89959283 (dreamstime.com)",
+          "bbox": [
+            42.96,
+            513.75,
+            490.69,
+            532.58
+          ],
+          "font": "Tw Cen MT",
+          "font_size": 18.02,
+          "bold": false,
+          "italic": false
+        }
+      ],
+      "heading_candidates": [
+        "VALUES",
+        "Values lay the foundation for our understanding of people’s attitudes",
+        "and motivation and influence our perceptions",
+        "Can you identify a value in this image?",
+        "What could be the probable effect on work related attitudes?"
+      ],
+      "image_count": 3,
+      "rendered_image": null,
+      "needs_vision": false,
+      "extraction_warnings": []
+    },
+    {
+      "number": 21,
+      "width": 960.0,
+      "height": 540.0,
+      "native_text": "VALUES\nTERMINAL VALUES - Refers to desirable end-states. These are the goals a person\nwould like to achieve during his or her lifetime.\n\nINSTRUMENTAL VALUES, Refers to preferable modes of behavior, or means of achieving\nthe terminal values.\nValues\nExamples\n\nTerminal Values\nProsperity and economic success, Freedom, Health\nand well-being\nInstrumental Values\nSelf-improvement,\nAutonomy and self-reliance, Personal discipline,\nkindness, Ambition, and Goal-orientation",
+      "recovered_text": "",
+      "recovery_model": null,
+      "recovery_confidence": null,
+      "spans": [
+        {
+          "id": "p21-s0",
+          "text": "VALUES",
+          "bbox": [
+            428.02,
+            49.91,
+            531.98,
+            83.26
+          ],
+          "font": "Tw Cen MT,Bold",
+          "font_size": 31.92,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p21-s1",
+          "text": "",
+          "bbox": [
+            22.44,
+            94.77,
+            38.26,
+            116.76
+          ],
+          "font": "Wingdings",
+          "font_size": 19.92,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p21-s2",
+          "text": "TERMINAL VALUES",
+          "bbox": [
+            40.44,
+            94.65,
+            227.88,
+            116.86
+          ],
+          "font": "Arial,Bold",
+          "font_size": 19.92,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p21-s3",
+          "text": " - Refers to desirable end-states. These are the goals a person ",
+          "bbox": [
+            227.88,
+            94.65,
+            794.55,
+            116.86
+          ],
+          "font": "Arial",
+          "font_size": 19.92,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p21-s4",
+          "text": "would like to achieve during his or her lifetime.",
+          "bbox": [
+            40.44,
+            123.47,
+            449.1,
+            145.68
+          ],
+          "font": "Arial",
+          "font_size": 19.92,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p21-s5",
+          "text": "",
+          "bbox": [
+            22.44,
+            162.45,
+            38.28,
+            184.47
+          ],
+          "font": "Wingdings",
+          "font_size": 19.94,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p21-s6",
+          "text": "INSTRUMENTAL VALUES",
+          "bbox": [
+            40.44,
+            191.18,
+            280.91,
+            213.39
+          ],
+          "font": "Arial,Bold",
+          "font_size": 19.92,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p21-s7",
+          "text": ", Refers to preferable modes of behavior, or means of achieving ",
+          "bbox": [
+            280.99,
+            191.18,
+            849.89,
+            213.39
+          ],
+          "font": "Arial",
+          "font_size": 19.92,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p21-s8",
+          "text": "the terminal values",
+          "bbox": [
+            40.44,
+            219.96,
+            207.53,
+            242.2
+          ],
+          "font": "Arial",
+          "font_size": 19.94,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p21-s9",
+          "text": ".",
+          "bbox": [
+            207.77,
+            221.7,
+            212.78,
+            241.8
+          ],
+          "font": "Arial",
+          "font_size": 18.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p21-s10",
+          "text": "Values",
+          "bbox": [
+            18.94,
+            265.71,
+            69.78,
+            284.55
+          ],
+          "font": "Tw Cen MT,Bold",
+          "font_size": 18.02,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p21-s11",
+          "text": "Examples",
+          "bbox": [
+            453.79,
+            265.71,
+            526.28,
+            284.55
+          ],
+          "font": "Tw Cen MT,Bold",
+          "font_size": 18.02,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p21-s12",
+          "text": "",
+          "bbox": [
+            22.44,
+            297.24,
+            36.73,
+            317.11
+          ],
+          "font": "Wingdings",
+          "font_size": 18.0,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p21-s13",
+          "text": "Terminal Values ",
+          "bbox": [
+            18.94,
+            301.05,
+            147.76,
+            320.98
+          ],
+          "font": "Times New Roman,Bold",
+          "font_size": 18.0,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p21-s14",
+          "text": "Prosperity and economic success, Freedom, Health ",
+          "bbox": [
+            453.79,
+            301.04,
+            870.62,
+            321.11
+          ],
+          "font": "Arial",
+          "font_size": 18.0,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p21-s15",
+          "text": "and well-being",
+          "bbox": [
+            453.79,
+            322.14,
+            570.07,
+            342.24
+          ],
+          "font": "Arial",
+          "font_size": 18.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p21-s16",
+          "text": "Instrumental Values ",
+          "bbox": [
+            18.94,
+            362.68,
+            178.24,
+            382.61
+          ],
+          "font": "Times New Roman,Bold",
+          "font_size": 18.0,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p21-s17",
+          "text": "Self-improvement,",
+          "bbox": [
+            453.79,
+            362.67,
+            600.45,
+            382.74
+          ],
+          "font": "Arial",
+          "font_size": 18.0,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p21-s18",
+          "text": "Autonomy and self-reliance, Personal discipline, ",
+          "bbox": [
+            453.79,
+            405.85,
+            842.96,
+            425.95
+          ],
+          "font": "Arial",
+          "font_size": 18.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p21-s19",
+          "text": "kindness, Ambition, and Goal-orientation",
+          "bbox": [
+            453.79,
+            444.03,
+            777.42,
+            464.13
+          ],
+          "font": "Arial",
+          "font_size": 18.02,
+          "bold": false,
+          "italic": false
+        }
+      ],
+      "heading_candidates": [
+        "VALUES",
+        "TERMINAL VALUES",
+        "INSTRUMENTAL VALUES",
+        "Examples"
+      ],
+      "image_count": 2,
+      "rendered_image": null,
+      "needs_vision": false,
+      "extraction_warnings": []
+    },
+    {
+      "number": 22,
+      "width": 960.0,
+      "height": 540.0,
+      "native_text": "Source – Survey data 6 things Gen Z wants from their next job | Handshake (joinhandshake.com)",
+      "recovered_text": "Job factors Gen Z ranks as extremely important\n70% Pay or compensation\n67% Ability to advance my career\n66% Employee benefits\n61% Having fun at my job\n55% Commitment to DEIB\n50% Commitment to sustainability\nSource - Survey data 6 things Gen Z wants from their next job | Handshake (joinhandshake.com)\nVISUAL: Bar chart showing percentages: Pay or compensation (70%), Ability to advance my career (67%), Employee benefits (66%), Having fun at my job (61%), Commitment to DEIB (55%), Commitment to sustainability (50%)",
+      "recovery_model": "gemini-3.5-flash-lite",
+      "recovery_confidence": 0.98,
+      "spans": [
+        {
+          "id": "p22-s0",
+          "text": "Source – Survey data ",
+          "bbox": [
+            17.26,
+            524.12,
+            114.85,
+            535.65
+          ],
+          "font": "Tw Cen MT",
+          "font_size": 11.04,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p22-s1",
+          "text": "6 things Gen Z wants from their next job | Handshake (joinhandshake.com)",
+          "bbox": [
+            115.2,
+            524.12,
+            442.29,
+            535.65
+          ],
+          "font": "Tw Cen MT",
+          "font_size": 11.04,
+          "bold": false,
+          "italic": false
+        }
+      ],
+      "heading_candidates": [
+        "Job factors Gen Z ranks as extremely important"
+      ],
+      "image_count": 3,
+      "rendered_image": "/private/tmp/Attend75-studyme-proof/research/studyme-proof/eight-chapter/artifacts/ob2/pages/page-22.jpg",
+      "needs_vision": true,
+      "extraction_warnings": [
+        "image-dominant page (100%)"
+      ]
+    },
+    {
+      "number": 23,
+      "width": 960.0,
+      "height": 540.0,
+      "native_text": "",
+      "recovered_text": "Leave for pet & music shows! Indian tech cos woo millennials and Gen Z with unique perks\nET Online Last Updated: Dec 17, 2024, 10:02:00 AM IST\nFOLLOW US SHARE FONT SIZE SAVE PRINT COMMENT\nSynopsis\nIndian tech companies are rolling out innovative perks like unlimited sick leave, mental health days, and time off for family to attract and retain millennial and Gen Z employees. The trend reflects a shift towards prioritizing work-life balance, mental well-being, and personalized work arrangements to boost productivity and prevent burnout among the younger workforce.\nTIL Creatives\nRELATED\nFuture of work report: Key trends in AI, Analytics, and workforce adaptability\nIndia's tech industry is going the extra mile to make workplaces more appealing for millennial and Gen Z employees, according to a Tol report. Companies are introducing unique benefits such as unlimited sick leave, mental health days, and time off to spend with pets or aging grandparents, aiming to boost productivity and retain the young workforce.\nCAREERS TOP TRENDING TERMS\nSam Altman\nWorkplace Future\nProduct Management\nProduct Management Guide",
+      "recovery_model": "gemini-3.5-flash-lite",
+      "recovery_confidence": 0.96,
+      "spans": [],
+      "heading_candidates": [
+        "Leave for pet & music shows! Indian tech cos woo millennials and Gen Z with unique perks",
+        "Synopsis",
+        "RELATED",
+        "CAREERS TOP TRENDING TERMS"
+      ],
+      "image_count": 3,
+      "rendered_image": "/private/tmp/Attend75-studyme-proof/research/studyme-proof/eight-chapter/artifacts/ob2/pages/page-23.jpg",
+      "needs_vision": true,
+      "extraction_warnings": [
+        "no native text",
+        "image-dominant page (100%)"
+      ]
+    },
+    {
+      "number": 24,
+      "width": 960.0,
+      "height": 540.0,
+      "native_text": "",
+      "recovered_text": "Deepti Sagar, chief people and experience officer at Deloitte South Asia, highlights the shift in workforce dynamics driven by Gen Z, who now make up over 50% of the company's workforce. \"Today, talent is asking us why they should join Deloitte, rather than us asking why they want to work here,\" she says. Gen Z's emphasis on purpose, flexibility, and wellbeing has reshaped HR practices at Deloitte.\nExplore courses from Top Institutes in Project Management\nIIM LUCKNOW Executive Programme in Project Management Starts on Jun 30, 2024 Get Details\nINDIAN SCHOOL OF BUSINESS Certificate Programme in IT Project Management Starts on Jun 20, 2024 Get Details\nThe firm has created a chief happiness officer role and established the Happiness Office to foster employee-centricity. Flexible working arrangements and hybrid models are supported by strategically placed offices, reducing commute times.",
+      "recovery_model": "gemini-3.5-flash-lite",
+      "recovery_confidence": 0.97,
+      "spans": [],
+      "heading_candidates": [
+        "Explore courses from Top Institutes in Project Management"
+      ],
+      "image_count": 3,
+      "rendered_image": "/private/tmp/Attend75-studyme-proof/research/studyme-proof/eight-chapter/artifacts/ob2/pages/page-24.jpg",
+      "needs_vision": true,
+      "extraction_warnings": [
+        "no native text",
+        "image-dominant page (100%)"
+      ]
+    },
+    {
+      "number": 25,
+      "width": 960.0,
+      "height": 540.0,
+      "native_text": "",
+      "recovered_text": "Gen Z unlikely to stay long in jobs, but it's not due to a lack of work ethic\nBy Neil Ghai, ET Bureau Last Updated: Jan 13, 2026, 02:12:00 PM IST\nPreferred on G FOLLOW US SHARE FONT SIZE SAVE PRINT COMMENT\nSynopsis\nA Naukri survey reveals over one in three Gen Z professionals in India are unwilling to stay in a job longer than two to three years. They prioritize growth, work-life balance, and mental well-being. Frequent job changes are linked to unmet expectations in learning and balance, not just pay hikes. Transparency is key for Gen Z in corporate India.\nET AI Briefing\nListen to this article in summarized format\nListen\nAgencies\nNew Delhi: More than one in three Gen Z professionals in corporate India are unwilling to stay in a job beyond two to three years, prioritising growth, work-life balance and mental well-",
+      "recovery_model": "gemini-3.5-flash-lite",
+      "recovery_confidence": 0.97,
+      "spans": [],
+      "heading_candidates": [
+        "Gen Z unlikely to stay long in jobs, but it's not due to a lack of work ethic",
+        "Synopsis",
+        "ET AI Briefing"
+      ],
+      "image_count": 3,
+      "rendered_image": "/private/tmp/Attend75-studyme-proof/research/studyme-proof/eight-chapter/artifacts/ob2/pages/page-25.jpg",
+      "needs_vision": true,
+      "extraction_warnings": [
+        "no native text",
+        "image-dominant page (100%)"
+      ]
+    },
+    {
+      "number": 26,
+      "width": 960.0,
+      "height": 540.0,
+      "native_text": "ATTITUDE",
+      "recovered_text": "ATTITUDE\nA Positive Attitude is Everything Tips to Become More Positive and Feel Better Every Day\nGlass is half full. Positive Attitude\nGlass is half empty. Negative Attitude\nATTITUDE IS EVERY THING\nTHE POWER OF A POSITIVE ATTITUDE YOUR ROAD TO SUCCESS ROGER FRITZ Edited by Arthur R. Pell, Ph.D.",
+      "recovery_model": "gemini-3.5-flash-lite",
+      "recovery_confidence": 0.98,
+      "spans": [
+        {
+          "id": "p26-s0",
+          "text": "ATTITUDE",
+          "bbox": [
+            265.22,
+            12.1,
+            461.11,
+            62.29
+          ],
+          "font": "Tw Cen MT,Bold",
+          "font_size": 48.02,
+          "bold": true,
+          "italic": false
+        }
+      ],
+      "heading_candidates": [
+        "ATTITUDE"
+      ],
+      "image_count": 6,
+      "rendered_image": "/private/tmp/Attend75-studyme-proof/research/studyme-proof/eight-chapter/artifacts/ob2/pages/page-26.jpg",
+      "needs_vision": true,
+      "extraction_warnings": [
+        "image-dominant page (100%)"
+      ]
+    },
+    {
+      "number": 27,
+      "width": 960.0,
+      "height": 540.0,
+      "native_text": "ATTITUDE\n• Attitudes are evaluative statements—either favorable or\nunfavorable—about\nobjects, people, or events.\n• Attitude is the willingness to respond (disposition to react) positively\n(favorably) or negatively (unfavorably) to the object\n• They reflect how we feel about something. When I\nsay “I like my job,” I am expressing my attitude about work\n• Attitudes are complex",
+      "recovered_text": "",
+      "recovery_model": null,
+      "recovery_confidence": null,
+      "spans": [
+        {
+          "id": "p27-s0",
+          "text": "ATTITUDE",
+          "bbox": [
+            394.15,
+            42.36,
+            540.84,
+            80.01
+          ],
+          "font": "Tw Cen MT,Bold",
+          "font_size": 36.02,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p27-s1",
+          "text": "•",
+          "bbox": [
+            51.29,
+            128.75,
+            57.25,
+            147.75
+          ],
+          "font": "Arial",
+          "font_size": 17.04,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p27-s2",
+          "text": " Attitudes ",
+          "bbox": [
+            57.25,
+            122.45,
+            183.96,
+            149.21
+          ],
+          "font": "Arial,Bold",
+          "font_size": 24.0,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p27-s3",
+          "text": "are evaluative statements—either favorable or ",
+          "bbox": [
+            184.78,
+            122.45,
+            682.71,
+            149.21
+          ],
+          "font": "Arial",
+          "font_size": 24.0,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p27-s4",
+          "text": "unfavorable—about ",
+          "bbox": [
+            69.29,
+            151.23,
+            286.32,
+            178.02
+          ],
+          "font": "Arial",
+          "font_size": 24.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p27-s5",
+          "text": "objects, people, or events.",
+          "bbox": [
+            69.29,
+            180.07,
+            349.63,
+            206.83
+          ],
+          "font": "Arial",
+          "font_size": 24.0,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p27-s6",
+          "text": "•",
+          "bbox": [
+            51.29,
+            257.12,
+            59.7,
+            283.91
+          ],
+          "font": "Arial",
+          "font_size": 24.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p27-s7",
+          "text": " Attitude is the willingness to respond (disposition to react) positively ",
+          "bbox": [
+            59.7,
+            258.3,
+            718.15,
+            283.4
+          ],
+          "font": "Tw Cen MT",
+          "font_size": 24.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p27-s8",
+          "text": "(favorably) or negatively (unfavorably) to the object",
+          "bbox": [
+            69.29,
+            287.14,
+            571.75,
+            312.22
+          ],
+          "font": "Tw Cen MT",
+          "font_size": 24.0,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p27-s9",
+          "text": "•",
+          "bbox": [
+            51.29,
+            364.2,
+            59.7,
+            390.99
+          ],
+          "font": "Arial",
+          "font_size": 24.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p27-s10",
+          "text": " They reflect how we feel about something. When I",
+          "bbox": [
+            59.7,
+            364.2,
+            607.16,
+            390.99
+          ],
+          "font": "Arial",
+          "font_size": 24.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p27-s11",
+          "text": "say “I like my job,” I am expressing my attitude about work",
+          "bbox": [
+            69.29,
+            393.05,
+            686.3,
+            419.81
+          ],
+          "font": "Arial",
+          "font_size": 24.0,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p27-s12",
+          "text": "•",
+          "bbox": [
+            51.29,
+            470.09,
+            59.7,
+            496.88
+          ],
+          "font": "Arial",
+          "font_size": 24.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p27-s13",
+          "text": " Attitudes are complex ",
+          "bbox": [
+            59.7,
+            470.09,
+            307.05,
+            496.88
+          ],
+          "font": "Arial",
+          "font_size": 24.02,
+          "bold": false,
+          "italic": false
+        }
+      ],
+      "heading_candidates": [
+        "ATTITUDE",
+        "Attitudes",
+        "are evaluative statements—either favorable or",
+        "unfavorable—about",
+        "objects, people, or events.",
+        "Attitude is the willingness to respond (disposition to react) positively",
+        "(favorably) or negatively (unfavorably) to the object",
+        "They reflect how we feel about something. When I",
+        "say “I like my job,” I am expressing my attitude about work",
+        "Attitudes are complex"
+      ],
+      "image_count": 2,
+      "rendered_image": null,
+      "needs_vision": false,
+      "extraction_warnings": []
+    },
+    {
+      "number": 28,
+      "width": 960.0,
+      "height": 540.0,
+      "native_text": "FACTORS INFLUENCING ATTITUDE\n• Past experience - Attitudes form directly as a result of experience.\nThey may emerge due to direct personal experience, or they may\nresult from observation\n• Social factors\n• Social roles and social norms can have a strong influence on\nattitudes.\nSocial roles relate to how people are expected to behave in a\nparticular role or context. Social norms involve society's rules for what\nbehaviors are considered appropriate.\nClassical conditioning – learning theory that proposes the use of\nneutral stimuli to evoke a specific involuntary response. E.G.\nAdvertisements to create a favourable attitude towards a product",
+      "recovered_text": "",
+      "recovery_model": null,
+      "recovery_confidence": null,
+      "spans": [
+        {
+          "id": "p28-s0",
+          "text": "FACTORS INFLUENCING ATTITUDE",
+          "bbox": [
+            127.66,
+            41.83,
+            645.81,
+            79.45
+          ],
+          "font": "Tw Cen MT,Bold",
+          "font_size": 36.0,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p28-s1",
+          "text": "•",
+          "bbox": [
+            62.5,
+            105.68,
+            70.9,
+            132.47
+          ],
+          "font": "Arial",
+          "font_size": 24.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p28-s2",
+          "text": " Past experience ",
+          "bbox": [
+            70.9,
+            105.68,
+            270.36,
+            132.47
+          ],
+          "font": "Arial,Bold",
+          "font_size": 24.02,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p28-s3",
+          "text": "-",
+          "bbox": [
+            270.14,
+            105.68,
+            278.14,
+            132.47
+          ],
+          "font": "Arial",
+          "font_size": 24.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p28-s4",
+          "text": " Attitudes form directly as a result of experience. ",
+          "bbox": [
+            278.14,
+            105.68,
+            795.2,
+            132.47
+          ],
+          "font": "Arial",
+          "font_size": 24.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p28-s5",
+          "text": "They may emerge due to direct personal experience, or they may ",
+          "bbox": [
+            80.52,
+            137.4,
+            780.55,
+            164.16
+          ],
+          "font": "Arial",
+          "font_size": 24.0,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p28-s6",
+          "text": "result from observation",
+          "bbox": [
+            80.52,
+            169.06,
+            324.48,
+            195.85
+          ],
+          "font": "Arial",
+          "font_size": 24.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p28-s7",
+          "text": "•",
+          "bbox": [
+            62.5,
+            210.84,
+            70.9,
+            237.63
+          ],
+          "font": "Arial",
+          "font_size": 24.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p28-s8",
+          "text": " Social factors",
+          "bbox": [
+            70.9,
+            210.84,
+            244.26,
+            237.63
+          ],
+          "font": "Arial,Bold",
+          "font_size": 24.02,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p28-s9",
+          "text": "•",
+          "bbox": [
+            62.5,
+            252.41,
+            70.9,
+            279.17
+          ],
+          "font": "Arial",
+          "font_size": 24.0,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p28-s10",
+          "text": " Social roles and social norms can have a strong influence on ",
+          "bbox": [
+            70.9,
+            252.41,
+            732.91,
+            279.17
+          ],
+          "font": "Arial",
+          "font_size": 24.0,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p28-s11",
+          "text": "attitudes.",
+          "bbox": [
+            80.52,
+            284.11,
+            178.27,
+            310.87
+          ],
+          "font": "Arial",
+          "font_size": 24.0,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p28-s12",
+          "text": "Social roles relate to how people are expected to behave in a ",
+          "bbox": [
+            95.64,
+            325.85,
+            751.95,
+            352.64
+          ],
+          "font": "Arial",
+          "font_size": 24.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p28-s13",
+          "text": "particular role or context. Social norms involve society's rules for what ",
+          "bbox": [
+            62.5,
+            357.58,
+            808.51,
+            384.34
+          ],
+          "font": "Arial",
+          "font_size": 24.0,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p28-s14",
+          "text": "behaviors are considered appropriate.",
+          "bbox": [
+            62.5,
+            389.28,
+            467.21,
+            416.04
+          ],
+          "font": "Arial",
+          "font_size": 24.0,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p28-s15",
+          "text": "",
+          "bbox": [
+            62.5,
+            431.16,
+            81.57,
+            457.68
+          ],
+          "font": "Wingdings",
+          "font_size": 24.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p28-s16",
+          "text": "Classical conditioning –",
+          "bbox": [
+            88.44,
+            431.02,
+            362.73,
+            457.81
+          ],
+          "font": "Arial,Bold",
+          "font_size": 24.02,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p28-s17",
+          "text": " learning theory that proposes ",
+          "bbox": [
+            362.73,
+            431.02,
+            687.73,
+            457.81
+          ],
+          "font": "Arial",
+          "font_size": 24.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p28-s18",
+          "text": "the use of  ",
+          "bbox": [
+            687.14,
+            431.02,
+            805.77,
+            457.81
+          ],
+          "font": "Arial",
+          "font_size": 24.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p28-s19",
+          "text": "neutral stimuli to evoke a specific involuntary response",
+          "bbox": [
+            80.52,
+            462.74,
+            660.96,
+            489.5
+          ],
+          "font": "Arial",
+          "font_size": 24.0,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p28-s20",
+          "text": ". E.G. ",
+          "bbox": [
+            661.68,
+            462.74,
+            729.58,
+            489.5
+          ],
+          "font": "Arial",
+          "font_size": 24.0,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p28-s21",
+          "text": "Advertisements to create a favourable attitude towards a product",
+          "bbox": [
+            80.52,
+            494.45,
+            767.88,
+            521.21
+          ],
+          "font": "Arial",
+          "font_size": 24.0,
+          "bold": false,
+          "italic": false
+        }
+      ],
+      "heading_candidates": [
+        "FACTORS INFLUENCING ATTITUDE",
+        "Past experience",
+        "Attitudes form directly as a result of experience.",
+        "They may emerge due to direct personal experience, or they may",
+        "result from observation",
+        "Social factors",
+        "Social roles and social norms can have a strong influence on",
+        "attitudes.",
+        "Social roles relate to how people are expected to behave in a",
+        "particular role or context. Social norms involve society's rules for what",
+        "behaviors are considered appropriate.",
+        "Classical conditioning –"
+      ],
+      "image_count": 2,
+      "rendered_image": null,
+      "needs_vision": false,
+      "extraction_warnings": []
+    },
+    {
+      "number": 29,
+      "width": 960.0,
+      "height": 540.0,
+      "native_text": "3 COMPONENTS OF ATTITUDE\nKnowledge, opinion,\nbeliefs\nFeeling & Emotion\nActions",
+      "recovered_text": "3 COMPONENTS OF ATTITUDE\nAttitudes Evaluative statements or judgments concerning objects, people, or events.\nCognitive component The opinion or belief segment of an attitude.\nAffective Component The emotional or feeling segment of an attitude.\nBehavioral Component An intention to behave in a certain way toward someone or something.\nKnowledge, opinion, beliefs\nFeeling & Emotion\nActions\nVISUAL: Attitudes branch out into Cognitive component (Knowledge, opinion, beliefs), Affective Component (Feeling & Emotion), and Behavioral Component (Actions)",
+      "recovery_model": "gemini-3.5-flash-lite",
+      "recovery_confidence": 0.98,
+      "spans": [
+        {
+          "id": "p29-s0",
+          "text": "3 COMPONENTS OF ATTITUDE",
+          "bbox": [
+            141.79,
+            24.36,
+            603.37,
+            62.01
+          ],
+          "font": "Tw Cen MT,Bold",
+          "font_size": 36.02,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p29-s1",
+          "text": "Knowledge, opinion, ",
+          "bbox": [
+            601.34,
+            185.71,
+            749.53,
+            204.52
+          ],
+          "font": "Tw Cen MT",
+          "font_size": 18.0,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p29-s2",
+          "text": "beliefs ",
+          "bbox": [
+            601.34,
+            207.29,
+            654.04,
+            226.13
+          ],
+          "font": "Tw Cen MT",
+          "font_size": 18.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p29-s3",
+          "text": "Feeling & Emotion",
+          "bbox": [
+            595.1,
+            299.57,
+            723.58,
+            318.38
+          ],
+          "font": "Tw Cen MT",
+          "font_size": 18.0,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p29-s4",
+          "text": "Actions",
+          "bbox": [
+            619.32,
+            385.47,
+            668.71,
+            404.31
+          ],
+          "font": "Tw Cen MT",
+          "font_size": 18.02,
+          "bold": false,
+          "italic": false
+        }
+      ],
+      "heading_candidates": [
+        "3 COMPONENTS OF ATTITUDE"
+      ],
+      "image_count": 3,
+      "rendered_image": "/private/tmp/Attend75-studyme-proof/research/studyme-proof/eight-chapter/artifacts/ob2/pages/page-29.jpg",
+      "needs_vision": true,
+      "extraction_warnings": [
+        "image-dominant page (100%)"
+      ]
+    },
+    {
+      "number": 30,
+      "width": 960.0,
+      "height": 540.0,
+      "native_text": "Source - Attitude Definition - JavaTpoint",
+      "recovered_text": "Cognitive\nTiger can eat human beings\nAffective\nI am scared of Tigers\nBehavioural\nI will scream and run away when I see a tiger",
+      "recovery_model": "gemini-3.5-flash-lite",
+      "recovery_confidence": 0.95,
+      "spans": [
+        {
+          "id": "p30-s0",
+          "text": "Source -",
+          "bbox": [
+            38.81,
+            516.02,
+            84.49,
+            530.59
+          ],
+          "font": "Tw Cen MT",
+          "font_size": 13.94,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p30-s1",
+          "text": " Attitude Definition - JavaTpoint",
+          "bbox": [
+            84.49,
+            516.02,
+            260.52,
+            530.59
+          ],
+          "font": "Tw Cen MT",
+          "font_size": 13.94,
+          "bold": false,
+          "italic": false
+        }
+      ],
+      "heading_candidates": [
+        "Cognitive",
+        "Affective",
+        "Behavioural"
+      ],
+      "image_count": 3,
+      "rendered_image": "/private/tmp/Attend75-studyme-proof/research/studyme-proof/eight-chapter/artifacts/ob2/pages/page-30.jpg",
+      "needs_vision": true,
+      "extraction_warnings": [
+        "image-dominant page (100%)"
+      ]
+    },
+    {
+      "number": 31,
+      "width": 960.0,
+      "height": 540.0,
+      "native_text": "",
+      "recovered_text": "Exhibit 3-1\nThe Components of an Attitude\nCognition, affect, and behavior are closely related.\nCognitive = evaluation\nMy supervisor gave a promotion to a coworker who deserved it less than me. My supervisor is unfair.\nAffective = feeling\nI dislike my supervisor!\nBehavioral = action\nI'm looking for other work; I've complained about my supervisor to anyone who would listen.\nNegative attitude toward supervisor\nVISUAL: Bidirectional arrows connect Cognitive, Affective, and Behavioral components.\nVISUAL: Arrows point from Cognitive, Affective, and Behavioral components to 'Negative attitude toward supervisor'.",
+      "recovery_model": "gemini-3.5-flash-lite",
+      "recovery_confidence": 0.98,
+      "spans": [],
+      "heading_candidates": [
+        "Exhibit 3-1",
+        "The Components of an Attitude"
+      ],
+      "image_count": 3,
+      "rendered_image": "/private/tmp/Attend75-studyme-proof/research/studyme-proof/eight-chapter/artifacts/ob2/pages/page-31.jpg",
+      "needs_vision": true,
+      "extraction_warnings": [
+        "no native text",
+        "image-dominant page (100%)"
+      ]
+    },
+    {
+      "number": 32,
+      "width": 960.0,
+      "height": 540.0,
+      "native_text": "MAJOR JOB ATTITUDES\nJob Attitude\nDefinition\nImportance (Outcomes)\n1) Job satisfaction\na positive feeling about a job, resulting from an evaluation of its\n(Job’s) characteristics\nA person with a high level of job\nsatisfaction holds positive feelings\nabout his or her job, while a\nperson with a low level holds\nnegative feelings. Job\nPerformance & Turnover\n2) Job involvement\nthe degree to which people identify psychologically with their job\nand consider their perceived performance level important to self-\nworth.\nEmployees with\na high level of job involvement\nstrongly identify with and really\ncare about the kind of work they\ndo.\n-Performance, Productivity",
+      "recovered_text": "",
+      "recovery_model": null,
+      "recovery_confidence": null,
+      "spans": [
+        {
+          "id": "p32-s0",
+          "text": "MAJOR JOB ATTITUDES",
+          "bbox": [
+            140.88,
+            39.59,
+            610.7,
+            84.28
+          ],
+          "font": "Arial,Bold",
+          "font_size": 40.08,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p32-s1",
+          "text": "Job Attitude ",
+          "bbox": [
+            13.08,
+            90.29,
+            107.56,
+            109.13
+          ],
+          "font": "Tw Cen MT,Bold",
+          "font_size": 18.02,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p32-s2",
+          "text": "Definition ",
+          "bbox": [
+            217.34,
+            90.29,
+            295.04,
+            109.13
+          ],
+          "font": "Tw Cen MT,Bold",
+          "font_size": 18.02,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p32-s3",
+          "text": "Importance (Outcomes)",
+          "bbox": [
+            703.87,
+            90.29,
+            878.41,
+            109.13
+          ],
+          "font": "Tw Cen MT,Bold",
+          "font_size": 18.02,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p32-s4",
+          "text": "1) Job satisfaction ",
+          "bbox": [
+            13.08,
+            195.53,
+            154.33,
+            214.34
+          ],
+          "font": "Tw Cen MT,Bold",
+          "font_size": 18.0,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p32-s5",
+          "text": "a positive feeling about a job, resulting from an evaluation of its ",
+          "bbox": [
+            217.34,
+            195.53,
+            682.54,
+            214.34
+          ],
+          "font": "Tw Cen MT",
+          "font_size": 18.0,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p32-s6",
+          "text": "(Job’s) characteristics",
+          "bbox": [
+            217.34,
+            217.13,
+            367.01,
+            235.94
+          ],
+          "font": "Tw Cen MT",
+          "font_size": 18.0,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p32-s7",
+          "text": "A person with a high level of job ",
+          "bbox": [
+            703.87,
+            195.53,
+            942.39,
+            214.34
+          ],
+          "font": "Tw Cen MT",
+          "font_size": 18.0,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p32-s8",
+          "text": "satisfaction holds positive feelings ",
+          "bbox": [
+            703.87,
+            217.13,
+            949.64,
+            235.94
+          ],
+          "font": "Tw Cen MT",
+          "font_size": 18.0,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p32-s9",
+          "text": "about his or her job, while a ",
+          "bbox": [
+            703.87,
+            238.71,
+            908.84,
+            257.55
+          ],
+          "font": "Tw Cen MT",
+          "font_size": 18.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p32-s10",
+          "text": "person with a low level holds ",
+          "bbox": [
+            703.87,
+            260.35,
+            914.85,
+            279.16
+          ],
+          "font": "Tw Cen MT",
+          "font_size": 18.0,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p32-s11",
+          "text": "negative feelings. ",
+          "bbox": [
+            703.87,
+            281.93,
+            834.74,
+            300.77
+          ],
+          "font": "Tw Cen MT",
+          "font_size": 18.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p32-s12",
+          "text": "",
+          "bbox": [
+            835.18,
+            281.16,
+            852.83,
+            301.05
+          ],
+          "font": "Wingdings",
+          "font_size": 18.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p32-s13",
+          "text": "Job ",
+          "bbox": [
+            857.74,
+            281.93,
+            888.38,
+            300.77
+          ],
+          "font": "Tw Cen MT",
+          "font_size": 18.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p32-s14",
+          "text": "Performance & Turnover",
+          "bbox": [
+            703.87,
+            303.57,
+            876.53,
+            322.38
+          ],
+          "font": "Tw Cen MT",
+          "font_size": 18.0,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p32-s15",
+          "text": "2) Job involvement ",
+          "bbox": [
+            13.08,
+            355.7,
+            161.35,
+            374.51
+          ],
+          "font": "Tw Cen MT,Bold",
+          "font_size": 18.0,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p32-s16",
+          "text": "the degree to which people identify psychologically with their job ",
+          "bbox": [
+            217.34,
+            355.7,
+            693.11,
+            374.51
+          ],
+          "font": "Tw Cen MT",
+          "font_size": 18.0,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p32-s17",
+          "text": "and consider their perceived performance level important to self-",
+          "bbox": [
+            217.34,
+            377.3,
+            685.21,
+            396.11
+          ],
+          "font": "Tw Cen MT",
+          "font_size": 18.0,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p32-s18",
+          "text": "worth.",
+          "bbox": [
+            217.34,
+            398.93,
+            261.19,
+            417.74
+          ],
+          "font": "Tw Cen MT",
+          "font_size": 18.0,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p32-s19",
+          "text": "Employees with",
+          "bbox": [
+            703.87,
+            355.7,
+            812.28,
+            374.51
+          ],
+          "font": "Tw Cen MT",
+          "font_size": 18.0,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p32-s20",
+          "text": "a high level of job involvement ",
+          "bbox": [
+            703.87,
+            377.3,
+            927.54,
+            396.11
+          ],
+          "font": "Tw Cen MT",
+          "font_size": 18.0,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p32-s21",
+          "text": "strongly identify with and really ",
+          "bbox": [
+            703.87,
+            398.93,
+            937.65,
+            417.74
+          ],
+          "font": "Tw Cen MT",
+          "font_size": 18.0,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p32-s22",
+          "text": "care about the kind of work they ",
+          "bbox": [
+            703.87,
+            420.53,
+            943.94,
+            439.34
+          ],
+          "font": "Tw Cen MT",
+          "font_size": 18.0,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p32-s23",
+          "text": "do.",
+          "bbox": [
+            703.87,
+            442.11,
+            726.3,
+            460.94
+          ],
+          "font": "Tw Cen MT",
+          "font_size": 18.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p32-s24",
+          "text": "-",
+          "bbox": [
+            703.87,
+            463.75,
+            709.86,
+            482.56
+          ],
+          "font": "Tw Cen MT",
+          "font_size": 18.0,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p32-s25",
+          "text": "",
+          "bbox": [
+            709.87,
+            462.98,
+            727.49,
+            482.85
+          ],
+          "font": "Wingdings",
+          "font_size": 18.0,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p32-s26",
+          "text": "Performance, Productivity",
+          "bbox": [
+            732.43,
+            463.75,
+            912.95,
+            482.56
+          ],
+          "font": "Tw Cen MT",
+          "font_size": 18.0,
+          "bold": false,
+          "italic": false
+        }
+      ],
+      "heading_candidates": [
+        "MAJOR JOB ATTITUDES",
+        "Job Attitude",
+        "Definition",
+        "Importance (Outcomes)",
+        "1) Job satisfaction",
+        "2) Job involvement"
+      ],
+      "image_count": 2,
+      "rendered_image": null,
+      "needs_vision": false,
+      "extraction_warnings": []
+    },
+    {
+      "number": 33,
+      "width": 960.0,
+      "height": 540.0,
+      "native_text": "MAJOR JOB ATTITUDES\nJob Attitude\nDefinition\nImportance (Outcomes)\n3) Psychological\nEmpowerment\nemployees’ beliefs in the degree to which they influence their work\nenvironment, their competence, the meaningfulness of their job,\nand their perceived autonomy\nHigh levels psychological\nempowerment are positively\nrelated to job performance",
+      "recovered_text": "",
+      "recovery_model": null,
+      "recovery_confidence": null,
+      "spans": [
+        {
+          "id": "p33-s0",
+          "text": "MAJOR JOB ATTITUDES",
+          "bbox": [
+            140.88,
+            39.59,
+            610.7,
+            84.28
+          ],
+          "font": "Arial,Bold",
+          "font_size": 40.08,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p33-s1",
+          "text": "Job Attitude ",
+          "bbox": [
+            29.35,
+            121.61,
+            123.91,
+            140.42
+          ],
+          "font": "Tw Cen MT,Bold",
+          "font_size": 18.0,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p33-s2",
+          "text": "Definition ",
+          "bbox": [
+            220.63,
+            121.61,
+            298.1,
+            140.42
+          ],
+          "font": "Tw Cen MT,Bold",
+          "font_size": 18.0,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p33-s3",
+          "text": "Importance (Outcomes)",
+          "bbox": [
+            713.16,
+            121.61,
+            887.74,
+            140.42
+          ],
+          "font": "Tw Cen MT,Bold",
+          "font_size": 18.0,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p33-s4",
+          "text": "3) Psychological ",
+          "bbox": [
+            29.35,
+            228.48,
+            156.86,
+            247.29
+          ],
+          "font": "Tw Cen MT,Bold",
+          "font_size": 18.0,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p33-s5",
+          "text": "Empowerment",
+          "bbox": [
+            29.35,
+            250.06,
+            136.83,
+            268.9
+          ],
+          "font": "Tw Cen MT,Bold",
+          "font_size": 18.02,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p33-s6",
+          "text": "employees’ beliefs in the degree to which they influence their work ",
+          "bbox": [
+            220.63,
+            228.48,
+            702.42,
+            247.29
+          ],
+          "font": "Tw Cen MT",
+          "font_size": 18.0,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p33-s7",
+          "text": "environment, their competence, the meaningfulness of their job, ",
+          "bbox": [
+            220.63,
+            250.06,
+            672.11,
+            268.9
+          ],
+          "font": "Tw Cen MT",
+          "font_size": 18.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p33-s8",
+          "text": "and their perceived autonomy",
+          "bbox": [
+            220.63,
+            271.7,
+            435.21,
+            290.51
+          ],
+          "font": "Tw Cen MT",
+          "font_size": 18.0,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p33-s9",
+          "text": "High levels psychological ",
+          "bbox": [
+            713.16,
+            228.48,
+            896.54,
+            247.29
+          ],
+          "font": "Tw Cen MT",
+          "font_size": 18.0,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p33-s10",
+          "text": "empowerment are positively ",
+          "bbox": [
+            713.16,
+            250.06,
+            919.84,
+            268.9
+          ],
+          "font": "Tw Cen MT",
+          "font_size": 18.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p33-s11",
+          "text": "related to job performance",
+          "bbox": [
+            713.16,
+            271.7,
+            909.22,
+            290.51
+          ],
+          "font": "Tw Cen MT",
+          "font_size": 18.0,
+          "bold": false,
+          "italic": false
+        }
+      ],
+      "heading_candidates": [
+        "MAJOR JOB ATTITUDES",
+        "Job Attitude",
+        "Definition",
+        "Importance (Outcomes)",
+        "3) Psychological",
+        "Empowerment"
+      ],
+      "image_count": 2,
+      "rendered_image": null,
+      "needs_vision": false,
+      "extraction_warnings": []
+    }
+  ],
+  "parser_version": "source-ir-v2"
+}

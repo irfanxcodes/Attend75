@@ -1,0 +1,3545 @@
+{
+  "source_id": "ob4",
+  "title_hint": "Theories of Motivation",
+  "source_path": "/private/tmp/Attend75-studyme-proof/frontend/public/pdfs/ob/ob4.pdf",
+  "sha256": "ca2e079b8b348530ce6bb3d18422e49c0fecaf5c92219415504d2158692734d0",
+  "total_pages": 20,
+  "pages": [
+    {
+      "number": 1,
+      "width": 960.0,
+      "height": 540.0,
+      "native_text": "Theories of Motivation\nChapter -4",
+      "recovered_text": "",
+      "recovery_model": null,
+      "recovery_confidence": null,
+      "spans": [
+        {
+          "id": "p1-s0",
+          "text": "Theories of Motivation",
+          "bbox": [
+            254.76,
+            247.7,
+            707.81,
+            301.73
+          ],
+          "font": "Calibri Light",
+          "font_size": 54.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p1-s1",
+          "text": "Chapter -4 ",
+          "bbox": [
+            388.08,
+            308.4,
+            580.94,
+            350.38
+          ],
+          "font": "Rockwell,Bold",
+          "font_size": 36.0,
+          "bold": true,
+          "italic": false
+        }
+      ],
+      "heading_candidates": [
+        "Theories of Motivation",
+        "Chapter -4"
+      ],
+      "image_count": 0,
+      "rendered_image": null,
+      "needs_vision": false,
+      "extraction_warnings": []
+    },
+    {
+      "number": 2,
+      "width": 960.0,
+      "height": 540.0,
+      "native_text": "Why do we do what we do ?",
+      "recovered_text": "5 bankers took part in a discussion during their promotion Group Discussion. The subject of their discussion was:\n\"Why do people get motivated to do anything?\"\nThe main portions of their discussion are as under:\nBanker 1 : \"People work because they want to deposit wealth enough to protect themselves from diseases and to be relieved of the tension of old age.\"\nBanker 2 : \"People work because they want to arrange food, cloth and shelter for themselves at any rate.\"\nBanker 3 : \"People work because they want to reach the top of the field in which they are. They, therefore, put in untiring efforts.\"\nBanker 4 : \"People work, so that when they have money, people will become friendly with them and they will stand by them through thick and thin.\"\nBanker 5 : \"People work, so that they may get respect in the society and that they may be recognized as exceptional persons.\"\nWhy do we do what we do ?",
+      "recovery_model": "gemini-3.5-flash-lite",
+      "recovery_confidence": 1.0,
+      "spans": [
+        {
+          "id": "p2-s0",
+          "text": "Why do we do what we do ?",
+          "bbox": [
+            202.78,
+            441.55,
+            676.53,
+            483.56
+          ],
+          "font": "Rockwell,Bold",
+          "font_size": 36.02,
+          "bold": true,
+          "italic": false
+        }
+      ],
+      "heading_candidates": [
+        "Why do we do what we do ?"
+      ],
+      "image_count": 1,
+      "rendered_image": "/private/tmp/Attend75-studyme-proof/research/studyme-proof/eight-chapter/artifacts/ob4/pages/page-2.jpg",
+      "needs_vision": true,
+      "extraction_warnings": [
+        "image-dominant page (67%)"
+      ]
+    },
+    {
+      "number": 3,
+      "width": 960.0,
+      "height": 540.0,
+      "native_text": "The term motivation describes why a\nperson does something.\nIt is the driving force behind human\nactions.\nMotivation\nMotivation is the process that\ninitiates, guides, and maintains\ngoal-oriented behaviors.",
+      "recovered_text": "",
+      "recovery_model": null,
+      "recovery_confidence": null,
+      "spans": [
+        {
+          "id": "p3-s0",
+          "text": "The term motivation describes",
+          "bbox": [
+            386.35,
+            118.33,
+            803.5,
+            142.86
+          ],
+          "font": "Courier New",
+          "font_size": 24.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p3-s1",
+          "text": " why",
+          "bbox": [
+            803.5,
+            118.33,
+            860.89,
+            142.86
+          ],
+          "font": "Courier New,Italic",
+          "font_size": 24.02,
+          "bold": false,
+          "italic": true
+        },
+        {
+          "id": "p3-s2",
+          "text": " a ",
+          "bbox": [
+            860.89,
+            118.33,
+            903.99,
+            142.86
+          ],
+          "font": "Courier New",
+          "font_size": 24.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p3-s3",
+          "text": "person does something.",
+          "bbox": [
+            386.35,
+            152.93,
+            702.91,
+            177.43
+          ],
+          "font": "Courier New",
+          "font_size": 24.0,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p3-s4",
+          "text": "It is the driving force behind human ",
+          "bbox": [
+            400.75,
+            242.07,
+            932.83,
+            266.6
+          ],
+          "font": "Courier New",
+          "font_size": 24.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p3-s5",
+          "text": "actions.",
+          "bbox": [
+            386.35,
+            276.67,
+            501.58,
+            301.17
+          ],
+          "font": "Courier New",
+          "font_size": 24.0,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p3-s6",
+          "text": "Motivation",
+          "bbox": [
+            120.14,
+            260.06,
+            297.27,
+            304.1
+          ],
+          "font": "Calibri Light",
+          "font_size": 44.04,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p3-s7",
+          "text": "Motivation",
+          "bbox": [
+            386.35,
+            365.81,
+            530.36,
+            390.34
+          ],
+          "font": "Courier New",
+          "font_size": 24.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p3-s8",
+          "text": " is the process that ",
+          "bbox": [
+            530.36,
+            365.81,
+            832.25,
+            390.34
+          ],
+          "font": "Courier New",
+          "font_size": 24.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p3-s9",
+          "text": "initiates, guides, and maintains ",
+          "bbox": [
+            386.35,
+            400.42,
+            860.95,
+            424.92
+          ],
+          "font": "Courier New",
+          "font_size": 24.0,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p3-s10",
+          "text": "goal-oriented behaviors.",
+          "bbox": [
+            386.35,
+            435.34,
+            731.64,
+            459.84
+          ],
+          "font": "Courier New",
+          "font_size": 24.0,
+          "bold": false,
+          "italic": false
+        }
+      ],
+      "heading_candidates": [
+        "Motivation"
+      ],
+      "image_count": 0,
+      "rendered_image": null,
+      "needs_vision": false,
+      "extraction_warnings": []
+    },
+    {
+      "number": 4,
+      "width": 960.0,
+      "height": 540.0,
+      "native_text": "According to Maslow (1943, 1954), human needs were\narranged in the form of a hierarchy, with physiological\n(survival) needs at the bottom, and the more creative and\nintellectually oriented ‘self-actualization’ needs at the top.\nMaslow argued that survival needs must be satisfied before\n1) Maslow’s\nneed hierarchy\nthe individual can satisfy the higher needs.\ntheory\nThe higher up the hierarchy, the more difficult it is to satisfy\nthe needs associated with that stage, because of the\ninterpersonal and environmental barriers that inevitably\nfrustrate us.",
+      "recovered_text": "",
+      "recovery_model": null,
+      "recovery_confidence": null,
+      "spans": [
+        {
+          "id": "p4-s0",
+          "text": "",
+          "bbox": [
+            372.38,
+            100.14,
+            382.44,
+            124.38
+          ],
+          "font": "Wingdings",
+          "font_size": 21.96,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p4-s1",
+          "text": "According to Maslow (1943, 1954), human needs were ",
+          "bbox": [
+            390.38,
+            101.5,
+            879.74,
+            124.23
+          ],
+          "font": "Georgia,Italic",
+          "font_size": 20.04,
+          "bold": false,
+          "italic": true
+        },
+        {
+          "id": "p4-s2",
+          "text": "arranged in the form of a hierarchy, with physiological ",
+          "bbox": [
+            390.38,
+            137.48,
+            892.58,
+            160.23
+          ],
+          "font": "Georgia,Italic",
+          "font_size": 20.06,
+          "bold": false,
+          "italic": true
+        },
+        {
+          "id": "p4-s3",
+          "text": "(survival) needs at the bottom, and the more creative and ",
+          "bbox": [
+            390.38,
+            173.52,
+            911.04,
+            196.25
+          ],
+          "font": "Georgia,Italic",
+          "font_size": 20.04,
+          "bold": false,
+          "italic": true
+        },
+        {
+          "id": "p4-s4",
+          "text": "intellectually oriented ‘self-actualization’ needs at the top.",
+          "bbox": [
+            390.38,
+            209.52,
+            906.89,
+            232.25
+          ],
+          "font": "Georgia,Italic",
+          "font_size": 20.04,
+          "bold": false,
+          "italic": true
+        },
+        {
+          "id": "p4-s5",
+          "text": "",
+          "bbox": [
+            372.38,
+            254.1,
+            382.45,
+            278.37
+          ],
+          "font": "Wingdings",
+          "font_size": 21.98,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p4-s6",
+          "text": "Maslow argued that survival needs must be satisfied before ",
+          "bbox": [
+            390.38,
+            255.46,
+            928.96,
+            278.21
+          ],
+          "font": "Georgia,Italic",
+          "font_size": 20.06,
+          "bold": false,
+          "italic": true
+        },
+        {
+          "id": "p4-s7",
+          "text": "1) Maslow’s ",
+          "bbox": [
+            122.18,
+            221.19,
+            302.19,
+            261.18
+          ],
+          "font": "Calibri Light",
+          "font_size": 39.98,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p4-s8",
+          "text": "need hierarchy ",
+          "bbox": [
+            100.82,
+            262.04,
+            323.48,
+            302.0
+          ],
+          "font": "Calibri Light",
+          "font_size": 39.96,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p4-s9",
+          "text": "the individual can satisfy the higher needs. ",
+          "bbox": [
+            390.38,
+            291.51,
+            778.82,
+            314.24
+          ],
+          "font": "Georgia,Italic",
+          "font_size": 20.04,
+          "bold": false,
+          "italic": true
+        },
+        {
+          "id": "p4-s10",
+          "text": "theory ",
+          "bbox": [
+            160.01,
+            302.84,
+            264.35,
+            342.8
+          ],
+          "font": "Calibri Light",
+          "font_size": 39.96,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p4-s11",
+          "text": "",
+          "bbox": [
+            372.38,
+            336.23,
+            382.44,
+            360.47
+          ],
+          "font": "Wingdings",
+          "font_size": 21.96,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p4-s12",
+          "text": "The higher up the hierarchy, the more difficult it is to satisfy ",
+          "bbox": [
+            390.38,
+            337.59,
+            934.37,
+            360.32
+          ],
+          "font": "Georgia,Italic",
+          "font_size": 20.04,
+          "bold": false,
+          "italic": true
+        },
+        {
+          "id": "p4-s13",
+          "text": "the needs associated with that stage, because of the ",
+          "bbox": [
+            390.38,
+            373.59,
+            852.82,
+            396.32
+          ],
+          "font": "Georgia,Italic",
+          "font_size": 20.04,
+          "bold": false,
+          "italic": true
+        },
+        {
+          "id": "p4-s14",
+          "text": "interpersonal and environmental barriers that inevitably ",
+          "bbox": [
+            390.38,
+            409.61,
+            910.52,
+            432.34
+          ],
+          "font": "Georgia,Italic",
+          "font_size": 20.04,
+          "bold": false,
+          "italic": true
+        },
+        {
+          "id": "p4-s15",
+          "text": "frustrate us.",
+          "bbox": [
+            390.38,
+            445.62,
+            500.92,
+            468.34
+          ],
+          "font": "Georgia,Italic",
+          "font_size": 20.04,
+          "bold": false,
+          "italic": true
+        }
+      ],
+      "heading_candidates": [
+        "1) Maslow’s",
+        "need hierarchy",
+        "theory"
+      ],
+      "image_count": 0,
+      "rendered_image": null,
+      "needs_vision": false,
+      "extraction_warnings": []
+    },
+    {
+      "number": 5,
+      "width": 960.0,
+      "height": 540.0,
+      "native_text": "Maslow’s need\nhierarchy\ntheory\nSource - Maslow's Hierarchy of Needs\n(simplypsychology.org)",
+      "recovered_text": "Maslow's need hierarchy theory\nSELF-ACTUALIZATION morality, creativity, spontaneity, acceptance, experience purpose, meaning and inner potential\nSELF-ESTEEM confidence, achievement, respect of others, the need to be a unique individual\nLOVE AND BELONGING friendship, family, intimacy, sense of connection\nSAFETY AND SECURITY health, employment, property, family and social abilty\nPHYSIOLOGICAL NEEDS breathing, food, water, shelter, clothing, sleep\nSource - Maslow's Hierarchy of Needs (simplypsychology.org)\nVISUAL: Pyramid hierarchy from bottom to top: PHYSIOLOGICAL NEEDS -> SAFETY AND SECURITY -> LOVE AND BELONGING -> SELF-ESTEEM -> SELF-ACTUALIZATION",
+      "recovery_model": "gemini-3.5-flash-lite",
+      "recovery_confidence": 1.0,
+      "spans": [
+        {
+          "id": "p5-s0",
+          "text": "Maslow’s need ",
+          "bbox": [
+            97.46,
+            221.19,
+            326.85,
+            261.18
+          ],
+          "font": "Calibri Light",
+          "font_size": 39.98,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p5-s1",
+          "text": "hierarchy ",
+          "bbox": [
+            139.82,
+            262.04,
+            284.91,
+            302.0
+          ],
+          "font": "Calibri Light",
+          "font_size": 39.96,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p5-s2",
+          "text": "theory ",
+          "bbox": [
+            159.05,
+            302.84,
+            265.42,
+            342.8
+          ],
+          "font": "Calibri Light",
+          "font_size": 39.96,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p5-s3",
+          "text": "Source -",
+          "bbox": [
+            24.84,
+            500.0,
+            92.29,
+            521.05
+          ],
+          "font": "Rockwell",
+          "font_size": 18.0,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p5-s4",
+          "text": " Maslow's Hierarchy of Needs ",
+          "bbox": [
+            92.29,
+            500.0,
+            338.06,
+            521.05
+          ],
+          "font": "Rockwell",
+          "font_size": 18.0,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p5-s5",
+          "text": "(simplypsychology.org)",
+          "bbox": [
+            24.84,
+            521.6,
+            221.96,
+            542.65
+          ],
+          "font": "Rockwell",
+          "font_size": 18.0,
+          "bold": false,
+          "italic": false
+        }
+      ],
+      "heading_candidates": [
+        "Maslow’s need",
+        "hierarchy",
+        "theory",
+        "Maslow's need hierarchy theory"
+      ],
+      "image_count": 1,
+      "rendered_image": "/private/tmp/Attend75-studyme-proof/research/studyme-proof/eight-chapter/artifacts/ob4/pages/page-5.jpg",
+      "needs_vision": true,
+      "extraction_warnings": [
+        "image-dominant page (56%)"
+      ]
+    },
+    {
+      "number": 6,
+      "width": 960.0,
+      "height": 540.0,
+      "native_text": "Maslow’s\nTheory at Work",
+      "recovered_text": "Maslow's Theory at Work\nGrowth, advancement, creativity | Self Actualisation | Challenging job, achievement, advancement\nSelf-respect, prestige, status | Esteem | Job title, prestige and status\nAffection, belonging, love | Social | Work relations, professional associations\nSecurity, stability, freedom from threat, comfort | Safety | Safe working conditions, benefits, job security\nFood, water, sleep, warmth | Physiological | Pay, cafeteria, benefits\nTABLE: Growth, advancement, creativity | Self Actualisation | Challenging job, achievement, advancement\nTABLE: Self-respect, prestige, status | Esteem | Job title, prestige and status\nTABLE: Affection, belonging, love | Social | Work relations, professional associations\nTABLE: Security, stability, freedom from threat, comfort | Safety | Safe working conditions, benefits, job security\nTABLE: Food, water, sleep, warmth | Physiological | Pay, cafeteria, benefits\nVISUAL: Pyramid diagram with left-side psychological needs mapped to center pyramid levels and right-side organizational equivalents",
+      "recovery_model": "gemini-3.5-flash-lite",
+      "recovery_confidence": 1.0,
+      "spans": [
+        {
+          "id": "p6-s0",
+          "text": "Maslow’s ",
+          "bbox": [
+            138.74,
+            241.64,
+            285.79,
+            281.6
+          ],
+          "font": "Calibri Light",
+          "font_size": 39.96,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p6-s1",
+          "text": "Theory at Work",
+          "bbox": [
+            94.34,
+            282.44,
+            322.4,
+            322.4
+          ],
+          "font": "Calibri Light",
+          "font_size": 39.96,
+          "bold": false,
+          "italic": false
+        }
+      ],
+      "heading_candidates": [
+        "Maslow’s",
+        "Theory at Work",
+        "Maslow's Theory at Work"
+      ],
+      "image_count": 1,
+      "rendered_image": "/private/tmp/Attend75-studyme-proof/research/studyme-proof/eight-chapter/artifacts/ob4/pages/page-6.jpg",
+      "needs_vision": true,
+      "extraction_warnings": [
+        "image-dominant page (39%)"
+      ]
+    },
+    {
+      "number": 7,
+      "width": 960.0,
+      "height": 540.0,
+      "native_text": "Psychologist\nFrederick\nHerzberg\nwondered,\n2) Hertzberg’s two-\n“What do people want from their\njobs?”\nfactor\ntheory\nHe\nasked\npeople\nto\ndescribe,\nin detail, situations in which they felt\nexceptionally good or bad about their\njobs",
+      "recovered_text": "",
+      "recovery_model": null,
+      "recovery_confidence": null,
+      "spans": [
+        {
+          "id": "p7-s0",
+          "text": "Psychologist",
+          "bbox": [
+            378.26,
+            72.21,
+            557.8,
+            107.94
+          ],
+          "font": "Arial",
+          "font_size": 32.04,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p7-s1",
+          "text": "Frederick",
+          "bbox": [
+            609.53,
+            72.21,
+            742.88,
+            107.94
+          ],
+          "font": "Arial",
+          "font_size": 32.04,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p7-s2",
+          "text": "Herzberg",
+          "bbox": [
+            794.59,
+            72.21,
+            926.24,
+            107.94
+          ],
+          "font": "Arial",
+          "font_size": 32.04,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p7-s3",
+          "text": "wondered,",
+          "bbox": [
+            378.26,
+            118.27,
+            527.58,
+            154.02
+          ],
+          "font": "Arial",
+          "font_size": 32.06,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p7-s4",
+          "text": "2) Hertzberg’s two-",
+          "bbox": [
+            109.7,
+            203.51,
+            307.28,
+            231.34
+          ],
+          "font": "Arial,Bold",
+          "font_size": 24.96,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p7-s5",
+          "text": "“What do people want from their",
+          "bbox": [
+            378.26,
+            174.35,
+            926.21,
+            210.08
+          ],
+          "font": "Arial,BoldItalic",
+          "font_size": 32.04,
+          "bold": true,
+          "italic": true
+        },
+        {
+          "id": "p7-s6",
+          "text": "jobs?”",
+          "bbox": [
+            378.26,
+            220.41,
+            479.65,
+            256.16
+          ],
+          "font": "Arial,BoldItalic",
+          "font_size": 32.06,
+          "bold": true,
+          "italic": true
+        },
+        {
+          "id": "p7-s7",
+          "text": "factor",
+          "bbox": [
+            177.41,
+            229.05,
+            239.6,
+            256.91
+          ],
+          "font": "Arial,Bold",
+          "font_size": 24.98,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p7-s8",
+          "text": "theory",
+          "bbox": [
+            174.05,
+            273.62,
+            243.14,
+            301.45
+          ],
+          "font": "Arial,Bold",
+          "font_size": 24.96,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p7-s9",
+          "text": "He",
+          "bbox": [
+            387.14,
+            276.62,
+            428.11,
+            312.35
+          ],
+          "font": "Arial",
+          "font_size": 32.04,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p7-s10",
+          "text": "asked",
+          "bbox": [
+            468.17,
+            276.62,
+            553.56,
+            312.35
+          ],
+          "font": "Arial",
+          "font_size": 32.04,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p7-s11",
+          "text": "people",
+          "bbox": [
+            593.57,
+            276.62,
+            689.6,
+            312.35
+          ],
+          "font": "Arial",
+          "font_size": 32.04,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p7-s12",
+          "text": "to",
+          "bbox": [
+            729.55,
+            276.62,
+            756.24,
+            312.35
+          ],
+          "font": "Arial",
+          "font_size": 32.04,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p7-s13",
+          "text": "describe,",
+          "bbox": [
+            796.39,
+            276.62,
+            926.18,
+            312.35
+          ],
+          "font": "Arial",
+          "font_size": 32.04,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p7-s14",
+          "text": "in detail, situations in which they felt",
+          "bbox": [
+            378.26,
+            322.7,
+            926.03,
+            358.43
+          ],
+          "font": "Arial",
+          "font_size": 32.04,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p7-s15",
+          "text": "exceptionally",
+          "bbox": [
+            378.26,
+            368.76,
+            563.11,
+            404.51
+          ],
+          "font": "Arial",
+          "font_size": 32.06,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p7-s16",
+          "text": " good",
+          "bbox": [
+            563.11,
+            368.76,
+            647.82,
+            404.45
+          ],
+          "font": "Arial,Italic",
+          "font_size": 32.06,
+          "bold": false,
+          "italic": true
+        },
+        {
+          "id": "p7-s17",
+          "text": " or",
+          "bbox": [
+            647.82,
+            368.76,
+            689.83,
+            404.51
+          ],
+          "font": "Arial",
+          "font_size": 32.06,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p7-s18",
+          "text": " bad",
+          "bbox": [
+            689.83,
+            368.76,
+            756.8,
+            404.45
+          ],
+          "font": "Arial,Italic",
+          "font_size": 32.06,
+          "bold": false,
+          "italic": true
+        },
+        {
+          "id": "p7-s19",
+          "text": " about their",
+          "bbox": [
+            756.8,
+            368.76,
+            926.03,
+            404.51
+          ],
+          "font": "Arial",
+          "font_size": 32.06,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p7-s20",
+          "text": "jobs",
+          "bbox": [
+            622.75,
+            414.88,
+            681.38,
+            450.61
+          ],
+          "font": "Arial",
+          "font_size": 32.04,
+          "bold": false,
+          "italic": false
+        }
+      ],
+      "heading_candidates": [
+        "2) Hertzberg’s two-",
+        "“What do people want from their",
+        "jobs?”",
+        "factor",
+        "theory"
+      ],
+      "image_count": 0,
+      "rendered_image": null,
+      "needs_vision": false,
+      "extraction_warnings": []
+    },
+    {
+      "number": 8,
+      "width": 960.0,
+      "height": 540.0,
+      "native_text": "The responses differed significantly for\nexceptionally good AND bad about their\njobs\nHertzberg’s two-factor\ntheory\nHe concluded that – Factors that satisfy\npeople are clearly distinct from the factors\nthat dissatisfy them",
+      "recovered_text": "",
+      "recovery_model": null,
+      "recovery_confidence": null,
+      "spans": [
+        {
+          "id": "p8-s0",
+          "text": "",
+          "bbox": [
+            378.26,
+            109.09,
+            392.38,
+            143.14
+          ],
+          "font": "Wingdings",
+          "font_size": 30.84,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p8-s1",
+          "text": "The responses differed significantly",
+          "bbox": [
+            396.26,
+            111.52,
+            835.27,
+            142.69
+          ],
+          "font": "Arial",
+          "font_size": 27.96,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p8-s2",
+          "text": " for ",
+          "bbox": [
+            835.27,
+            111.52,
+            891.65,
+            142.69
+          ],
+          "font": "Arial",
+          "font_size": 27.96,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p8-s3",
+          "text": "exceptionally ",
+          "bbox": [
+            396.26,
+            161.92,
+            566.09,
+            193.09
+          ],
+          "font": "Arial",
+          "font_size": 27.96,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p8-s4",
+          "text": "good ",
+          "bbox": [
+            566.33,
+            161.92,
+            636.5,
+            193.04
+          ],
+          "font": "Arial,Italic",
+          "font_size": 27.96,
+          "bold": false,
+          "italic": true
+        },
+        {
+          "id": "p8-s5",
+          "text": "AND ",
+          "bbox": [
+            636.55,
+            161.92,
+            703.23,
+            193.09
+          ],
+          "font": "Arial",
+          "font_size": 27.96,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p8-s6",
+          "text": "bad ",
+          "bbox": [
+            703.39,
+            161.92,
+            757.96,
+            193.04
+          ],
+          "font": "Arial,Italic",
+          "font_size": 27.96,
+          "bold": false,
+          "italic": true
+        },
+        {
+          "id": "p8-s7",
+          "text": "about their",
+          "bbox": [
+            758.11,
+            161.92,
+            890.56,
+            193.09
+          ],
+          "font": "Arial",
+          "font_size": 27.96,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p8-s8",
+          "text": "jobs",
+          "bbox": [
+            396.26,
+            212.35,
+            447.59,
+            243.52
+          ],
+          "font": "Arial",
+          "font_size": 27.96,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p8-s9",
+          "text": "Hertzberg’s two-factor",
+          "bbox": [
+            91.7,
+            216.28,
+            325.12,
+            244.11
+          ],
+          "font": "Arial,Bold",
+          "font_size": 24.96,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p8-s10",
+          "text": "theory",
+          "bbox": [
+            174.05,
+            260.8,
+            243.14,
+            288.63
+          ],
+          "font": "Arial,Bold",
+          "font_size": 24.96,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p8-s11",
+          "text": "",
+          "bbox": [
+            378.26,
+            270.28,
+            392.38,
+            304.33
+          ],
+          "font": "Wingdings",
+          "font_size": 30.84,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p8-s12",
+          "text": "He concluded that – Factors that satisfy ",
+          "bbox": [
+            396.26,
+            272.71,
+            896.45,
+            303.88
+          ],
+          "font": "Arial",
+          "font_size": 27.96,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p8-s13",
+          "text": "people are clearly distinct from the factors ",
+          "bbox": [
+            396.26,
+            323.08,
+            922.86,
+            354.29
+          ],
+          "font": "Arial",
+          "font_size": 27.98,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p8-s14",
+          "text": "that dissatisfy them ",
+          "bbox": [
+            396.26,
+            373.53,
+            643.68,
+            404.7
+          ],
+          "font": "Arial",
+          "font_size": 27.96,
+          "bold": false,
+          "italic": false
+        }
+      ],
+      "heading_candidates": [
+        "AND",
+        "Hertzberg’s two-factor",
+        "theory"
+      ],
+      "image_count": 0,
+      "rendered_image": null,
+      "needs_vision": false,
+      "extraction_warnings": []
+    },
+    {
+      "number": 9,
+      "width": 960.0,
+      "height": 540.0,
+      "native_text": "",
+      "recovered_text": "Motivation factors: factors that are related to workplace satisfaction. They cover intrinsic needs such as achievement, recognition, and advancement. Motivation factors allow employees to be content in their jobs and promote growth.\nHygiene factors: factors that are not related to workplace satisfaction but must be present in the workplace in order to prevent dissatisfaction. Hygiene factors cover extrinsic needs such as pay grade, workplace policy and relationships with their peers.",
+      "recovery_model": "gemini-3.5-flash-lite",
+      "recovery_confidence": 1.0,
+      "spans": [],
+      "heading_candidates": [
+        "Motivation factors",
+        "Hygiene factors"
+      ],
+      "image_count": 1,
+      "rendered_image": "/private/tmp/Attend75-studyme-proof/research/studyme-proof/eight-chapter/artifacts/ob4/pages/page-9.jpg",
+      "needs_vision": true,
+      "extraction_warnings": [
+        "no native text",
+        "image-dominant page (91%)"
+      ]
+    },
+    {
+      "number": 10,
+      "width": 960.0,
+      "height": 540.0,
+      "native_text": "",
+      "recovered_text": "Herzberg's Two Factors Theory\nMotivation Factors\nAchievement\nRecognition\nAdvancement\nWork\nPossibilities of growth\nResponsibility\nHygiene Factors\nCompany Policy and Administration\nTechnical Supervision\nInter-personal relations with Supervisor\nInter-personal relations with Peers\nInter-personal relations with Subordinates\nSalary\nJob Security\nPersonal life\nWorking Conditions\nTABLE: Motivation Factors | Hygiene Factors\nTABLE: Achievement | Company Policy and Administration\nTABLE: Recognition | Technical Supervision\nTABLE: Advancement | Inter-personal relations with Supervisor\nTABLE: Work | Inter-personal relations with Peers\nTABLE: Possibilities of growth | Inter-personal relations with Subordinates\nTABLE: Responsibility | Salary\nTABLE: | Job Security\nTABLE: | Personal life\nTABLE: | Working Conditions\nVISUAL: Two column layout comparing Motivation Factors and Hygiene Factors",
+      "recovery_model": "gemini-3.5-flash-lite",
+      "recovery_confidence": 1.0,
+      "spans": [],
+      "heading_candidates": [
+        "Herzberg's Two Factors Theory",
+        "Motivation Factors",
+        "Hygiene Factors"
+      ],
+      "image_count": 1,
+      "rendered_image": "/private/tmp/Attend75-studyme-proof/research/studyme-proof/eight-chapter/artifacts/ob4/pages/page-10.jpg",
+      "needs_vision": true,
+      "extraction_warnings": [
+        "no native text",
+        "image-dominant page (78%)"
+      ]
+    },
+    {
+      "number": 11,
+      "width": 960.0,
+      "height": 540.0,
+      "native_text": "Reinforcement Theory of\n3) Reinforcement\ntheory of\nMotivation\nmotivation aims at achieving the\ndesired level of motivation among the\nemployees by means of reinforcement,\npunishment and extinction.",
+      "recovered_text": "",
+      "recovery_model": null,
+      "recovery_confidence": null,
+      "spans": [
+        {
+          "id": "p11-s0",
+          "text": "",
+          "bbox": [
+            387.82,
+            181.57,
+            396.89,
+            203.43
+          ],
+          "font": "Wingdings",
+          "font_size": 19.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p11-s1",
+          "text": "Reinforcement Theory of ",
+          "bbox": [
+            410.26,
+            174.07,
+            726.1,
+            205.24
+          ],
+          "font": "Arial",
+          "font_size": 27.96,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p11-s2",
+          "text": "3) Reinforcement ",
+          "bbox": [
+            96.86,
+            227.28,
+            326.66,
+            263.31
+          ],
+          "font": "Calibri Light",
+          "font_size": 36.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p11-s3",
+          "text": "theory of ",
+          "bbox": [
+            148.94,
+            264.05,
+            274.8,
+            300.05
+          ],
+          "font": "Calibri Light",
+          "font_size": 36.0,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p11-s4",
+          "text": "Motivation ",
+          "bbox": [
+            137.54,
+            300.77,
+            286.08,
+            336.77
+          ],
+          "font": "Calibri Light",
+          "font_size": 36.0,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p11-s5",
+          "text": "motivation",
+          "bbox": [
+            405.82,
+            214.39,
+            533.49,
+            245.56
+          ],
+          "font": "Arial",
+          "font_size": 27.96,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p11-s6",
+          "text": " aims at achieving the ",
+          "bbox": [
+            533.49,
+            214.39,
+            812.51,
+            245.56
+          ],
+          "font": "Arial",
+          "font_size": 27.96,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p11-s7",
+          "text": "desired level of motivation among the ",
+          "bbox": [
+            405.82,
+            254.68,
+            877.99,
+            285.89
+          ],
+          "font": "Arial",
+          "font_size": 27.98,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p11-s8",
+          "text": "employees by means of reinforcement, ",
+          "bbox": [
+            405.82,
+            295.05,
+            896.68,
+            326.22
+          ],
+          "font": "Arial",
+          "font_size": 27.96,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p11-s9",
+          "text": "punishment and extinction",
+          "bbox": [
+            405.82,
+            335.37,
+            731.47,
+            366.54
+          ],
+          "font": "Arial",
+          "font_size": 27.96,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p11-s10",
+          "text": ".",
+          "bbox": [
+            731.9,
+            335.37,
+            739.67,
+            366.54
+          ],
+          "font": "Arial",
+          "font_size": 27.96,
+          "bold": false,
+          "italic": false
+        }
+      ],
+      "heading_candidates": [
+        "3) Reinforcement",
+        "theory of",
+        "Motivation"
+      ],
+      "image_count": 0,
+      "rendered_image": null,
+      "needs_vision": false,
+      "extraction_warnings": []
+    },
+    {
+      "number": 12,
+      "width": 960.0,
+      "height": 540.0,
+      "native_text": "Reinforcement theory says that\nbehavior is driven by its\nconsequences.\nReinforcement\nAs such, positive behaviors should be\ntheory of\nMotivation\nrewarded positively.\nNegative behaviors should not be\nrewarded or should be punished.",
+      "recovered_text": "",
+      "recovery_model": null,
+      "recovery_confidence": null,
+      "spans": [
+        {
+          "id": "p12-s0",
+          "text": "",
+          "bbox": [
+            388.56,
+            117.23,
+            402.68,
+            151.28
+          ],
+          "font": "Wingdings",
+          "font_size": 30.84,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p12-s1",
+          "text": "Reinforcement theory says that ",
+          "bbox": [
+            413.52,
+            118.51,
+            802.67,
+            151.2
+          ],
+          "font": "Rockwell,Italic",
+          "font_size": 27.96,
+          "bold": false,
+          "italic": true
+        },
+        {
+          "id": "p12-s2",
+          "text": "behavior is driven by its ",
+          "bbox": [
+            406.56,
+            158.83,
+            710.18,
+            191.52
+          ],
+          "font": "Rockwell,Italic",
+          "font_size": 27.96,
+          "bold": false,
+          "italic": true
+        },
+        {
+          "id": "p12-s3",
+          "text": "consequences. ",
+          "bbox": [
+            406.56,
+            199.17,
+            595.97,
+            231.86
+          ],
+          "font": "Rockwell,Italic",
+          "font_size": 27.96,
+          "bold": false,
+          "italic": true
+        },
+        {
+          "id": "p12-s4",
+          "text": "Reinforcement ",
+          "bbox": [
+            101.42,
+            221.19,
+            323.05,
+            261.18
+          ],
+          "font": "Calibri Light",
+          "font_size": 39.98,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p12-s5",
+          "text": "",
+          "bbox": [
+            388.56,
+            298.55,
+            402.7,
+            332.63
+          ],
+          "font": "Wingdings",
+          "font_size": 30.86,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p12-s6",
+          "text": "As such, ",
+          "bbox": [
+            406.56,
+            299.83,
+            512.54,
+            332.54
+          ],
+          "font": "Rockwell,Italic",
+          "font_size": 27.98,
+          "bold": false,
+          "italic": true
+        },
+        {
+          "id": "p12-s7",
+          "text": "positive behaviors ",
+          "bbox": [
+            512.78,
+            299.83,
+            761.05,
+            332.54
+          ],
+          "font": "Rockwell,BoldItalic",
+          "font_size": 27.98,
+          "bold": true,
+          "italic": true
+        },
+        {
+          "id": "p12-s8",
+          "text": "should be ",
+          "bbox": [
+            760.97,
+            299.83,
+            891.07,
+            332.54
+          ],
+          "font": "Rockwell,Italic",
+          "font_size": 27.98,
+          "bold": false,
+          "italic": true
+        },
+        {
+          "id": "p12-s9",
+          "text": "theory of ",
+          "bbox": [
+            141.77,
+            262.04,
+            282.67,
+            302.0
+          ],
+          "font": "Calibri Light",
+          "font_size": 39.96,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p12-s10",
+          "text": "Motivation ",
+          "bbox": [
+            128.9,
+            302.84,
+            295.85,
+            342.8
+          ],
+          "font": "Calibri Light",
+          "font_size": 39.96,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p12-s11",
+          "text": "rewarded",
+          "bbox": [
+            406.56,
+            340.2,
+            531.65,
+            372.89
+          ],
+          "font": "Rockwell,BoldItalic",
+          "font_size": 27.96,
+          "bold": true,
+          "italic": true
+        },
+        {
+          "id": "p12-s12",
+          "text": " positively. ",
+          "bbox": [
+            531.65,
+            340.2,
+            665.88,
+            372.89
+          ],
+          "font": "Rockwell,Italic",
+          "font_size": 27.96,
+          "bold": false,
+          "italic": true
+        },
+        {
+          "id": "p12-s13",
+          "text": "",
+          "bbox": [
+            388.56,
+            389.2,
+            402.68,
+            423.25
+          ],
+          "font": "Wingdings",
+          "font_size": 30.84,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p12-s14",
+          "text": "Negative behaviors should not be ",
+          "bbox": [
+            406.56,
+            390.48,
+            828.98,
+            423.17
+          ],
+          "font": "Rockwell,Italic",
+          "font_size": 27.96,
+          "bold": false,
+          "italic": true
+        },
+        {
+          "id": "p12-s15",
+          "text": "rewarded or should be punished.",
+          "bbox": [
+            406.56,
+            430.78,
+            820.55,
+            463.49
+          ],
+          "font": "Rockwell,Italic",
+          "font_size": 27.98,
+          "bold": false,
+          "italic": true
+        }
+      ],
+      "heading_candidates": [
+        "Reinforcement",
+        "positive behaviors",
+        "theory of",
+        "Motivation",
+        "rewarded"
+      ],
+      "image_count": 0,
+      "rendered_image": null,
+      "needs_vision": false,
+      "extraction_warnings": []
+    },
+    {
+      "number": 13,
+      "width": 960.0,
+      "height": 540.0,
+      "native_text": "Positive reinforcement : encouraging the\ndesired behavior to repeat in the future by\nrewards. For example, providing an\nemployee with extra days off for good\nperformance in their job.\nReinforcement\nNegative reinforcement is encouraging\ntheory of\nMotivation\n“Reinforcement”\nthe desired behavior to repeat in the future\nby removing or avoiding an aversive\nstimulus. E.g. lowering the tedious task or\nassignments to an employee who did well in\na consulting project\nReinforcement - Used to increase\ndesired behavior",
+      "recovered_text": "",
+      "recovery_model": null,
+      "recovery_confidence": null,
+      "spans": [
+        {
+          "id": "p13-s0",
+          "text": "",
+          "bbox": [
+            424.56,
+            63.29,
+            437.64,
+            94.82
+          ],
+          "font": "Wingdings",
+          "font_size": 28.56,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p13-s1",
+          "text": "Positive reinforcement : ",
+          "bbox": [
+            449.04,
+            65.4,
+            752.77,
+            94.44
+          ],
+          "font": "Arial,Bold",
+          "font_size": 26.04,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p13-s2",
+          "text": "encouraging the ",
+          "bbox": [
+            752.81,
+            65.4,
+            946.89,
+            94.44
+          ],
+          "font": "Arial",
+          "font_size": 26.04,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p13-s3",
+          "text": "desired behavior to repeat in the future by ",
+          "bbox": [
+            442.56,
+            99.72,
+            931.98,
+            128.76
+          ],
+          "font": "Arial",
+          "font_size": 26.04,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p13-s4",
+          "text": "rewards",
+          "bbox": [
+            442.56,
+            134.02,
+            535.24,
+            163.08
+          ],
+          "font": "Arial",
+          "font_size": 26.06,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p13-s5",
+          "text": ". For example, providing an ",
+          "bbox": [
+            535.34,
+            134.02,
+            857.73,
+            163.08
+          ],
+          "font": "Arial",
+          "font_size": 26.06,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p13-s6",
+          "text": "employee with extra days off for good ",
+          "bbox": [
+            442.56,
+            168.38,
+            882.06,
+            197.42
+          ],
+          "font": "Arial",
+          "font_size": 26.04,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p13-s7",
+          "text": "performance in their job.",
+          "bbox": [
+            442.56,
+            202.7,
+            723.32,
+            231.74
+          ],
+          "font": "Arial",
+          "font_size": 26.04,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p13-s8",
+          "text": "Reinforcement ",
+          "bbox": [
+            112.94,
+            208.92,
+            310.75,
+            244.95
+          ],
+          "font": "Calibri Light",
+          "font_size": 36.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p13-s9",
+          "text": "",
+          "bbox": [
+            424.56,
+            289.18,
+            437.64,
+            320.71
+          ],
+          "font": "Wingdings",
+          "font_size": 28.56,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p13-s10",
+          "text": "Negative reinforcement",
+          "bbox": [
+            449.76,
+            291.29,
+            739.22,
+            320.33
+          ],
+          "font": "Arial,Bold",
+          "font_size": 26.04,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p13-s11",
+          "text": " is encouraging ",
+          "bbox": [
+            739.22,
+            291.29,
+            923.12,
+            320.33
+          ],
+          "font": "Arial",
+          "font_size": 26.04,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p13-s12",
+          "text": "theory of ",
+          "bbox": [
+            148.97,
+            245.69,
+            274.54,
+            281.69
+          ],
+          "font": "Calibri Light",
+          "font_size": 36.0,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p13-s13",
+          "text": "Motivation ",
+          "bbox": [
+            137.57,
+            282.41,
+            286.07,
+            318.41
+          ],
+          "font": "Calibri Light",
+          "font_size": 36.0,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p13-s14",
+          "text": "“Reinforcement”",
+          "bbox": [
+            99.26,
+            319.13,
+            317.96,
+            355.13
+          ],
+          "font": "Calibri Light",
+          "font_size": 36.0,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p13-s15",
+          "text": "the desired behavior to repeat in the future ",
+          "bbox": [
+            442.56,
+            325.61,
+            940.45,
+            354.65
+          ],
+          "font": "Arial",
+          "font_size": 26.04,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p13-s16",
+          "text": "by removing or avoiding an aversive ",
+          "bbox": [
+            442.56,
+            359.93,
+            866.71,
+            388.97
+          ],
+          "font": "Arial",
+          "font_size": 26.04,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p13-s17",
+          "text": "stimulus. E.g. lowering the tedious task or ",
+          "bbox": [
+            442.56,
+            394.23,
+            930.22,
+            423.29
+          ],
+          "font": "Arial",
+          "font_size": 26.06,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p13-s18",
+          "text": "assignments to an employee who did well in ",
+          "bbox": [
+            442.56,
+            428.59,
+            957.61,
+            457.63
+          ],
+          "font": "Arial",
+          "font_size": 26.04,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p13-s19",
+          "text": "a consulting project ",
+          "bbox": [
+            442.56,
+            462.91,
+            674.29,
+            491.95
+          ],
+          "font": "Arial",
+          "font_size": 26.04,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p13-s20",
+          "text": "Reinforcement - Used to increase ",
+          "bbox": [
+            23.38,
+            490.64,
+            346.99,
+            512.98
+          ],
+          "font": "Arial,Bold",
+          "font_size": 20.04,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p13-s21",
+          "text": "desired behavior",
+          "bbox": [
+            23.38,
+            514.52,
+            183.38,
+            536.86
+          ],
+          "font": "Arial,Bold",
+          "font_size": 20.04,
+          "bold": true,
+          "italic": false
+        }
+      ],
+      "heading_candidates": [
+        "Positive reinforcement :",
+        "Reinforcement",
+        "Negative reinforcement",
+        "theory of",
+        "Motivation",
+        "“Reinforcement”",
+        "Reinforcement - Used to increase",
+        "desired behavior"
+      ],
+      "image_count": 0,
+      "rendered_image": null,
+      "needs_vision": false,
+      "extraction_warnings": []
+    },
+    {
+      "number": 14,
+      "width": 960.0,
+      "height": 540.0,
+      "native_text": "",
+      "recovered_text": "Microsoft to give employees unlimited discretionary time .\nMicrosoft announce unlimited leave policy for employees\nTIMESOFINDIA.COM / Jan 12, 2023, 13:12 IST\nYou're Reading\nMicrosoft announce unlimited leave policy for employees\nBecome a corporate leader with IIM Kozhikode's Advanced Strategic...\nMicrosoft has announced a liberal and flexible leave policy for its employees. As per the new leave policy, Microsoft employees in the US will be able to take\nMicrosoft is creating more reasons why anybody would want to work with it. The software giant is upgrading its four weeks policy to unlimited time off for its US employees. Microsoft's chief people officer Kathleen Hogan announced this memo first spotted by The Verge. Reportedly, this leave format can be availed by all salaried employees at Microsoft US. The changes are said to go live from January 16.\nMicrosoft is calling this unlimited time off \"Discretionary Time off\". It is basically a paid time off granted to an employee for his or her noteworthy achievement or contribution to the organization. Apart from the new unlimited time off, Microsoft also offers 10 corporate holidays, sick time off, mental health time off, leaves of absence, as well as time away from jury duty or bereavement.",
+      "recovery_model": "gemini-3.5-flash-lite",
+      "recovery_confidence": 1.0,
+      "spans": [],
+      "heading_candidates": [
+        "Microsoft to give employees unlimited discretionary time .",
+        "Microsoft announce unlimited leave policy for employees"
+      ],
+      "image_count": 2,
+      "rendered_image": "/private/tmp/Attend75-studyme-proof/research/studyme-proof/eight-chapter/artifacts/ob4/pages/page-14.jpg",
+      "needs_vision": true,
+      "extraction_warnings": [
+        "no native text",
+        "image-dominant page (71%)"
+      ]
+    },
+    {
+      "number": 15,
+      "width": 960.0,
+      "height": 540.0,
+      "native_text": "Positive punishment involves the delivery of an\naversive stimulus, such as criticism, to affect\nbehavior (coming late).\nReinforcement\nNegative punishment removes a pleasant\ntheory of\nMotivation\n“Punishment”\nstimulus – People being provided with flexible\nwork hours ---If they start coming late --\nnegative punishment (removes a pleasant stimulus)\n– i.e remove  flexible work hours\nPunishment - Used to reduce undesirable behavior. This method uses negative consequences if an\nundesirable behavior occurs",
+      "recovered_text": "",
+      "recovery_model": null,
+      "recovery_confidence": null,
+      "spans": [
+        {
+          "id": "p15-s0",
+          "text": "",
+          "bbox": [
+            384.14,
+            103.76,
+            396.23,
+            132.9
+          ],
+          "font": "Wingdings",
+          "font_size": 26.4,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p15-s1",
+          "text": "Positive punishment ",
+          "bbox": [
+            408.14,
+            105.77,
+            649.34,
+            132.53
+          ],
+          "font": "Arial,Bold",
+          "font_size": 24.0,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p15-s2",
+          "text": "involves the ",
+          "bbox": [
+            649.27,
+            105.77,
+            782.88,
+            132.53
+          ],
+          "font": "Arial",
+          "font_size": 24.0,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p15-s3",
+          "text": "delivery of an ",
+          "bbox": [
+            782.83,
+            105.77,
+            944.06,
+            132.53
+          ],
+          "font": "Arial,BoldItalic",
+          "font_size": 24.0,
+          "bold": true,
+          "italic": true
+        },
+        {
+          "id": "p15-s4",
+          "text": "aversive stimulus",
+          "bbox": [
+            402.14,
+            140.33,
+            603.72,
+            167.09
+          ],
+          "font": "Arial,BoldItalic",
+          "font_size": 24.0,
+          "bold": true,
+          "italic": true
+        },
+        {
+          "id": "p15-s5",
+          "text": ", such as criticism, to affect ",
+          "bbox": [
+            603.77,
+            140.33,
+            897.91,
+            167.09
+          ],
+          "font": "Arial",
+          "font_size": 24.0,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p15-s6",
+          "text": "behavior (coming late).",
+          "bbox": [
+            402.14,
+            174.91,
+            646.44,
+            201.67
+          ],
+          "font": "Arial",
+          "font_size": 24.0,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p15-s7",
+          "text": "Reinforcement ",
+          "bbox": [
+            112.94,
+            208.92,
+            310.71,
+            244.95
+          ],
+          "font": "Calibri Light",
+          "font_size": 36.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p15-s8",
+          "text": "",
+          "bbox": [
+            384.14,
+            262.06,
+            396.23,
+            291.2
+          ],
+          "font": "Wingdings",
+          "font_size": 26.4,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p15-s9",
+          "text": "Negative punishment ",
+          "bbox": [
+            408.74,
+            264.07,
+            640.87,
+            290.83
+          ],
+          "font": "Arial",
+          "font_size": 24.0,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p15-s10",
+          "text": "removes a pleasant ",
+          "bbox": [
+            641.23,
+            264.07,
+            870.74,
+            290.83
+          ],
+          "font": "Arial,BoldItalic",
+          "font_size": 24.0,
+          "bold": true,
+          "italic": true
+        },
+        {
+          "id": "p15-s11",
+          "text": "theory of ",
+          "bbox": [
+            148.94,
+            245.69,
+            274.8,
+            281.69
+          ],
+          "font": "Calibri Light",
+          "font_size": 36.0,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p15-s12",
+          "text": "Motivation ",
+          "bbox": [
+            137.54,
+            282.41,
+            286.08,
+            318.41
+          ],
+          "font": "Calibri Light",
+          "font_size": 36.0,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p15-s13",
+          "text": "“Punishment” ",
+          "bbox": [
+            116.78,
+            319.13,
+            306.82,
+            355.13
+          ],
+          "font": "Calibri Light",
+          "font_size": 36.0,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p15-s14",
+          "text": "stimulus",
+          "bbox": [
+            402.14,
+            298.66,
+            500.9,
+            325.42
+          ],
+          "font": "Arial,BoldItalic",
+          "font_size": 24.0,
+          "bold": true,
+          "italic": true
+        },
+        {
+          "id": "p15-s15",
+          "text": " – People being provided with flexible ",
+          "bbox": [
+            500.9,
+            298.66,
+            903.63,
+            325.42
+          ],
+          "font": "Arial",
+          "font_size": 24.0,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p15-s16",
+          "text": "work hours ---",
+          "bbox": [
+            402.14,
+            333.22,
+            550.32,
+            359.98
+          ],
+          "font": "Arial",
+          "font_size": 24.0,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p15-s17",
+          "text": "",
+          "bbox": [
+            550.37,
+            333.36,
+            573.87,
+            359.86
+          ],
+          "font": "Wingdings",
+          "font_size": 24.0,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p15-s18",
+          "text": "If they start coming late --",
+          "bbox": [
+            580.37,
+            333.22,
+            851.09,
+            359.98
+          ],
+          "font": "Arial",
+          "font_size": 24.0,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p15-s19",
+          "text": "",
+          "bbox": [
+            851.14,
+            333.36,
+            874.64,
+            359.86
+          ],
+          "font": "Wingdings",
+          "font_size": 24.0,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p15-s20",
+          "text": "negative punishment (removes a pleasant stimulus) ",
+          "bbox": [
+            402.14,
+            367.78,
+            957.36,
+            394.54
+          ],
+          "font": "Arial",
+          "font_size": 24.0,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p15-s21",
+          "text": "– i.e remove  flexible work hours",
+          "bbox": [
+            402.14,
+            402.32,
+            746.43,
+            429.11
+          ],
+          "font": "Arial",
+          "font_size": 24.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p15-s22",
+          "text": "Punishment - Used to reduce undesirable behavior. This method uses negative consequences if an ",
+          "bbox": [
+            18.86,
+            499.63,
+            714.84,
+            516.61
+          ],
+          "font": "Tahoma,Bold",
+          "font_size": 14.06,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p15-s23",
+          "text": "undesirable behavior occurs",
+          "bbox": [
+            13.82,
+            517.68,
+            212.25,
+            534.63
+          ],
+          "font": "Tahoma,Bold",
+          "font_size": 14.04,
+          "bold": true,
+          "italic": false
+        }
+      ],
+      "heading_candidates": [
+        "Positive punishment",
+        "delivery of an",
+        "aversive stimulus",
+        "Reinforcement",
+        "removes a pleasant",
+        "theory of",
+        "Motivation",
+        "“Punishment”",
+        "stimulus",
+        "Punishment - Used to reduce undesirable behavior. This method uses negative consequences if an",
+        "undesirable behavior occurs"
+      ],
+      "image_count": 0,
+      "rendered_image": null,
+      "needs_vision": false,
+      "extraction_warnings": []
+    },
+    {
+      "number": 16,
+      "width": 960.0,
+      "height": 540.0,
+      "native_text": "Extinction- implies absence of\nreinforcements.\nScenario: Everyone has to work overtime\nReinforcement\nand even spare their weekends. You\nprovide them overtime pay for their efforts.\ntheory of\nMotivation\n“Extinction”\nAfter the completion of the project, you stop\nproviding any incentives and soon this\nlearned behavior of working overtime ends.",
+      "recovered_text": "",
+      "recovery_model": null,
+      "recovery_confidence": null,
+      "spans": [
+        {
+          "id": "p16-s0",
+          "text": "",
+          "bbox": [
+            384.14,
+            118.11,
+            396.23,
+            147.25
+          ],
+          "font": "Wingdings",
+          "font_size": 26.4,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p16-s1",
+          "text": "Extinction-",
+          "bbox": [
+            408.14,
+            116.54,
+            539.04,
+            147.71
+          ],
+          "font": "Arial",
+          "font_size": 27.96,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p16-s2",
+          "text": " implies absence of ",
+          "bbox": [
+            539.04,
+            116.54,
+            805.23,
+            147.71
+          ],
+          "font": "Arial,Bold",
+          "font_size": 27.96,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p16-s3",
+          "text": "reinforcements",
+          "bbox": [
+            402.14,
+            156.88,
+            604.29,
+            188.05
+          ],
+          "font": "Arial,Bold",
+          "font_size": 27.96,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p16-s4",
+          "text": ".",
+          "bbox": [
+            604.49,
+            156.88,
+            612.26,
+            188.05
+          ],
+          "font": "Arial",
+          "font_size": 27.96,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p16-s5",
+          "text": "",
+          "bbox": [
+            384.14,
+            204.73,
+            398.26,
+            238.78
+          ],
+          "font": "Wingdings",
+          "font_size": 30.84,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p16-s6",
+          "text": "Scenario: ",
+          "bbox": [
+            409.94,
+            207.16,
+            536.04,
+            238.33
+          ],
+          "font": "Arial",
+          "font_size": 27.96,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p16-s7",
+          "text": "Everyone has to work overtime ",
+          "bbox": [
+            536.21,
+            207.16,
+            928.6,
+            238.28
+          ],
+          "font": "Arial,Italic",
+          "font_size": 27.96,
+          "bold": false,
+          "italic": true
+        },
+        {
+          "id": "p16-s8",
+          "text": "Reinforcement ",
+          "bbox": [
+            112.94,
+            208.92,
+            310.71,
+            244.95
+          ],
+          "font": "Calibri Light",
+          "font_size": 36.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p16-s9",
+          "text": "and even spare their weekends. You ",
+          "bbox": [
+            402.14,
+            247.45,
+            862.78,
+            278.6
+          ],
+          "font": "Arial,Italic",
+          "font_size": 27.98,
+          "bold": false,
+          "italic": true
+        },
+        {
+          "id": "p16-s10",
+          "text": "provide them overtime pay for their efforts. ",
+          "bbox": [
+            402.14,
+            287.83,
+            936.51,
+            318.95
+          ],
+          "font": "Arial,Italic",
+          "font_size": 27.96,
+          "bold": false,
+          "italic": true
+        },
+        {
+          "id": "p16-s11",
+          "text": "theory of ",
+          "bbox": [
+            148.94,
+            245.69,
+            274.8,
+            281.69
+          ],
+          "font": "Calibri Light",
+          "font_size": 36.0,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p16-s12",
+          "text": "Motivation ",
+          "bbox": [
+            137.54,
+            282.41,
+            286.08,
+            318.41
+          ],
+          "font": "Calibri Light",
+          "font_size": 36.0,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p16-s13",
+          "text": "“Extinction” ",
+          "bbox": [
+            131.54,
+            319.13,
+            292.03,
+            355.13
+          ],
+          "font": "Calibri Light",
+          "font_size": 36.0,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p16-s14",
+          "text": "",
+          "bbox": [
+            384.14,
+            335.8,
+            398.26,
+            369.85
+          ],
+          "font": "Wingdings",
+          "font_size": 30.84,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p16-s15",
+          "text": "After the completion of the project, you stop ",
+          "bbox": [
+            402.14,
+            338.23,
+            950.35,
+            369.35
+          ],
+          "font": "Arial,Italic",
+          "font_size": 27.96,
+          "bold": false,
+          "italic": true
+        },
+        {
+          "id": "p16-s16",
+          "text": "providing any incentives and soon this ",
+          "bbox": [
+            402.14,
+            378.52,
+            883.77,
+            409.67
+          ],
+          "font": "Arial,Italic",
+          "font_size": 27.98,
+          "bold": false,
+          "italic": true
+        },
+        {
+          "id": "p16-s17",
+          "text": "learned behavior of working overtime ends.",
+          "bbox": [
+            402.14,
+            418.89,
+            938.27,
+            450.01
+          ],
+          "font": "Arial,Italic",
+          "font_size": 27.96,
+          "bold": false,
+          "italic": true
+        }
+      ],
+      "heading_candidates": [
+        "implies absence of",
+        "reinforcements",
+        "Reinforcement",
+        "theory of",
+        "Motivation",
+        "“Extinction”"
+      ],
+      "image_count": 0,
+      "rendered_image": null,
+      "needs_vision": false,
+      "extraction_warnings": []
+    },
+    {
+      "number": 17,
+      "width": 960.0,
+      "height": 540.0,
+      "native_text": "Edwin Locke proposed that\nintentions to work toward a goal are\nGoal-setting\na major source of work motivation\ntheory",
+      "recovered_text": "",
+      "recovery_model": null,
+      "recovery_confidence": null,
+      "spans": [
+        {
+          "id": "p17-s0",
+          "text": "",
+          "bbox": [
+            410.28,
+            183.16,
+            424.4,
+            217.21
+          ],
+          "font": "Wingdings",
+          "font_size": 30.84,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p17-s1",
+          "text": "Edwin Locke ",
+          "bbox": [
+            436.68,
+            185.59,
+            615.34,
+            216.76
+          ],
+          "font": "Arial,Bold",
+          "font_size": 27.96,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p17-s2",
+          "text": "proposed that ",
+          "bbox": [
+            615.62,
+            185.59,
+            795.13,
+            216.76
+          ],
+          "font": "Arial",
+          "font_size": 27.96,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p17-s3",
+          "text": "intentions to work toward a goal are ",
+          "bbox": [
+            428.28,
+            225.91,
+            878.52,
+            257.08
+          ],
+          "font": "Arial",
+          "font_size": 27.96,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p17-s4",
+          "text": "Goal-setting ",
+          "bbox": [
+            108.14,
+            238.13,
+            318.45,
+            286.88
+          ],
+          "font": "Times New Roman",
+          "font_size": 44.04,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p17-s5",
+          "text": "a major source of work motivation",
+          "bbox": [
+            428.28,
+            279.21,
+            847.12,
+            310.38
+          ],
+          "font": "Arial",
+          "font_size": 27.96,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p17-s6",
+          "text": "theory",
+          "bbox": [
+            156.05,
+            282.17,
+            260.91,
+            330.92
+          ],
+          "font": "Times New Roman",
+          "font_size": 44.04,
+          "bold": false,
+          "italic": false
+        }
+      ],
+      "heading_candidates": [
+        "Edwin Locke",
+        "Goal-setting",
+        "theory"
+      ],
+      "image_count": 1,
+      "rendered_image": null,
+      "needs_vision": false,
+      "extraction_warnings": []
+    },
+    {
+      "number": 18,
+      "width": 960.0,
+      "height": 540.0,
+      "native_text": "Goals tell an employee what needs to be done\nImportant aspects\nof Goal Setting\ntheory\nand how much effort is needed\nSpecific goals produce a higher level of\noutput than the generalized goal\nThe more difficult the goal ((with-in the\nGoal-setting\ntheory\ncapabilities). , the higher the level of\nperformance . Once a hard task is accepted,\nwe can expect the employee to exert a high\nlevel of effort to try to achieve it\nPeople do better when they get feedback on\nhow well they are progressing toward their\ngoals",
+      "recovered_text": "",
+      "recovery_model": null,
+      "recovery_confidence": null,
+      "spans": [
+        {
+          "id": "p18-s0",
+          "text": "",
+          "bbox": [
+            352.73,
+            48.99,
+            360.82,
+            68.49
+          ],
+          "font": "Wingdings",
+          "font_size": 17.66,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p18-s1",
+          "text": "Goals tell an employee what needs to be done ",
+          "bbox": [
+            375.53,
+            39.54,
+            959.7,
+            70.75
+          ],
+          "font": "Arial",
+          "font_size": 27.98,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p18-s2",
+          "text": "Important aspects ",
+          "bbox": [
+            28.99,
+            17.46,
+            308.75,
+            50.06
+          ],
+          "font": "Bookman Old Style,BoldIt",
+          "font_size": 27.98,
+          "bold": true,
+          "italic": true
+        },
+        {
+          "id": "p18-s3",
+          "text": "of Goal Setting ",
+          "bbox": [
+            28.99,
+            51.11,
+            260.36,
+            83.69
+          ],
+          "font": "Bookman Old Style,BoldIt",
+          "font_size": 27.96,
+          "bold": true,
+          "italic": true
+        },
+        {
+          "id": "p18-s4",
+          "text": "theory",
+          "bbox": [
+            28.99,
+            84.71,
+            124.06,
+            117.29
+          ],
+          "font": "Bookman Old Style,BoldIt",
+          "font_size": 27.96,
+          "bold": true,
+          "italic": true
+        },
+        {
+          "id": "p18-s5",
+          "text": "and how much effort is needed",
+          "bbox": [
+            370.73,
+            73.08,
+            753.39,
+            104.25
+          ],
+          "font": "Arial",
+          "font_size": 27.96,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p18-s6",
+          "text": "",
+          "bbox": [
+            352.73,
+            114.21,
+            366.85,
+            148.26
+          ],
+          "font": "Wingdings",
+          "font_size": 30.84,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p18-s7",
+          "text": "Specific goals ",
+          "bbox": [
+            377.69,
+            116.64,
+            573.77,
+            147.81
+          ],
+          "font": "Arial,Bold",
+          "font_size": 27.96,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p18-s8",
+          "text": "produce a higher level of ",
+          "bbox": [
+            574.03,
+            116.64,
+            889.15,
+            147.81
+          ],
+          "font": "Arial",
+          "font_size": 27.96,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p18-s9",
+          "text": "output than the generalized goal",
+          "bbox": [
+            370.73,
+            150.21,
+            771.35,
+            181.42
+          ],
+          "font": "Arial",
+          "font_size": 27.98,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p18-s10",
+          "text": "",
+          "bbox": [
+            352.73,
+            191.51,
+            366.85,
+            225.56
+          ],
+          "font": "Wingdings",
+          "font_size": 30.84,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p18-s11",
+          "text": "The more difficult the goal (",
+          "bbox": [
+            377.69,
+            193.94,
+            745.04,
+            225.11
+          ],
+          "font": "Arial,Bold",
+          "font_size": 27.96,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p18-s12",
+          "text": "(with-in the ",
+          "bbox": [
+            745.3,
+            193.94,
+            890.35,
+            225.11
+          ],
+          "font": "Arial",
+          "font_size": 27.96,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p18-s13",
+          "text": "Goal-setting ",
+          "bbox": [
+            108.14,
+            238.13,
+            318.45,
+            286.88
+          ],
+          "font": "Times New Roman",
+          "font_size": 44.04,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p18-s14",
+          "text": "theory",
+          "bbox": [
+            156.05,
+            282.17,
+            260.91,
+            330.92
+          ],
+          "font": "Times New Roman",
+          "font_size": 44.04,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p18-s15",
+          "text": "capabilities). , the ",
+          "bbox": [
+            370.73,
+            227.66,
+            596.56,
+            258.83
+          ],
+          "font": "Arial",
+          "font_size": 27.96,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p18-s16",
+          "text": "higher the level of ",
+          "bbox": [
+            596.71,
+            227.66,
+            844.1,
+            258.83
+          ],
+          "font": "Arial,Bold",
+          "font_size": 27.96,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p18-s17",
+          "text": "performance . O",
+          "bbox": [
+            370.73,
+            261.23,
+            585.68,
+            292.44
+          ],
+          "font": "Arial,Bold",
+          "font_size": 27.98,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p18-s18",
+          "text": "nce a hard task is accepted, ",
+          "bbox": [
+            585.55,
+            261.23,
+            942.32,
+            292.44
+          ],
+          "font": "Arial",
+          "font_size": 27.98,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p18-s19",
+          "text": "we can expect the employee to exert a high ",
+          "bbox": [
+            370.73,
+            294.88,
+            919.05,
+            326.05
+          ],
+          "font": "Arial",
+          "font_size": 27.96,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p18-s20",
+          "text": "level of effort to try to achieve it",
+          "bbox": [
+            370.73,
+            328.36,
+            757.81,
+            359.53
+          ],
+          "font": "Arial",
+          "font_size": 27.96,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p18-s21",
+          "text": "",
+          "bbox": [
+            352.73,
+            369.61,
+            366.85,
+            403.66
+          ],
+          "font": "Wingdings",
+          "font_size": 30.84,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p18-s22",
+          "text": "People do better ",
+          "bbox": [
+            370.73,
+            372.04,
+            597.85,
+            403.21
+          ],
+          "font": "Arial,Bold",
+          "font_size": 27.96,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p18-s23",
+          "text": "when they ",
+          "bbox": [
+            598.15,
+            372.04,
+            733.7,
+            403.21
+          ],
+          "font": "Arial",
+          "font_size": 27.96,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p18-s24",
+          "text": "get feedback ",
+          "bbox": [
+            733.78,
+            372.04,
+            912.84,
+            403.21
+          ],
+          "font": "Arial,Bold",
+          "font_size": 27.96,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p18-s25",
+          "text": "on ",
+          "bbox": [
+            913.2,
+            372.04,
+            952.17,
+            403.21
+          ],
+          "font": "Arial",
+          "font_size": 27.96,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p18-s26",
+          "text": "how well they are progressing toward their ",
+          "bbox": [
+            370.73,
+            405.61,
+            903.74,
+            436.82
+          ],
+          "font": "Arial",
+          "font_size": 27.98,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p18-s27",
+          "text": "goals",
+          "bbox": [
+            370.73,
+            439.14,
+            437.69,
+            470.32
+          ],
+          "font": "Arial",
+          "font_size": 27.96,
+          "bold": false,
+          "italic": false
+        }
+      ],
+      "heading_candidates": [
+        "Important aspects",
+        "of Goal Setting",
+        "theory",
+        "Specific goals",
+        "The more difficult the goal (",
+        "Goal-setting",
+        "higher the level of",
+        "performance . O",
+        "People do better",
+        "get feedback"
+      ],
+      "image_count": 0,
+      "rendered_image": null,
+      "needs_vision": false,
+      "extraction_warnings": []
+    },
+    {
+      "number": 19,
+      "width": 960.0,
+      "height": 540.0,
+      "native_text": "Source -How to write SMART goals (+ examples and templates) (clockify.me)",
+      "recovered_text": "PAGE 19\nWhat does SMART stand for?\nS Specific\nWhat is the goal? I want to cut the 6 hours I spend processing data in Excel every day to 3 hours by implementing an improved work routine.\nM Measurable\nHow will I measure my progress? I'll track the time I spend processing Excel data every day, and watch as the time decreases.\nA Attainable\nDo I have the skills and the resources for it? I have access to Excel eBooks that will help me learn how to be more efficient when using Excel formulas.\nR Relevant\nWhy is this goal important? I spend 6 hours processing data in Excel, and that's too much of my time. Cutting that time in half would ensure I have more time for other work activities.\nT Time-bound\nWhen will I achieve the goal I've set? I want to cut the time I spend on Excel calculations in half by the 15th of next month.\nSource - How to write SMART goals (+ examples and templates) (clockify.me)\nVISUAL: S corresponds to Specific and its description box\nVISUAL: M corresponds to Measurable and its description box\nVISUAL: A corresponds to Attainable and its description box\nVISUAL: R corresponds to Relevant and its description box\nVISUAL: T corresponds to Time-bound and its description box",
+      "recovery_model": "gemini-3.5-flash-lite",
+      "recovery_confidence": 0.99,
+      "spans": [
+        {
+          "id": "p19-s0",
+          "text": "Source -",
+          "bbox": [
+            395.16,
+            516.06,
+            447.43,
+            532.47
+          ],
+          "font": "Rockwell",
+          "font_size": 14.04,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p19-s1",
+          "text": "How to write SMART goals (+ examples and templates) (clockify.me)",
+          "bbox": [
+            447.38,
+            516.06,
+            886.52,
+            532.47
+          ],
+          "font": "Rockwell",
+          "font_size": 14.04,
+          "bold": false,
+          "italic": false
+        }
+      ],
+      "heading_candidates": [
+        "What does SMART stand for?",
+        "S Specific",
+        "M Measurable",
+        "A Attainable",
+        "R Relevant",
+        "T Time-bound"
+      ],
+      "image_count": 1,
+      "rendered_image": "/private/tmp/Attend75-studyme-proof/research/studyme-proof/eight-chapter/artifacts/ob4/pages/page-19.jpg",
+      "needs_vision": true,
+      "extraction_warnings": [
+        "image-dominant page (40%)"
+      ]
+    },
+    {
+      "number": 20,
+      "width": 960.0,
+      "height": 540.0,
+      "native_text": "Management by Objectives (MBO) is a management system that helps\norganizations set and achieve goals by involving employees in the\nprocess. MBO is also known as Management by Results (MBR).\nHow it works\n2. Set goals that are specific, measurable, and agreed upon\nby management and employees\n3. Develop action plans to achieve the goals\nManagement by\n4. Regularly monitor progress\nObjectives\n5. Evaluate performance against the goals\n(MBO)\n6. Reward achievements\nBenefits of MBO Encourages employee participation and\nengagement, Promotes self-growth, Enhances\ncommunication, Helps align objectives across the\norganization, and Motivates employees to achieve defined\ntargets.",
+      "recovered_text": "",
+      "recovery_model": null,
+      "recovery_confidence": null,
+      "spans": [
+        {
+          "id": "p20-s0",
+          "text": "Management by Objectives (MBO) is a management system that helps ",
+          "bbox": [
+            361.37,
+            19.7,
+            889.25,
+            37.73
+          ],
+          "font": "Calibri,Bold",
+          "font_size": 18.02,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p20-s1",
+          "text": "organizations set and achieve goals by involving employees in the ",
+          "bbox": [
+            361.37,
+            44.58,
+            852.21,
+            62.58
+          ],
+          "font": "Calibri,Bold",
+          "font_size": 18.0,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p20-s2",
+          "text": "process.",
+          "bbox": [
+            361.37,
+            69.42,
+            422.64,
+            87.42
+          ],
+          "font": "Calibri,Bold",
+          "font_size": 18.0,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p20-s3",
+          "text": " MBO is also known as Management by Results (MBR).",
+          "bbox": [
+            422.64,
+            69.42,
+            819.71,
+            87.42
+          ],
+          "font": "Calibri",
+          "font_size": 18.0,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p20-s4",
+          "text": "How it works",
+          "bbox": [
+            361.37,
+            104.04,
+            488.23,
+            128.04
+          ],
+          "font": "Calibri",
+          "font_size": 24.0,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p20-s5",
+          "text": "2. Set goals that are specific, measurable, and agreed upon ",
+          "bbox": [
+            361.37,
+            145.1,
+            942.46,
+            169.1
+          ],
+          "font": "Calibri",
+          "font_size": 24.0,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p20-s6",
+          "text": "by management and employees",
+          "bbox": [
+            388.37,
+            178.22,
+            699.7,
+            202.22
+          ],
+          "font": "Calibri",
+          "font_size": 24.0,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p20-s7",
+          "text": "3. Develop action plans to achieve the goals",
+          "bbox": [
+            361.37,
+            219.38,
+            790.11,
+            243.38
+          ],
+          "font": "Calibri",
+          "font_size": 24.0,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p20-s8",
+          "text": "Management by ",
+          "bbox": [
+            88.58,
+            221.19,
+            335.85,
+            261.18
+          ],
+          "font": "Calibri Light",
+          "font_size": 39.98,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p20-s9",
+          "text": "4. Regularly monitor progress",
+          "bbox": [
+            361.37,
+            260.52,
+            651.34,
+            284.55
+          ],
+          "font": "Calibri",
+          "font_size": 24.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p20-s10",
+          "text": "Objectives ",
+          "bbox": [
+            133.01,
+            262.04,
+            291.45,
+            302.0
+          ],
+          "font": "Calibri Light",
+          "font_size": 39.96,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p20-s11",
+          "text": "5. Evaluate performance against the goals",
+          "bbox": [
+            361.37,
+            301.61,
+            770.33,
+            325.61
+          ],
+          "font": "Calibri",
+          "font_size": 24.0,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p20-s12",
+          "text": "(MBO)",
+          "bbox": [
+            159.65,
+            302.84,
+            257.39,
+            342.8
+          ],
+          "font": "Calibri Light",
+          "font_size": 39.96,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p20-s13",
+          "text": "6. Reward achievements",
+          "bbox": [
+            361.37,
+            342.77,
+            602.45,
+            366.77
+          ],
+          "font": "Calibri",
+          "font_size": 24.0,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p20-s14",
+          "text": "Benefits of MBO Encourages employee participation and ",
+          "bbox": [
+            361.37,
+            383.91,
+            916.78,
+            407.94
+          ],
+          "font": "Calibri",
+          "font_size": 24.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p20-s15",
+          "text": "engagement, Promotes self-growth, Enhances ",
+          "bbox": [
+            361.37,
+            417.07,
+            814.16,
+            441.07
+          ],
+          "font": "Calibri",
+          "font_size": 24.0,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p20-s16",
+          "text": "communication, Helps align objectives across the ",
+          "bbox": [
+            361.37,
+            450.19,
+            844.08,
+            474.19
+          ],
+          "font": "Calibri",
+          "font_size": 24.0,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p20-s17",
+          "text": "organization, and Motivates employees to achieve defined ",
+          "bbox": [
+            361.37,
+            483.31,
+            934.2,
+            507.31
+          ],
+          "font": "Calibri",
+          "font_size": 24.0,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p20-s18",
+          "text": "targets.",
+          "bbox": [
+            361.37,
+            516.46,
+            435.1,
+            540.46
+          ],
+          "font": "Calibri",
+          "font_size": 24.0,
+          "bold": false,
+          "italic": false
+        }
+      ],
+      "heading_candidates": [
+        "Management by Objectives (MBO) is a management system that helps",
+        "organizations set and achieve goals by involving employees in the",
+        "process.",
+        "Management by",
+        "Objectives",
+        "(MBO)"
+      ],
+      "image_count": 0,
+      "rendered_image": null,
+      "needs_vision": false,
+      "extraction_warnings": []
+    }
+  ],
+  "parser_version": "source-ir-v2"
+}

@@ -1,0 +1,1613 @@
+SOURCE_ID: ccfa8
+TITLE_HINT: Computer System Architecture
+Use only the source below. [[page:N]] is the required citation format.
+
+[[page:1]]
+HEADING CANDIDATES: Computer System Architecture | A computer system consists of hardware + operating system (OS). | The OS acts as a bridge between hardware and user programs. | 1. Instruction Set Architecture (ISA) | ISA is the set of instructions a processor understands. | It acts as a boundary between hardware and software. | Programs written for one ISA cannot run on another ISA directly. | Two parts: | User ISA → Used by application programs | Full ISA → Used by operating system | 2. Execution Modes | The system works in two modes:
+Computer System Architecture
+A computer system consists of hardware + operating system (OS).
+The OS acts as a bridge between hardware and user programs.
+1. Instruction Set Architecture (ISA)
+•
+ISA is the set of instructions a processor understands.
+•
+It acts as a boundary between hardware and software.
+•
+Programs written for one ISA cannot run on another ISA directly.
+•
+Two parts:
+oUser ISA → Used by application programs
+oFull ISA → Used by operating system
+2. Execution Modes
+The system works in two modes:
+•
+User Mode
+oUsed by application programs (processes)
+oLimited access to hardware
+•
+Kernel Mode (Supervisor Mode)
+oUsed by the operating system
+oFull control over hardware
+When a program needs OS help (like file access):
+•
+It makes a system call
+•
+Control shifts from user mode → kernel mode
+•
+After completion, control returns back
+3. Key Interfaces in Architecture
+There are three main interfaces:
+1.API (Application Programming Interface)
+
+[[page:2]]
+HEADING CANDIDATES: Between applications and libraries | Example: Functions used in programs | ABI (Application Binary Interface) | Between libraries and operating system | Defines how programs interact at binary level | ISA (Instruction Set Architecture) | Between operating system and hardware | 4. Overall Flow | Application Programs | API | Libraries | ABI
+Between applications and libraries
+Example: Functions used in programs
+2.ABI (Application Binary Interface)
+oBetween libraries and operating system
+oDefines how programs interact at binary level
+3.ISA (Instruction Set Architecture)
+oBetween operating system and hardware
+4. Overall Flow
+Application Programs
+↓
+API
+↓
+Libraries
+↓
+ABI
+↓
+Operating System
+↓
+ISA
+↓
+Hardware
+Key Idea for Virtualization
+•
+Virtualization depends on switching between user mode and kernel mode
+•
+This control transfer helps manage virtual machines efficiently
+Application Programming Interface (API):
+What is API?
+An API is a set of rules or functions that allows one software (program) to talk to another
+software.
+In simple
+API = A helper that lets your program use services without knowing how they work inside
+
+[[page:3]]
+HEADING CANDIDATES: Real-Life Example | restaurant | waiter (API) | Ex: Bank & UPI | In Computer Terms: | machine language | APIs | Example: | What API Does
+Real-Life Example
+Think of a restaurant:
+•
+You (Application) → want food
+•
+Waiter (API) → takes your order
+•
+Kitchen (System/OS/Hardware) → prepares food
+You don’t go to the kitchen directly
+You use the waiter (API)
+Ex: Bank & UPI
+In Computer Terms:
+•
+Programmers write code in:
+oC, C++, Java (high-level languages)
+•
+This code is converted into machine language
+•
+To use system services (files, database, GUI), programs use APIs
+Example:
+If a program wants to:
+•
+Open a file
+It does NOT directly access disk
+It calls API like:
+“Open file”
+OS handles it
+Example:
+EX: “Like ordering food in a restaurant — you don’t go to kitchen, you tell waiter (API), and
+waiter brings food.”
+API is a set of rules that allows programs to interact with the operating system and use
+system services.”
+What API Does
+
+[[page:4]]
+HEADING CANDIDATES: very difficult | Example in Code | Where API Exists: | API | Real-World API Examples
+API helps programs to:
+•
+Open files
+•
+Access database
+Ex: MySQL DB accessing System metrics
+•
+Display graphics (GUI)
+•
+Use internet services
+Without API, programming would be very difficult
+Example in Code
+print("Hello")
+print() is an API
+It helps display output without writing complex code
+Where API Exists:
+API acts between:
+Application Program
+↓
+API
+↓
+Operating System / Services
+Real-World API Examples
+•
+POSIX → Used in Unix/Linux systems
+“POSIX is a standard set of rules (APIs) used in Unix/Linux systems.”
+POSIX provides:
+Standard functions (APIs)
+For programs to interact with OS
+So programs can:
+Work on different Unix/Linux systems
+
+[[page:5]]
+HEADING CANDIDATES: Key Points | API = | Bridge between software components | ready-made functions | time and effort | Application Binary Interface (ABI): | What is ABI? | ABI | how a compiled program (binary) | ABI = Rules that help compiled programs run correctly on a system | Real-Life Example (Continuation of Restaurant) | ABI =
+•
+Microsoft Windows API → Used for Windows apps
+•
+Java API → Predefined Java functions
+•
+Google Maps API → Used to show maps in apps
+•
+YouTube API → Used to play videos in apps
+Key Points
+•
+API = Bridge between software components
+•
+Provides ready-made functions
+•
+Saves time and effort
+•
+Helps programs interact with:
+oOS
+oHardware
+oOther applications
+Application Binary Interface (ABI):
+What is ABI?
+An ABI defines how a compiled program (binary) interacts with:
+•
+Operating System
+•
+Libraries
+•
+Hardware (indirectly)
+In simple:
+ABI = Rules that help compiled programs run correctly on a system
+Real-Life Example (Continuation of Restaurant)
+•
+API = Menu (what you can order)
+•
+ABI = How the waiter delivers food correctly to your table
+Even if food is ready (compiled program),
+It must be served in the correct way → that’s ABI
+
+[[page:6]]
+HEADING CANDIDATES: In Computer Terms | compiled into binary (machine code) | ABI rules | What ABI Includes | Calling conventions | System calls | Memory usage | Data types at binary level | low level (machine code) | Example | Where ABI Exists | ABI
+In Computer Terms
+1.Programmer writes code (C, Java, etc.)
+2.Code is compiled into binary (machine code)
+3.That binary uses ABI rules to:
+oCall OS services
+oUse libraries
+oAccess system resources
+What ABI Includes
+ABI defines:
+•
+Calling conventions (how functions are called)
+•
+System calls (how program requests OS)
+•
+Memory usage
+•
+Data types at binary level
+It works at low level (machine code)
+Example
+In Linux:
+#include <syscall.h>
+This allows access to system calls (like file handling, process control)
+These system calls follow ABI rules
+Where ABI Exists
+Application (Compiled Binary)
+↓
+ABI
+↓
+Operating System
+Important Point
+
+[[page:7]]
+HEADING CANDIDATES: source code level | compiled (binary) level | ISA Dependency | Operating System | ISA (processor type) | Intel (x86) | ARM | How Different ISA Programs Run? | 1. Interpretation | 2. Binary Translation | Instruction Set Architecture (ISA) | What is ISA?
+•
+API works at source code level means programmers use it while writing code.
+Ex: Used in languages like C, C++, Java
+Programmer writes code using API functions
+•
+ABI works at compiled (binary) level means it works after the program is converted
+into machine code.”
+That’s why:
+•
+API = for programmers
+•
+ABI = for system execution
+ISA Dependency
+•
+Program binary depends on:
+oOperating System
+oISA (processor type)
+Example:
+•
+Program compiled for Intel (x86) won’t run on ARM directly
+How Different ISA Programs Run?
+If ISA is different, we use:
+1. Interpretation
+•
+Executes instructions one by one
+2. Binary Translation
+•
+Converts instructions from one ISA → another
+Example: Emulator like QEMU
+Instruction Set Architecture (ISA)
+What is ISA?
+An ISA is the language of the CPU.
+In simple
+ISA = Set of instructions that a processor understands and executes
+
+[[page:8]]
+HEADING CANDIDATES: Real-Life Example | language spoken by a worker | English | ISA instructions | In Computer Terms | machine code | ISA rules | What ISA Defines | Where ISA Exists | ISA | software (OS) | hardware (CPU)
+Real-Life Example
+Think of ISA like a language spoken by a worker:
+•
+If worker understands English, you must give instructions in English
+•
+If you speak another language ,work won’t happen
+Same way:
+•
+CPU understands only its ISA instructions
+In Computer Terms
+•
+Programs are written in high-level languages (C, Java)
+•
+Converted into machine code
+•
+That machine code follows ISA rules
+CPU executes only those instructions
+What ISA Defines
+ISA specifies:
+•
+Instruction format (ADD, SUB, etc.)
+•
+Data types (int, float)
+•
+Registers (small memory inside CPU)
+•
+Addressing modes (how memory is accessed)
+•
+Interrupts & exception handling
+Where ISA Exists
+Application
+↓
+Operating System
+↓
+ISA
+↓
+Hardware (CPU)
+ISA connects software (OS) with hardware (CPU)
+
+[[page:9]]
+HEADING CANDIDATES: Example of ISA | Virtual Machine (VM): | What is a Virtual Machine? | Virtual Machine (VM) | software-based computer | VM = A computer inside another computer | Basic Idea | Host Machine | Guest Machine (VM) | Host OS | Guest OS | Real-Life Example
+Example of ISA
+•
+Intel IA-32
+oUsed by Intel and AMD processors
+Even if processors are different,
+same ISA means programs can run on both
+Virtual Machine (VM):
+What is a Virtual Machine?
+A Virtual Machine (VM) is a software-based computer that behaves like a real computer.
+In simple:
+VM = A computer inside another computer
+Basic Idea
+•
+Host Machine → Real physical computer
+•
+Guest Machine (VM) → Virtual computer running inside it
+•
+Host OS → OS of real computer
+•
+Guest OS → OS inside virtual machine
+Real-Life Example
+Think of one house :
+•
+The house = Physical computer
+•
+Rooms = Virtual machines
+Each room is separate and independent
+people in one room don’t disturb others
+How VM Works
+•
+A special software called virtualization software (hypervisor) creates and manages
+VMs
+•
+It divides hardware resources like:
+
+[[page:10]]
+HEADING CANDIDATES: CPU | virtual hardware | Structure | Important Features | 1. Isolation | 2. Resource Sharing | 3. Hardware Independence | 4. Encapsulation | file/package
+oCPU
+oMemory
+oStorage
+Each VM gets its own virtual hardware
+Structure
+Applications
+↓
+Guest OS
+↓
+Virtual Hardware
+↓
+Virtualization Software (Hypervisor)
+↓
+Physical Hardware
+Important Features
+1. Isolation
+•
+Each VM works separately
+•
+Problems (virus, crash) in one VM  won’t affect others
+2. Resource Sharing
+•
+One physical machine → multiple VMs
+•
+Efficient use of hardware
+3. Hardware Independence
+•
+VM uses virtual hardware
+•
+Can run on different physical machines easily
+Example: You can copy a VM file and run it on another system
+4. Encapsulation
+•
+VM is like a file/package
+•
+Easy to copy, move, or backup
+
+[[page:11]]
+HEADING CANDIDATES: Uses of Virtual Machines | Traditional Approach vs Virtualization Approach | Traditional | Virtualization | Comparison Table: | Feature | Traditional Approach | Virtualization Approach | Creation of | Machine | Resource | Allocation
+Uses of Virtual Machines
+•
+Running multiple OS on one system
+•
+Testing software safely
+•
+Cloud computing
+•
+Server virtualization
+Traditional Approach vs Virtualization Approach
+•
+Traditional → One house, one family
+•
+Virtualization → One big house, many families living in separate rooms
+Comparison Table:
+Feature
+Traditional Approach
+Virtualization Approach
+Creation of
+Machine
+Partition disk, install OS
+separately
+Install virtualization software, create
+VMs easily
+Resource
+Allocation
+Fixed (RAM, disk cannot change
+easily)
+Dynamic (can increase/decrease
+anytime)
+Concurrent
+Execution
+Only one OS used at a time
+Multiple OS run at same time
+Resource Reuse
+Resources locked to one OS
+Resources shared between VMs
+Untrusted
+Software
+Risky, may damage system
+Safe (runs inside isolated VM)
+Failure Handling
+System crash affects whole
+machine
+Only that VM affected, others safe
+Execution Mode
+Runs directly on hardware
+(privileged mode)
+Runs through virtualization software
+Additional Features of Virtualization
+VM as a File
+•
+Entire VM (OS, apps, data) is stored as a single file
+
+[[page:12]]
+HEADING CANDIDATES: Snapshots & Cloning | Snapshot | Clone | Key Differences | Rigid, single OS, less efficient | Flexible, multiple OS, efficient & safe | Types of Virtual Machines | Process Virtual Machine | System Virtual Machine | Process Virtual Machine (PVM) | What is it? | only one program (process)
+•
+Easy to:
+oCopy
+oMove
+oBackup
+Snapshots & Cloning
+•
+Snapshot = Save current state of VM
+•
+Clone = Create duplicate VM quickly
+Useful for:
+•
+Backup & restore
+•
+Testing
+•
+Migration to another system
+Key Differences
+Traditional → Rigid, single OS, less efficient
+•
+Virtualization → Flexible, multiple OS, efficient & safe
+Types of Virtual Machines
+Virtual machines are of two types:
+1.Process Virtual Machine
+2.System Virtual Machine
+Process Virtual Machine (PVM)
+What is it?
+A Process Virtual Machine is a VM that supports only one program (process) at a time.
+In simple:
+PVM = A virtual environment created to run a single application
+Real-Life Example
+Think of:
+•
+A mobile app sandbox
+
+[[page:13]]
+HEADING CANDIDATES: How it Works | virtual environment | Process VM | Key Features | 1. Single Process Support | one application only | 2. Platform Independence | 3. Resource Sharing | 4. Isolation (Sandbox)
+•
+“A mobile app sandbox is a secure, isolated environment where each app runs
+separately.”
+•
+Each app runs in its own small space
+Each app feels like it has its own system
+But actually, all apps share the same phone
+How it Works
+•
+When you run a program:
+oOS creates a virtual environment
+oProvides:
+▪
+Memory
+▪
+CPU time
+▪
+I/O access
+This environment is the Process VM
+•
+When program finishes → VM is destroyed
+Key Features
+1. Single Process Support
+•
+Runs one application only
+2. Platform Independence
+•
+Program runs on different systems easily
+Example: Java program runs anywhere
+3. Resource Sharing
+•
+OS shares CPU, memory among many processes
+4. Isolation (Sandbox)
+•
+Each process runs safely
+•
+One program error doesn’t affect others
+
+[[page:14]]
+HEADING CANDIDATES: Simple Flow | Examples | Why it is Needed | compatibility problem | Key Points | single process | virtual environment | portability + safety | System Virtual Machine (SVM) | What is it?
+Simple Flow
+Application (Process) - This is your program: Java program, Python program - It wants to run
+↓
+Process Virtual Machine – (“It is a virtual environment created for a single program.”)
+↓
+Operating System (OS manages:
+•
+Memory, CPU, Files, Helps program run
+↓
+Hardware (Real system: CPU, RAM, Disk)
+“Application runs inside a virtual environment, which uses OS, and OS uses hardware.”
+Examples
+•
+Java Virtual Machine
+oRuns Java bytecode (.class files)
+•
+Common Language Runtime
+oRuns .NET programs
+Why it is Needed
+•
+Solves compatibility problem
+•
+Program written in one system can run on another
+Example:
+•
+Java → “Write Once, Run Anywhere”
+Key Points
+•
+Supports single process
+•
+Created when program starts, destroyed when it ends
+•
+Provides virtual environment
+•
+Ensures portability + safety
+System Virtual Machine (SVM)
+What is it?
+
+[[page:15]]
+HEADING CANDIDATES: System Virtual Machine | complete computer system | Operating System | SVM = A full computer (with OS) running inside another computer | Real-Life Example | big apartment building | How it Works | virtualization software (hypervisor) | simultaneously on one machine | Key Features | 1. Complete System | 2. Multiple OS Support
+A System Virtual Machine is a VM that provides a complete computer system, including its
+own Operating System.
+In simple:
+SVM = A full computer (with OS) running inside another computer
+Real-Life Example
+Think of a big apartment building :
+•
+Building = Physical computer
+•
+Each flat = System VM
+Each flat has:
+•
+Its own setup
+•
+Its own environment
+People in one flat don’t affect others
+How it Works
+•
+Install virtualization software (hypervisor)
+•
+Create multiple VMs
+•
+Each VM:
+oHas its own OS (Windows, Linux, etc.)
+oRuns multiple applications
+All VMs run simultaneously on one machine
+Key Features
+1. Complete System
+•
+Includes:
+oOS
+oApplications
+oVirtual hardware
+2. Multiple OS Support
+•
+Different OS can run together
+Example: Windows + Linux on same system
+3. Isolation
+
+[[page:16]]
+HEADING CANDIDATES: 4. Resource Sharing | time-sharing | 5. Hardware Abstraction | Simple Structure | Key Points to Remember | full system environment | multiple processes | powerful than Process VM | Process Virtual Machine vs System Virtual Machine | Feature | Process Virtual Machine (PVM) | System Virtual Machine (SVM)
+•
+Each VM is separate
+•
+Crash in one VM won’t affect others
+4. Resource Sharing
+•
+CPU, memory shared using time-sharing
+5. Hardware Abstraction
+•
+Works even if real hardware is different
+Simple Structure
+Applications
+↓
+Guest OS
+↓
+System Virtual Machine
+↓
+Virtualization Software
+↓
+Physical Hardware
+“Applications run inside a guest OS, which runs inside a virtual machine, controlled by
+virtualization software on real hardware.”
+Key Points to Remember
+•
+Provides full system environment
+•
+Supports multiple processes
+•
+Has its own OS
+•
+Multiple VMs can run together
+•
+More powerful than Process VM
+Process Virtual Machine vs System Virtual Machine
+Feature
+Process Virtual Machine (PVM)
+System Virtual Machine (SVM)
+Purpose
+Supports single process (program)Supports complete system (many
+processes)
+
+[[page:17]]
+HEADING CANDIDATES: Feature | Process Virtual Machine (PVM) | System Virtual Machine (SVM) | Level | program level | system/hardware level | OS Requirement | Abstraction | Function | process | full computer | Execution
+Feature
+Process Virtual Machine (PVM)
+System Virtual Machine (SVM)
+Level
+Works at program level
+Works at system/hardware level
+OS Requirement No separate OS needed
+Has its own OS (Guest OS)
+Abstraction
+High-level
+Low-level
+Function
+Acts like a process
+Acts like a full computer
+Execution
+Runs under one OS
+Multiple OS run together
+Creation
+Created automatically when
+program starts
+Created manually by user
+Lifetime
+Temporary (destroyed after
+execution)
+Persistent (exists until deleted)
+Efficiency
+Lower
+Higher
+Interface
+Provided
+API
+ABI
+Compatibility
+Runs applications across platforms Runs full OS across platforms
+Example
+Java Virtual Machine
+VMware Workstation
+Simple Understanding
+•
+Process VM → Like running one app in a sandbox
+•
+System VM → Like having a full computer inside your computer
+Process VM runs a single program
+System VM runs a full operating system with many programs
+Virtualization Software
+What is it?
+Virtualization software is used to create and manage virtual machines (VMs).
+In simple:
+It allows one computer to run multiple virtual computers
+Types of Virtualization Software
+1.Type II (VMM – Virtual Machine Monitor)
+
+[[page:18]]
+HEADING CANDIDATES: on top of an Operating System | normal application | 2.Type I (Hypervisor) | directly on hardware | VMM (Virtual Machine Monitor) | What is VMM? | VMM | Manages and controls virtual machines | How VMM Works | 1. Virtual Machines (VMs)
+•
+Runs on top of an Operating System
+•
+Works like a normal application
+Examples:
+•
+VMware Workstation
+•
+Oracle VM VirtualBox
+•
+Microsoft Virtual PC
+2.Type I (Hypervisor)
+•
+Runs directly on hardware
+•
+No host OS needed
+•
+More efficient
+VMM (Virtual Machine Monitor)
+What is VMM?
+A VMM is a software that:
+•
+Runs on top of OS
+•
+Manages and controls virtual machines
+It handles:
+•
+Resource allocation (CPU, RAM, disk)
+•
+VM execution
+•
+Isolation between VMs
+How VMM Works
+Virtual Machines
+↓
+VMM (Virtualization Software)
+↓
+Host Operating System
+↓
+Hardware
+1. Virtual Machines (VMs)
+
+[[page:19]]
+HEADING CANDIDATES: 2. VMM (Virtual Machine Monitor) | 3. Host Operating System | 4. Hardware | CPU | RAM | user mode
+These are:
+•
+Virtual computers
+•
+Running their own OS and applications
+Example:
+•
+Linux VM
+•
+Windows VM
+2. VMM (Virtual Machine Monitor)
+Say this:
+“VMM is software that manages all virtual machines.”
+It:
+•
+Creates VMs
+•
+Allocates CPU, memory
+•
+Controls access to hardware
+Example:
+•
+VirtualBox
+3. Host Operating System
+The main OS on your computer:
+•
+Windows
+•
+Linux
+VMM runs on top of this
+4. Hardware
+Real system:
+•
+CPU
+•
+RAM
+•
+Disk
+Guest OS runs in user mode
+VMM controls everything
+
+[[page:20]]
+HEADING CANDIDATES: Three Important Properties (Popek & Goldberg) | 1. Efficiency | 2. Resource Control | 3. Equivalence | Key Points to Remember | Type I (Hypervisor) | Type II (VMM) | Hypervisor | What is a Hypervisor? | virtualization software that runs directly on hardware | Hypervisor = Software that controls virtual machines directly from hardware | Key Idea
+Three Important Properties (Popek & Goldberg)
+1. Efficiency
+•
+Normal instructions run directly on hardware
+Only small performance loss
+2. Resource Control
+•
+VMM controls all hardware resources
+VM cannot access hardware directly
+3. Equivalence
+•
+Programs behave same as real machine
+•
+Only minor differences (like speed)
+Key Points to Remember
+•
+Virtualization software creates & manages VMs
+•
+Two types:
+oType I (Hypervisor)
+oType II (VMM)
+•
+VMM runs on OS and controls VMs
+•
+Ensures:
+oIsolation
+oResource sharing
+oSafe execution
+Hypervisor
+What is a Hypervisor?
+A hypervisor is a virtualization software that runs directly on hardware (without a host OS).
+In simple:
+Hypervisor = Software that controls virtual machines directly from hardware
+Key Idea
+•
+No host operating system needed
+
+[[page:21]]
+HEADING CANDIDATES: thin layer between hardware and VMs | better performance | Real-Life Example | VMM (Type II) | Hypervisor (Type I) | Examples of Hypervisors | VMM vs Hypervisor (Easy Table) | Feature | Location | Performance | ISA Support | Hardware Requirement
+•
+Works as a thin layer between hardware and VMs
+•
+Provides better performance
+Real-Life Example
+•
+VMM (Type II) → Like an app inside your phone
+•
+Hypervisor (Type I) → Like the phone’s operating system itself
+Examples of Hypervisors
+•
+VMware ESXi
+•
+Xen
+•
+Microsoft Hyper-V
+VMM vs Hypervisor (Easy Table)
+Feature
+VMM (Type II)
+Hypervisor (Type I)
+Location
+Runs on Host OS
+Runs directly on Hardware
+Performance
+Lower
+Higher (near native)
+ISA Support
+Can emulate different ISA Requires same ISA
+Hardware Requirement Works on normal hardware Needs hardware support
+Guest OS Mode
+Runs in user mode
+Can run in privileged mode
+Speed
+Slower
+Faster
+Structure Comparison
+VMM (Type II)
+VMs
+↓
+VMM
+↓
+Host OS
+↓
+Hardware
+
+[[page:22]]
+HEADING CANDIDATES: Examples | Key Points | Hypervisor (Type I)
+“VMM runs on top of an operating system.”
+Flow:
+•
+VM → VMM → OS → Hardware
+Examples
+•
+VirtualBox
+•
+VMware Workstation
+Key Points
+Easy to install
+Works like an application
+Slower (extra OS layer)
+Hypervisor (Type I)
+VMs
+↓
+Hypervisor
+↓
+Hardware
+“Hypervisor runs directly on hardware without any operating system.”
+Flow:
+•
+VM → Hypervisor → Hardware
+Examples
+•
+VMware ESXi
+•
+Microsoft Hyper-V
+Key Points
+Faster performance
+More secure
+Used in data centers
+
+[[page:23]]
+HEADING CANDIDATES: Key Points to Remember | Hypervisor = Type I virtualization | better performance and efficiency | A hypervisor is a virtualization software that runs directly on hardware and manages | multiple virtual machines efficiently. | Resource Virtualization | What is Resource Virtualization? | dividing one physical computer’s resources into multiple | virtual parts | One real computer → Many virtual computers (VMs) | What Resources are Virtualized? | shared among virtual machines
+Key Points to Remember
+•
+Hypervisor = Type I virtualization
+•
+Runs directly on hardware
+•
+Gives better performance and efficiency
+•
+Used in:
+oCloud computing
+oData centers
+A hypervisor is a virtualization software that runs directly on hardware and manages
+multiple virtual machines efficiently.
+Resource Virtualization
+What is Resource Virtualization?
+Resource virtualization means dividing one physical computer’s resources into multiple
+virtual parts.
+In simple:
+One real computer → Many virtual computers (VMs)
+What Resources are Virtualized?
+A computer has:
+•
+CPU (Processor)
+•
+Memory (RAM)
+•
+Storage (Hard disk)
+•
+Network
+•
+I/O devices (keyboard, mouse)
+All these are shared among virtual machines
+Real-Life Example
+
+[[page:24]]
+HEADING CANDIDATES: pizza | Key Concepts | 1.Outward Appearance | real computer | 2. Resource Allocation | Dedicated | Ex: 2 Think of a personal laptop : Only you use it | No one else shares it | That is dedicated usage | In Virtualization | A resource (like keyboard, mouse, disk) is assigned fully to one VM | Other VMs cannot use it
+Think of a pizza:
+•
+One pizza = Physical machine
+•
+Slices = Virtual machines
+Each person gets a slice
+Everyone feels they have their own portion
+Key Concepts
+1.Outward Appearance
+•
+Each VM looks like a real computer
+User doesn’t know it’s virtual
+2. Resource Allocation
+Resources are given in different ways:
+•
+Dedicated → One VM gets full resource
+Example: Keyboard for one user
+Ex: 2 Think of a personal laptop : Only you use it
+No one else shares it
+That is dedicated usage
+In Virtualization
+•
+A resource (like keyboard, mouse, disk) is assigned fully to one VM
+•
+Other VMs cannot use it
+•
+Time-sharing → Resources shared in turns
+Example: CPU shared among VMs
+Time-sharing means one resource is shared among multiple VMs by giving each a small
+time slot
+In simple:
+One resource → Used by many VMs one after another (very fast switching)
+3. State Management
+VM state = current condition (memory, registers, data)
+
+[[page:25]]
+HEADING CANDIDATES: 4.Context Switching | 5.State Handling Methods | Indirection | Copying | 6.Resource Control (Time Sharing) | 7.Handling Privileged Instructions | Example
+when switching between VMs:
+oSave current VM state
+oLoad next VM state
+Like switching apps on mobile
+4.Context Switching
+VM1 running → Save state
+VM2 running → Load state
+Done very fast → user doesn’t notice
+5.State Handling Methods
+•
+Indirection → Uses pointers to access data
+•
+Copying → Saves and loads VM data
+Like saving a game and resuming later
+6.Resource Control (Time Sharing)
+•
+Each VM gets resources for a time
+•
+Timer controls usage
+•
+After time ends → next VM runs
+7.Handling Privileged Instructions
+•
+VM cannot access hardware directly
+•
+Virtualization software monitors instructions
+If VM tries special operation:
+•
+Control goes to virtualization software
+•
+It handles and returns result
+Example
+Using:
+•
+Oracle VM VirtualBox
+You can:
+
+[[page:26]]
+HEADING CANDIDATES: RAM | Key Points to Remember | Processor Virtualization | What is Processor Virtualization? | sharing one physical CPU among multiple virtual machines (VMs) | One CPU → Many virtual CPUs for different VMs | Real-Life Example | teacher handling many students | How Instructions are Executed | Case 1: Same ISA (Guest = Host)
+•
+Run Windows + Linux together
+•
+Each VM gets:
+oCPU time
+oRAM
+oStorage
+Key Points to Remember
+•
+One physical machine → many virtual machines
+•
+Resources are shared efficiently
+•
+VM looks like real computer
+•
+Virtualization software manages everything
+•
+Uses:
+oTime sharing
+oState saving
+oResource control
+Processor Virtualization
+What is Processor Virtualization?
+It means sharing one physical CPU among multiple virtual machines (VMs) and making
+each VM feel like it has its own processor.
+In simple words:
+One CPU → Many virtual CPUs for different VMs
+Real-Life Example
+Think of a teacher handling many students:
+•
+One teacher = CPU
+•
+Many students = Virtual Machines
+Teacher gives time to each student one by one
+Each student feels teacher is only for them
+How Instructions are Executed
+Case 1: Same ISA (Guest = Host)
+
+[[page:27]]
+HEADING CANDIDATES: directly on hardware | Case 2: Different ISA | emulation | Types of Instructions | 1.Privileged Instructions | trap occurs | 2.Sensitive Instructions | How VMM Handles Instructions | Simple Flow
+•
+Instructions run directly on hardware
+Fast performance
+Case 2: Different ISA
+•
+Uses emulation
+Instructions are converted and then executed
+Types of Instructions
+1.Privileged Instructions
+•
+Only OS (kernel mode) can execute
+•
+Example:
+oMemory management
+oI/O device access
+If VM tries → trap occurs
+2.Sensitive Instructions
+•
+May affect system behavior
+•
+Need monitoring
+Two types:
+•
+Control-sensitive → change system settings
+•
+Behavior-sensitive → depend on system state
+How VMM Handles Instructions
+When VM runs:
+1.Normal instruction → executed directly
+2.Privileged instruction →
+oTrap occurs
+oControl goes to VMM
+Simple Flow
+VM executes instruction
+↓
+Is it privileged?
+↓        ↓
+No        Yes
+
+[[page:28]]
+HEADING CANDIDATES: Main Components of VMM | 1.Dispatcher | 2.Allocator | 3.Interpreter Routines | Handling Special Case (Critical Instructions) | sensitive but not privileged | Scans code | Finds such instructions | Replaces (patches) them | Example | Key Points to Remember
+Execute     Trap to VMM
+Directly        ↓
+VMM handles it
+↓
+Return to VM
+Main Components of VMM
+1.Dispatcher
+•
+Controls execution
+•
+Handles traps
+2.Allocator
+•
+Allocates CPU resources to VMs
+3.Interpreter Routines
+•
+Executes privileged instructions safely
+Handling Special Case (Critical Instructions)
+Sometimes:
+•
+Some instructions are sensitive but not privileged
+They don’t generate trap automatically
+So VMM:
+1.Scans code
+2.Finds such instructions
+3.Replaces (patches) them
+Example
+•
+Intel IA-32
+Has some critical instructions → needs special handling
+Key Points to Remember
+•
+One CPU shared among many VMs
+•
+Same ISA → fast (direct execution)
+•
+Different ISA → emulation
+•
+VMM handles privileged instructions
+
+[[page:29]]
+HEADING CANDIDATES: Memory Virtualization | What is Memory Virtualization? | sharing physical memory (RAM) among multiple virtual | machines or processes | One RAM → Many “virtual RAMs” for different VMs/processes | Types of Memory | Primary Memory (RAM) | Secondary Memory (Hard Disk) | RAM is shared | Real-Life Example | hotel | How OS Manages Memory
+•
+Uses:
+oTraps
+oScheduling
+oCode patching
+Memory Virtualization
+What is Memory Virtualization?
+Memory virtualization means sharing physical memory (RAM) among multiple virtual
+machines or processes and making each one feel like it has its own memory.
+In simple:
+One RAM → Many “virtual RAMs” for different VMs/processes
+Types of Memory
+•
+Primary Memory (RAM)
+oFast, temporary, limited
+•
+Secondary Memory (Hard Disk)
+oSlow, permanent, large
+In virtualization, mainly RAM is shared
+Real-Life Example
+Think of a hotel:
+•
+Hotel building = Physical memory
+•
+Rooms = Memory allocated to processes/VMs
+Each guest feels they have their own room
+But all share same building
+How OS Manages Memory
+Logical vs Physical Memory
+•
+Logical Address → Seen by program
+•
+Physical Address → Actual location in RAM
+OS converts:
+
+[[page:30]]
+HEADING CANDIDATES: Address Translation | Paging (Simple Concept) | Pages | Frames | Page Table | Memory Access Process | TLB (fast memory) | Page Fault | Important Components | TLB (Translation Lookaside Buffer) | In Virtualization (VM Level) | shared and controlled
+Logical Address → Physical Address
+This is called Address Translation
+2. Paging (Simple Concept)
+•
+Memory divided into:
+oPages (data)
+oFrames (RAM blocks)
+OS maps pages → frames using Page Table
+Memory Access Process
+1.Program requests memory
+2.Check in TLB (fast memory)
+oFound → Fast access (TLB hit)
+oNot found → Go to page table
+3.If not in memory → Page Fault
+oLoad from disk
+Important Components
+Page Table
+•
+Stores mapping of virtual → physical memory
+TLB (Translation Lookaside Buffer)
+•
+Fast cache for recent memory addresses
+Page Fault
+•
+When required data is not in RAM
+In Virtualization (VM Level)
+•
+Each VM thinks:
+“I have my own memory”
+•
+But actually:
+oMemory is shared and controlled by virtualization software
+Key Concepts in Memory Virtualization
+
+[[page:31]]
+HEADING CANDIDATES: Abstraction | Isolation | Sharing | Mapping | Example | Key Points to Remember | TLB | Storage Virtualization | What is Storage Virtualization? | combining many physical storage devices into one virtual | storage system | Many hard disks → One big virtual storage
+•
+Abstraction → Hides real memory
+•
+Isolation → One VM cannot access another’s memory
+•
+Sharing → Efficient use of RAM
+•
+Mapping → Logical → Physical address
+Example
+Using:
+•
+Oracle VM VirtualBox
+You can:
+•
+Give 2GB RAM to one VM
+•
+4GB to another
+Both share same physical RAM
+Key Points to Remember
+•
+Memory is divided and shared
+•
+Each process/VM sees its own memory
+•
+Uses:
+oPaging
+oPage tables
+oTLB
+•
+Supports:
+oVirtual memory
+oEfficient resource usage
+Storage Virtualization
+What is Storage Virtualization?
+Storage virtualization means combining many physical storage devices into one virtual
+storage system.
+In simple:
+Many hard disks → One big virtual storage
+Real-Life Example
+
+[[page:32]]
+HEADING CANDIDATES: water tank system | How It Works | storage pool | one storage | Key Concepts | 1.Storage Pool | 2.Logical Storage | 3.Transparency | Storage Area Network (SAN) | Technologies Used | iSCSI | Fibre Channel (FC)
+Think of a water tank system:
+•
+Many small tanks = Physical storage devices
+•
+One big pipeline view = Virtual storage
+You use water as if it comes from one source
+How It Works
+•
+Multiple storage devices (hard disks, RAID, etc.) are connected
+•
+Combined into a storage pool
+•
+Virtual storage is created and given to servers/VMs
+User sees one storage, not many devices
+Key Concepts
+1.Storage Pool
+•
+Collection of many storage devices
+Acts like one big storage
+2.Logical Storage
+•
+Virtual disks created from pool
+Given to VMs
+3.Transparency
+•
+User doesn’t know:
+oWhere data is stored
+oWhich disk is used
+Storage Area Network (SAN)
+Network that connects storage devices
+•
+High-speed connection
+•
+Used in data centers
+Technologies Used
+•
+iSCSI → Uses internet (TCP/IP)
+•
+Fibre Channel (FC) → High-speed storage network
+Examples of Storage Virtualization
+
+[[page:33]]
+HEADING CANDIDATES: Advantages | Disadvantages | Simple Flow | Network Virtualization | What is Network Virtualization? | creating virtual networks from physical network resources | One physical network → Many virtual networks | Real-Life Example | road system | Why It is Needed?
+•
+RAID (combining disks)
+•
+Logical volumes in Linux
+•
+Google File System
+Advantages
+•
+Easy storage management
+•
+Better utilization of space
+•
+Fast data access
+•
+Easy backup & recovery
+•
+Can add/remove disks anytime
+Disadvantages
+•
+Complex setup
+•
+Needs skilled administrators
+•
+Cost of infrastructure
+Simple Flow
+Multiple Disks → Storage Pool → Virtual Storage → VM/User
+Network Virtualization
+What is Network Virtualization?
+Network virtualization means creating virtual networks from physical network resources.
+In simple:
+One physical network → Many virtual networks
+Real-Life Example
+Think of a road system :
+•
+One big road = Physical network
+•
+Multiple lanes = Virtual networks
+Each lane is used separately without disturbing others
+Why It is Needed?
+Virtual machines (VMs) must:
+
+[[page:34]]
+HEADING CANDIDATES: Key Components | 1.VNIC (Virtual Network Interface Card) | Virtual Switch (Bridge) | 3.Physical NIC | How Communication Happens | VM to External World | VM to VM (Same System) | Types of Network Virtualization | 1. External Network Virtualization | Internal Network Virtualization
+•
+Communicate with each other
+•
+Connect to internet
+So each VM needs:
+•
+IP address
+•
+Network card
+•
+Connection
+Key Components
+1.VNIC (Virtual Network Interface Card)
+Like a virtual network card for each VM
+2. Virtual Switch (Bridge)
+Connects VMs together and to real network
+3.Physical NIC
+Connects system to external network
+How Communication Happens
+VM to External World
+VM → VNIC → Virtual Switch → Physical NIC → Internet
+VM to VM (Same System)
+VM1 → VNIC → Virtual Switch → VNIC → VM2
+Data does NOT go outside
+Faster communication
+Types of Network Virtualization
+1. External Network Virtualization
+•
+Creates virtual networks from physical networks
+•
+Example: VLAN
+2. Internal Network Virtualization
+•
+Provides networking inside a single machine
+
+[[page:35]]
+HEADING CANDIDATES: Example | Advantages | Challenges | Network virtualization is the process of creating virtual network resources from physical | network infrastructure to enable communication between virtual machines and external | systems. | Key Points to Remember | VNIC
+•
+Uses VNIC and virtual switch
+Example
+•
+Xen uses bridge tools
+•
+Each VM gets:
+oIts own IP
+oVirtual network card
+Advantages
+•
+Easy testing of networks
+•
+Secure communication
+•
+Isolation of traffic
+•
+Better bandwidth usage
+•
+Multiple VMs can communicate easily
+Challenges
+•
+Complex configuration
+•
+Needs proper IP management
+•
+Security handling required
+Network virtualization is the process of creating virtual network resources from physical
+network infrastructure to enable communication between virtual machines and external
+systems.
+Key Points to Remember
+•
+One network → many virtual networks
+•
+Each VM gets its own:
+oIP address
+oVNIC
+•
+Uses:
+oVirtual switch
+oPhysical NIC
+•
+Supports VM-to-VM and VM-to-internet communication
+
+[[page:36]]
+HEADING CANDIDATES: Input/Output (I/O) Virtualization | What is I/O Virtualization? | managing and sharing input/output devices (keyboard, mouse, | printer, network, etc.) among multiple virtual machines (VMs) | One physical device → Used by many virtual machines | Real-Life Example | computer lab | Types of I/O Devices in Virtualization | 1.Dedicated Devices | 2.Shared Devices | Spooled Devices
+Input/Output (I/O) Virtualization
+What is I/O Virtualization?
+I/O virtualization means managing and sharing input/output devices (keyboard, mouse,
+printer, network, etc.) among multiple virtual machines (VMs).
+In simple:
+One physical device → Used by many virtual machines
+Real-Life Example
+Think of a computer lab:
+•
+Many students (VMs)
+•
+Few devices (printer, keyboard, etc.)
+Devices are shared or assigned properly
+Types of I/O Devices in Virtualization
+1.Dedicated Devices
+•
+Given to one VM only
+Examples:
+•
+Keyboard
+•
+Mouse
+•
+Monitor
+No complex virtualization needed
+2.Shared Devices
+•
+Used by multiple VMs for short time
+Example:
+•
+Network card (NIC)
+Virtual versions are created (VNIC)
+3. Spooled Devices
+•
+Used one by one in queue
+Example:
+•
+Printer
+
+[[page:37]]
+HEADING CANDIDATES: How I/O Virtualization Works | Flow of I/O Request | Virtualization Process | 1.Create Virtual Device | 2.Intercept I/O Requests | 3.Translate Request | 4. Execute on Physical Device | Where Interception Happens | System Call Level | Device Driver Level | Operation Level | Example
+Jobs are stored and processed one after another
+How I/O Virtualization Works
+Flow of I/O Request
+Application → OS → Virtualization Software → Physical Device
+Virtualization Process
+1.Create Virtual Device
+•
+VM gets virtual keyboard, disk, NIC
+2.Intercept I/O Requests
+•
+VM sends request
+•
+Virtualization software catches it
+3.Translate Request
+•
+Convert virtual request → real hardware request
+4. Execute on Physical Device
+•
+Perform action
+•
+Send result back to VM
+Where Interception Happens
+1.System Call Level (high level)
+2.Device Driver Level (commonly used)
+3.Operation Level (low level, complex)
+Example
+Using:
+•
+Oracle VM VirtualBox
+Multiple VMs:
+•
+Share one printer
+•
+Share one network adapter
+•
+Each VM feels it has its own device
+Advantages
+•
+Efficient use of devices
+
+[[page:38]]
+HEADING CANDIDATES: Challenges | Virtualization Management | What is Virtualization Management? | controlling, monitoring, and maintaining virtual machines and resources | efficiently | Managing all VMs and resources properly for best performance | Real-Life Example | hostel warden | Key Features | 1. Configuration Management
+•
+Supports multiple VMs
+•
+Easy device management
+•
+Isolation between VMs
+Challenges
+•
+Complex implementation
+•
+Different devices (heterogeneity)
+•
+Requires drivers for each OS
+Virtualization Management
+What is Virtualization Management?
+It means controlling, monitoring, and maintaining virtual machines and resources
+efficiently.
+In simple words:
+Managing all VMs and resources properly for best performance
+Real-Life Example
+Think of a hostel warden :
+•
+Students = Virtual Machines
+•
+Rooms/resources = CPU, RAM, storage
+Warden manages:
+•
+Room allocation
+•
+Problems
+•
+Safety
+Same way, virtualization software manages VMs
+Key Features
+1. Configuration Management
+Setting up VM resources
+
+[[page:39]]
+HEADING CANDIDATES: 2. Detect Problems | 3.Capacity Planning | 4. Dynamic Workload Balancing | 5. Performance Monitoring | 6.Dependency & Analysis | 7.Alerts | 8.Reporting
+•
+CPU, RAM, storage
+2. Detect Problems
+Find:
+•
+Deadlocks (system stuck)
+•
+Bottlenecks (slow parts)
+3.Capacity Planning
+Decide:
+•
+How much resource is needed
+•
+Future requirements
+4. Dynamic Workload Balancing
+Distribute load evenly
+Example:
+•
+One VM busy → shift load to another
+5. Performance Monitoring
+Track:
+•
+CPU usage
+•
+Memory usage
+•
+Speed
+6.Dependency & Analysis
+Check how systems depend on each other
+Analyze performance
+7.Alerts
+Notify when:
+•
+System failure
+•
+High load
+8.Reporting
+
+[[page:40]]
+HEADING CANDIDATES: Power Management | Backup & Rollback | Security | 12. Garbage Collection | Example Tools | Key Points to Remember
+Show reports on:
+•
+Resource usage
+•
+Performance
+9.Power Management
+Save energy by:
+•
+Turning off unused VMs
+10 Backup & Rollback
+Save VM state
+Restore when needed
+11.Security
+Control access
+Protect data
+12. Garbage Collection
+Remove:
+•
+Unused files
+•
+Unused resources
+Example Tools
+•
+VMware Workstation
+•
+Oracle VM VirtualBox
+Provide management features for VMs
+Key Points to Remember
+•
+Manages VMs and resources
+•
+Ensures:
+oPerformance
+oSecurity
+oEfficiency
+•
+Includes monitoring, balancing, backup, alerts

@@ -1,0 +1,105 @@
+{
+  "topic_id": "t3",
+  "title": "Big Five Personality Model",
+  "central_idea": "The Big Five Personality Model assesses human personality across five fundamental dimensions that influence organizational behavior criteria.",
+  "blocks": [
+    {
+      "type": "prose",
+      "title": "Overview of the Big Five Personality Model",
+      "text": "The Big Five Personality Model is a personality assessment framework that taps five basic dimensions of human personality. These dimensions capture key traits ranging from interpersonal interactions to stress tolerance and openness to new experiences.",
+      "source": {
+        "pages": [
+          7
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "catalogue",
+      "title": "Dimensions of the Big Five Personality Model",
+      "items": [
+        {
+          "label": "Extraversion",
+          "explanation": "Captures comfort level with relationships; extraverts are gregarious, assertive, and sociable, while introverts are reserved, timid, and quiet.",
+          "source": {
+            "pages": [
+              7
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Agreeableness",
+          "explanation": "Refers to an individual's propensity to defer to others; highly agreeable people are cooperative, warm, and trusting, while those scoring low are cold, disagreeable, and antagonistic.",
+          "source": {
+            "pages": [
+              7
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Conscientiousness",
+          "explanation": "A measure of reliability; highly conscientious individuals are responsible, organized, dependable, and persistent, whereas low scorers are easily distracted, disorganized, and unreliable.",
+          "source": {
+            "pages": [
+              8
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Emotional stability",
+          "explanation": "Often labeled by its converse, neuroticism, this dimension taps a person's ability to withstand stress; positive stability yields calm, self-confident, and secure individuals, while high negative scores yield nervous, anxious, depressed, and insecure ones.",
+          "source": {
+            "pages": [
+              8
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Openness to experience",
+          "explanation": "Addresses range of interests and fascination with novelty; extremely open people are creative, curious, and artistically sensitive, while those at the other end are conventional and find comfort in the familiar.",
+          "source": {
+            "pages": [
+              9
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          7,
+          8,
+          9
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "prose",
+      "title": "Influence on Organizational Behavior Criteria",
+      "text": "These five personality dimensions connect to organizational behavior by influencing workplace criteria such as job performance and job satisfaction.",
+      "source": {
+        "pages": [
+          10
+        ],
+        "span_ids": []
+      }
+    }
+  ],
+  "covered_source_pages": [
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13
+  ],
+  "unresolved_issues": [],
+  "compiler_model": "gemini-3.5-flash-lite",
+  "prompt_version": "topic-compiler-v3"
+}

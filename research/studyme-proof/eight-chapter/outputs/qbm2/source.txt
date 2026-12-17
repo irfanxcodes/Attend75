@@ -1,0 +1,699 @@
+SOURCE_ID: qbm2
+TITLE_HINT: Graphical Solution of Linear Programming Models
+Use only the source below. [[page:N]] is the required citation format.
+
+[[page:1]]
+HEADING CANDIDATES: Graphical Solution
+Graphical Solution
+2-1
+[VISION RECOVERY: gemini-3.8-flash; confidence=1.0]
+Graphical Solution
+2-1
+EXTRACTION WARNING: image-dominant page (90%)
+
+[[page:2]]
+HEADING CANDIDATES: Graphical Solution of LP Models | only two decision variables | horizontal (X) axis | vertical (Y) axis | visualization of how
+Graphical Solution of LP Models
+■Graphical solution is limited to linear programming models
+containing only two decision variables (can be used with three
+variables but only with great difficulty).
+■Used to identify the optimal solution to the model.
+■Plot one decision variable on the horizontal (X) axis, and
+another variable on the vertical (Y) axis
+■The nonnegativity constraints: first (or positive) quadrant of a
+graph.
+■Graphical methods provide visualization of how a solution for
+a linear programming problem is obtained.
+2-2
+
+[[page:3]]
+HEADING CANDIDATES: Coordinate Axes | Graphical Solution of Maximization Model | X2 is mugs | X1 is bowls | Figure 2.2
+Coordinate Axes
+Graphical Solution of Maximization Model
+X2 is mugs
+Maximize Z = $40x1 + $50x2
+subject to:
+1x1 + 2x2 ≤ 40
+4x1 + 3x2 ≤ 120
+x1, x2 ≥ 0
+Let x1 be represented on X axis
+Let x2 be represented on Y axis
+Constraint 1
+1.Convert it to equality
+x1 + 2x2 = 40
+2. Coordinates
+Put x1 =0; 0+2x2 =40; x2=20; (0, 20)
+Put x2=0; x1+2*0=40; x1=40; (40,0)
+Constraint 2
+4x1+3x2=120
+x1=0; x2=40
+x2=0; x1=30
+(0,40), (30,0)
+X1 is bowls
+Figure 2.2  Coordinates for Graphical Analysis
+2-3
+
+[[page:4]]
+HEADING CANDIDATES: Labor Constraint | Graphical Solution of Maximization Model | Figure 2.3
+Labor Constraint
+Graphical Solution of Maximization Model
+Maximize Z = $40x1 + $50x2
+subject to:
+1x1 + 2x2 ≤ 40
+4x1 + 3x2 ≤ 120
+x1, x2 ≥ 0
+Constraint 1
+1.Convert it to equality
+x1 + 2 x2 = 40
+2. Coordinates
+Put x1=0; 0+2 x2 =40; x2 =20; (0, 20)
+Put x2 =0; x1+2*0=40; x1=40; (40,0)
+Figure 2.3  Graph of Labor Constraint
+2-4
+
+[[page:5]]
+HEADING CANDIDATES: Labor Constraint Area | Graphical Solution of Maximization Model | Figure 2.4
+Labor Constraint Area
+Graphical Solution of Maximization Model
+Maximize Z = $40x1 + $50x2
+subject to:
+1x1 + 2x2 ≤ 40
+4x1 + 3x2 ≤ 120
+x1, x2 ≥ 0
+Figure 2.4  Labor Constraint Area
+2-5
+[VISION RECOVERY: gemini-3.8-flash; confidence=1.0]
+Labor Constraint Area
+Graphical Solution of Maximization Model
+Maximize Z = $40x1 + $50x2
+subject to: 1x1 + 2x2 <= 40
+4x1 + 3x2 <= 120
+x1, x2 >= 0
+B
+x1 + 2x2 <= 40
+A
+Figure 2.4 Labor Constraint Area
+2-5
+FORMULA: Maximize Z = $40x1 + $50x2
+FORMULA: 1x1 + 2x2 <= 40
+FORMULA: 4x1 + 3x2 <= 120
+FORMULA: x1, x2 >= 0
+FORMULA: x1 + 2x2 <= 40
+VISUAL: Graph of x2 vs. x1 showing shaded feasible region under the line x1 + 2x2 <= 40 with intercepts (0, 20) and (40, 0).
+VISUAL: Point A is located inside the shaded region at (10, 10).
+VISUAL: Point B is located outside the shaded region at (40, 30), indicated with dashed projection lines.
+EXTRACTION WARNING: image-dominant page (100%)
+
+[[page:6]]
+HEADING CANDIDATES: Clay Constraint Area | Graphical Solution of Maximization Model | Figure 2.5
+Clay Constraint Area
+Graphical Solution of Maximization Model
+Maximize Z = $40x1 + $50x2
+subject to:
+1x1 + 2x2 ≤ 40
+4x1 + 3x2 ≤ 120
+x1, x2 ≥ 0
+Figure 2.5  Clay Constraint Area
+2-6
+[VISION RECOVERY: gemini-3.8-flash; confidence=1.0]
+Clay Constraint Area
+Graphical Solution of Maximization Model
+Maximize Z = $40x1 + $50x2
+subject to: 1x1 + 2x2 <= 40
+4x1 + 3x2 <= 120
+x1, x2 >= 0
+4x1 + 3x2 <= 120
+Figure 2.5 Clay Constraint Area
+2-6
+FORMULA: Maximize Z = $40x1 + $50x2
+FORMULA: 1x1 + 2x2 <= 40
+FORMULA: 4x1 + 3x2 <= 120
+FORMULA: x1, x2 >= 0
+FORMULA: 4x1 + 3x2 <= 120
+VISUAL: Graph of x2 vs. x1 showing shaded feasible region under line 4x1 + 3x2 <= 120 with intercepts at (0, 40) and (30, 0).
+VISUAL: Arrow from label '4x1 + 3x2 <= 120' points into the shaded clay constraint area.
+EXTRACTION WARNING: image-dominant page (100%)
+
+[[page:7]]
+HEADING CANDIDATES: Both Constraints | Graphical Solution of Maximization Model | Feasible Region | Figure 2.6
+Both Constraints
+Graphical Solution of Maximization Model
+Feasible Region
+The feasible region of an
+LP problem consists of
+those points that
+simultaneously satisfy all
+constraints
+Region where all the
+problem’s constraints
+overlap.
+Figure 2.6 Graph of Both Model Constraints
+2-7
+
+[[page:8]]
+HEADING CANDIDATES: Both Constraints | Graphical Solution of Maximization Model | Corner Points | Corner point property | Figure 2.6
+Both Constraints
+Graphical Solution of Maximization Model
+Corner Points
+Where two or more
+constraints intersect, are
+called corner points, or
+extreme points
+Corner point property
+This property states that an
+optimal solution to an LP
+problem will always occur
+at a corner point of the
+feasible region.
+Figure 2.6 Graph of Both Model Constraints
+2-8
+
+[[page:9]]
+HEADING CANDIDATES: Both Constraints | Graphical Solution of Maximization Model | Corner points: | A(0,20) B(24,8) | C(30,0) | Z(A)= 40*0 + 20 * 50= $1000 | Z (B)= 40*24 + 50*8=$1360 | Z(C)= 40*30 + 50*0 =$1200 | Figure 2.6
+Both Constraints
+Graphical Solution of Maximization Model
+Maximize Z = $40x1 + $50x2
+subject to: 1x1 + 2x2 ≤ 40
+4x1 + 3x2 ≤ 120
+x1, x2 ≥ 0
+x1 + 2x2 = 40 ……..i * 4
+-(4x1 + 3x2 = 120)…….ii
+5x2=40; x2 =8
+Put x2 in eq. 1
+x1+ 2*8=40
+x1=40-16=24
+Corner points: A(0,20) B(24,8)
+C(30,0)
+Z(A)= 40*0 + 20 * 50= $1000
+Z (B)= 40*24 + 50*8=$1360
+Z(C)= 40*30 + 50*0 =$1200
+Figure 2.6 Graph of Both Model Constraints
+For profit maximization we need to
+produce 24 units of x1 and 8 units of
+x2
+2-9
+
+[[page:10]]
+HEADING CANDIDATES: Optimal Solution Coordinates | Graphical Solution of Maximization Model (6 of 12) | Figure 2.11
+Optimal Solution Coordinates
+Graphical Solution of Maximization Model (6 of 12)
+Maximize Z = $40x1 + $50x2
+subject to:
+1x1 + 2x2 ≤ 40
+4x1 + 3x2 ≤ 120
+x1, x2 ≥ 0
+Figure 2.11 Optimal Solution Coordinates
+2-10
+[VISION RECOVERY: gemini-3.8-flash; confidence=1.0]
+Optimal Solution Coordinates
+Graphical Solution of Maximization Model (6 of 12)
+Maximize Z = $40x1 + $50x2
+subject to: 1x1 + 2x2 <= 40
+4x1 + 3x2 <= 120
+x1, x2 >= 0
+4x1 + 3x2 = 120
+A
+B
+x1 + 2x2 = 40
+C
+Figure 2.11 Optimal Solution Coordinates
+2-10
+FORMULA: Maximize Z = $40x1 + $50x2
+FORMULA: 1x1 + 2x2 <= 40
+FORMULA: 4x1 + 3x2 <= 120
+FORMULA: x1, x2 >= 0
+FORMULA: 4x1 + 3x2 = 120
+FORMULA: x1 + 2x2 = 40
+VISUAL: Graph of x2 vs. x1 with feasible area bounded by points (0, 0), A (0, 20), B (24, 8), and C (30, 0).
+VISUAL: Point B is at the intersection of line 4x1 + 3x2 = 120 and line x1 + 2x2 = 40, projected via dashed lines to x1 = 24 and x2 = 8.
+EXTRACTION WARNING: image-dominant page (100%)
+
+[[page:11]]
+HEADING CANDIDATES: Extreme (Corner) Point Solutions | Graphical Solution of Maximization Model (7 of 12) | Figure 2.12
+Extreme (Corner) Point Solutions
+Graphical Solution of Maximization Model (7 of 12)
+Maximize Z = $40x1 + $50x2
+subject to:
+1x1 + 2x2 ≤ 40
+4x1 + 3x2 ≤ 120
+x1, x2 ≥ 0
+Optimal Solution at point B
+Figure 2.12  Solutions at All Corner Points
+That is x1 =24 & x2=8
+2-11
+
+[[page:12]]
+HEADING CANDIDATES: LP Model Formulation – Minimization (1 of 8)
+LP Model Formulation – Minimization (1 of 8)
+■Two brands of fertilizer available - Super-gro, Crop-quick.
+■Field requires at least 16 pounds of nitrogen and 24 pounds of
+phosphate.
+■Super-gro costs $6 per bag, Crop-quick $3 per bag.
+■Problem: How much of each brand to purchase to minimize total
+cost of fertilizer given following data ?
+2-12
+
+[[page:13]]
+HEADING CANDIDATES: LP Model Formulation – Minimization (2 of 8) | Figure 2.15
+LP Model Formulation – Minimization (2 of 8)
+Figure 2.15 Fertilizing
+farmer’s field
+2-13
+[VISION RECOVERY: gemini-3.8-flash; confidence=1.0]
+LP Model Formulation – Minimization (2 of 8)
+Nitrogen 2 lb.
+Phosphate 4 lb.
+Nitrogen 4 lb.
+Phosphate 3 lb.
+Super-gro $6
+Crop-quick $3
+Requirements
+>=16 lb. nitrogen
+>=24 lb. phosphate
+Figure 2.15 Fertilizing farmer's field
+2-13
+FORMULA: >=16 lb. nitrogen
+FORMULA: >=24 lb. phosphate
+VISUAL: Boxes 'Nitrogen 2 lb.' and 'Phosphate 4 lb.' pour contents into bag 'Super-gro $6'.
+VISUAL: Boxes 'Nitrogen 4 lb.' and 'Phosphate 3 lb.' pour contents into bag 'Crop-quick $3'.
+VISUAL: Arrows from 'Super-gro $6' and 'Crop-quick $3' point down towards the farmer's field.
+VISUAL: Signpost placed on the field shows 'Requirements: >=16 lb. nitrogen, >=24 lb. phosphate'.
+EXTRACTION WARNING: image-dominant page (100%)
+
+[[page:14]]
+HEADING CANDIDATES: LP Model Formulation – Minimization (3 of 8) | Decision Variables: | The Objective Function: | Model Constraints:
+LP Model Formulation – Minimization (3 of 8)
+Decision Variables:
+x1 = bags of Super-gro
+x2 = bags of Crop-quick
+The Objective Function:
+Minimize Z = $6x1 + $3x2
+Where: $6x1 = cost of bags of Super-Gro
+$3x2 = cost of bags of Crop-Quick
+Model Constraints:
+2x1 + 4x2 ≥ 16 lb (nitrogen constraint)
+4x1 + 3x2 ≥ 24 lb (phosphate constraint)
+x1, x2 ≥ 0 (non-negativity constraint)
+2-14
+
+[[page:15]]
+HEADING CANDIDATES: Constraint Graph – Minimization (4 of 8) | Figure 2.16
+Constraint Graph – Minimization (4 of 8)
+Minimize Z = $6x1 + $3x2
+subject to:
+2x1 + 4x2 ≥ 16
+4x1 + 3x2 ≥ 24
+x1, x2 ≥ 0
+Figure 2.16  Graph of Both Model Constraints
+2-15
+[VISION RECOVERY: gemini-3.8-flash; confidence=1.0]
+Constraint Graph – Minimization (4 of 8)
+Minimize Z = $6x1 + $3x2
+subject to: 2x1 + 4x2 >= 16
+4x1 + 3x2 >= 24
+x1, x2 >= 0
+4x1 + 3x2 = 24
+2x1 + 4x2 = 16
+Figure 2.16 Graph of Both Model Constraints
+2-15
+FORMULA: Minimize Z = $6x1 + $3x2
+FORMULA: 2x1 + 4x2 >= 16
+FORMULA: 4x1 + 3x2 >= 24
+FORMULA: x1, x2 >= 0
+FORMULA: 4x1 + 3x2 = 24
+FORMULA: 2x1 + 4x2 = 16
+VISUAL: Graph of x2 vs. x1 plotting two lines: line 4x1 + 3x2 = 24 with intercepts (0, 8) and (6, 0), and line 2x1 + 4x2 = 16 with intercepts (0, 4) and (8, 0).
+EXTRACTION WARNING: image-dominant page (100%)
+
+[[page:16]]
+HEADING CANDIDATES: Feasible Region– Minimization (5 of 8) | A(0,8), B(4.8,1.6), C(8,0) | Z(A)=6*0+8*3=24 | Z(B)=6*4.8+3*1.6=33.6 | Z(C)=6*8+3*0=48 | Figure 2.17
+Feasible Region– Minimization (5 of 8)
+Minimize Z = $6x1 + $3x2
+subject to:2x1 + 4x2 ≥ 16
+4x1 + 3x2 ≥ 24
+x1, x2 ≥ 0
+A(0,8), B(4.8,1.6), C(8,0)
+Z(A)=6*0+8*3=24
+Z(B)=6*4.8+3*1.6=33.6
+Z(C)=6*8+3*0=48
+x1=0; x2=8 units
+(2x1+4x2=16) *2
+-(4x1+3x2=24)
+Figure 2.17 Feasible Solution Area
+0   +5x2=8
+x2=1.6
+2x1+4*1.6=16; x1=4.8
+2-16
+
+[[page:17]]
+HEADING CANDIDATES: Optimal Solution Point – Minimization (6 of 8) | Figure 2.18 | Optimal Solution Point - Minimization (6 of 8)
+Optimal Solution Point – Minimization (6 of 8)
+Minimize Z = $6x1 + $3x2
+subject to:
+2x1 + 4x2 ≥ 16
+4x1 + 3x2 ≥ 24
+x1, x2 ≥ 0
+Figure 2.18   Optimum Solution Point
+2-17
+[VISION RECOVERY: gemini-3.5-flash-lite; confidence=0.95]
+Minimize Z = $6x_1 + $3x_2
+subject to: 2x_1 + 4x_2 >= 16
+4x_1 + 3x_2 >= 24
+x_1, x_2 >= 0
+x_1 = 0 bags of Super-gro
+x_2 = 8 bags of Crop-quick
+Z = $24
+Z = 6x_1 + 3x_2
+Figure 2.18 Optimum Solution Point
+2-17
+FORMULA: Minimize Z = $6x_1 + $3x_2
+FORMULA: 2x_1 + 4x_2 >= 16
+FORMULA: 4x_1 + 3x_2 >= 24
+FORMULA: x_1, x_2 >= 0
+FORMULA: Z = 6x_1 + 3x_2
+EXTRACTION WARNING: image-dominant page (100%)
+
+[[page:18]]
+HEADING CANDIDATES: Irregular Types of Linear Programming Problems | For some linear programming models, the general rules | do not apply. | Special Situations in Solving Linear Programming | Problems | Special types of problems include those with: | Redundant Constaint | Infeasible solutions | Unbounded solutions | Multiple optimal solutions
+Irregular Types of Linear Programming Problems
+For some linear programming models, the general rules
+do not apply.
+■Special Situations in Solving Linear Programming
+Problems
+Special types of problems include those with:
+▪Redundant Constaint
+▪Infeasible solutions
+▪Unbounded solutions
+▪Multiple optimal solutions
+2-18
+
+[[page:19]]
+HEADING CANDIDATES: An Infeasible Problem | violates
+An Infeasible Problem
+Infeasibility is a condition that arises when no single solution satisfies all of an LP
+problem’s constraints.
+That is, no feasible solution region exists.
+Every possible solution violates at least one constraint:
+Maximize  Z = 5x1 + 3x2
+subject to:
+4x1 + 2x2 ≤ 8
+x1 ≥ 4
+x2 ≥ 6
+x1, x2 ≥ 0
+Constraint 1;
+x1=0, x2 = 4; (0,4)
+x2 =0, x1=2; (2,0)
+Constraint 2;
+x1=4
+Constraint 3;
+x2 =6
+2-19
+
+[[page:20]]
+HEADING CANDIDATES: An Infeasible Problem | violates | Figure 2.21
+An Infeasible Problem
+Every possible solution
+violates at least one constraint:
+Maximize  Z = 5x1 + 3x2
+subject to:
+4x1 + 2x2 ≤ 8
+x1 ≥ 4
+x2 ≥ 6
+x1, x2 ≥ 0
+Figure 2.21  Graph of an Infeasible Problem
+2-20
+[VISION RECOVERY: gemini-3.5-flash-lite; confidence=0.95]
+Every possible solution
+violates at least one constraint:
+Maximize Z = 5x_1 + 3x_2
+subject to: 4x_1 + 2x_2 <= 8
+x_1 >= 4
+x_2 >= 6
+x_1, x_2 >= 0
+x_1 = 4
+x_2 = 6
+4x_1 + 2x_2 = 8
+Figure 2.21 Graph of an Infeasible Problem
+2-20
+FORMULA: Maximize Z = 5x_1 + 3x_2
+FORMULA: 4x_1 + 2x_2 <= 8
+FORMULA: x_1 >= 4
+FORMULA: x_2 >= 6
+FORMULA: x_1, x_2 >= 0
+FORMULA: 4x_1 + 2x_2 = 8
+EXTRACTION WARNING: image-dominant page (100%)
+
+[[page:21]]
+HEADING CANDIDATES: An Unbounded Problem | Figure 2.22
+An Unbounded Problem
+If the feasible region is
+unbounded in one or more
+directions, depending on the
+objective function, the model
+may or may not have a finite
+solution.
+Value of the objective
+function increases indefinitely:
+Maximize Z = 4x1 + 2x2
+subject to:  x1 ≥ 4
+x2 ≤ 2
+x1, x2 ≥ 0
+Figure 2.22  Graph of an Unbounded Problem
+2-21
+
+[[page:22]]
+HEADING CANDIDATES: A Multiple Solution Problem | + 2𝑋 | , 𝑋
+A Multiple Solution Problem
+Multiple optimal solutions
+E.g.,
+Max Z = 3𝑋1 + 2𝑋2
+𝑋1 ≤4
+2𝑋2 ≤12
+3𝑋1 + 2𝑋2 ≤18
+𝑋1, 𝑋2 ≥0
+2-22
+[VISION RECOVERY: gemini-3.5-flash-lite; confidence=0.95]
+Multiple optimal solutions
+E.g.,
+Max Z = 3X_1 + 2X_2
+X_1 <= 4
+2X_2 <= 12
+3X_1 + 2X_2 <= 18
+X_1, X_2 >= 0
+2-22
+FORMULA: Max Z = 3X_1 + 2X_2
+FORMULA: X_1 <= 4
+FORMULA: 2X_2 <= 12
+FORMULA: 3X_1 + 2X_2 <= 18
+FORMULA: X_1, X_2 >= 0
+EXTRACTION WARNING: image-dominant page (90%)
+
+[[page:23]]
+HEADING CANDIDATES: Characteristics of Linear Programming Problems | decision variables | objective | function | constraints | linear
+Characteristics of Linear Programming Problems
+■A decision amongst alternative courses of action is required.
+■The decision is represented in the model by decision variables.
+■The problem encompasses a goal, expressed as an objective
+function, that the decision maker  wants to achieve.
+■Restrictions (represented by constraints) exist that limit the
+extent of achievement of the objective.
+■The objective and constraints must be definable by linear
+mathematical functional relationships.
+2-23
+
+[[page:24]]
+HEADING CANDIDATES: Problem Statement | Example Problem No. 1 (1 of 3) | Hot dog mixture in 1000-pound batches. | Two ingredients, chicken ($3/lb) and mutton ($5/lb). | Recipe requirements: | at least 500 pounds of “chicken” | at least 200 pounds of “mutton” | Ratio of chicken to mutton must be at least 2 to 1. | Determine optimal mixture of ingredients that will | minimize costs.
+Problem Statement
+Example Problem No. 1 (1 of 3)
+■Hot dog mixture in 1000-pound batches.
+■Two ingredients, chicken ($3/lb) and mutton ($5/lb).
+■Recipe requirements:
+at least 500 pounds of “chicken”
+at least 200 pounds of “mutton”
+■Ratio of chicken to mutton must be at least 2 to 1.
+■Determine optimal mixture of ingredients that will
+minimize costs.
+2-24
+
+[[page:25]]
+HEADING CANDIDATES: Solution | Example Problem No. 1 (2 of 3) | Step 1: | Identify decision variables. | = lb of chicken in mixture | = lb of mutton in mixture | Step 2: | Formulate the objective function. | Minimize Z = $3x | + $5x | where Z = cost per 1,000-lb batch | $3x
+Solution
+Example Problem No. 1 (2 of 3)
+Step 1:
+Identify decision variables.
+x1 = lb of chicken in mixture
+x2 = lb of mutton in mixture
+Step 2:
+Formulate the objective function.
+Minimize Z = $3x1 + $5x2
+where Z = cost per 1,000-lb batch
+$3x1 = cost of chicken
+$5x2 = cost of mutton
+2-25
+
+[[page:26]]
+HEADING CANDIDATES: Solution | Example Problem No. 1 (3 of 3) | Step 3: | The Model:
+Solution
+Example Problem No. 1 (3 of 3)
+Step 3:
+Establish Model Constraints
+x1 + x2 = 1,000 lb
+x1 ≥ 500 lb of chicken
+x2 ≥ 200 lb of mutton
+x1/x2 ≥ 2/1 or x1 - 2x2 ≥ 0
+x1, x2 ≥ 0
+The Model: Minimize Z = $3x1 + 5x2
+subject to:  x1 + x2 = 1,000 lb
+x1 ≥ 500
+x2 ≥ 200
+x1 - 2x2 ≥ 0
+x1,x2 ≥ 0
+2-26
+
+[[page:27]]
+HEADING CANDIDATES: Example Problem No. 2 (1 of 3) | reading exercise on page 58 | Figure 2.23
+Example Problem No. 2 (1 of 3)
+reading exercise on page 58
+Solve the following model
+graphically:
+Maximize Z = 4x1 + 5x2
+subject to:    x1 + 2x2 ≤ 10
+6x1 + 6x2 ≤ 36
+x1 ≤ 4
+x1, x2 ≥ 0
+Step 1: Plot the constraints
+as equations
+Figure 2.23 Constraint Equations
+2-27
+
+[[page:28]]
+HEADING CANDIDATES: Example Problem No. 2 (2 of 3) | Z(A)=4*0 + 5*5=25 | Z(B)=4*2+5*4=28 | Z(C)=4*4+5*2= 26 | Z(D)=4*4+5*0=16 | Figure 2.24
+Example Problem No. 2 (2 of 3)
+Maximize Z = 4x1 + 5x2
+subject to:    x1 + 2x2 ≤ 10
+6x1 + 6x2 ≤ 36
+x1 ≤ 4
+x1, x2 ≥ 0
+Step 2: Determine the feasible solution
+space
+For point A(0,5), B (2,4), C(4,2), D(4,0)
+Z(A)=4*0 + 5*5=25
+Z(B)=4*2+5*4=28
+Z(C)=4*4+5*2= 26
+Z(D)=4*4+5*0=16
+Figure 2.24 Feasible Solution Space and Extreme Points
+2-28
+
+[[page:29]]
+HEADING CANDIDATES: Example Problem No. 2 (3 of 3) | Figure 2.25
+Example Problem No. 2 (3 of 3)
+Maximize Z = 4x1 + 5x2
+subject to:    x1 + 2x2 ≤ 10
+6x1 + 6x2 ≤ 36
+x1 ≤ 4
+x1, x2 ≥ 0
+Step 3 and 4: Determine the
+solution points and optimal
+solution
+Figure 2.25  Optimal Solution Point
+2-29
+[VISION RECOVERY: gemini-3.5-flash-lite; confidence=0.95]
+Maximize Z = 4x_1 + 5x_2
+subject to: x_1 + 2x_2 <= 10
+6x_1 + 6x_2 <= 36
+x_1 <= 4
+x_1, x_2 >= 0
+Step 3 and 4: Determine the solution points and optimal solution
+x_1 = 0
+x_2 = 5
+Z = 25
+Optimal
+x_1 = 2
+x_2 = 4
+Z = 28
+x_1 = 4
+x_2 = 2
+Z = 26
+x_1 = 4
+x_2 = 0
+Z = 16
+Figure 2.25 Optimal Solution Point
+2-29
+FORMULA: Maximize Z = 4x_1 + 5x_2
+FORMULA: x_1 + 2x_2 <= 10
+FORMULA: 6x_1 + 6x_2 <= 36
+FORMULA: x_1 <= 4
+FORMULA: x_1, x_2 >= 0
+EXTRACTION WARNING: image-dominant page (100%)
+
+[[page:30]]
+HEADING CANDIDATES: Problem
+Problem
+2-30
+[VISION RECOVERY: gemini-3.5-flash-lite; confidence=0.95]
+Reddy Mikks produces both interior and exterior paints from two raw materials, M1 and M2. The following table provides the basic data of the problem:
+A market survey indicates that the daily demand for interior paint cannot exceed that for exterior paint by more than 1 ton. Also, the maximum daily demand for interior paint is 2 tons.
+Reddy Mikks wants to determine the optimum (best) product mix of interior and exterior paints that maximizes the total daily profit.
+2-30
+TABLE: Tons of raw material per ton of Exterior paint | Tons of raw material per ton of Interior paint | Maximum daily availability (tons)
+TABLE: Raw material, M1 | 6 | 4 | 24
+TABLE: Raw material, M2 | 1 | 2 | 6
+TABLE: Profit per ton ($1000) | 5 | 4 | 
+EXTRACTION WARNING: image-dominant page (100%)
+
+[[page:31]]
+HEADING CANDIDATES: Solution
+Solution
+2-31
+[VISION RECOVERY: gemini-3.5-flash-lite; confidence=0.95]
+x_1 = Tons produced daily of exterior paint
+x_2 = Tons produced daily of interior paint
+Maximize z = 5x_1 + 4x_2
+6x_1 + 4x_2 <= 24
+x_1 + 2x_2 <= 6
+-x_1 + x_2 <= 1
+x_2 <= 2
+x_1, x_2 >= 0
+2-31
+FORMULA: Maximize z = 5x_1 + 4x_2
+FORMULA: 6x_1 + 4x_2 <= 24
+FORMULA: x_1 + 2x_2 <= 6
+FORMULA: -x_1 + x_2 <= 1
+FORMULA: x_2 <= 2
+FORMULA: x_1, x_2 >= 0
+EXTRACTION WARNING: image-dominant page (100%)
+
+[[page:32]]
+HEADING CANDIDATES: Problem
+Problem
+2-32
+[VISION RECOVERY: gemini-3.5-flash-lite; confidence=1.0]
+Example 2.2. An electronic company is engaged in the production of two components C1 and C2 used in T.V. sets. Each unit of C1 costs the company Rs. 25 in wages and Rs. 25 in material, while each unit of C2 costs the company Rs. 125 in wages and Rs. 75 in material. The company sells both products on one-period credit terms, but the company's labour and material expenses must be paid in cash. The selling price of C1 is Rs. 150 per unit and of C2 it is Rs. 350 per unit. Because of the strong monopoly of the company for these components, it is assumed that the company can sell at the prevailing prices as many units as it produces. The company's production capacity is, however, limited by two considerations. First, at the beginning of period 1, the company has an initial balance of Rs. 20,000 (cash plus bank credit plus collections from past credit sales). Second, the company has available in each period 4,000 hours of machine time and 2,800 hours of assembly time. The production of each C1 requires 6 hours of machine time and 4 hours of assembly time, whereas the production of each C2 requires 4 hours of machine time and 6 hours of assembly time. Formulate this problem as an LP model so as to maximize the total profit to the company.
+2-32
+EXTRACTION WARNING: image-dominant page (100%)
+
+[[page:33]]
+HEADING CANDIDATES: Solution
+Solution
+2-33
+[VISION RECOVERY: gemini-3.5-flash-lite; confidence=1.0]
+Solution. By designating the number of units of components C1 and C2 to be produced as x1 and x2, the data of the given problem can be summarized as follows :
+The appropriate mathematical formulation of the above problem as LP model is :
+Maximize (total profit) Z = Selling price - Cost price
+= (150 - 50) x1 + (350 - 200) x2 = 100x1 + 150x2
+Subject to the constraints
+50x1 + 200 x2 <= 20,000 (Total budget constraint)
+6x1 + 4x2 <= 4,000 } (Production time constraint)
+4x1 + 6x2 <= 2,800 }
+x1, x2 >= 0
+2-33
+FORMULA: Maximize (total profit) Z = Selling price - Cost price = (150 - 50) x1 + (350 - 200) x2 = 100x1 + 150x2
+FORMULA: 50x1 + 200 x2 <= 20,000
+FORMULA: 6x1 + 4x2 <= 4,000
+FORMULA: 4x1 + 6x2 <= 2,800
+FORMULA: x1, x2 >= 0
+TABLE: Decision Variables | Components | Budget (Rs.) | Machine Time | Assembly Time | Selling Price (Rs.) | Cost Price (Rs.)
+TABLE: x1 | C1 | 50/unit | 6 hrs/unit | 4 hrs/unit | 150 | 50
+TABLE: x2 | C2 | 200/unit | 4 hrs/unit | 6 hrs/unit | 350 | 200
+TABLE: Total Availability | | 20,000 | 4,000 hrs. | 2,800 hrs. | |
+EXTRACTION WARNING: image-dominant page (100%)

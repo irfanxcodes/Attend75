@@ -13,3 +13,9 @@ scripts/__pycache__/
 # Private V2 preview build dependencies/output
 v2/node_modules
 v2/dist/
+
+# Eight-chapter compiler cache and reproducible page renders
+eight-chapter/.cache/
+eight-chapter/artifacts/*/pages/
+eight-chapter/preview/node_modules
+eight-chapter/preview/dist/

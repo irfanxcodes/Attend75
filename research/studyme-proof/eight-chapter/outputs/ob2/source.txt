@@ -1,0 +1,521 @@
+SOURCE_ID: ob2
+TITLE_HINT: Personality, Attitude and Values
+Use only the source below. [[page:N]] is the required citation format.
+
+[[page:1]]
+HEADING CANDIDATES: CHAPTER -2 | PERSONALITY, ATTITUDE, & VALUES
+CHAPTER -2
+PERSONALITY, ATTITUDE, & VALUES
+[VISION RECOVERY: gemini-3.5-flash-lite; confidence=1.0]
+CHAPTER -2
+PERSONALITY, ATTITUDE, & VALUES
+EXTRACTION WARNING: image-dominant page (100%)
+
+[[page:2]]
+HEADING CANDIDATES: AGENDA | PERSONALITY | A) DEFINITION & DETERMINANTS | B) BIG 5 PERSONALITY THEORY | B) HOLLAND’S JOB TYPOLOGY | VALUES | I. TERMINAL VALUES, INSTRUMENTAL VALUES | II. DOMINANT VALUES OF TODAY’S WORKFORCE | ATTITUDE | I. DEFINITIONS & FACTORS INFLUENCING ATTITUDE | II. COMPONENTS OF ATTITUDE | III MAJOR JOB ATTITUDES
+AGENDA
+PERSONALITY
+A) DEFINITION & DETERMINANTS
+B) BIG 5 PERSONALITY THEORY
+B) HOLLAND’S JOB TYPOLOGY
+VALUES
+I. TERMINAL VALUES, INSTRUMENTAL VALUES
+II. DOMINANT VALUES OF TODAY’S WORKFORCE
+ATTITUDE
+I. DEFINITIONS & FACTORS INFLUENCING ATTITUDE
+II. COMPONENTS OF ATTITUDE
+III MAJOR JOB ATTITUDES
+
+[[page:3]]
+HEADING CANDIDATES: PERSONALITY
+PERSONALITY
+[VISION RECOVERY: gemini-3.5-flash-lite; confidence=1.0]
+PERSONALITY
+EXTRACTION WARNING: image-dominant page (100%)
+
+[[page:4]]
+HEADING CANDIDATES: PERSONALITY
+PERSONALITY
+Source- Can I change my personality? | Umbrella Wellbeing Ltd (Used for academic
+purposes)
+[VISION RECOVERY: gemini-3.5-flash-lite; confidence=0.9]
+PERSONALITY
+Mr. Quiet
+MR. HAPPY
+UR
+MR. STUBBORN
+Mr.
+Rush
+Mr. Perfect
+Mr. Scatterbrain
+Mr. Messy
+Mr. Nosy
+Source- Can I change my personality? | Umbrella Wellbeing Ltd (Used for academic purposes)
+EXTRACTION WARNING: image-dominant page (100%)
+
+[[page:5]]
+HEADING CANDIDATES: PERSONALITY | IS THE SUM TOTAL OF | WAYS IN WHICH AN INDIVIDUAL | REACTS TO AND INTERACTS WITH | OTHERS”
+PERSONALITY
+“PERSONALITY IS THE SUM TOTAL OF
+WAYS IN WHICH AN INDIVIDUAL
+REACTS TO AND INTERACTS WITH
+OTHERS”
+[VISION RECOVERY: gemini-3.5-flash-lite; confidence=1.0]
+PERSONALITY
+"PERSONALITY IS THE SUM TOTAL OF WAYS IN WHICH AN INDIVIDUAL REACTS TO AND INTERACTS WITH
+personality Enduring characteristics that describe an individual's behavior.
+EXTRACTION WARNING: image-dominant page (100%)
+
+[[page:6]]
+HEADING CANDIDATES: DETERMINANTS OF PERSONALITY | 1. HEREDITY | TRAITS DETERMINED AT CONCEPTION, INFLUENCED BY GENETIC FACTORS. | INCLUDES PHYSICAL ATTRIBUTES, TEMPERAMENT, ENERGY LEVELS, AND BIOLOGICAL | RHYTHMS. | 2. Environment | Culture | Family | Social Groups | Life Experiences | 3. Situation
+DETERMINANTS OF PERSONALITY
+1. HEREDITY
+• TRAITS DETERMINED AT CONCEPTION, INFLUENCED BY GENETIC FACTORS.
+• INCLUDES PHYSICAL ATTRIBUTES, TEMPERAMENT, ENERGY LEVELS, AND BIOLOGICAL
+RHYTHMS.
+2. Environment
+•Culture: Shapes values, attitudes, and behavior.
+•Family: Early conditioning, role models, and reinforcement patterns from parents and siblings.
+•Social Groups: Peer influences and societal norms.
+•Life Experiences: Impact of significant life events and education.
+3. Situation
+•Personality can be dynamic and vary based on situational factors.
+•Certain traits may be expressed more strongly in specific contexts (e.g., stress, workplace, or social settings).
+These determinants interact to shape an individual’s personality, with heredity providing the foundational traits
+and environment and situational factors influencing their expression and development.
+
+[[page:7]]
+HEADING CANDIDATES: MEASURING PERSONALITY | THE BIG FIVE PERSONALITY MODEL | BIG FIVE PERSONALITY MODEL IS A PERSONALITY ASSESSMENT MODEL | THAT TAPS FIVE BASIC DIMENSIONS OF HUMAN PERSONALITY | Dimension | Definition | 1) Extraversion | Agreeableness
+MEASURING PERSONALITY
+THE BIG FIVE PERSONALITY MODEL
+BIG FIVE PERSONALITY MODEL IS A PERSONALITY ASSESSMENT MODEL
+THAT TAPS FIVE BASIC DIMENSIONS OF HUMAN PERSONALITY
+Dimension
+Definition
+1) Extraversion
+dimension captures our comfort level with relationships.
+Extraverts tend to be gregarious, assertive, and sociable. Introverts tend to be reserved, timid, and
+quiet
+2) Agreeableness
+dimension refers to an individual’s propensity to defer to others.
+Highly agreeable people are cooperative, warm, and trusting. People who score low on agreeableness
+are cold,
+disagreeable, and antagonistic.
+
+[[page:8]]
+HEADING CANDIDATES: MEASURING PERSONALITY | THE BIG FIVE PERSONALITY MODEL | BIG FIVE PERSONALITY MODEL IS A PERSONALITY ASSESSMENT MODEL | THAT TAPS FIVE BASIC DIMENSIONS OF HUMAN PERSONALITY | Dimension | Definition | Conscientiousness | 4) Emotional stability | emotional stability | by its converse, neuroticism
+MEASURING PERSONALITY
+THE BIG FIVE PERSONALITY MODEL
+BIG FIVE PERSONALITY MODEL IS A PERSONALITY ASSESSMENT MODEL
+THAT TAPS FIVE BASIC DIMENSIONS OF HUMAN PERSONALITY
+Dimension
+Definition
+3) Conscientiousness
+dimension is a measure of reliability.
+A highly conscientious person is responsible, organized, dependable, and persistent.
+Those who score low on this dimension are easily distracted, disorganized, and unreliable
+4) Emotional stability
+The emotional stability dimension—often labeled by its converse, neuroticism—taps a person’s ability to
+withstand stress.
+People with positive emotional stability tend to be calm, self-confident, and secure. Those with high
+negative scores tend to be nervous, anxious, depressed, and insecure
+
+[[page:9]]
+HEADING CANDIDATES: MEASURING PERSONALITY | THE BIG FIVE PERSONALITY MODEL | BIG FIVE PERSONALITY MODEL IS A PERSONALITY ASSESSMENT MODEL | THAT TAPS FIVE BASIC DIMENSIONS OF HUMAN PERSONALITY | Dimension | Definition | 5) Openness to | experience
+MEASURING PERSONALITY
+THE BIG FIVE PERSONALITY MODEL
+BIG FIVE PERSONALITY MODEL IS A PERSONALITY ASSESSMENT MODEL
+THAT TAPS FIVE BASIC DIMENSIONS OF HUMAN PERSONALITY
+Dimension
+Definition
+5) Openness to
+experience
+dimension addresses range of interests and fascination with novelty.
+Extremely open people are creative, curious, and artistically sensitive.
+Those at the other end of the category are conventional and find comfort in the familiar
+
+[[page:10]]
+HEADING CANDIDATES: Exhibit 5-2 Model of How Big Five Traits Influence OB Criteria
+Source- Robbins &
+Judge, 16e
+[VISION RECOVERY: gemini-3.5-flash-lite; confidence=0.95]
+Exhibit 5-2 Model of How Big Five Traits Influence OB Criteria
+BIG FIVE TRAITS
+WHY IS IT RELEVANT?
+WHAT DOES IT AFFECT?
+Emotional stability
+• Less negative thinking and fewer negative emotions • Less hyper-vigilant
+• Higher job & life satisfaction • Lower stress levels
+Extroversion
+• Better interpersonal skills • Greater social dominance • More emotionally expressive
+• Higher performance* • Enhanced leadership • Higher job & life satisfaction
+Openness
+• Increased learning • More creative • More flexible & autonomous
+• Training performance • Enhanced leadership • More adaptable to change
+Agreeableness
+• Better liked • More compliant and conforming
+• Higher performance* • Lower levels of deviant behavior
+Conscientiousness
+• Greater effort & persistence • More drive and discipline • Better organized & planning
+• Higher performance • Enhanced leadership • Greater longevity
+* In jobs requiring significant teamwork or frequent interpersonal interactions.
+Source- Robbins & Judge, 16e
+TABLE: BIG FIVE TRAITS | WHY IS IT RELEVANT? | WHAT DOES IT AFFECT?
+TABLE: Emotional stability | • Less negative thinking and fewer negative emotions • Less hyper-vigilant | • Higher job & life satisfaction • Lower stress levels
+TABLE: Extroversion | • Better interpersonal skills • Greater social dominance • More emotionally expressive | • Higher performance* • Enhanced leadership • Higher job & life satisfaction
+TABLE: Openness | • Increased learning • More creative • More flexible & autonomous | • Training performance • Enhanced leadership • More adaptable to change
+TABLE: Agreeableness | • Better liked • More compliant and conforming | • Higher performance* • Lower levels of deviant behavior
+TABLE: Conscientiousness | • Greater effort & persistence • More drive and discipline • Better organized & planning | • Higher performance • Enhanced leadership • Greater longevity
+VISUAL: Emotional stability points to Less negative thinking... which points to Higher job & life satisfaction...
+EXTRACTION WARNING: image-dominant page (100%)
+
+[[page:11]]
+HEADING CANDIDATES: THE BIG FIVE PERSONALITY TRAITS (OCEAN)
+THE BIG FIVE PERSONALITY TRAITS (OCEAN)
+[VISION RECOVERY: gemini-3.5-flash-lite; confidence=1.0]
+THE BIG FIVE PERSONALITY TRAITS (OCEAN)
+EXTRACTION WARNING: image-dominant page (100%)
+
+[[page:12]]
+HEADING CANDIDATES: ACTIVITY | FUTURE OF WORK: 39% JOB SKILLS TO BECOME OUTDATED BY 2030? | VANTAGE WITH PALKI | SHARMA
+ACTIVITY
+FUTURE OF WORK: 39% JOB SKILLS TO BECOME OUTDATED BY 2030? | VANTAGE WITH PALKI
+SHARMA
+[VISION RECOVERY: gemini-3.5-flash-lite; confidence=1.0]
+ACTIVITY
+FUTURE OF WORK: 39% JOB SKILLS TO BECOME OUTDATED BY 2030? | VANTAGE WITH PALKI SHARMA
+EXTRACTION WARNING: image-dominant page (100%)
+
+[[page:13]]
+HEADING CANDIDATES: Top IT firms add just 17 staff in nine months, hiring nearly freezes | Synopsis | ET AI Briefing
+[VISION RECOVERY: gemini-3.5-flash-lite; confidence=0.95]
+Top IT firms add just 17 staff in nine months, hiring nearly freezes
+T Online • Last Updated: Jan 17, 2026, 05:55:00 PM IST
+Preferred on G
+FOLLOW US
+SHARE
+FONT SIZE
+SAVE
+PRINT
+COMMENT
+Synopsis
+India's top IT companies saw a dramatic hiring slowdown, adding only 17 net employees in nine months, a stark contrast to last year's 17,764. This shift, driven by tighter demand and Al adoption, is reshaping the industry. TCS alone shed over 25,000 staff, signaling a move away from traditional growth models towards efficiency and productivity.
+ET AI Briefing
+Listen to this article in summarized format
+Listen
+iStock
+India's top five companies added just 17 net employees in the first nine months of the 2025-26 financial year,
+EXTRACTION WARNING: no native text; image-dominant page (100%)
+
+[[page:14]]
+HEADING CANDIDATES: HOLLAND'S JOB TYPOLOGY | JOHN HOLLAND, PH.D., PROFESSOR EMERITUS AT JOHNS HOPKINS UNIVERSITY, WAS A PSYCHOLOGIST WHO | DEVOTED HIS PROFESSIONAL LIFE TO RESEARCHING ISSUES RELATED TO CAREER CHOICE AND SATISFACTION. | HOLLAND FOUND THAT PEOPLE NEEDING HELP WITH CAREER DECISIONS CAN BE SUPPORTED BY UNDERSTANDING THEIR RESEMBLANCE | TO THE FOLLOWING SIX IDEAL VOCATIONAL PERSONALITY TYPES | EALISTIC | NVESTIGATIVE | RTISTIC | OCIAL | NTERPRISING | , AND | ONVENTIONAL
+HOLLAND'S JOB TYPOLOGY
+•
+JOHN HOLLAND, PH.D., PROFESSOR EMERITUS AT JOHNS HOPKINS UNIVERSITY, WAS A PSYCHOLOGIST WHO
+DEVOTED HIS PROFESSIONAL LIFE TO RESEARCHING ISSUES RELATED TO CAREER CHOICE AND SATISFACTION.
+•
+It emphasizes the alignment between personality traits and work environments, suggesting better job
+satisfaction and performance when a person's type matches their occupational environment. It’s widely
+used in career counseling
+•
+HOLLAND FOUND THAT PEOPLE NEEDING HELP WITH CAREER DECISIONS CAN BE SUPPORTED BY UNDERSTANDING THEIR RESEMBLANCE
+TO THE FOLLOWING SIX IDEAL VOCATIONAL PERSONALITY TYPES
+•
+REALISTIC, INVESTIGATIVE, ARTISTIC, SOCIAL, ENTERPRISING, AND CONVENTIONAL. SOME REFER TO
+THESE AS HOLLAND CODES OR RIASEC.
+• HTTPS://OPENPSYCHOMETRICS.ORG/TESTS/RIASEC/
+
+[[page:15]]
+HEADING CANDIDATES: Holland's Theory of Career Choice
+Source - Holland's Theory of Career Choice — University Career
+Center (louisville.edu) <Used for academic pupose>
+[VISION RECOVERY: gemini-3.5-flash-lite; confidence=0.98]
+Holland's Theory of Career Choice
+REALISTIC
+Doers
+INVESTIGATIVE
+Thinkers
+CONVENTIONAL
+Organizers
+ENTERPRISING
+Persuaders
+ARTISTIC
+Creators
+SOCIAL
+Helpers
+Source - Holland's Theory of Career Choice - University Career Center (louisville.edu) <Used for academic pupose>
+VISUAL: Hexagon representing Holland's RIASEC model with vertices: REALISTIC (Doers), INVESTIGATIVE (Thinkers), ARTISTIC (Creators), SOCIAL (Helpers), ENTERPRISING (Persuaders), CONVENTIONAL (Organizers)
+EXTRACTION WARNING: image-dominant page (100%)
+
+[[page:16]]
+Source -Find Your
+Field - The New York
+Times (nytimes.com)
+[VISION RECOVERY: gemini-3.5-flash-lite; confidence=0.95]
+Sample careers Accountant, archivist, librarian, financial analyst, statistician, database administrator, auditor, web administrator, loan officer
+Conventional (or Organizer)
+Likes well-structured tasks, working with data; is responsible, detail-oriented, conscientious, compliant, careful, organized
+Realistic (or Doer)
+Sample careers Civil engineer, museum conservator, airline pilot, fish and game warden, surveyor, electrician, musical instrument tuner, referee or sports official, restaurant cook
+Likes concrete over abstract problems, working outdoors with machines, tools, animals or plants; is physical, practical, hands-on
+Enterprising (or Persuader)
+Sample careers Chief executive, sales manager, real estate agent, securities and commodities trader, air traffic controller, sheriff, school administrator, lawyer, chef
+Likes to lead, manage or influence others; is competitive, assertive, confident, outgoing, energetic, optimistic, ambitious
+Investigative (or Thinker)
+Sample careers Surgeon, geneticist, molecular or cellular biologist, robotics engineer, intelligence analyst, transportation planner, archaeologist, historian, economist
+Likes to observe, research, analyze; is curious, reserved, logical, unconventional, explorative, scholarly, intellectual
+Social (or Helper)
+Likes helping others, using interpersonal skills; is friendly, patient, responsible, caring, generous, cooperative
+Likes unstructured challenges that call for creative solutions; is imaginative, intellectual, original, impulsive, expressive
+Artistic (or Creator)
+Sample careers Nurse practitioner, teacher, dental hygienist, midwife, cleric, athletic trainer, substance abuse counselor, acupuncturist, arbitrator
+Sample careers Architect, actor, singer, fashion designer, editor, video game designer, interior designer, poet, private cook
+Source -Find Your Field - The New York Times (nytimes.com)
+VISUAL: Hexagonal framework mapping RIASEC personality types to characteristics and sample careers
+EXTRACTION WARNING: image-dominant page (100%)
+
+[[page:17]]
+HEADING CANDIDATES: HOLLAND'S JOB TYPOLOGY | TAKE A TEST | HTTPS://OPENPSYCHOMETRICS.ORG/TESTS/RIASEC/
+HOLLAND'S JOB TYPOLOGY
+TAKE A TEST
+HTTPS://OPENPSYCHOMETRICS.ORG/TESTS/RIASEC/
+[VISION RECOVERY: gemini-3.5-flash-lite; confidence=1.0]
+HOLLAND'S JOB TYPOLOGY
+TAKE A TEST
+HTTPS://OPENPSYCHOMETRICS.ORG/TESTS/RIASEC/
+EXTRACTION WARNING: image-dominant page (100%)
+
+[[page:18]]
+HEADING CANDIDATES: VALUES
+VALUES
+[VISION RECOVERY: gemini-3.5-flash-lite; confidence=1.0]
+VALUES
+EXTRACTION WARNING: image-dominant page (100%)
+
+[[page:19]]
+HEADING CANDIDATES: VALUES | long lasting and stable beliefs | Values are defined in organizational behavior as | the collective | conceptions of | what is considered good, desirable, and proper | or bad, undesirable, and improper in a culture. | Contains a judgmental element | Individual’s ideas as to what is right, good, or desirable
+VALUES
+• Values are long lasting and stable beliefs about what is good or what is bad.
+• Values are defined in organizational behavior as the collective
+conceptions of what is considered good, desirable, and proper
+or bad, undesirable, and improper in a culture.
+• Contains a judgmental element
+• Individual’s ideas as to what is right, good, or desirable
+
+[[page:20]]
+HEADING CANDIDATES: VALUES | Values lay the foundation for our understanding of people’s attitudes | and motivation and influence our perceptions | Can you identify a value in this image? | What could be the probable effect on work related attitudes?
+VALUES
+Values lay the foundation for our understanding of people’s attitudes
+and motivation and influence our perceptions
+
+Can you identify a value in this image?
+What could be the probable effect on work related attitudes?
+Source -Businessman with Seniority System Stock Vector -
+Illustration of background, invest: 89959283 (dreamstime.com)
+
+[[page:21]]
+HEADING CANDIDATES: VALUES | TERMINAL VALUES | INSTRUMENTAL VALUES | Examples
+VALUES
+TERMINAL VALUES - Refers to desirable end-states. These are the goals a person
+would like to achieve during his or her lifetime.
+
+INSTRUMENTAL VALUES, Refers to preferable modes of behavior, or means of achieving
+the terminal values.
+Values
+Examples
+
+Terminal Values
+Prosperity and economic success, Freedom, Health
+and well-being
+Instrumental Values
+Self-improvement,
+Autonomy and self-reliance, Personal discipline,
+kindness, Ambition, and Goal-orientation
+
+[[page:22]]
+HEADING CANDIDATES: Job factors Gen Z ranks as extremely important
+Source – Survey data 6 things Gen Z wants from their next job | Handshake (joinhandshake.com)
+[VISION RECOVERY: gemini-3.5-flash-lite; confidence=0.98]
+Job factors Gen Z ranks as extremely important
+70% Pay or compensation
+67% Ability to advance my career
+66% Employee benefits
+61% Having fun at my job
+55% Commitment to DEIB
+50% Commitment to sustainability
+Source - Survey data 6 things Gen Z wants from their next job | Handshake (joinhandshake.com)
+VISUAL: Bar chart showing percentages: Pay or compensation (70%), Ability to advance my career (67%), Employee benefits (66%), Having fun at my job (61%), Commitment to DEIB (55%), Commitment to sustainability (50%)
+EXTRACTION WARNING: image-dominant page (100%)
+
+[[page:23]]
+HEADING CANDIDATES: Leave for pet & music shows! Indian tech cos woo millennials and Gen Z with unique perks | Synopsis | RELATED | CAREERS TOP TRENDING TERMS
+[VISION RECOVERY: gemini-3.5-flash-lite; confidence=0.96]
+Leave for pet & music shows! Indian tech cos woo millennials and Gen Z with unique perks
+ET Online Last Updated: Dec 17, 2024, 10:02:00 AM IST
+FOLLOW US SHARE FONT SIZE SAVE PRINT COMMENT
+Synopsis
+Indian tech companies are rolling out innovative perks like unlimited sick leave, mental health days, and time off for family to attract and retain millennial and Gen Z employees. The trend reflects a shift towards prioritizing work-life balance, mental well-being, and personalized work arrangements to boost productivity and prevent burnout among the younger workforce.
+TIL Creatives
+RELATED
+Future of work report: Key trends in AI, Analytics, and workforce adaptability
+India's tech industry is going the extra mile to make workplaces more appealing for millennial and Gen Z employees, according to a Tol report. Companies are introducing unique benefits such as unlimited sick leave, mental health days, and time off to spend with pets or aging grandparents, aiming to boost productivity and retain the young workforce.
+CAREERS TOP TRENDING TERMS
+Sam Altman
+Workplace Future
+Product Management
+Product Management Guide
+EXTRACTION WARNING: no native text; image-dominant page (100%)
+
+[[page:24]]
+HEADING CANDIDATES: Explore courses from Top Institutes in Project Management
+[VISION RECOVERY: gemini-3.5-flash-lite; confidence=0.97]
+Deepti Sagar, chief people and experience officer at Deloitte South Asia, highlights the shift in workforce dynamics driven by Gen Z, who now make up over 50% of the company's workforce. "Today, talent is asking us why they should join Deloitte, rather than us asking why they want to work here," she says. Gen Z's emphasis on purpose, flexibility, and wellbeing has reshaped HR practices at Deloitte.
+Explore courses from Top Institutes in Project Management
+IIM LUCKNOW Executive Programme in Project Management Starts on Jun 30, 2024 Get Details
+INDIAN SCHOOL OF BUSINESS Certificate Programme in IT Project Management Starts on Jun 20, 2024 Get Details
+The firm has created a chief happiness officer role and established the Happiness Office to foster employee-centricity. Flexible working arrangements and hybrid models are supported by strategically placed offices, reducing commute times.
+EXTRACTION WARNING: no native text; image-dominant page (100%)
+
+[[page:25]]
+HEADING CANDIDATES: Gen Z unlikely to stay long in jobs, but it's not due to a lack of work ethic | Synopsis | ET AI Briefing
+[VISION RECOVERY: gemini-3.5-flash-lite; confidence=0.97]
+Gen Z unlikely to stay long in jobs, but it's not due to a lack of work ethic
+By Neil Ghai, ET Bureau Last Updated: Jan 13, 2026, 02:12:00 PM IST
+Preferred on G FOLLOW US SHARE FONT SIZE SAVE PRINT COMMENT
+Synopsis
+A Naukri survey reveals over one in three Gen Z professionals in India are unwilling to stay in a job longer than two to three years. They prioritize growth, work-life balance, and mental well-being. Frequent job changes are linked to unmet expectations in learning and balance, not just pay hikes. Transparency is key for Gen Z in corporate India.
+ET AI Briefing
+Listen to this article in summarized format
+Listen
+Agencies
+New Delhi: More than one in three Gen Z professionals in corporate India are unwilling to stay in a job beyond two to three years, prioritising growth, work-life balance and mental well-
+EXTRACTION WARNING: no native text; image-dominant page (100%)
+
+[[page:26]]
+HEADING CANDIDATES: ATTITUDE
+ATTITUDE
+[VISION RECOVERY: gemini-3.5-flash-lite; confidence=0.98]
+ATTITUDE
+A Positive Attitude is Everything Tips to Become More Positive and Feel Better Every Day
+Glass is half full. Positive Attitude
+Glass is half empty. Negative Attitude
+ATTITUDE IS EVERY THING
+THE POWER OF A POSITIVE ATTITUDE YOUR ROAD TO SUCCESS ROGER FRITZ Edited by Arthur R. Pell, Ph.D.
+EXTRACTION WARNING: image-dominant page (100%)
+
+[[page:27]]
+HEADING CANDIDATES: ATTITUDE | Attitudes | are evaluative statements—either favorable or | unfavorable—about | objects, people, or events. | Attitude is the willingness to respond (disposition to react) positively | (favorably) or negatively (unfavorably) to the object | They reflect how we feel about something. When I | say “I like my job,” I am expressing my attitude about work | Attitudes are complex
+ATTITUDE
+• Attitudes are evaluative statements—either favorable or
+unfavorable—about
+objects, people, or events.
+• Attitude is the willingness to respond (disposition to react) positively
+(favorably) or negatively (unfavorably) to the object
+• They reflect how we feel about something. When I
+say “I like my job,” I am expressing my attitude about work
+• Attitudes are complex
+
+[[page:28]]
+HEADING CANDIDATES: FACTORS INFLUENCING ATTITUDE | Past experience | Attitudes form directly as a result of experience. | They may emerge due to direct personal experience, or they may | result from observation | Social factors | Social roles and social norms can have a strong influence on | attitudes. | Social roles relate to how people are expected to behave in a | particular role or context. Social norms involve society's rules for what | behaviors are considered appropriate. | Classical conditioning –
+FACTORS INFLUENCING ATTITUDE
+• Past experience - Attitudes form directly as a result of experience.
+They may emerge due to direct personal experience, or they may
+result from observation
+• Social factors
+• Social roles and social norms can have a strong influence on
+attitudes.
+Social roles relate to how people are expected to behave in a
+particular role or context. Social norms involve society's rules for what
+behaviors are considered appropriate.
+Classical conditioning – learning theory that proposes the use of
+neutral stimuli to evoke a specific involuntary response. E.G.
+Advertisements to create a favourable attitude towards a product
+
+[[page:29]]
+HEADING CANDIDATES: 3 COMPONENTS OF ATTITUDE
+3 COMPONENTS OF ATTITUDE
+Knowledge, opinion,
+beliefs
+Feeling & Emotion
+Actions
+[VISION RECOVERY: gemini-3.5-flash-lite; confidence=0.98]
+3 COMPONENTS OF ATTITUDE
+Attitudes Evaluative statements or judgments concerning objects, people, or events.
+Cognitive component The opinion or belief segment of an attitude.
+Affective Component The emotional or feeling segment of an attitude.
+Behavioral Component An intention to behave in a certain way toward someone or something.
+Knowledge, opinion, beliefs
+Feeling & Emotion
+Actions
+VISUAL: Attitudes branch out into Cognitive component (Knowledge, opinion, beliefs), Affective Component (Feeling & Emotion), and Behavioral Component (Actions)
+EXTRACTION WARNING: image-dominant page (100%)
+
+[[page:30]]
+HEADING CANDIDATES: Cognitive | Affective | Behavioural
+Source - Attitude Definition - JavaTpoint
+[VISION RECOVERY: gemini-3.5-flash-lite; confidence=0.95]
+Cognitive
+Tiger can eat human beings
+Affective
+I am scared of Tigers
+Behavioural
+I will scream and run away when I see a tiger
+EXTRACTION WARNING: image-dominant page (100%)
+
+[[page:31]]
+HEADING CANDIDATES: Exhibit 3-1 | The Components of an Attitude
+[VISION RECOVERY: gemini-3.5-flash-lite; confidence=0.98]
+Exhibit 3-1
+The Components of an Attitude
+Cognition, affect, and behavior are closely related.
+Cognitive = evaluation
+My supervisor gave a promotion to a coworker who deserved it less than me. My supervisor is unfair.
+Affective = feeling
+I dislike my supervisor!
+Behavioral = action
+I'm looking for other work; I've complained about my supervisor to anyone who would listen.
+Negative attitude toward supervisor
+VISUAL: Bidirectional arrows connect Cognitive, Affective, and Behavioral components.
+VISUAL: Arrows point from Cognitive, Affective, and Behavioral components to 'Negative attitude toward supervisor'.
+EXTRACTION WARNING: no native text; image-dominant page (100%)
+
+[[page:32]]
+HEADING CANDIDATES: MAJOR JOB ATTITUDES | Job Attitude | Definition | Importance (Outcomes) | 1) Job satisfaction | 2) Job involvement
+MAJOR JOB ATTITUDES
+Job Attitude
+Definition
+Importance (Outcomes)
+1) Job satisfaction
+a positive feeling about a job, resulting from an evaluation of its
+(Job’s) characteristics
+A person with a high level of job
+satisfaction holds positive feelings
+about his or her job, while a
+person with a low level holds
+negative feelings. Job
+Performance & Turnover
+2) Job involvement
+the degree to which people identify psychologically with their job
+and consider their perceived performance level important to self-
+worth.
+Employees with
+a high level of job involvement
+strongly identify with and really
+care about the kind of work they
+do.
+-Performance, Productivity
+
+[[page:33]]
+HEADING CANDIDATES: MAJOR JOB ATTITUDES | Job Attitude | Definition | Importance (Outcomes) | 3) Psychological | Empowerment
+MAJOR JOB ATTITUDES
+Job Attitude
+Definition
+Importance (Outcomes)
+3) Psychological
+Empowerment
+employees’ beliefs in the degree to which they influence their work
+environment, their competence, the meaningfulness of their job,
+and their perceived autonomy
+High levels psychological
+empowerment are positively
+related to job performance

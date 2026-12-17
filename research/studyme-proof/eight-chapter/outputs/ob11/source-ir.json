@@ -1,0 +1,1271 @@
+{
+  "source_id": "ob11",
+  "title_hint": "Organizational Culture",
+  "source_path": "/private/tmp/Attend75-studyme-proof/frontend/public/pdfs/ob/ob11.pdf",
+  "sha256": "3cd43fca34a72c55757323ba718842e34121c7d66b6bb941d1dbe30fcd898641",
+  "total_pages": 19,
+  "pages": [
+    {
+      "number": 1,
+      "width": 960.0,
+      "height": 540.0,
+      "native_text": "Organizational Culture",
+      "recovered_text": "",
+      "recovery_model": null,
+      "recovery_confidence": null,
+      "spans": [
+        {
+          "id": "p1-s0",
+          "text": "Organizational Culture",
+          "bbox": [
+            179.86,
+            205.26,
+            780.1,
+            271.71
+          ],
+          "font": "Times New Roman,Bold",
+          "font_size": 60.02,
+          "bold": true,
+          "italic": false
+        }
+      ],
+      "heading_candidates": [
+        "Organizational Culture"
+      ],
+      "image_count": 1,
+      "rendered_image": null,
+      "needs_vision": false,
+      "extraction_warnings": []
+    },
+    {
+      "number": 2,
+      "width": 960.0,
+      "height": 540.0,
+      "native_text": "Organizational Culture\n• Organizational culture consists of shared beliefs and values\nestablished by leaders (Founders) and then communicated and\nreinforced through various methods, ultimately shaping\nemployee perceptions, behaviors, and understanding.\n• An organization's culture defines the proper way to behave\nwithin the organization.",
+      "recovered_text": "",
+      "recovery_model": null,
+      "recovery_confidence": null,
+      "spans": [
+        {
+          "id": "p2-s0",
+          "text": "Organizational Culture",
+          "bbox": [
+            73.22,
+            60.26,
+            459.89,
+            104.21
+          ],
+          "font": "Calibri Light",
+          "font_size": 43.94,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p2-s1",
+          "text": "• Organizational culture consists of shared beliefs and values ",
+          "bbox": [
+            73.22,
+            149.29,
+            837.81,
+            180.62
+          ],
+          "font": "Arial",
+          "font_size": 28.1,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p2-s2",
+          "text": "established by leaders (Founders) and then communicated and ",
+          "bbox": [
+            91.22,
+            199.71,
+            885.74,
+            231.04
+          ],
+          "font": "Arial",
+          "font_size": 28.1,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p2-s3",
+          "text": "reinforced through various methods, ultimately shaping ",
+          "bbox": [
+            91.22,
+            250.14,
+            780.45,
+            281.47
+          ],
+          "font": "Arial",
+          "font_size": 28.1,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p2-s4",
+          "text": "employee perceptions, behaviors, and understanding.",
+          "bbox": [
+            91.22,
+            300.56,
+            758.83,
+            331.89
+          ],
+          "font": "Arial",
+          "font_size": 28.1,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p2-s5",
+          "text": "• An organization's culture",
+          "bbox": [
+            73.22,
+            360.83,
+            397.92,
+            392.16
+          ],
+          "font": "Arial",
+          "font_size": 28.1,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p2-s6",
+          "text": " defines the proper way to behave ",
+          "bbox": [
+            397.92,
+            360.83,
+            827.64,
+            392.16
+          ],
+          "font": "Arial",
+          "font_size": 28.1,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p2-s7",
+          "text": "within the organization",
+          "bbox": [
+            91.22,
+            411.25,
+            370.47,
+            442.58
+          ],
+          "font": "Arial",
+          "font_size": 28.1,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p2-s8",
+          "text": ".",
+          "bbox": [
+            370.66,
+            411.25,
+            378.47,
+            442.58
+          ],
+          "font": "Arial",
+          "font_size": 28.1,
+          "bold": false,
+          "italic": false
+        }
+      ],
+      "heading_candidates": [
+        "Organizational Culture"
+      ],
+      "image_count": 0,
+      "rendered_image": null,
+      "needs_vision": false,
+      "extraction_warnings": []
+    },
+    {
+      "number": 3,
+      "width": 960.0,
+      "height": 540.0,
+      "native_text": "",
+      "recovered_text": "Workplace torture? Night shift employee made to work till 12 pm next day without break\nA Reddit user's post about his exhausting night shift has sparked debate on workplace exploitation. The employee, tasked with monitoring a screen overnight, was asked to continue working until noon without rest, leaving him feeling \"tortured.\" Despite working from home, he struggled with severe sleep deprivation and expressed frustration over having to repeat this routine for several days.\nET Online\nUpdated On Apr 3, 2025 at 06:31 PM IST\nThe post quickly went viral, sparking discussions on workplace toxicity.\nA distressing account of workplace exploitation has emerged on social media, reigniting discussions on work-life balance and labor laws in India. A Reddit user, recently shared their ordeal of working a grueling night",
+      "recovery_model": "gemini-3.5-flash-lite",
+      "recovery_confidence": 0.95,
+      "spans": [],
+      "heading_candidates": [
+        "Workplace torture? Night shift employee made to work till 12 pm next day without break"
+      ],
+      "image_count": 1,
+      "rendered_image": "/private/tmp/Attend75-studyme-proof/research/studyme-proof/eight-chapter/artifacts/ob11/pages/page-3.jpg",
+      "needs_vision": true,
+      "extraction_warnings": [
+        "no native text",
+        "image-dominant page (77%)"
+      ]
+    },
+    {
+      "number": 4,
+      "width": 960.0,
+      "height": 540.0,
+      "native_text": "",
+      "recovered_text": "Workplace 4.0 . 2 Min Read\nFemale MNC employee wanted work-life balance; got fired for refusing to work overtime\nA female employee at a reputed MNC was allegedly laid off after refusing to work overtime, though the official reason cited was budget cuts. A coworker shared on social media that they saw her leaving the office in tears, questioning why only one employee was affected if financial issues were the real cause. The employee was known for speaking her mind and not accepting extra work, unlike colleagues who complied silently.\nET Online\nUpdated On Mar 28, 2025 at 08:36 AM IST\nA long-time employee at a reputed multinational company (MNC) was reportedly asked to resign after 3.5 years, officially due",
+      "recovery_model": "gemini-3.5-flash-lite",
+      "recovery_confidence": 0.95,
+      "spans": [],
+      "heading_candidates": [
+        "Female MNC employee wanted work-life balance; got fired for refusing to work overtime"
+      ],
+      "image_count": 1,
+      "rendered_image": "/private/tmp/Attend75-studyme-proof/research/studyme-proof/eight-chapter/artifacts/ob11/pages/page-4.jpg",
+      "needs_vision": true,
+      "extraction_warnings": [
+        "no native text",
+        "image-dominant page (55%)"
+      ]
+    },
+    {
+      "number": 5,
+      "width": 960.0,
+      "height": 540.0,
+      "native_text": "",
+      "recovered_text": "Industry . 3 Min Read\nHow Tata Motors reinvented its employer brand to engage Gen Z talent\nEmployer branding has emerged as a cornerstone for businesses seeking to attract and retain top talent. However, it is not merely a facet of talent acquisition; it's an integral part of a company's overall brand strategy. It encompasses the narrative a company builds about its work environment, the experiences it offers, and the values it upholds. A strong employer brand not only attracts talent but also plays a crucial role in employee retention and engagement.\nBE Staff . ETBrandEquity\nUpdated On May 23, 2024 at 07:30 AM IST\nRead by: 5700 Industry Professionals\nEmployer branding has emerged as a cornerstone for businesses seeking to attract and retain top talent. However, it is not merely a facet of talent acquisition; it's an integral part of a company's overall brand",
+      "recovery_model": "gemini-3.5-flash-lite",
+      "recovery_confidence": 0.95,
+      "spans": [],
+      "heading_candidates": [
+        "How Tata Motors reinvented its employer brand to engage Gen Z talent"
+      ],
+      "image_count": 1,
+      "rendered_image": "/private/tmp/Attend75-studyme-proof/research/studyme-proof/eight-chapter/artifacts/ob11/pages/page-5.jpg",
+      "needs_vision": true,
+      "extraction_warnings": [
+        "no native text",
+        "image-dominant page (70%)"
+      ]
+    },
+    {
+      "number": 6,
+      "width": 960.0,
+      "height": 540.0,
+      "native_text": "Motilal Oswal – “Switch- off from work”",
+      "recovered_text": "Motilal Oswal - \"Switch- off from work\"\n'Switch off from work after your shift,' Motilal Oswal tells employees\ncharyya, ET Bureau . Last Updated: Nov 08, 2023, 07:11 PM IST\nSynopsis\nThe policy, one of the first of its kind in corporate India, is aimed at improving employee wellness and productivity and applicable to about 9,500 of its 11,000 employees, group chief HR officer Niren Srivastava told ET. The new rule is extended to all employees from the level of senior managers and below.\nThinkStock Photos\nAs the debate over work hours rages on, Motilal Oswal Financial Services, one of the largest Indian broking and financial services firms, has rolled out a",
+      "recovery_model": "gemini-3.5-flash-lite",
+      "recovery_confidence": 0.95,
+      "spans": [
+        {
+          "id": "p6-s0",
+          "text": "Motilal Oswal – “Switch- off from work”",
+          "bbox": [
+            73.22,
+            60.26,
+            759.76,
+            104.21
+          ],
+          "font": "Calibri Light",
+          "font_size": 43.94,
+          "bold": false,
+          "italic": false
+        }
+      ],
+      "heading_candidates": [
+        "Motilal Oswal – “Switch- off from work”",
+        "Motilal Oswal – \"Switch- off from work\"",
+        "'Switch off from work after your shift,' Motilal Oswal tells employees",
+        "Synopsis"
+      ],
+      "image_count": 1,
+      "rendered_image": "/private/tmp/Attend75-studyme-proof/research/studyme-proof/eight-chapter/artifacts/ob11/pages/page-6.jpg",
+      "needs_vision": true,
+      "extraction_warnings": [
+        "image-dominant page (57%)"
+      ]
+    },
+    {
+      "number": 7,
+      "width": 960.0,
+      "height": 540.0,
+      "native_text": "Creating and Sustaining culture",
+      "recovered_text": "",
+      "recovery_model": null,
+      "recovery_confidence": null,
+      "spans": [
+        {
+          "id": "p7-s0",
+          "text": "Creating and Sustaining culture",
+          "bbox": [
+            147.46,
+            220.27,
+            812.33,
+            269.27
+          ],
+          "font": "Arial,Bold",
+          "font_size": 43.94,
+          "bold": true,
+          "italic": false
+        }
+      ],
+      "heading_candidates": [
+        "Creating and Sustaining culture"
+      ],
+      "image_count": 0,
+      "rendered_image": null,
+      "needs_vision": false,
+      "extraction_warnings": []
+    },
+    {
+      "number": 8,
+      "width": 960.0,
+      "height": 540.0,
+      "native_text": "How Organization Cultures Form",
+      "recovered_text": "",
+      "recovery_model": null,
+      "recovery_confidence": null,
+      "spans": [
+        {
+          "id": "p8-s0",
+          "text": "How Organization Cultures Form",
+          "bbox": [
+            198.82,
+            60.26,
+            761.96,
+            104.21
+          ],
+          "font": "Calibri Light",
+          "font_size": 43.94,
+          "bold": false,
+          "italic": false
+        }
+      ],
+      "heading_candidates": [
+        "How Organization Cultures Form"
+      ],
+      "image_count": 1,
+      "rendered_image": null,
+      "needs_vision": false,
+      "extraction_warnings": []
+    },
+    {
+      "number": 9,
+      "width": 960.0,
+      "height": 540.0,
+      "native_text": "1. How Culture Begins\n• Founders hire and keep only  employees who think and feel\nthe same way they do.\n• Founders indoctrinate and socialize these employees to their\nway of thinking and feeling.\n• The founders’ own behavior acts as a role model that\nencourages employees to identify with them and thereby\ninternalize their beliefs, values, and assumptions.",
+      "recovered_text": "",
+      "recovery_model": null,
+      "recovery_confidence": null,
+      "spans": [
+        {
+          "id": "p9-s0",
+          "text": "1. How Culture Begins",
+          "bbox": [
+            73.22,
+            60.26,
+            455.8,
+            104.21
+          ],
+          "font": "Calibri Light",
+          "font_size": 43.94,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p9-s1",
+          "text": "•",
+          "bbox": [
+            79.1,
+            169.31,
+            88.94,
+            200.64
+          ],
+          "font": "Arial",
+          "font_size": 28.1,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p9-s2",
+          "text": " Founders hire and keep only  employees who think and feel ",
+          "bbox": [
+            88.94,
+            173.66,
+            778.51,
+            201.77
+          ],
+          "font": "Calibri",
+          "font_size": 28.1,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p9-s3",
+          "text": "the same way they do.",
+          "bbox": [
+            97.1,
+            203.94,
+            353.45,
+            232.02
+          ],
+          "font": "Calibri",
+          "font_size": 28.08,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p9-s4",
+          "text": "•",
+          "bbox": [
+            79.1,
+            246.61,
+            88.94,
+            277.94
+          ],
+          "font": "Arial",
+          "font_size": 28.1,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p9-s5",
+          "text": " Founders indoctrinate and socialize these employees to their ",
+          "bbox": [
+            88.94,
+            250.96,
+            793.58,
+            279.07
+          ],
+          "font": "Calibri",
+          "font_size": 28.1,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p9-s6",
+          "text": "way of thinking and feeling.",
+          "bbox": [
+            97.1,
+            281.22,
+            409.62,
+            309.33
+          ],
+          "font": "Calibri",
+          "font_size": 28.1,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p9-s7",
+          "text": "•",
+          "bbox": [
+            79.1,
+            323.96,
+            88.93,
+            355.27
+          ],
+          "font": "Arial",
+          "font_size": 28.08,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p9-s8",
+          "text": " The founders’ own behavior acts as a role model that ",
+          "bbox": [
+            88.93,
+            328.31,
+            706.53,
+            356.39
+          ],
+          "font": "Calibri",
+          "font_size": 28.08,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p9-s9",
+          "text": "encourages employees to identify with them and thereby ",
+          "bbox": [
+            97.1,
+            358.53,
+            753.53,
+            386.64
+          ],
+          "font": "Calibri",
+          "font_size": 28.1,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p9-s10",
+          "text": "internalize their beliefs, values, and assumptions. ",
+          "bbox": [
+            97.1,
+            388.79,
+            661.21,
+            416.9
+          ],
+          "font": "Calibri",
+          "font_size": 28.1,
+          "bold": false,
+          "italic": false
+        }
+      ],
+      "heading_candidates": [
+        "1. How Culture Begins"
+      ],
+      "image_count": 0,
+      "rendered_image": null,
+      "needs_vision": false,
+      "extraction_warnings": []
+    },
+    {
+      "number": 10,
+      "width": 960.0,
+      "height": 540.0,
+      "native_text": "2. Keeping Culture Alive\n• Selection\n• Concern with how well the candidates will fit into the organization.\n• Provides information to candidates about the organization.\n• Top Management\n• Senior executives help establish behavioral norms that are adopted by the\norganization.\n• Socialization\n• The process that helps new employees adapt to the organization’s culture.",
+      "recovered_text": "",
+      "recovery_model": null,
+      "recovery_confidence": null,
+      "spans": [
+        {
+          "id": "p10-s0",
+          "text": "2. Keeping Culture Alive",
+          "bbox": [
+            73.22,
+            60.26,
+            484.63,
+            104.21
+          ],
+          "font": "Calibri Light",
+          "font_size": 43.94,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p10-s1",
+          "text": "•",
+          "bbox": [
+            73.22,
+            144.82,
+            83.05,
+            176.13
+          ],
+          "font": "Arial",
+          "font_size": 28.08,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p10-s2",
+          "text": " Selection",
+          "bbox": [
+            83.05,
+            149.17,
+            195.68,
+            177.25
+          ],
+          "font": "Calibri",
+          "font_size": 28.08,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p10-s3",
+          "text": "•",
+          "bbox": [
+            109.22,
+            180.41,
+            117.63,
+            207.2
+          ],
+          "font": "Arial",
+          "font_size": 24.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p10-s4",
+          "text": " Concern with how well the candidates will fit into the organization.",
+          "bbox": [
+            117.63,
+            184.13,
+            777.33,
+            208.16
+          ],
+          "font": "Calibri",
+          "font_size": 24.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p10-s5",
+          "text": "•",
+          "bbox": [
+            109.22,
+            211.4,
+            117.63,
+            238.19
+          ],
+          "font": "Arial",
+          "font_size": 24.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p10-s6",
+          "text": " Provides information to candidates about the organization.",
+          "bbox": [
+            117.63,
+            215.12,
+            700.12,
+            239.15
+          ],
+          "font": "Calibri",
+          "font_size": 24.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p10-s7",
+          "text": "•",
+          "bbox": [
+            73.22,
+            247.11,
+            83.05,
+            278.42
+          ],
+          "font": "Arial",
+          "font_size": 28.08,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p10-s8",
+          "text": " Top Management",
+          "bbox": [
+            83.05,
+            251.46,
+            290.76,
+            279.54
+          ],
+          "font": "Calibri",
+          "font_size": 28.08,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p10-s9",
+          "text": "•",
+          "bbox": [
+            109.22,
+            282.7,
+            117.63,
+            309.49
+          ],
+          "font": "Arial",
+          "font_size": 24.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p10-s10",
+          "text": " Senior executives help establish behavioral norms that are adopted by the ",
+          "bbox": [
+            117.63,
+            286.42,
+            852.22,
+            310.45
+          ],
+          "font": "Calibri",
+          "font_size": 24.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p10-s11",
+          "text": "organization.",
+          "bbox": [
+            127.22,
+            312.38,
+            254.16,
+            336.38
+          ],
+          "font": "Calibri",
+          "font_size": 24.0,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p10-s12",
+          "text": "•",
+          "bbox": [
+            73.22,
+            344.12,
+            83.05,
+            375.43
+          ],
+          "font": "Arial",
+          "font_size": 28.08,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p10-s13",
+          "text": " Socialization",
+          "bbox": [
+            83.05,
+            348.47,
+            232.83,
+            376.55
+          ],
+          "font": "Calibri",
+          "font_size": 28.08,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p10-s14",
+          "text": "•",
+          "bbox": [
+            109.22,
+            379.71,
+            117.63,
+            406.5
+          ],
+          "font": "Arial",
+          "font_size": 24.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p10-s15",
+          "text": " The process that helps new employees adapt to the organization’s culture.",
+          "bbox": [
+            117.63,
+            383.43,
+            848.95,
+            407.46
+          ],
+          "font": "Calibri",
+          "font_size": 24.02,
+          "bold": false,
+          "italic": false
+        }
+      ],
+      "heading_candidates": [
+        "2. Keeping Culture Alive"
+      ],
+      "image_count": 0,
+      "rendered_image": null,
+      "needs_vision": false,
+      "extraction_warnings": []
+    },
+    {
+      "number": 11,
+      "width": 960.0,
+      "height": 540.0,
+      "native_text": "Stages in the Socialization Process\nPrearrival Stage\nThe period of learning in the socialization process that occurs\nbefore a new employee joins the organization.\nEncounter Stage\nThe stage in the socialization process in which a new employee\nsees what the organization is really like and confronts the\npossibility that expectations and reality may diverge.\nMetamorphosis Stage\nThe stage in the socialization process in which a new employee\nchanges and adjusts to the work, work group, and organization.",
+      "recovered_text": "",
+      "recovery_model": null,
+      "recovery_confidence": null,
+      "spans": [
+        {
+          "id": "p11-s0",
+          "text": "Stages in the Socialization Process",
+          "bbox": [
+            73.22,
+            60.26,
+            659.61,
+            104.21
+          ],
+          "font": "Calibri Light",
+          "font_size": 43.94,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p11-s1",
+          "text": "Prearrival Stage",
+          "bbox": [
+            199.25,
+            111.6,
+            351.82,
+            135.6
+          ],
+          "font": "Calibri",
+          "font_size": 24.0,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p11-s2",
+          "text": "The period of learning in the socialization process that occurs ",
+          "bbox": [
+            199.25,
+            147.86,
+            745.78,
+            171.9
+          ],
+          "font": "Tahoma",
+          "font_size": 19.92,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p11-s3",
+          "text": "before a new employee joins the organization.",
+          "bbox": [
+            199.25,
+            171.86,
+            607.37,
+            195.9
+          ],
+          "font": "Tahoma",
+          "font_size": 19.92,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p11-s4",
+          "text": "Encounter Stage",
+          "bbox": [
+            199.25,
+            232.54,
+            358.01,
+            256.54
+          ],
+          "font": "Calibri",
+          "font_size": 24.0,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p11-s5",
+          "text": "The stage in the socialization process in which a new employee ",
+          "bbox": [
+            199.25,
+            268.76,
+            763.57,
+            292.83
+          ],
+          "font": "Tahoma",
+          "font_size": 19.94,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p11-s6",
+          "text": "sees what the organization is really like and confronts the ",
+          "bbox": [
+            199.25,
+            292.8,
+            713.56,
+            316.84
+          ],
+          "font": "Tahoma",
+          "font_size": 19.92,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p11-s7",
+          "text": "possibility that expectations and reality may diverge.",
+          "bbox": [
+            199.25,
+            316.78,
+            662.45,
+            340.85
+          ],
+          "font": "Tahoma",
+          "font_size": 19.94,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p11-s8",
+          "text": "Metamorphosis Stage",
+          "bbox": [
+            199.25,
+            368.31,
+            411.74,
+            392.34
+          ],
+          "font": "Calibri",
+          "font_size": 24.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p11-s9",
+          "text": "The stage in the socialization process in which a new employee ",
+          "bbox": [
+            199.25,
+            404.57,
+            763.57,
+            428.64
+          ],
+          "font": "Tahoma",
+          "font_size": 19.94,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p11-s10",
+          "text": "changes and adjusts to the work, work group, and organization.",
+          "bbox": [
+            199.25,
+            428.62,
+            764.04,
+            452.66
+          ],
+          "font": "Tahoma",
+          "font_size": 19.92,
+          "bold": false,
+          "italic": false
+        }
+      ],
+      "heading_candidates": [
+        "Stages in the Socialization Process"
+      ],
+      "image_count": 0,
+      "rendered_image": null,
+      "needs_vision": false,
+      "extraction_warnings": []
+    },
+    {
+      "number": 12,
+      "width": 960.0,
+      "height": 540.0,
+      "native_text": "A Socialization Model",
+      "recovered_text": "",
+      "recovery_model": null,
+      "recovery_confidence": null,
+      "spans": [
+        {
+          "id": "p12-s0",
+          "text": "A Socialization Model",
+          "bbox": [
+            73.22,
+            60.26,
+            444.02,
+            104.21
+          ],
+          "font": "Calibri Light",
+          "font_size": 43.94,
+          "bold": false,
+          "italic": false
+        }
+      ],
+      "heading_candidates": [
+        "A Socialization Model"
+      ],
+      "image_count": 1,
+      "rendered_image": null,
+      "needs_vision": false,
+      "extraction_warnings": []
+    },
+    {
+      "number": 13,
+      "width": 960.0,
+      "height": 540.0,
+      "native_text": "How Employees Learn Culture\n• Stories\n• Rituals\n• Material Symbols\n• Language",
+      "recovered_text": "How Employees Learn Culture\nStories\nRituals\nMaterial Symbols\nLanguage",
+      "recovery_model": "gemini-3.5-flash-lite",
+      "recovery_confidence": 0.98,
+      "spans": [
+        {
+          "id": "p13-s0",
+          "text": "How Employees Learn Culture",
+          "bbox": [
+            21.05,
+            52.26,
+            542.14,
+            96.21
+          ],
+          "font": "Calibri Light",
+          "font_size": 43.94,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p13-s1",
+          "text": "• Stories",
+          "bbox": [
+            75.48,
+            143.31,
+            172.61,
+            170.1
+          ],
+          "font": "Arial",
+          "font_size": 24.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p13-s2",
+          "text": "• Rituals",
+          "bbox": [
+            75.48,
+            180.77,
+            171.24,
+            207.56
+          ],
+          "font": "Arial",
+          "font_size": 24.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p13-s3",
+          "text": "• Material Symbols",
+          "bbox": [
+            75.48,
+            218.26,
+            282.0,
+            245.02
+          ],
+          "font": "Arial",
+          "font_size": 24.0,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p13-s4",
+          "text": "• Language",
+          "bbox": [
+            75.48,
+            255.72,
+            204.62,
+            282.48
+          ],
+          "font": "Arial",
+          "font_size": 24.0,
+          "bold": false,
+          "italic": false
+        }
+      ],
+      "heading_candidates": [
+        "How Employees Learn Culture"
+      ],
+      "image_count": 7,
+      "rendered_image": "/private/tmp/Attend75-studyme-proof/research/studyme-proof/eight-chapter/artifacts/ob11/pages/page-13.jpg",
+      "needs_vision": true,
+      "extraction_warnings": [
+        "image-dominant page (70%)"
+      ]
+    },
+    {
+      "number": 14,
+      "width": 960.0,
+      "height": 540.0,
+      "native_text": "",
+      "recovered_text": "Elements of Culture\nTangible Artifacts of Organisational Culture\nPhysical Structures\nRituals/Ceremonies\nStories\nLanguage\nIntangible Artifacts of Organisational Culture\nBeliefs\nValues\nAssumptions\nVISUAL: Iceberg model showing Tangible Artifacts above the water line and Intangible Artifacts below the water line.",
+      "recovery_model": "gemini-3.5-flash-lite",
+      "recovery_confidence": 0.98,
+      "spans": [],
+      "heading_candidates": [
+        "Elements of Culture"
+      ],
+      "image_count": 1,
+      "rendered_image": "/private/tmp/Attend75-studyme-proof/research/studyme-proof/eight-chapter/artifacts/ob11/pages/page-14.jpg",
+      "needs_vision": true,
+      "extraction_warnings": [
+        "no native text",
+        "image-dominant page (52%)"
+      ]
+    },
+    {
+      "number": 15,
+      "width": 960.0,
+      "height": 540.0,
+      "native_text": "Rituals\nTeam outings and fun games\nBirthday celebrations",
+      "recovered_text": "Rituals\nBirthday celebrations\nTeam outings and fun games",
+      "recovery_model": "gemini-3.8-flash",
+      "recovery_confidence": 0.98,
+      "spans": [
+        {
+          "id": "p15-s0",
+          "text": "Rituals ",
+          "bbox": [
+            73.22,
+            60.26,
+            200.57,
+            104.21
+          ],
+          "font": "Calibri Light",
+          "font_size": 43.94,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p15-s1",
+          "text": "Team outings and fun games",
+          "bbox": [
+            441.17,
+            416.27,
+            650.26,
+            434.27
+          ],
+          "font": "Calibri",
+          "font_size": 18.0,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p15-s2",
+          "text": "Birthday celebrations",
+          "bbox": [
+            85.22,
+            439.36,
+            240.04,
+            457.36
+          ],
+          "font": "Calibri",
+          "font_size": 18.0,
+          "bold": false,
+          "italic": false
+        }
+      ],
+      "heading_candidates": [
+        "Rituals"
+      ],
+      "image_count": 2,
+      "rendered_image": "/private/tmp/Attend75-studyme-proof/research/studyme-proof/eight-chapter/artifacts/ob11/pages/page-15.jpg",
+      "needs_vision": true,
+      "extraction_warnings": [
+        "image-dominant page (32%)"
+      ]
+    },
+    {
+      "number": 16,
+      "width": 960.0,
+      "height": 540.0,
+      "native_text": "Conveying organizational culture through\nstories",
+      "recovered_text": "Conveying organizational culture through stories\nSOUTHWEST\nStar of the Month\nDeante Green\nRamp Agent Supervisor\nWhen DeAnte Green joined Southwest from AirTran Airways four years ago, he fervently adopted the Company's Culture. A beloved Leader, DeAnte says he learned how to treat people from his grandfather. Whether it's bringing in doughnuts or ensuring his Employees have the resources they need, DeAnte lives the Southwest Way. In fact, his favorite part of being an Atlanta-based Ramp Agent Supervisor is when storms roll in and his Team comes together to solve problems. On and off the clock, DeAnte feels called to serve and recently donated to his hometown of Flint, Michigan, to support the city during its water crisis. DeAnte exemplifies Southwest's rally cry: one Team, all Heart.\nRead more about Deante\nDeAnte Green, Ramp Agent Supervisor at Southwest, exemplifies Southwest's company culture with his service-oriented mindset.",
+      "recovery_model": "gemini-3.8-flash",
+      "recovery_confidence": 0.96,
+      "spans": [
+        {
+          "id": "p16-s0",
+          "text": "Conveying organizational culture through ",
+          "bbox": [
+            73.22,
+            36.5,
+            794.65,
+            80.45
+          ],
+          "font": "Calibri Light",
+          "font_size": 43.94,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p16-s1",
+          "text": "stories",
+          "bbox": [
+            73.22,
+            84.06,
+            189.08,
+            127.98
+          ],
+          "font": "Calibri Light",
+          "font_size": 43.92,
+          "bold": false,
+          "italic": false
+        }
+      ],
+      "heading_candidates": [
+        "Conveying organizational culture through",
+        "stories",
+        "Conveying organizational culture through stories",
+        "Star of the Month"
+      ],
+      "image_count": 1,
+      "rendered_image": "/private/tmp/Attend75-studyme-proof/research/studyme-proof/eight-chapter/artifacts/ob11/pages/page-16.jpg",
+      "needs_vision": true,
+      "extraction_warnings": [
+        "image-dominant page (48%)"
+      ]
+    },
+    {
+      "number": 17,
+      "width": 960.0,
+      "height": 540.0,
+      "native_text": "How Organization Cultures Form",
+      "recovered_text": "",
+      "recovery_model": null,
+      "recovery_confidence": null,
+      "spans": [
+        {
+          "id": "p17-s0",
+          "text": "How Organization Cultures Form",
+          "bbox": [
+            198.82,
+            60.26,
+            761.96,
+            104.21
+          ],
+          "font": "Calibri Light",
+          "font_size": 43.94,
+          "bold": false,
+          "italic": false
+        }
+      ],
+      "heading_candidates": [
+        "How Organization Cultures Form"
+      ],
+      "image_count": 1,
+      "rendered_image": null,
+      "needs_vision": false,
+      "extraction_warnings": []
+    },
+    {
+      "number": 18,
+      "width": 960.0,
+      "height": 540.0,
+      "native_text": "Hofstede’s Cultural Dimensions",
+      "recovered_text": "",
+      "recovery_model": null,
+      "recovery_confidence": null,
+      "spans": [
+        {
+          "id": "p18-s0",
+          "text": "Hofstede’s Cultural Dimensions",
+          "bbox": [
+            220.37,
+            220.5,
+            759.78,
+            264.45
+          ],
+          "font": "Calibri Light",
+          "font_size": 43.94,
+          "bold": false,
+          "italic": false
+        }
+      ],
+      "heading_candidates": [
+        "Hofstede’s Cultural Dimensions"
+      ],
+      "image_count": 0,
+      "rendered_image": null,
+      "needs_vision": false,
+      "extraction_warnings": []
+    },
+    {
+      "number": 19,
+      "width": 960.0,
+      "height": 540.0,
+      "native_text": "",
+      "recovered_text": "Cultural Differences When Communicating\nWhy didn't he shake my hand?\nWhat now?\nShould I give him my card?\nShe's a bit close!\nVISUAL: Thought bubble 'Why didn't he shake my hand?' points to a person in the crowd.\nVISUAL: Thought bubble 'What now?' points to a person bowing.\nVISUAL: Thought bubble 'Should I give him my card?' points to a person facing another person.\nVISUAL: Thought bubble 'She's a bit close!' points to a person standing near another.",
+      "recovery_model": "gemini-3.8-flash",
+      "recovery_confidence": 0.95,
+      "spans": [],
+      "heading_candidates": [
+        "Cultural Differences When Communicating"
+      ],
+      "image_count": 1,
+      "rendered_image": "/private/tmp/Attend75-studyme-proof/research/studyme-proof/eight-chapter/artifacts/ob11/pages/page-19.jpg",
+      "needs_vision": true,
+      "extraction_warnings": [
+        "no native text"
+      ]
+    }
+  ],
+  "parser_version": "source-ir-v2"
+}

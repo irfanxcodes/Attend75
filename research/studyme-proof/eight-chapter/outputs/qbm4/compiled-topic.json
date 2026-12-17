@@ -1,0 +1,216 @@
+{
+  "topic_id": "t5",
+  "title": "North-West Corner Method (NWCM)",
+  "central_idea": "The North‑West Corner Method constructs an initial feasible solution for a transportation problem by repeatedly allocating the minimum of the remaining supply and demand starting at the upper‑left cell and moving down or right according to which side is exhausted.",
+  "blocks": [
+    {
+      "type": "flow",
+      "title": "Step‑by‑Step Decision Flow",
+      "nodes": [
+        {
+          "label": "Start at (1,1)",
+          "explanation": "Allocate X₁₁ = min(a₁,b₁)",
+          "source": {
+            "pages": [
+              13
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Supply exhausted?",
+          "explanation": "If a₁ = X₁₁, go to cell (2,1)",
+          "source": {
+            "pages": [
+              13
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Demand exhausted?",
+          "explanation": "If b₁ = X₁₁, go to cell (1,2)",
+          "source": {
+            "pages": [
+              13
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Equal supply & demand",
+          "explanation": "If a₁ = b₁, move to cell (2,2)",
+          "source": {
+            "pages": [
+              13
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Repeat",
+          "explanation": "Apply the same rule to the new cell until the south‑east corner is reached",
+          "source": {
+            "pages": [
+              13
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          13
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "catalogue",
+      "title": "Worked Example 1 (Pages 20‑24)",
+      "items": [
+        {
+          "label": "Initial data",
+          "explanation": "Supplies: S1=7, S2=9, S3=18; Demands: D1=19, D2=30, D3=50, D4=10",
+          "source": {
+            "pages": [
+              20
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Allocation sequence",
+          "explanation": "X₁₁=7 (supply exhausted → move down), X₂₁=9 (supply exhausted → move down), X₃₁=19 (demand exhausted → move right), … until X₃₄=10 in the south‑east corner",
+          "source": {
+            "pages": [
+              21,
+              22,
+              23,
+              24
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Resulting BFS cost",
+          "explanation": "Total cost = 19·5+30·2+30·6+40·3+70·4+20·14 = Rs 1015",
+          "source": {
+            "pages": [
+              24
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          20,
+          21,
+          22,
+          23,
+          24
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "catalogue",
+      "title": "Worked Example 2 (Pages 25‑28)",
+      "items": [
+        {
+          "label": "Problem data",
+          "explanation": "Supplies: Dhulikhel 20, Hetauda 40, Bharatpur 40, Pokhara 25; Demands: Civil 40, Kathmandu 30, People’s 55",
+          "source": {
+            "pages": [
+              25,
+              26,
+              27
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "NWCM allocations",
+          "explanation": "Allocate 20 to (Dhulikhel, Civil), 20 to (Hetauda, Civil), 20 to (Bharatpur, Kathmandu), 10 to (Bharatpur, People’s), 25 to (Pokhara, People’s) – all steps follow the core procedure",
+          "source": {
+            "pages": [
+              28
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "BFS verification",
+          "explanation": "Number of allocations = m+n‑1 = 4+3‑1 = 6, matching the rule for a basic feasible solution",
+          "source": {
+            "pages": [
+              28
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          25,
+          26,
+          27,
+          28
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "catalogue",
+      "title": "Worked Example 3 (Pages 30‑31)",
+      "items": [
+        {
+          "label": "Problem data",
+          "explanation": "Supplies: O1 19, O2 37, O3 34; Demands: D1 16, D2 18, D3 31, D4 25",
+          "source": {
+            "pages": [
+              30
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "NWCM allocations",
+          "explanation": "X₁₁=16 (supply left 3 → move right), X₁₂=3 (supply exhausted → move down), X₂₂=15 (demand left 3 → move right), X₂₃=18 (supply exhausted → move down), X₃₃=13 (demand left 18 → move right), X₃₄=25 (south‑east corner)",
+          "source": {
+            "pages": [
+              31
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          30,
+          31
+        ],
+        "span_ids": []
+      }
+    }
+  ],
+  "covered_source_pages": [
+    12,
+    13,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    30,
+    31
+  ],
+  "unresolved_issues": [],
+  "compiler_model": "openai/gpt-oss-120b",
+  "prompt_version": "topic-compiler-v3"
+}

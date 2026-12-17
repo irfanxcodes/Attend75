@@ -1,0 +1,187 @@
+{
+  "topic_id": "t2",
+  "title": "Application Programming Interface (API)",
+  "central_idea": "An API is a set of rules or functions that bridges software components and allows programs to use ready-made functions, operating at the source code level to save time and effort.",
+  "blocks": [
+    {
+      "type": "prose",
+      "title": "API Definition and Function",
+      "text": "An API acts as a bridge or helper between software components, allowing one program to talk to another and use system services without knowing how they work inside. It operates at the source code level to connect applications and libraries.",
+      "source": {
+        "pages": [
+          2,
+          5
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "catalogue",
+      "title": "Key Points of API",
+      "items": [
+        {
+          "label": "Bridge",
+          "explanation": "Acts as a bridge between software components.",
+          "source": {
+            "pages": [
+              5
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Ready-made functions",
+          "explanation": "Provides ready-made functions to save time and effort.",
+          "source": {
+            "pages": [
+              5
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Interaction",
+          "explanation": "Helps programs interact with the operating system, hardware, and other applications.",
+          "source": {
+            "pages": [
+              5
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          5
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "catalogue",
+      "title": "What API Does",
+      "items": [
+        {
+          "label": "Open files",
+          "explanation": "Allows programs to open files without directly accessing the disk.",
+          "source": {
+            "pages": [
+              3,
+              4
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Access database",
+          "explanation": "Enables database access, such as MySQL DB accessing system metrics.",
+          "source": {
+            "pages": [
+              4
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Display graphics",
+          "explanation": "Helps display graphics and user interfaces (GUI), like using print() to display output.",
+          "source": {
+            "pages": [
+              4
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Use internet services",
+          "explanation": "Permits programs to utilize internet services.",
+          "source": {
+            "pages": [
+              4
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          3,
+          4
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "catalogue",
+      "title": "Real-World API Examples",
+      "items": [
+        {
+          "label": "POSIX",
+          "explanation": "A standard set of rules and APIs used in Unix/Linux systems to interact with the OS.",
+          "source": {
+            "pages": [
+              4
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Microsoft Windows API",
+          "explanation": "Used for Windows applications.",
+          "source": {
+            "pages": [
+              5
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Java API",
+          "explanation": "Consists of predefined Java functions.",
+          "source": {
+            "pages": [
+              5
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Google Maps API",
+          "explanation": "Used to show maps in apps.",
+          "source": {
+            "pages": [
+              5
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "YouTube API",
+          "explanation": "Used to play videos in apps.",
+          "source": {
+            "pages": [
+              5
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          4,
+          5
+        ],
+        "span_ids": []
+      }
+    }
+  ],
+  "covered_source_pages": [
+    2,
+    3,
+    4,
+    5
+  ],
+  "unresolved_issues": [],
+  "compiler_model": "gemini-3.5-flash-lite",
+  "prompt_version": "topic-compiler-v3"
+}

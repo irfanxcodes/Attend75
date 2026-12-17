@@ -1,0 +1,480 @@
+SOURCE_ID: qbm7
+TITLE_HINT: Queuing Models and Waiting Lines
+Use only the source below. [[page:N]] is the required citation format.
+
+[[page:1]]
+HEADING CANDIDATES: Queuing Models / Waiting Line Model | Why is there waiting?
+Queuing Models / Waiting Line Model
+Why is there waiting?
+Waiting lines occur when there is a temporary imbalance between supply
+(service) and demand (arrival of customers).
+Because services cannot be performed ahead of time and stored until needed, the
+system at times becomes temporarily overloaded, giving rise to waiting lines.
+From a managerial perspective, the key is to determine the balance that will provide
+an adequate level of service at a reasonable cost.
+
+[[page:2]]
+HEADING CANDIDATES: Queuing Models / Waiting Line Model | Characteristic of Waiting line | The main characteristics are:
+Queuing Models / Waiting Line Model
+Characteristic of Waiting line
+The main characteristics are:
+1. Population source
+2. Number of servers (channels)
+3. Arrival and service patterns
+4. Queue discipline (order of service)
+5. Queue length
+
+[[page:3]]
+HEADING CANDIDATES: Characteristic of Waiting line | Queuing Models / Waiting Line Model | 1. Population source | Infinite-source:
+Characteristic of Waiting line
+Queuing Models / Waiting Line Model
+1. Population source
+Finite-Source: When the potential number of customers is limited.
+e.g., If a repairman responsible for 10 machines in a company. The potential number
+of machines that might need repairs at any one time cannot exceed 10.
+Infinite-source: When the potential number of customers is unlimited.
+e.g., Supermarkets, banks, and toll bridges.
+
+[[page:4]]
+HEADING CANDIDATES: Queuing Models / Waiting Line Model | Characteristic of Waiting line | 2. Number of servers (channels) | single | multiple- | server | single-server systems | Multiple-server systems
+Queuing Models / Waiting Line Model
+Characteristic of Waiting line
+2. Number of servers (channels)
+Systems can be either single- or multiple-
+server.
+Examples of single-server systems are small
+grocery stores with one checkout counter,
+single-bay car washes.
+Multiple-server systems are commonly found
+in banks, at airline ticket counters, railway
+reservation counter.
+
+[[page:5]]
+HEADING CANDIDATES: Queuing Models / Waiting Line Model | Characteristic of Waiting line | 3. Arrival and service patterns
+Queuing Models / Waiting Line Model
+Characteristic of Waiting line
+3. Arrival and service patterns
+Waiting lines are a direct result of arrival
+and service variability.
+The variabilities can be described by
+theoretical distributions.
+Assumption is that the arrival can be
+described by a Poisson distribution and
+the service time can be described by an
+Exponential distribution.
+
+[[page:6]]
+HEADING CANDIDATES: Queuing Models / Waiting Line Model | Characteristic of Waiting line | 4. Queue discipline (order of service) | FCFS (FIFO) | 5. Queue length
+Queuing Models / Waiting Line Model
+Characteristic of Waiting line
+4. Queue discipline (order of service)
+Queue discipline refers to the order in which customers are processed
+FCFS (FIFO), e.g., Banks, stores, post-office
+Priority, e.g., hospital emergency
+5. Queue length
+Finite queue length, e.g., car service centre (due to parking limitation)
+Infinite queue length, e.g., Reservation counter
+
+[[page:7]]
+HEADING CANDIDATES: Queuing Models / Waiting Line Model
+Queuing Models / Waiting Line Model
+Reneging, Jockeying, & Balking
+When customer become impatient Reneging, Jockeying, & Balking occur.
+1. Reneging: waiting customers grow impatient and leave the line
+2. Jockeying: customers switch to another line
+3. Balking: upon arriving, customers decide the line is too long and, therefore, do not
+enter the line.
+Note: The models in this chapter assume customers are patient, that is, that
+customers enter the waiting line and remain until they are served.
+
+[[page:8]]
+HEADING CANDIDATES: Queuing Models / Waiting Line Model | Queuing System/ Waiting Line System
+Queuing Models / Waiting Line Model
+Queuing System/ Waiting Line System
+Service system
+Input
+Source
+Waiting
+Service
+line
+facility
+© 1995 Corel Corp.
+
+[[page:9]]
+HEADING CANDIDATES: Queuing Models / Waiting Line Model | Queuing System/ Waiting Line System | Measures of Waiting-line performance
+Queuing Models / Waiting Line Model
+Queuing System/ Waiting Line System
+Measures of Waiting-line performance
+The operations manager typically looks at three measures when evaluating existing
+or proposed service systems.
+1. The average number of customers waiting, either in line or in the system.
+2. The average time customers wait, either in line or in the system.
+3. System utilization, which refers to the percentage of capacity utilized.
+
+[[page:10]]
+HEADING CANDIDATES: Queuing Models / Waiting Line Model
+Queuing Models / Waiting Line Model
+[VISION RECOVERY: gemini-3.5-flash-lite; confidence=0.98]
+Queuing Models / Waiting Line Model
+Symbol | Represents
+λ | Customer arrival rate
+μ | Service rate per server
+Lq | The average number of customers waiting for service
+Ls | The average number of customers in the system (waiting and/or being served)
+r | The average number of customers being served
+ρ | The system utilization
+Wq | The average time customers wait in line
+Ws | The average time customers spend in the system (waiting in line and service time)
+1/μ | Service time
+Note: The arrival and service rates, represented by λ and μ, must be in the same units (e.g., customers per hour, customers per minute).
+TABLE: Symbol | Represents
+TABLE: λ | Customer arrival rate
+TABLE: μ | Service rate per server
+TABLE: Lq | The average number of customers waiting for service
+TABLE: Ls | The average number of customers in the system (waiting and/or being served)
+TABLE: r | The average number of customers being served
+TABLE: ρ | The system utilization
+TABLE: Wq | The average time customers wait in line
+TABLE: Ws | The average time customers spend in the system (waiting in line and service time)
+TABLE: 1/μ | Service time
+EXTRACTION WARNING: image-dominant page (47%)
+
+[[page:11]]
+HEADING CANDIDATES: Queuing Models / Waiting Line Model
+Queuing Models / Waiting Line Model
+The average number of customers being served
+The average number of customers waiting in line
+The average number of customers waiting in the system
+௦
+௤
+The average time customers wait in line
+[VISION RECOVERY: gemini-3.5-flash-lite; confidence=0.98]
+Queuing Models / Waiting Line Model
+The average number of customers being served
+The average number of customers waiting in line
+The average number of customers waiting in the system
+The average time customers wait in
+FORMULA: r = λ / μ
+FORMULA: Lq = λ^2 / (μ(μ - λ))
+FORMULA: Ls = Lq + r
+FORMULA: Wq = Lq / λ
+EXTRACTION WARNING: formula symbols may be corrupted
+
+[[page:12]]
+HEADING CANDIDATES: Queuing Models / Waiting Line Model
+Queuing Models / Waiting Line Model
+The average time customers wait in system
+System utilization
+Probability of zero customer in the system
+Probability of n customers in the system
+Probability of less than n customers in the system
+
+[[page:13]]
+HEADING CANDIDATES: Queuing Models / Waiting Line Model
+Queuing Models / Waiting Line Model
+Q. Customers arrive at a bakery at an average rate of 18 per hour on weekday
+mornings. The arrival distribution can be described by a Poisson distribution with a
+mean of 18. Each clerk can serve a customer in an average of three minutes; this
+time can be described by an exponential distribution with a mean of 3.0 minutes.
+a. What are the arrival and service rates?
+b. Compute the average number of customers being served at any time.
+c. Suppose the average number of customers waiting in line is 8.1. Compute the
+average number of customers in the system
+d. Determine the system utilization for M = 1 server.
+
+[[page:14]]
+HEADING CANDIDATES: Queuing Models / Waiting Line Model
+Queuing Models / Waiting Line Model
+
+[[page:15]]
+HEADING CANDIDATES: Queuing Models / Waiting Line Model
+Queuing Models / Waiting Line Model
+Q An airline is planning to open a ticket desk, staffed by one ticket agent. It is
+estimated that requests for tickets will average 15 per hour, and requests will have a
+Poisson distribution. Service time is assumed to be exponentially distributed.
+Previous experience suggests that mean service time should average about 3 minutes
+per request. Determine each of the following:
+a. System utilization.
+b. Percentage of time the server (agent) will be idle.
+c. The expected number of customers waiting to be served.
+d. The average time customers will spend in the system.
+e. The probability of zero customers in the system and the probability of four
+customers in the system.
+
+[[page:16]]
+HEADING CANDIDATES: Queuing Models / Waiting Line Model
+Queuing Models / Waiting Line Model
+[VISION RECOVERY: gemini-3.5-flash-lite; confidence=0.98]
+Queuing Models / Waiting Line Model
+λ = 15 customers per hour
+μ = 20 customers per hour
+a. ρ = λ / Mμ = 15 / 1(20) = .75
+b. Percentage idle time = 1 - ρ = 1 - .75 = .25, or 25 percent
+c. Lq = λ^2 / (μ(μ - λ)) = 15^2 / 20(20 - 15) = 2.25 customers
+d. Ws = (Lq / λ) + (1 / μ) = (2.25 / 15) + (1 / 20) = .20 hour, or 12 minutes
+e. P0 = 1 - (λ / μ) = 1 - (15 / 20) = .25 and P4 = P0 * (λ / μ)^4 = .25 * (15 / 20)^4 = .079
+FORMULA: ρ = λ / (Mμ) = 15 / (1(20)) = .75
+FORMULA: Percentage idle time = 1 - ρ = 1 - .75 = .25
+FORMULA: Lq = λ^2 / (μ(μ - λ)) = 15^2 / (20(20 - 15)) = 2.25
+FORMULA: Ws = (Lq / λ) + (1 / μ) = (2.25 / 15) + (1 / 20) = .20
+FORMULA: P0 = 1 - (λ / μ) = 1 - (15 / 20) = .25
+FORMULA: P4 = P0 * (λ / μ)^4 = .25 * (15 / 20)^4 = .079
+EXTRACTION WARNING: image-dominant page (35%)
+
+[[page:17]]
+HEADING CANDIDATES: Queuing Models / Waiting Line Model
+Queuing Models / Waiting Line Model
+Kendall’s notation = Model M/M/1:/ (Markovian arrival/Markovian service/single
+server: infinite queue length/infinite population)
+Q. Assume a drive-up window at a fast-food restaurant.
+Customers arrive at the rate of 25 per hour.
+The employee can serve one customer every two minutes.
+Assume Poisson arrival and exponential service rates
+Determine:
+A)  What is the average utilization of the employee? (system utilization)
+B)  What is the average number of customers in line?
+C)  What is the average number of customers in the system?
+D)  What is the average waiting time in line?
+E)  What is the average waiting time in the system?
+F)  What is the probability that exactly two cars will be
+in the system?
+
+[[page:18]]
+HEADING CANDIDATES: Queuing Models / Waiting Line Model | = 25 cust / hr | 1 customer | 2 mins (1hr / 60 mins) | = 30 cust / hr | 25 cust / hr | 30 cust / hr | .8333 | A) What is the average utilization of the employee?
+Queuing Models / Waiting Line Model
+A)  What is the average utilization of the employee?
+=  25 cust / hr
+=  25 cust / hr
+
+
+
+
+=
+1 customer
+2 mins (1hr / 60 mins) =  30 cust / hr
+=
+1 customer
+2 mins (1hr / 60 mins) =  30 cust / hr
+=
+=  25 cust / hr
+=
+=  25 cust / hr
+30 cust / hr  =  .8333
+30 cust / hr  =  .8333
+
+
+
+
+
+
+[VISION RECOVERY: gemini-3.5-flash-lite; confidence=0.98]
+Queuing Models / Waiting Line Model
+A) What is the average utilization of the employee?
+λ = 25 cust / hr
+μ = 1 customer / 2 mins (1hr / 60 mins) = 30 cust / hr
+ρ = λ / μ = (25 cust / hr) / (30 cust / hr) = .8333
+FORMULA: μ = 1 / (2 mins (1 hr / 60 mins)) = 30 cust / hr
+FORMULA: ρ = λ / μ = 25 / 30 = .8333
+EXTRACTION WARNING: formula symbols may be corrupted
+
+[[page:19]]
+HEADING CANDIDATES: Queuing Models / Waiting Line Model | 4.167 | 25) | 30(30 | (25) | (30 | B) What is the average number of customers in line? | C) What is the average number of customers in the system?
+Queuing Models / Waiting Line Model
+B)  What is the average number of customers in line?
+2
+2
+2
+2
+
+Lq
+
+Lq
+4.167
+=
+25)
+-
+30(30
+(25)
+=
+)
+-
+(
+=
+(25)
+=
+)
+-
+(
+=
+4.167
+=
+25)
+-
+30(30
+
+
+
+
+
+
+C)  What is the average number of customers in the system?
+
+Ls
+
+Ls
+5
+=
+25)
+-
+(30
+5
+=
+25)
+-
+(30
+25
+=
+-
+=
+
+
+25
+=
+-
+=
+
+
+[VISION RECOVERY: gemini-3.5-flash-lite; confidence=0.98]
+Queuing Models / Waiting Line Model
+B) What is the average number of customers in line?
+C) What is the average number of customers in the system?
+FORMULA: Lq = λ^2 / (μ(μ - λ)) = (25)^2 / (30(30 - 25)) = 4.167
+FORMULA: Ls = λ / (μ - λ) = 25 / (30 - 25) = 5
+EXTRACTION WARNING: formula symbols may be corrupted
+
+[[page:20]]
+HEADING CANDIDATES: Queuing Models / Waiting Line Model | mins | hrs | .1667 | D) What is the average waiting time in line? | E) What is the average waiting time in the system?
+Queuing Models / Waiting Line Model
+D)  What is the average waiting time in line?
+mins
+10
+=
+hrs
+.1667
+=
+=
+
+Lq
+Wq
+mins
+10
+=
+hrs
+.1667
+=
+=
+
+Lq
+Wq
+E)  What is the average waiting time in the system?
+Ls
+Ws
+Ls
+Ws
+mins
+12
+=
+hrs
+.2
+=
+= 
+mins
+12
+=
+hrs
+.2
+=
+= 
+[VISION RECOVERY: gemini-3.5-flash-lite; confidence=0.98]
+Queuing Models / Waiting Line Model
+D) What is the average waiting time in line?
+E) What is the average waiting time in the system?
+FORMULA: Wq = Lq / λ = .1667 hrs = 10 mins
+FORMULA: Ws = Ls / λ = .2 hrs = 12 mins
+EXTRACTION WARNING: formula symbols may be corrupted
+
+[[page:21]]
+HEADING CANDIDATES: Queuing Models / Waiting Line Model | ( 1 - | ) ( | p = (1- | .1157
+Queuing Models / Waiting Line Model
+F)  What is the probability that exactly two cars will be
+in the system (one being served and the other waiting in
+line)?
+p
+=
+( 1 -
+n
+
+
+) (
+)
+p
+=
+( 1 -
+n
+n
+
+
+n
+
+
+
+
+) (
+)
+p  =  (1-
+=
+2
+25
+30
+)(
+)
+.1157
+p  =  (1-
+=
+2
+2
+25
+30
+2
+25
+30
+25
+30
+)(
+)
+.1157
+[VISION RECOVERY: gemini-3.5-flash-lite; confidence=1.0]
+F) What is the probability that exactly two cars will be in the system (one being served and the other waiting in line)?
+FORMULA: p_n = (1 - lambda / mu) (lambda / mu)^n
+FORMULA: p_2 = (1 - 25 / 30) (25 / 30)^2 = .1157
+EXTRACTION WARNING: formula symbols may be corrupted
+
+[[page:22]]
+HEADING CANDIDATES: Queuing Models / Waiting Line Model
+Queuing Models / Waiting Line Model
+Q. Customers arrive at a clinic at the rate of 8/hour (Poisson arrival) and the doctor
+can serve at the rate of 9/hour (exponential).
+(a) What is the probability that a customer does not join the queue and walks into the
+doctor’s  room?
+(b) What is the probability that there is no queue?
+(c) What is the probability that there are 10 customers in the system?
+(d) What is the expected number in the system?
+(e) What is the expected waiting time in the queue?
+
+[[page:23]]
+Solution: Given = 8/hour, = 9/hour
+(a) The customer goes directly to the doctor when there is no one in the system. The
+probability is:
+(b) There is no queue when there is either no one in the system or there is one
+person in the system. The probability is:
+(c) The probability that there are 10 customers in the system is:

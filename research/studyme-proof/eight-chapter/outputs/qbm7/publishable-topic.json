@@ -1,0 +1,203 @@
+{
+  "topic_id": "t12",
+  "title": "Fast-Food Drive-Up Window and Clinic Problems",
+  "central_idea": "Waiting line performance metrics and probabilities are evaluated for single-server M/M/1 queueing models using customer arrival and service rates.",
+  "blocks": [
+    {
+      "type": "prose",
+      "title": "Kendall's Notation for the Single-Server Model",
+      "text": "The queueing model is formally denoted in Kendall's notation as M/M/1:∞/∞. This shorthand designates Markovian (Poisson) arrivals, Markovian (exponential) service times, a single server, infinite queue capacity, and an infinite calling population.",
+      "source": {
+        "pages": [
+          17
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "worked_method",
+      "title": "Fast-Food Drive-Up Window Performance Analysis",
+      "question": "A fast-food drive-up window operates with Poisson arrivals at 25 customers per hour and exponential service taking 2 minutes per customer. Determine the employee utilization, average line length, average system length, average waiting times (line and system), and the probability of exactly two cars in the system.",
+      "givens": [
+        "Arrival rate (\\lambda) = 25 customers/hour",
+        "Service time = 1 customer per 2 minutes"
+      ],
+      "steps": [
+        {
+          "label": "Service Rate Conversion",
+          "expression": "\\mu = \\frac{1}{2 \\text{ mins} \\times (1 \\text{ hr} / 60 \\text{ mins})} = 30 \\text{ cust / hr}",
+          "explanation": "Convert the service duration into customer capacity per hour.",
+          "verified": true,
+          "source": {
+            "pages": [
+              18
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Average Employee Utilization",
+          "expression": "\\rho = \\frac{\\lambda}{\\mu} = \\frac{25}{30} = 0.8333",
+          "explanation": "Calculate system utilization as the ratio of arrival rate to service rate.",
+          "verified": true,
+          "source": {
+            "pages": [
+              18
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Average Number of Customers in Line",
+          "expression": "L_q = \\frac{\\lambda^2}{\\mu(\\mu - \\lambda)} = \\frac{25^2}{30(30 - 25)} = 4.167",
+          "explanation": "Compute the average queue length excluding the customer being served.",
+          "verified": true,
+          "source": {
+            "pages": [
+              19
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Average Number of Customers in the System",
+          "expression": "L_s = \\frac{\\lambda}{\\mu - \\lambda} = \\frac{25}{30 - 25} = 5",
+          "explanation": "Compute the total average number of customers waiting and being served.",
+          "verified": true,
+          "source": {
+            "pages": [
+              19
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Average Waiting Time in Line",
+          "expression": "W_q = \\frac{L_q}{\\lambda} = \\frac{4.167}{25} = 0.1667 \\text{ hrs} = 10 \\text{ mins}",
+          "explanation": "Determine the average time a customer spends waiting before service begins.",
+          "verified": true,
+          "source": {
+            "pages": [
+              20
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Average Waiting Time in the System",
+          "expression": "W_s = \\frac{L_s}{\\lambda} = \\frac{5}{25} = 0.2 \\text{ hrs} = 12 \\text{ mins}",
+          "explanation": "Determine total time spent in the system, combining wait and service time.",
+          "verified": true,
+          "source": {
+            "pages": [
+              20
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Probability of Exactly Two Cars in System",
+          "expression": "p_2 = \\left(1 - \\frac{\\lambda}{\\mu}\\right)\\left(\\frac{\\lambda}{\\mu}\\right)^2 = \\left(1 - \\frac{25}{30}\\right)\\left(\\frac{25}{30}\\right)^2 = 0.1157",
+          "explanation": "Calculate the probability that exactly two cars are present (one being served, one in line).",
+          "verified": true,
+          "source": {
+            "pages": [
+              21
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "result": "\\rho = 0.8333, L_q = 4.167, L_s = 5, W_q = 10 \\text{ mins}, W_s = 12 \\text{ mins}, p_2 = 0.1157",
+      "source": {
+        "pages": [
+          18,
+          19,
+          20,
+          21
+        ],
+        "span_ids": []
+      },
+      "verification_status": "verified"
+    },
+    {
+      "type": "catalogue",
+      "title": "Clinic Single-Doctor Queue Formulation",
+      "items": [
+        {
+          "label": "System Parameters",
+          "explanation": "Arrival rate \\lambda = 8/\\text{hour} (Poisson arrival) and doctor service rate \\mu = 9/\\text{hour} (exponential service).",
+          "source": {
+            "pages": [
+              22,
+              23
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Direct Entry Probability",
+          "explanation": "A customer walks directly into the doctor's room without joining a queue when there is no one currently in the system.",
+          "source": {
+            "pages": [
+              22,
+              23
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Zero Queue Probability",
+          "explanation": "No queue exists when there is either zero or exactly one customer in the system.",
+          "source": {
+            "pages": [
+              22,
+              23
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Probability of 10 Customers",
+          "explanation": "Evaluates the probability of observing exactly 10 customers within the clinic system.",
+          "source": {
+            "pages": [
+              22,
+              23
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Expected Performance Metrics",
+          "explanation": "Includes finding the expected number of patients in the system and the expected waiting time in the queue.",
+          "source": {
+            "pages": [
+              22
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          22,
+          23
+        ],
+        "span_ids": []
+      }
+    }
+  ],
+  "covered_source_pages": [
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23
+  ],
+  "unresolved_issues": [],
+  "compiler_model": "gemini-3.8-flash",
+  "prompt_version": "topic-compiler-v3"
+}

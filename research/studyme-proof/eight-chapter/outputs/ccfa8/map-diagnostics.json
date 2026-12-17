@@ -1,0 +1,10 @@
+{
+  "model": "gemini-3.5-flash-lite",
+  "seconds": 11.727,
+  "json_repaired": false,
+  "meaningful_page_coverage": 1.0,
+  "validation_errors": [],
+  "attempts": [
+    "gemini-3.5-flash-lite: ok"
+  ]
+}

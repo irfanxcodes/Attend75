@@ -1,0 +1,100 @@
+{
+  "topic_id": "t3_creating_and_sustaining_culture",
+  "title": "Creating and Sustaining Culture",
+  "central_idea": "Organizational culture begins with founder influence and is maintained over time through selection practices, top management norms, and employee socialization.",
+  "blocks": [
+    {
+      "type": "flow",
+      "title": "How Culture Begins",
+      "nodes": [
+        {
+          "label": "Founder Hiring",
+          "explanation": "Founders hire and keep only employees who think and feel the same way they do.",
+          "source": {
+            "pages": [
+              9
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Indoctrination",
+          "explanation": "Founders indoctrinate and socialize these employees to their way of thinking and feeling.",
+          "source": {
+            "pages": [
+              9
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Role Modeling",
+          "explanation": "The founders' own behavior acts as a role model that encourages employees to identify with them and internalize their beliefs, values, and assumptions.",
+          "source": {
+            "pages": [
+              9
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          9
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "catalogue",
+      "title": "Keeping Culture Alive",
+      "items": [
+        {
+          "label": "Selection",
+          "explanation": "Selection evaluates how well candidates fit into the organization and provides information to candidates about the organization.",
+          "source": {
+            "pages": [
+              10
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Top Management",
+          "explanation": "Senior executives help establish behavioral norms that are adopted across the organization.",
+          "source": {
+            "pages": [
+              10
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Socialization",
+          "explanation": "Socialization is the process that helps new employees adapt to the organization's culture.",
+          "source": {
+            "pages": [
+              10
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          10
+        ],
+        "span_ids": []
+      }
+    }
+  ],
+  "covered_source_pages": [
+    7,
+    8,
+    9,
+    10
+  ],
+  "unresolved_issues": [],
+  "compiler_model": "gemini-3.5-flash-lite",
+  "prompt_version": "topic-compiler-v3"
+}

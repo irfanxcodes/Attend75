@@ -1,0 +1,47 @@
+{
+  "topic_id": "t4",
+  "title": "Hungarian Algorithm Basic Reduction Steps",
+  "central_idea": "The initial reduction steps of the Hungarian algorithm involve subtracting the row minimums and then the column minimums from their respective elements.",
+  "blocks": [
+    {
+      "type": "flow",
+      "title": "Basic Reduction Steps Sequence",
+      "nodes": [
+        {
+          "label": "Step 1: Row Reduction",
+          "explanation": "Select the smallest value in each row and subtract this value from each value in that same row.",
+          "source": {
+            "pages": [
+              6
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Step 2: Column Reduction",
+          "explanation": "Identify the column minimum for each column and subtract this column minimum from each respective column's element, following the completion of row reduction.",
+          "source": {
+            "pages": [
+              7
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          6,
+          7
+        ],
+        "span_ids": []
+      }
+    }
+  ],
+  "covered_source_pages": [
+    6,
+    7
+  ],
+  "unresolved_issues": [],
+  "compiler_model": "gemini-3.5-flash-lite",
+  "prompt_version": "topic-compiler-v3"
+}

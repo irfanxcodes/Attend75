@@ -1,0 +1,325 @@
+SOURCE_ID: qbm5
+TITLE_HINT: Assignment Problem and Hungarian Method
+Use only the source below. [[page:N]] is the required citation format.
+
+[[page:1]]
+HEADING CANDIDATES: Assignment Problem | Hungarian Method
+Assignment Problem
+Hungarian Method
+
+[[page:2]]
+HEADING CANDIDATES: Assignment Problem
+Assignment Problem
+✓In many business situations, management needs
+to assign - personnel to jobs, jobs to machines,
+machines to job locations,  salespersons to
+territories or project-teams to projects.
+✓Consider the situation of assigning n jobs to n
+workers.
+✓When a Job 𝑖(=1,2,....,n) is assigned to worker 𝑗
+(=1,2, .....n) that incurs a cost 𝐶𝑖𝑗
+✓The objective is to assign the jobs to workers at the
+least possible total cost.
+✓The cost associated is 𝐶𝑖𝑗when Job i is assigned
+Worker j.
+𝐶11=8, 𝐶12=9, 𝐶13=7,
+𝐶21=4, 𝐶22=3, 𝐶23=5,
+𝐶31=8, 𝐶32=5, 𝐶33=6.
+
+[[page:3]]
+HEADING CANDIDATES: Assignment Problem | This situation is a special case of the Transportation Model And it is known as | the | Here, jobs represent “sources” and machines represent “destinations.” | The supply available at each source is 1 unit And demand at each destination is | 1 unit.
+Assignment Problem
+✓This situation is a special case of the Transportation Model And it is known as
+the assignment problem.
+✓Here, jobs represent “sources” and machines represent “destinations.”
+✓The supply available at each source is 1 unit And demand at each destination is
+1 unit.
+
+[[page:4]]
+HEADING CANDIDATES: Assignment Problem
+Assignment Problem
+[VISION RECOVERY: gemini-3.5-flash-lite; confidence=0.98]
+Formulation
+Let, X_ij = 1, if job i is assigned to worker j
+X_ij = 0, otherwise
+X_11,
+X_12,
+X_13,
+X_21,
+X_22,
+X_23,
+X_31,
+X_32,
+X_33.
+Objective Function,
+Each job goes to exactly one worker.
+Each worker gets only one job.
+FORMULA: Min Z = C_11 X_11 + C_12 X_12 + C_13 X_13 + C_21 X_21 + C_22 X_22 + C_23 X_23 + C_31 X_31 + C_32 X_32 + C_33 X_33
+FORMULA: X_11 + X_21 + X_31 = 1
+FORMULA: X_12 + X_22 + X_32 = 1
+FORMULA: X_13 + X_23 + X_33 = 1
+FORMULA: X_11 + X_12 + X_13 = 1
+FORMULA: X_21 + X_22 + X_23 = 1
+FORMULA: X_31 + X_32 + X_33 = 1
+VISUAL: Bipartite graph with nodes JOB-1, JOB-2, JOB-3 on the left and Worker-1, Worker-2, Worker-3 on the right, connected by directed edges with weights 8, 9, 7, 4, 3, 5, 8, 5, 6.
+EXTRACTION WARNING: image-dominant page (77%)
+
+[[page:5]]
+HEADING CANDIDATES: Assignment Problem
+Assignment Problem
+[VISION RECOVERY: gemini-3.5-flash-lite; confidence=0.99]
+TABLE: W1 W2 W3 | J1: C_11 C_12 C_13 | J2: C_21 C_22 C_23 | J3: C_31 C_32 C_33
+TABLE: W1 W2 W3 | J1: 8 9 7 | J2: 4 3 5 | J3: 8 5 6
+VISUAL: Bipartite graph with weighted edges on the left corresponding to the cost matrices on the right.
+EXTRACTION WARNING: image-dominant page (57%)
+
+[[page:6]]
+HEADING CANDIDATES: Hungarian Algorithm | Assignment Problem: Hungarian Algorithm
+Assignment Problem: Hungarian Algorithm
+Example1
+Step 1:Select the smallest value in each
+row. Subtract this value from each value in
+that row
+[VISION RECOVERY: gemini-3.5-flash-lite; confidence=0.98]
+Example 1
+Step 1: Select the smallest value in each row. Subtract this value from each value in that row
+TABLE: W1 W2 W3 W4 | J1: 8 6 4 8 | J2: 6 5 5 8 | J3: 9 10 11 12 | J4: 7 6 8 10
+TABLE: W1 W2 W3 W4 | J1: 8 6 4 8 | J2: 6 5 5 8 | J3: 9 10 11 12 | J4: 7 6 8 10
+TABLE: W1 W2 W3 W4 | J1: 4 2 0 4 | J2: 1 0 0 3 | J3: 0 1 2 3 | J4: 1 0 2 4
+VISUAL: Original cost matrix table at top right.
+VISUAL: Highlighted table showing row minimum selections (4, 5, 9, 6).
+VISUAL: Resulting reduced matrix table at bottom right.
+EXTRACTION WARNING: image-dominant page (42%)
+
+[[page:7]]
+HEADING CANDIDATES: Hungarian Algorithm | Assignment Problem: Hungarian Algorithm
+Assignment Problem: Hungarian Algorithm
+Example1
+Step 2: Identify coloumn-minimum for
+each coloumn & Subtract coloumn-
+minimum from each respective coloumn’s
+element
+[VISION RECOVERY: gemini-3.5-flash-lite; confidence=0.98]
+Example 1
+Step 2: Identify coloumn-minimum for each coloumn & Subtract coloumn-minimum from each respective coloumn's element
+TABLE: W1 W2 W3 W4 | J1: 4 2 0 4 | J2: 1 0 0 3 | J3: 0 1 2 3 | J4: 1 0 2 4
+TABLE: W1 W2 W3 W4 | J1: 4 2 0 4 | J2: 1 0 0 3 | J3: 0 1 2 3 | J4: 1 0 2 4
+TABLE: W1 W2 W3 W4 | J1: 4 2 0 1 | J2: 1 0 0 0 | J3: 0 1 2 0 | J4: 1 0 2 1
+VISUAL: Input matrix table at top right.
+VISUAL: Highlighted table identifying column minimums (0, 0, 0, 3).
+VISUAL: Resulting column-reduced matrix table at bottom right.
+EXTRACTION WARNING: image-dominant page (41%)
+
+[[page:8]]
+HEADING CANDIDATES: Assignment Problem: | Hungarian Algorithm | Example1 | Assignment Problem: Hungarian Algorithm
+Assignment Problem: Hungarian Algorithm
+Example1
+Step 3: Make Assignment at zero position
+row-wise
+✓First make assignment for that row
+which has only one zero
+[VISION RECOVERY: gemini-3.5-flash-lite; confidence=0.97]
+Example 1
+Step 3: Make Assignment at zero position row-wise
+First make assignment for that row which has only one zero
+TABLE: W1 W2 W3 W4 | J1: 4 2 0 1 | J2: 1 0 0 0 | J3: 0 1 2 0 | J4: 1 0 2 1
+TABLE: W1 W2 W3 W4 | J1: 4 2 0 1 | J2: 1 0 0 0 | J3: 0 1 2 0 | J4: 1 0 2 1
+TABLE: W1 W2 W3 W4 | J1: 4 2 0 1 | J2: 1 0 0 0 | J3: 0 1 2 0 | J4: 1 0 2 1
+TABLE: W1 W2 W3 W4 | J1: 4 2 0 1 | J2: 1 0 0 0 | J3: 0 1 2 0 | J4: 1 0 2 1
+TABLE: W1 W2 W3 W4 | J1: 4 2 0 1 | J2: 1 0 0 0 | J3: 0 1 2 0 | J4: 1 0 2 1
+VISUAL: Four sequential sub-steps showing zero assignments (green boxes) and elimination crosses (red crosses/dashes) on the matrices.
+EXTRACTION WARNING: image-dominant page (54%)
+
+[[page:9]]
+HEADING CANDIDATES: Assignment Problem: | Hungarian Algorithm | Example1
+Assignment Problem: Hungarian Algorithm
+Example1
+Step 4: Make Assignment at vacant/unoccupied zero
+position coloumn-wise, if any coloumn has.
+✓First make assignment for that coloumn which has
+only one zero unoccupied (neither assigned nor
+crossed)
+
+[[page:10]]
+HEADING CANDIDATES: Assignment Problem: | Hungarian Algorithm | Example 2 | Step 1: Row operations | Step 2: Coloumn Operations | Assignment Problem: Hungarian Algorithm
+Assignment Problem: Hungarian Algorithm
+Example 2
+Step 1: Row operations
+Step 2: Coloumn Operations
+[VISION RECOVERY: gemini-3.5-flash-lite; confidence=0.98]
+Example 2
+Step 1: Row operations
+Step 2: Coloumn Operations
+TABLE: W1 W2 W3 W4 | J1: 8 6 4 9 | J2: 7 5 6 9 | J3: 9 10 11 12 | J4: 9 6 8 11
+TABLE: W1 W2 W3 W4 | J1: 4 2 0 5 | J2: 2 0 1 4 | J3: 0 1 2 3 | J4: 3 0 2 5
+TABLE: W1 W2 W3 W4 | J1: 4 2 0 2 | J2: 2 0 1 1 | J3: 0 1 2 0 | J4: 3 0 2 2
+VISUAL: Initial cost matrix at top right.
+VISUAL: Row operation result table in middle left.
+VISUAL: Column operation result table at bottom left.
+EXTRACTION WARNING: image-dominant page (33%)
+
+[[page:11]]
+HEADING CANDIDATES: Assignment Problem: | Hungarian Algorithm | Example 2 | Step 3: Assignment
+Assignment Problem: Hungarian Algorithm
+Example 2
+Step 3: Assignment
+No more assignment possible because there is
+no vacant zero (All zeroes are covered either
+by assignment or crossed)
+Feasibility: Solution is not feasible
+
+[[page:12]]
+HEADING CANDIDATES: Assignment Problem: | Hungarian Algorithm | Example 2
+Assignment Problem: Hungarian Algorithm
+Example 2
+Step 4: Draw a minimum number of lines through some of the rows and columns, Such
+that all zero values are crossed out.
+(Steps-first, draw lines through row/coloumn which has a greater number of zeroes than
+other)
+
+[[page:13]]
+HEADING CANDIDATES: Assignment Problem: | Hungarian Algorithm | Example 2
+Assignment Problem: Hungarian Algorithm
+Example 2
+Step 5: Select the smallest uncrossed out element.  This element is subtracted from every
+uncrossed element and added to every element at the intersection of two lines.
+
+[[page:14]]
+HEADING CANDIDATES: Assignment Problem: | Hungarian Algorithm | Example 2
+Assignment Problem: Hungarian Algorithm
+Example 2
+Step 6: Again, perform assignment row-wise & Coloumn-wise
+
+[[page:15]]
+HEADING CANDIDATES: Assignment Problem: | Hungarian Algorithm | Example 2
+Assignment Problem: Hungarian Algorithm
+Example 2
+Step 7: If drawing lines do not provide a feasible solution, then we should perform the
+task of drawing lines one more time.
+Actually, we should continue drawing lines until a feasible assignment is possible.
+
+[[page:16]]
+HEADING CANDIDATES: Assignment Problem: | Hungarian Algorithm | Example 3: Multiple solution | Team 1 | Team 2 | Team 3 | Team 4
+Assignment Problem: Hungarian Algorithm
+Example 3: Multiple solution
+Team 1
+Team 2
+Team 3
+Team 4
+Job 1
+8
+6
+4
+7
+Job 2
+6
+5
+5
+8
+Job 3
+9
+10
+11
+12
+Job 4
+7
+6
+8
+10
+
+[[page:17]]
+HEADING CANDIDATES: Assignment Problem: | Hungarian Algorithm | Example 4: | Machine | Assignment Problem: Hungarian Algorithm
+Assignment Problem: Hungarian Algorithm
+Example 4:
+Machine
+1
+Machine
+2
+Machine
+3
+Machine
+4
+Job 1
+1
+4
+6
+3
+Job 2
+9
+7
+10
+9
+Job 3
+4
+5
+11
+7
+Job 4
+8
+7
+8
+5
+[VISION RECOVERY: gemini-3.5-flash-lite; confidence=0.95]
+Assignment Problem: Hungarian Algorithm
+Example 4:
+TABLE: Machine 1 | Machine 2 | Machine 3 | Machine 4
+TABLE: Job 1 | 1 | 4 | 6 | 3
+TABLE: Job 2 | 9 | 7 | 10 | 9
+TABLE: Job 3 | 4 | 5 | 11 | 7
+TABLE: Job 4 | 8 | 7 | 8 | 5
+VISUAL: Multiple matrix transformation steps shown vertically connected by arrows pointing downwards, and a final transformation step connected by an arrow pointing horizontally to the left.
+EXTRACTION WARNING: image-dominant page (38%)
+
+[[page:18]]
+HEADING CANDIDATES: Assignment Problem: | Hungarian Algorithm | Examples | Assignment Problem: Hungarian Algorithm
+Assignment Problem: Hungarian Algorithm
+Examples
+[VISION RECOVERY: gemini-3.5-flash-lite; confidence=0.95]
+Assignment Problem: Hungarian Algorithm
+Examples
+4. (Multiple Optimal Solutions) solve the minimal assignment problem whose cost matrix is given below. Also, give all possible optimal solutions.
+1 2 3 4
+I 2 3 4 5
+II 4 5 6 7
+III 7 8 9 8
+IV 3 5 8 4
+10. The assignment cost of assigning any one operator to any one machine is given in the following table.
+Operator I II III VI
+Machine A 10 5 13 15
+Machine B 3 9 18 3
+Machine C 10 7 3 2
+Machine D 5 11 9 7
+Find the optimal assignment.
+TABLE: 1 | 2 | 3 | 4
+TABLE: I | 2 | 3 | 4 | 5
+TABLE: II | 4 | 5 | 6 | 7
+TABLE: III | 7 | 8 | 9 | 8
+TABLE: IV | 3 | 5 | 8 | 4
+TABLE: Operator I II III VI
+TABLE: Machine A 10 5 13 15
+TABLE: Machine B 3 9 18 3
+TABLE: Machine C 10 7 3 2
+TABLE: Machine D 5 11 9 7
+EXTRACTION WARNING: image-dominant page (62%)
+
+[[page:19]]
+HEADING CANDIDATES: Assignment Problem: | Hungarian Algorithm | Examples
+Assignment Problem: Hungarian Algorithm
+Examples
+
+[[page:20]]
+HEADING CANDIDATES: Assignment Problem: | Hungarian Algorithm | Examples | Assignment Problem: Hungarian Algorithm | Example 9.3
+Assignment Problem: Hungarian Algorithm
+Examples
+[VISION RECOVERY: gemini-3.5-flash-lite; confidence=0.95]
+Assignment Problem: Hungarian Algorithm
+Examples
+Example 9.3 A company has 5 jobs to be done on five machines. Any job can be done on any machine. The cost of doing the jobs on different machines are given below. Assign the jobs for different machines so as to minimize the total cost.
+Scanned with CamScanner
+TABLE: Machines A B C D E
+TABLE: Jobs 1 13 8 16 18 19
+TABLE: Jobs 2 9 15 24 9 12
+TABLE: Jobs 3 12 9 4 4 4
+TABLE: Jobs 4 6 12 10 8 13
+TABLE: Jobs 5 15 17 18 12 20
+EXTRACTION WARNING: image-dominant page (60%)

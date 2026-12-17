@@ -1,0 +1,3348 @@
+{
+  "source_id": "qbm5",
+  "title_hint": "Assignment Problem and Hungarian Method",
+  "source_path": "/private/tmp/Attend75-studyme-proof/frontend/public/pdfs/qbm/qbm5.pdf",
+  "sha256": "8584946ffa1db38c47d7ce23beddf03112014bffaf2cf6332d70d712db6dfe20",
+  "total_pages": 20,
+  "pages": [
+    {
+      "number": 1,
+      "width": 960.0,
+      "height": 540.0,
+      "native_text": "Assignment Problem\nHungarian Method",
+      "recovered_text": "",
+      "recovery_model": null,
+      "recovery_confidence": null,
+      "spans": [
+        {
+          "id": "p1-s0",
+          "text": "Assignment Problem",
+          "bbox": [
+            253.13,
+            197.97,
+            740.51,
+            259.84
+          ],
+          "font": "TrebuchetMS",
+          "font_size": 54.08,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p1-s1",
+          "text": "Hungarian Method",
+          "bbox": [
+            394.65,
+            270.14,
+            592.71,
+            296.74
+          ],
+          "font": "TimesNewRomanPS-BoldMT",
+          "font_size": 24.02,
+          "bold": true,
+          "italic": false
+        }
+      ],
+      "heading_candidates": [
+        "Assignment Problem",
+        "Hungarian Method"
+      ],
+      "image_count": 0,
+      "rendered_image": null,
+      "needs_vision": false,
+      "extraction_warnings": []
+    },
+    {
+      "number": 2,
+      "width": 960.0,
+      "height": 540.0,
+      "native_text": "Assignment Problem\n✓In many business situations, management needs\nto assign - personnel to jobs, jobs to machines,\nmachines to job locations,  salespersons to\nterritories or project-teams to projects.\n✓Consider the situation of assigning n jobs to n\nworkers.\n✓When a Job 𝑖(=1,2,....,n) is assigned to worker 𝑗\n(=1,2, .....n) that incurs a cost 𝐶𝑖𝑗\n✓The objective is to assign the jobs to workers at the\nleast possible total cost.\n✓The cost associated is 𝐶𝑖𝑗when Job i is assigned\nWorker j.\n𝐶11=8, 𝐶12=9, 𝐶13=7,\n𝐶21=4, 𝐶22=3, 𝐶23=5,\n𝐶31=8, 𝐶32=5, 𝐶33=6.",
+      "recovered_text": "",
+      "recovery_model": null,
+      "recovery_confidence": null,
+      "spans": [
+        {
+          "id": "p2-s0",
+          "text": "Assignment Problem",
+          "bbox": [
+            55.15,
+            17.2,
+            380.1,
+            58.44
+          ],
+          "font": "TrebuchetMS",
+          "font_size": 36.05,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p2-s1",
+          "text": "✓",
+          "bbox": [
+            28.9,
+            66.12,
+            44.25,
+            87.67
+          ],
+          "font": "Wingdings-Regular",
+          "font_size": 19.52,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p2-s2",
+          "text": "In many business situations, management needs ",
+          "bbox": [
+            55.92,
+            62.26,
+            521.58,
+            88.86
+          ],
+          "font": "TimesNewRomanPSMT",
+          "font_size": 24.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p2-s3",
+          "text": "to assign - personnel to jobs, jobs to machines, ",
+          "bbox": [
+            55.92,
+            85.52,
+            509.26,
+            112.14
+          ],
+          "font": "TimesNewRomanPSMT",
+          "font_size": 24.05,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p2-s4",
+          "text": "machines to job locations,  salespersons to ",
+          "bbox": [
+            55.92,
+            108.84,
+            469.01,
+            135.44
+          ],
+          "font": "TimesNewRomanPSMT",
+          "font_size": 24.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p2-s5",
+          "text": "territories or project-teams to projects.",
+          "bbox": [
+            55.92,
+            131.37,
+            424.36,
+            157.97
+          ],
+          "font": "TimesNewRomanPSMT",
+          "font_size": 24.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p2-s6",
+          "text": "✓",
+          "bbox": [
+            28.9,
+            168.8,
+            42.48,
+            187.87
+          ],
+          "font": "Wingdings-Regular",
+          "font_size": 17.27,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p2-s7",
+          "text": "Consider the situation of assigning ",
+          "bbox": [
+            55.92,
+            164.93,
+            366.24,
+            189.03
+          ],
+          "font": "TimesNewRomanPSMT",
+          "font_size": 21.77,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p2-s8",
+          "text": "n",
+          "bbox": [
+            367.02,
+            164.93,
+            377.91,
+            189.03
+          ],
+          "font": "TimesNewRomanPS-ItalicMT",
+          "font_size": 21.77,
+          "bold": false,
+          "italic": true
+        },
+        {
+          "id": "p2-s9",
+          "text": " jobs to ",
+          "bbox": [
+            377.91,
+            164.93,
+            453.68,
+            189.03
+          ],
+          "font": "TimesNewRomanPSMT",
+          "font_size": 21.77,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p2-s10",
+          "text": "n",
+          "bbox": [
+            453.85,
+            164.93,
+            464.74,
+            189.03
+          ],
+          "font": "TimesNewRomanPS-ItalicMT",
+          "font_size": 21.77,
+          "bold": false,
+          "italic": true
+        },
+        {
+          "id": "p2-s11",
+          "text": "workers.",
+          "bbox": [
+            55.92,
+            186.7,
+            132.49,
+            210.8
+          ],
+          "font": "TimesNewRomanPSMT",
+          "font_size": 21.77,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p2-s12",
+          "text": "✓",
+          "bbox": [
+            28.9,
+            221.34,
+            42.48,
+            240.41
+          ],
+          "font": "Wingdings-Regular",
+          "font_size": 17.27,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p2-s13",
+          "text": "When a Job ",
+          "bbox": [
+            55.92,
+            217.45,
+            164.73,
+            241.58
+          ],
+          "font": "TimesNewRomanPSMT",
+          "font_size": 21.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p2-s14",
+          "text": "𝑖",
+          "bbox": [
+            165.25,
+            219.89,
+            172.16,
+            241.71
+          ],
+          "font": "CambriaMath",
+          "font_size": 21.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p2-s15",
+          "text": "(=1,2,....,n) is assigned to worker ",
+          "bbox": [
+            178.47,
+            217.45,
+            473.77,
+            241.58
+          ],
+          "font": "TimesNewRomanPSMT",
+          "font_size": 21.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p2-s16",
+          "text": "𝑗",
+          "bbox": [
+            474.58,
+            219.89,
+            482.41,
+            241.71
+          ],
+          "font": "CambriaMath",
+          "font_size": 21.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p2-s17",
+          "text": "(=1,2, .....n) that incurs a cost ",
+          "bbox": [
+            55.92,
+            239.27,
+            319.1,
+            263.37
+          ],
+          "font": "TimesNewRomanPSMT",
+          "font_size": 21.77,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p2-s18",
+          "text": "𝐶",
+          "bbox": [
+            319.63,
+            241.71,
+            332.63,
+            263.5
+          ],
+          "font": "CambriaMath",
+          "font_size": 21.77,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p2-s19",
+          "text": "𝑖𝑗",
+          "bbox": [
+            331.48,
+            250.9,
+            344.87,
+            266.67
+          ],
+          "font": "CambriaMath",
+          "font_size": 15.75,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p2-s20",
+          "text": "✓",
+          "bbox": [
+            28.9,
+            275.42,
+            42.48,
+            294.49
+          ],
+          "font": "Wingdings-Regular",
+          "font_size": 17.27,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p2-s21",
+          "text": "The objective is to assign the jobs to workers at the ",
+          "bbox": [
+            55.92,
+            271.53,
+            511.46,
+            295.66
+          ],
+          "font": "TimesNewRomanPSMT",
+          "font_size": 21.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p2-s22",
+          "text": "least possible total cost.",
+          "bbox": [
+            55.92,
+            292.6,
+            264.46,
+            316.7
+          ],
+          "font": "TimesNewRomanPSMT",
+          "font_size": 21.77,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p2-s23",
+          "text": "✓",
+          "bbox": [
+            28.9,
+            328.74,
+            42.48,
+            347.81
+          ],
+          "font": "Wingdings-Regular",
+          "font_size": 17.27,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p2-s24",
+          "text": "The cost associated is ",
+          "bbox": [
+            55.92,
+            324.85,
+            252.32,
+            348.98
+          ],
+          "font": "TimesNewRomanPSMT",
+          "font_size": 21.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p2-s25",
+          "text": "𝐶",
+          "bbox": [
+            252.58,
+            327.29,
+            265.59,
+            349.11
+          ],
+          "font": "CambriaMath",
+          "font_size": 21.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p2-s26",
+          "text": "𝑖𝑗",
+          "bbox": [
+            264.43,
+            336.48,
+            277.83,
+            352.27
+          ],
+          "font": "CambriaMath",
+          "font_size": 15.77,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p2-s27",
+          "text": "when Job ",
+          "bbox": [
+            284.52,
+            324.85,
+            373.86,
+            348.98
+          ],
+          "font": "TimesNewRomanPSMT",
+          "font_size": 21.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p2-s28",
+          "text": "i",
+          "bbox": [
+            373.73,
+            324.85,
+            379.79,
+            348.98
+          ],
+          "font": "TimesNewRomanPS-ItalicMT",
+          "font_size": 21.8,
+          "bold": false,
+          "italic": true
+        },
+        {
+          "id": "p2-s29",
+          "text": " is assigned ",
+          "bbox": [
+            379.79,
+            324.85,
+            486.65,
+            348.98
+          ],
+          "font": "TimesNewRomanPSMT",
+          "font_size": 21.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p2-s30",
+          "text": "Worker ",
+          "bbox": [
+            55.92,
+            346.67,
+            126.52,
+            370.77
+          ],
+          "font": "TimesNewRomanPSMT",
+          "font_size": 21.77,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p2-s31",
+          "text": "j",
+          "bbox": [
+            126.98,
+            346.67,
+            133.03,
+            370.77
+          ],
+          "font": "TimesNewRomanPS-ItalicMT",
+          "font_size": 21.77,
+          "bold": false,
+          "italic": true
+        },
+        {
+          "id": "p2-s32",
+          "text": ".",
+          "bbox": [
+            133.1,
+            346.67,
+            138.54,
+            370.77
+          ],
+          "font": "TimesNewRomanPSMT",
+          "font_size": 21.77,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p2-s33",
+          "text": "𝐶",
+          "bbox": [
+            28.9,
+            380.62,
+            41.91,
+            402.44
+          ],
+          "font": "CambriaMath",
+          "font_size": 21.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p2-s34",
+          "text": "11",
+          "bbox": [
+            40.22,
+            389.81,
+            58.38,
+            405.6
+          ],
+          "font": "CambriaMath",
+          "font_size": 15.77,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p2-s35",
+          "text": "=8, ",
+          "bbox": [
+            59.67,
+            378.18,
+            94.34,
+            402.31
+          ],
+          "font": "TimesNewRomanPSMT",
+          "font_size": 21.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p2-s36",
+          "text": "𝐶",
+          "bbox": [
+            94.07,
+            380.62,
+            107.09,
+            402.44
+          ],
+          "font": "CambriaMath",
+          "font_size": 21.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p2-s37",
+          "text": "12",
+          "bbox": [
+            105.4,
+            389.81,
+            123.78,
+            405.6
+          ],
+          "font": "CambriaMath",
+          "font_size": 15.77,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p2-s38",
+          "text": "=9, ",
+          "bbox": [
+            124.83,
+            378.18,
+            159.51,
+            402.31
+          ],
+          "font": "TimesNewRomanPSMT",
+          "font_size": 21.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p2-s39",
+          "text": "𝐶",
+          "bbox": [
+            159.23,
+            380.62,
+            172.24,
+            402.44
+          ],
+          "font": "CambriaMath",
+          "font_size": 21.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p2-s40",
+          "text": "13",
+          "bbox": [
+            170.58,
+            389.81,
+            188.96,
+            405.6
+          ],
+          "font": "CambriaMath",
+          "font_size": 15.77,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p2-s41",
+          "text": "=7, ",
+          "bbox": [
+            190.0,
+            378.18,
+            224.66,
+            402.31
+          ],
+          "font": "TimesNewRomanPSMT",
+          "font_size": 21.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p2-s42",
+          "text": "𝐶",
+          "bbox": [
+            28.9,
+            411.44,
+            41.9,
+            433.23
+          ],
+          "font": "CambriaMath",
+          "font_size": 21.77,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p2-s43",
+          "text": "21",
+          "bbox": [
+            40.75,
+            420.61,
+            58.88,
+            436.4
+          ],
+          "font": "CambriaMath",
+          "font_size": 15.77,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p2-s44",
+          "text": "=4, ",
+          "bbox": [
+            60.17,
+            409.0,
+            94.84,
+            433.1
+          ],
+          "font": "TimesNewRomanPSMT",
+          "font_size": 21.77,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p2-s45",
+          "text": "𝐶",
+          "bbox": [
+            94.57,
+            411.44,
+            107.57,
+            433.23
+          ],
+          "font": "CambriaMath",
+          "font_size": 21.77,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p2-s46",
+          "text": "22",
+          "bbox": [
+            106.42,
+            420.61,
+            124.55,
+            436.4
+          ],
+          "font": "CambriaMath",
+          "font_size": 15.77,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p2-s47",
+          "text": "=3, ",
+          "bbox": [
+            125.85,
+            409.0,
+            160.52,
+            433.1
+          ],
+          "font": "TimesNewRomanPSMT",
+          "font_size": 21.77,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p2-s48",
+          "text": "𝐶",
+          "bbox": [
+            160.25,
+            411.44,
+            173.25,
+            433.23
+          ],
+          "font": "CambriaMath",
+          "font_size": 21.77,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p2-s49",
+          "text": "23",
+          "bbox": [
+            172.1,
+            420.61,
+            190.23,
+            436.4
+          ],
+          "font": "CambriaMath",
+          "font_size": 15.77,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p2-s50",
+          "text": "=5, ",
+          "bbox": [
+            191.52,
+            409.0,
+            226.19,
+            433.1
+          ],
+          "font": "TimesNewRomanPSMT",
+          "font_size": 21.77,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p2-s51",
+          "text": "𝐶",
+          "bbox": [
+            28.9,
+            442.99,
+            41.9,
+            464.78
+          ],
+          "font": "CambriaMath",
+          "font_size": 21.77,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p2-s52",
+          "text": "31",
+          "bbox": [
+            40.75,
+            452.16,
+            58.88,
+            467.95
+          ],
+          "font": "CambriaMath",
+          "font_size": 15.77,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p2-s53",
+          "text": "=8, ",
+          "bbox": [
+            60.17,
+            440.55,
+            94.84,
+            464.65
+          ],
+          "font": "TimesNewRomanPSMT",
+          "font_size": 21.77,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p2-s54",
+          "text": "𝐶",
+          "bbox": [
+            94.57,
+            442.99,
+            107.57,
+            464.78
+          ],
+          "font": "CambriaMath",
+          "font_size": 21.77,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p2-s55",
+          "text": "32",
+          "bbox": [
+            106.42,
+            452.16,
+            124.55,
+            467.95
+          ],
+          "font": "CambriaMath",
+          "font_size": 15.77,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p2-s56",
+          "text": "=5, ",
+          "bbox": [
+            125.85,
+            440.55,
+            160.52,
+            464.65
+          ],
+          "font": "TimesNewRomanPSMT",
+          "font_size": 21.77,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p2-s57",
+          "text": "𝐶",
+          "bbox": [
+            160.25,
+            442.99,
+            173.25,
+            464.78
+          ],
+          "font": "CambriaMath",
+          "font_size": 21.77,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p2-s58",
+          "text": "33",
+          "bbox": [
+            172.1,
+            452.16,
+            190.23,
+            467.95
+          ],
+          "font": "CambriaMath",
+          "font_size": 15.77,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p2-s59",
+          "text": "=6. ",
+          "bbox": [
+            191.52,
+            440.55,
+            226.19,
+            464.65
+          ],
+          "font": "TimesNewRomanPSMT",
+          "font_size": 21.77,
+          "bold": false,
+          "italic": false
+        }
+      ],
+      "heading_candidates": [
+        "Assignment Problem"
+      ],
+      "image_count": 1,
+      "rendered_image": null,
+      "needs_vision": false,
+      "extraction_warnings": []
+    },
+    {
+      "number": 3,
+      "width": 960.0,
+      "height": 540.0,
+      "native_text": "Assignment Problem\n✓This situation is a special case of the Transportation Model And it is known as\nthe assignment problem.\n✓Here, jobs represent “sources” and machines represent “destinations.”\n✓The supply available at each source is 1 unit And demand at each destination is\n1 unit.",
+      "recovered_text": "",
+      "recovery_model": null,
+      "recovery_confidence": null,
+      "spans": [
+        {
+          "id": "p3-s0",
+          "text": "Assignment Problem",
+          "bbox": [
+            55.15,
+            17.2,
+            380.1,
+            58.44
+          ],
+          "font": "TrebuchetMS",
+          "font_size": 36.05,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p3-s1",
+          "text": "✓",
+          "bbox": [
+            28.9,
+            73.87,
+            46.02,
+            97.91
+          ],
+          "font": "Wingdings-Regular",
+          "font_size": 21.77,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p3-s2",
+          "text": "This situation is a special case of the Transportation Model And it is known as",
+          "bbox": [
+            55.92,
+            68.7,
+            946.78,
+            99.45
+          ],
+          "font": "TimesNewRomanPSMT",
+          "font_size": 27.77,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p3-s3",
+          "text": "the",
+          "bbox": [
+            55.92,
+            102.46,
+            90.01,
+            133.23
+          ],
+          "font": "TimesNewRomanPSMT",
+          "font_size": 27.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p3-s4",
+          "text": " assignment problem",
+          "bbox": [
+            90.01,
+            102.46,
+            322.18,
+            133.23
+          ],
+          "font": "TimesNewRomanPS-ItalicMT",
+          "font_size": 27.8,
+          "bold": false,
+          "italic": true
+        },
+        {
+          "id": "p3-s5",
+          "text": ".",
+          "bbox": [
+            322.33,
+            102.46,
+            329.28,
+            133.23
+          ],
+          "font": "TimesNewRomanPSMT",
+          "font_size": 27.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p3-s6",
+          "text": "✓",
+          "bbox": [
+            28.9,
+            141.44,
+            46.02,
+            165.48
+          ],
+          "font": "Wingdings-Regular",
+          "font_size": 21.77,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p3-s7",
+          "text": "Here, jobs represent “sources” and machines represent “destinations.”",
+          "bbox": [
+            55.92,
+            136.25,
+            838.22,
+            167.02
+          ],
+          "font": "TimesNewRomanPSMT",
+          "font_size": 27.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p3-s8",
+          "text": "✓",
+          "bbox": [
+            28.9,
+            174.5,
+            46.02,
+            198.54
+          ],
+          "font": "Wingdings-Regular",
+          "font_size": 21.77,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p3-s9",
+          "text": "The supply available at each source is 1 unit And demand at each destination is",
+          "bbox": [
+            55.92,
+            169.31,
+            946.16,
+            200.08
+          ],
+          "font": "TimesNewRomanPSMT",
+          "font_size": 27.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p3-s10",
+          "text": "1 unit.",
+          "bbox": [
+            55.92,
+            203.1,
+            127.42,
+            233.87
+          ],
+          "font": "TimesNewRomanPSMT",
+          "font_size": 27.8,
+          "bold": false,
+          "italic": false
+        }
+      ],
+      "heading_candidates": [
+        "Assignment Problem",
+        "This situation is a special case of the Transportation Model And it is known as",
+        "the",
+        "Here, jobs represent “sources” and machines represent “destinations.”",
+        "The supply available at each source is 1 unit And demand at each destination is",
+        "1 unit."
+      ],
+      "image_count": 1,
+      "rendered_image": null,
+      "needs_vision": false,
+      "extraction_warnings": []
+    },
+    {
+      "number": 4,
+      "width": 960.0,
+      "height": 540.0,
+      "native_text": "Assignment Problem",
+      "recovered_text": "Formulation\nLet, X_ij = 1, if job i is assigned to worker j\nX_ij = 0, otherwise\nX_11,\nX_12,\nX_13,\nX_21,\nX_22,\nX_23,\nX_31,\nX_32,\nX_33.\nObjective Function,\nEach job goes to exactly one worker.\nEach worker gets only one job.\nFORMULA: Min Z = C_11 X_11 + C_12 X_12 + C_13 X_13 + C_21 X_21 + C_22 X_22 + C_23 X_23 + C_31 X_31 + C_32 X_32 + C_33 X_33\nFORMULA: X_11 + X_21 + X_31 = 1\nFORMULA: X_12 + X_22 + X_32 = 1\nFORMULA: X_13 + X_23 + X_33 = 1\nFORMULA: X_11 + X_12 + X_13 = 1\nFORMULA: X_21 + X_22 + X_23 = 1\nFORMULA: X_31 + X_32 + X_33 = 1\nVISUAL: Bipartite graph with nodes JOB-1, JOB-2, JOB-3 on the left and Worker-1, Worker-2, Worker-3 on the right, connected by directed edges with weights 8, 9, 7, 4, 3, 5, 8, 5, 6.",
+      "recovery_model": "gemini-3.5-flash-lite",
+      "recovery_confidence": 0.98,
+      "spans": [
+        {
+          "id": "p4-s0",
+          "text": "Assignment Problem",
+          "bbox": [
+            22.62,
+            10.32,
+            311.81,
+            47.27
+          ],
+          "font": "TrebuchetMS",
+          "font_size": 32.3,
+          "bold": false,
+          "italic": false
+        }
+      ],
+      "heading_candidates": [
+        "Assignment Problem"
+      ],
+      "image_count": 3,
+      "rendered_image": "/private/tmp/Attend75-studyme-proof/research/studyme-proof/eight-chapter/artifacts/qbm5/pages/page-4.jpg",
+      "needs_vision": true,
+      "extraction_warnings": [
+        "image-dominant page (77%)"
+      ]
+    },
+    {
+      "number": 5,
+      "width": 960.0,
+      "height": 540.0,
+      "native_text": "Assignment Problem",
+      "recovered_text": "TABLE: W1 W2 W3 | J1: C_11 C_12 C_13 | J2: C_21 C_22 C_23 | J3: C_31 C_32 C_33\nTABLE: W1 W2 W3 | J1: 8 9 7 | J2: 4 3 5 | J3: 8 5 6\nVISUAL: Bipartite graph with weighted edges on the left corresponding to the cost matrices on the right.",
+      "recovery_model": "gemini-3.5-flash-lite",
+      "recovery_confidence": 0.99,
+      "spans": [
+        {
+          "id": "p5-s0",
+          "text": "Assignment Problem",
+          "bbox": [
+            60.58,
+            53.13,
+            385.53,
+            94.37
+          ],
+          "font": "TrebuchetMS",
+          "font_size": 36.05,
+          "bold": false,
+          "italic": false
+        }
+      ],
+      "heading_candidates": [
+        "Assignment Problem"
+      ],
+      "image_count": 3,
+      "rendered_image": "/private/tmp/Attend75-studyme-proof/research/studyme-proof/eight-chapter/artifacts/qbm5/pages/page-5.jpg",
+      "needs_vision": true,
+      "extraction_warnings": [
+        "image-dominant page (57%)"
+      ]
+    },
+    {
+      "number": 6,
+      "width": 960.0,
+      "height": 540.0,
+      "native_text": "Assignment Problem: Hungarian Algorithm\nExample1\nStep 1:Select the smallest value in each\nrow. Subtract this value from each value in\nthat row",
+      "recovered_text": "Example 1\nStep 1: Select the smallest value in each row. Subtract this value from each value in that row\nTABLE: W1 W2 W3 W4 | J1: 8 6 4 8 | J2: 6 5 5 8 | J3: 9 10 11 12 | J4: 7 6 8 10\nTABLE: W1 W2 W3 W4 | J1: 8 6 4 8 | J2: 6 5 5 8 | J3: 9 10 11 12 | J4: 7 6 8 10\nTABLE: W1 W2 W3 W4 | J1: 4 2 0 4 | J2: 1 0 0 3 | J3: 0 1 2 3 | J4: 1 0 2 4\nVISUAL: Original cost matrix table at top right.\nVISUAL: Highlighted table showing row minimum selections (4, 5, 9, 6).\nVISUAL: Resulting reduced matrix table at bottom right.",
+      "recovery_model": "gemini-3.5-flash-lite",
+      "recovery_confidence": 0.98,
+      "spans": [
+        {
+          "id": "p6-s0",
+          "text": "Assignment Problem: ",
+          "bbox": [
+            17.2,
+            14.47,
+            277.93,
+            45.42
+          ],
+          "font": "TrebuchetMS",
+          "font_size": 27.05,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p6-s1",
+          "text": "Hungarian Algorithm",
+          "bbox": [
+            278.63,
+            14.47,
+            536.77,
+            45.42
+          ],
+          "font": "TrebuchetMS-Bold",
+          "font_size": 27.05,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p6-s2",
+          "text": "Example1",
+          "bbox": [
+            17.2,
+            47.76,
+            114.67,
+            74.36
+          ],
+          "font": "TimesNewRomanPSMT",
+          "font_size": 24.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p6-s3",
+          "text": "Step 1:Select the smallest value in each ",
+          "bbox": [
+            60.58,
+            147.32,
+            444.75,
+            173.94
+          ],
+          "font": "TimesNewRomanPSMT",
+          "font_size": 24.05,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p6-s4",
+          "text": "row. Subtract this value from each value in ",
+          "bbox": [
+            60.58,
+            175.89,
+            476.95,
+            202.49
+          ],
+          "font": "TimesNewRomanPSMT",
+          "font_size": 24.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p6-s5",
+          "text": "that row",
+          "bbox": [
+            60.58,
+            205.19,
+            140.17,
+            231.79
+          ],
+          "font": "TimesNewRomanPSMT",
+          "font_size": 24.02,
+          "bold": false,
+          "italic": false
+        }
+      ],
+      "heading_candidates": [
+        "Hungarian Algorithm",
+        "Assignment Problem: Hungarian Algorithm"
+      ],
+      "image_count": 3,
+      "rendered_image": "/private/tmp/Attend75-studyme-proof/research/studyme-proof/eight-chapter/artifacts/qbm5/pages/page-6.jpg",
+      "needs_vision": true,
+      "extraction_warnings": [
+        "image-dominant page (42%)"
+      ]
+    },
+    {
+      "number": 7,
+      "width": 960.0,
+      "height": 540.0,
+      "native_text": "Assignment Problem: Hungarian Algorithm\nExample1\nStep 2: Identify coloumn-minimum for\neach coloumn & Subtract coloumn-\nminimum from each respective coloumn’s\nelement",
+      "recovered_text": "Example 1\nStep 2: Identify coloumn-minimum for each coloumn & Subtract coloumn-minimum from each respective coloumn's element\nTABLE: W1 W2 W3 W4 | J1: 4 2 0 4 | J2: 1 0 0 3 | J3: 0 1 2 3 | J4: 1 0 2 4\nTABLE: W1 W2 W3 W4 | J1: 4 2 0 4 | J2: 1 0 0 3 | J3: 0 1 2 3 | J4: 1 0 2 4\nTABLE: W1 W2 W3 W4 | J1: 4 2 0 1 | J2: 1 0 0 0 | J3: 0 1 2 0 | J4: 1 0 2 1\nVISUAL: Input matrix table at top right.\nVISUAL: Highlighted table identifying column minimums (0, 0, 0, 3).\nVISUAL: Resulting column-reduced matrix table at bottom right.",
+      "recovery_model": "gemini-3.5-flash-lite",
+      "recovery_confidence": 0.98,
+      "spans": [
+        {
+          "id": "p7-s0",
+          "text": "Assignment Problem: ",
+          "bbox": [
+            15.65,
+            14.34,
+            248.41,
+            41.85
+          ],
+          "font": "TrebuchetMS",
+          "font_size": 24.05,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p7-s1",
+          "text": "Hungarian Algorithm ",
+          "bbox": [
+            248.45,
+            14.34,
+            485.08,
+            41.85
+          ],
+          "font": "TrebuchetMS-Bold",
+          "font_size": 24.05,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p7-s2",
+          "text": "Example1",
+          "bbox": [
+            15.65,
+            44.07,
+            113.12,
+            70.67
+          ],
+          "font": "TimesNewRomanPSMT",
+          "font_size": 24.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p7-s3",
+          "text": "Step 2: Identify coloumn-minimum for ",
+          "bbox": [
+            60.58,
+            211.32,
+            441.21,
+            237.92
+          ],
+          "font": "TimesNewRomanPSMT",
+          "font_size": 24.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p7-s4",
+          "text": "each coloumn & Subtract coloumn-",
+          "bbox": [
+            60.58,
+            239.82,
+            402.96,
+            266.44
+          ],
+          "font": "TimesNewRomanPSMT",
+          "font_size": 24.05,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p7-s5",
+          "text": "minimum from each respective coloumn’s",
+          "bbox": [
+            60.58,
+            269.14,
+            465.64,
+            295.74
+          ],
+          "font": "TimesNewRomanPSMT",
+          "font_size": 24.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p7-s6",
+          "text": "element",
+          "bbox": [
+            60.58,
+            297.69,
+            136.37,
+            324.29
+          ],
+          "font": "TimesNewRomanPSMT",
+          "font_size": 24.02,
+          "bold": false,
+          "italic": false
+        }
+      ],
+      "heading_candidates": [
+        "Hungarian Algorithm",
+        "Assignment Problem: Hungarian Algorithm"
+      ],
+      "image_count": 3,
+      "rendered_image": "/private/tmp/Attend75-studyme-proof/research/studyme-proof/eight-chapter/artifacts/qbm5/pages/page-7.jpg",
+      "needs_vision": true,
+      "extraction_warnings": [
+        "image-dominant page (41%)"
+      ]
+    },
+    {
+      "number": 8,
+      "width": 960.0,
+      "height": 540.0,
+      "native_text": "Assignment Problem: Hungarian Algorithm\nExample1\nStep 3: Make Assignment at zero position\nrow-wise\n✓First make assignment for that row\nwhich has only one zero",
+      "recovered_text": "Example 1\nStep 3: Make Assignment at zero position row-wise\nFirst make assignment for that row which has only one zero\nTABLE: W1 W2 W3 W4 | J1: 4 2 0 1 | J2: 1 0 0 0 | J3: 0 1 2 0 | J4: 1 0 2 1\nTABLE: W1 W2 W3 W4 | J1: 4 2 0 1 | J2: 1 0 0 0 | J3: 0 1 2 0 | J4: 1 0 2 1\nTABLE: W1 W2 W3 W4 | J1: 4 2 0 1 | J2: 1 0 0 0 | J3: 0 1 2 0 | J4: 1 0 2 1\nTABLE: W1 W2 W3 W4 | J1: 4 2 0 1 | J2: 1 0 0 0 | J3: 0 1 2 0 | J4: 1 0 2 1\nTABLE: W1 W2 W3 W4 | J1: 4 2 0 1 | J2: 1 0 0 0 | J3: 0 1 2 0 | J4: 1 0 2 1\nVISUAL: Four sequential sub-steps showing zero assignments (green boxes) and elimination crosses (red crosses/dashes) on the matrices.",
+      "recovery_model": "gemini-3.5-flash-lite",
+      "recovery_confidence": 0.97,
+      "spans": [
+        {
+          "id": "p8-s0",
+          "text": "Assignment Problem: ",
+          "bbox": [
+            20.38,
+            7.72,
+            291.24,
+            39.49
+          ],
+          "font": "TrebuchetMS",
+          "font_size": 27.77,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p8-s1",
+          "text": "Hungarian Algorithm",
+          "bbox": [
+            291.52,
+            7.72,
+            558.77,
+            39.49
+          ],
+          "font": "TrebuchetMS-Bold",
+          "font_size": 27.77,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p8-s2",
+          "text": "Example1",
+          "bbox": [
+            20.38,
+            42.85,
+            133.97,
+            73.6
+          ],
+          "font": "TimesNewRomanPSMT",
+          "font_size": 27.77,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p8-s3",
+          "text": "Step 3: Make Assignment at zero position ",
+          "bbox": [
+            60.58,
+            79.14,
+            468.16,
+            105.74
+          ],
+          "font": "TimesNewRomanPSMT",
+          "font_size": 24.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p8-s4",
+          "text": "row-wise",
+          "bbox": [
+            60.58,
+            107.67,
+            150.4,
+            134.27
+          ],
+          "font": "TimesNewRomanPSMT",
+          "font_size": 24.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p8-s5",
+          "text": "✓",
+          "bbox": [
+            60.58,
+            150.57,
+            75.92,
+            172.12
+          ],
+          "font": "Wingdings-Regular",
+          "font_size": 19.52,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p8-s6",
+          "text": "First make assignment for that row ",
+          "bbox": [
+            87.6,
+            146.69,
+            428.77,
+            173.31
+          ],
+          "font": "TimesNewRomanPSMT",
+          "font_size": 24.05,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p8-s7",
+          "text": "which has only one zero",
+          "bbox": [
+            87.6,
+            175.26,
+            320.86,
+            201.86
+          ],
+          "font": "TimesNewRomanPSMT",
+          "font_size": 24.02,
+          "bold": false,
+          "italic": false
+        }
+      ],
+      "heading_candidates": [
+        "Assignment Problem:",
+        "Hungarian Algorithm",
+        "Example1",
+        "Assignment Problem: Hungarian Algorithm"
+      ],
+      "image_count": 5,
+      "rendered_image": "/private/tmp/Attend75-studyme-proof/research/studyme-proof/eight-chapter/artifacts/qbm5/pages/page-8.jpg",
+      "needs_vision": true,
+      "extraction_warnings": [
+        "image-dominant page (54%)"
+      ]
+    },
+    {
+      "number": 9,
+      "width": 960.0,
+      "height": 540.0,
+      "native_text": "Assignment Problem: Hungarian Algorithm\nExample1\nStep 4: Make Assignment at vacant/unoccupied zero\nposition coloumn-wise, if any coloumn has.\n✓First make assignment for that coloumn which has\nonly one zero unoccupied (neither assigned nor\ncrossed)",
+      "recovered_text": "",
+      "recovery_model": null,
+      "recovery_confidence": null,
+      "spans": [
+        {
+          "id": "p9-s0",
+          "text": "Assignment Problem: ",
+          "bbox": [
+            18.02,
+            7.72,
+            288.97,
+            39.49
+          ],
+          "font": "TrebuchetMS",
+          "font_size": 27.77,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p9-s1",
+          "text": "Hungarian Algorithm",
+          "bbox": [
+            289.17,
+            7.72,
+            556.45,
+            39.49
+          ],
+          "font": "TrebuchetMS-Bold",
+          "font_size": 27.77,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p9-s2",
+          "text": "Example1",
+          "bbox": [
+            18.02,
+            42.85,
+            131.68,
+            73.6
+          ],
+          "font": "TimesNewRomanPSMT",
+          "font_size": 27.77,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p9-s3",
+          "text": "Step 4: Make Assignment at vacant/unoccupied zero ",
+          "bbox": [
+            60.58,
+            79.14,
+            569.87,
+            105.74
+          ],
+          "font": "TimesNewRomanPSMT",
+          "font_size": 24.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p9-s4",
+          "text": "position coloumn-wise, if any coloumn has.",
+          "bbox": [
+            60.58,
+            107.67,
+            481.38,
+            134.27
+          ],
+          "font": "TimesNewRomanPSMT",
+          "font_size": 24.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p9-s5",
+          "text": "✓",
+          "bbox": [
+            60.58,
+            150.57,
+            75.92,
+            172.12
+          ],
+          "font": "Wingdings-Regular",
+          "font_size": 19.52,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p9-s6",
+          "text": "First make assignment for that coloumn which has ",
+          "bbox": [
+            87.6,
+            146.69,
+            578.12,
+            173.31
+          ],
+          "font": "TimesNewRomanPSMT",
+          "font_size": 24.05,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p9-s7",
+          "text": "only one zero unoccupied (neither assigned nor ",
+          "bbox": [
+            87.6,
+            175.26,
+            548.08,
+            201.86
+          ],
+          "font": "TimesNewRomanPSMT",
+          "font_size": 24.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p9-s8",
+          "text": "crossed)",
+          "bbox": [
+            87.6,
+            204.52,
+            167.59,
+            231.14
+          ],
+          "font": "TimesNewRomanPSMT",
+          "font_size": 24.05,
+          "bold": false,
+          "italic": false
+        }
+      ],
+      "heading_candidates": [
+        "Assignment Problem:",
+        "Hungarian Algorithm",
+        "Example1"
+      ],
+      "image_count": 3,
+      "rendered_image": null,
+      "needs_vision": false,
+      "extraction_warnings": []
+    },
+    {
+      "number": 10,
+      "width": 960.0,
+      "height": 540.0,
+      "native_text": "Assignment Problem: Hungarian Algorithm\nExample 2\nStep 1: Row operations\nStep 2: Coloumn Operations",
+      "recovered_text": "Example 2\nStep 1: Row operations\nStep 2: Coloumn Operations\nTABLE: W1 W2 W3 W4 | J1: 8 6 4 9 | J2: 7 5 6 9 | J3: 9 10 11 12 | J4: 9 6 8 11\nTABLE: W1 W2 W3 W4 | J1: 4 2 0 5 | J2: 2 0 1 4 | J3: 0 1 2 3 | J4: 3 0 2 5\nTABLE: W1 W2 W3 W4 | J1: 4 2 0 2 | J2: 2 0 1 1 | J3: 0 1 2 0 | J4: 3 0 2 2\nVISUAL: Initial cost matrix at top right.\nVISUAL: Row operation result table in middle left.\nVISUAL: Column operation result table at bottom left.",
+      "recovery_model": "gemini-3.5-flash-lite",
+      "recovery_confidence": 0.98,
+      "spans": [
+        {
+          "id": "p10-s0",
+          "text": "Assignment Problem: ",
+          "bbox": [
+            46.67,
+            7.72,
+            317.62,
+            39.49
+          ],
+          "font": "TrebuchetMS",
+          "font_size": 27.77,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p10-s1",
+          "text": "Hungarian Algorithm ",
+          "bbox": [
+            317.83,
+            7.72,
+            593.64,
+            39.49
+          ],
+          "font": "TrebuchetMS-Bold",
+          "font_size": 27.77,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p10-s2",
+          "text": "Example 2",
+          "bbox": [
+            46.67,
+            42.85,
+            167.08,
+            73.6
+          ],
+          "font": "TimesNewRomanPSMT",
+          "font_size": 27.77,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p10-s3",
+          "text": "Step 1: Row operations",
+          "bbox": [
+            20.6,
+            113.15,
+            282.7,
+            143.92
+          ],
+          "font": "TimesNewRomanPSMT",
+          "font_size": 27.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p10-s4",
+          "text": "Step 2: Coloumn Operations",
+          "bbox": [
+            20.6,
+            288.15,
+            340.06,
+            318.92
+          ],
+          "font": "TimesNewRomanPSMT",
+          "font_size": 27.8,
+          "bold": false,
+          "italic": false
+        }
+      ],
+      "heading_candidates": [
+        "Assignment Problem:",
+        "Hungarian Algorithm",
+        "Example 2",
+        "Step 1: Row operations",
+        "Step 2: Coloumn Operations",
+        "Assignment Problem: Hungarian Algorithm"
+      ],
+      "image_count": 3,
+      "rendered_image": "/private/tmp/Attend75-studyme-proof/research/studyme-proof/eight-chapter/artifacts/qbm5/pages/page-10.jpg",
+      "needs_vision": true,
+      "extraction_warnings": [
+        "image-dominant page (33%)"
+      ]
+    },
+    {
+      "number": 11,
+      "width": 960.0,
+      "height": 540.0,
+      "native_text": "Assignment Problem: Hungarian Algorithm\nExample 2\nStep 3: Assignment\nNo more assignment possible because there is\nno vacant zero (All zeroes are covered either\nby assignment or crossed)\nFeasibility: Solution is not feasible",
+      "recovered_text": "",
+      "recovery_model": null,
+      "recovery_confidence": null,
+      "spans": [
+        {
+          "id": "p11-s0",
+          "text": "Assignment Problem: ",
+          "bbox": [
+            46.67,
+            7.72,
+            317.62,
+            39.49
+          ],
+          "font": "TrebuchetMS",
+          "font_size": 27.77,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p11-s1",
+          "text": "Hungarian Algorithm ",
+          "bbox": [
+            317.83,
+            7.72,
+            593.64,
+            39.49
+          ],
+          "font": "TrebuchetMS-Bold",
+          "font_size": 27.77,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p11-s2",
+          "text": "Example 2",
+          "bbox": [
+            46.67,
+            42.85,
+            167.08,
+            73.6
+          ],
+          "font": "TimesNewRomanPSMT",
+          "font_size": 27.77,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p11-s3",
+          "text": "Step 3: Assignment",
+          "bbox": [
+            20.6,
+            113.15,
+            238.39,
+            143.92
+          ],
+          "font": "TimesNewRomanPSMT",
+          "font_size": 27.8,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p11-s4",
+          "text": "No more assignment possible because there is ",
+          "bbox": [
+            20.6,
+            156.34,
+            467.95,
+            182.94
+          ],
+          "font": "TimesNewRomanPSMT",
+          "font_size": 24.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p11-s5",
+          "text": "no vacant zero (All zeroes are covered either ",
+          "bbox": [
+            20.6,
+            184.85,
+            456.1,
+            211.47
+          ],
+          "font": "TimesNewRomanPSMT",
+          "font_size": 24.05,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p11-s6",
+          "text": "by assignment or crossed)",
+          "bbox": [
+            20.6,
+            214.17,
+            271.04,
+            240.77
+          ],
+          "font": "TimesNewRomanPSMT",
+          "font_size": 24.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p11-s7",
+          "text": "Feasibility: Solution is not feasible",
+          "bbox": [
+            20.6,
+            291.51,
+            354.6,
+            318.11
+          ],
+          "font": "TimesNewRomanPSMT",
+          "font_size": 24.02,
+          "bold": false,
+          "italic": false
+        }
+      ],
+      "heading_candidates": [
+        "Assignment Problem:",
+        "Hungarian Algorithm",
+        "Example 2",
+        "Step 3: Assignment"
+      ],
+      "image_count": 0,
+      "rendered_image": null,
+      "needs_vision": false,
+      "extraction_warnings": []
+    },
+    {
+      "number": 12,
+      "width": 960.0,
+      "height": 540.0,
+      "native_text": "Assignment Problem: Hungarian Algorithm\nExample 2\nStep 4: Draw a minimum number of lines through some of the rows and columns, Such\nthat all zero values are crossed out.\n(Steps-first, draw lines through row/coloumn which has a greater number of zeroes than\nother)",
+      "recovered_text": "",
+      "recovery_model": null,
+      "recovery_confidence": null,
+      "spans": [
+        {
+          "id": "p12-s0",
+          "text": "Assignment Problem: ",
+          "bbox": [
+            46.67,
+            7.72,
+            317.62,
+            39.49
+          ],
+          "font": "TrebuchetMS",
+          "font_size": 27.77,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p12-s1",
+          "text": "Hungarian Algorithm ",
+          "bbox": [
+            317.83,
+            7.72,
+            593.64,
+            39.49
+          ],
+          "font": "TrebuchetMS-Bold",
+          "font_size": 27.77,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p12-s2",
+          "text": "Example 2",
+          "bbox": [
+            46.67,
+            42.85,
+            167.08,
+            73.6
+          ],
+          "font": "TimesNewRomanPSMT",
+          "font_size": 27.77,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p12-s3",
+          "text": "Step 4: Draw a minimum number of lines through some of the rows and columns, Such ",
+          "bbox": [
+            46.67,
+            92.32,
+            891.02,
+            118.92
+          ],
+          "font": "TimesNewRomanPSMT",
+          "font_size": 24.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p12-s4",
+          "text": "that all zero values are crossed out. ",
+          "bbox": [
+            46.67,
+            120.82,
+            388.76,
+            147.44
+          ],
+          "font": "TimesNewRomanPSMT",
+          "font_size": 24.05,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p12-s5",
+          "text": "(Steps-first, draw lines through row/coloumn which has a greater number of zeroes than ",
+          "bbox": [
+            46.67,
+            159.87,
+            897.04,
+            186.49
+          ],
+          "font": "TimesNewRomanPSMT",
+          "font_size": 24.05,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p12-s6",
+          "text": "other)",
+          "bbox": [
+            46.67,
+            188.44,
+            104.17,
+            215.04
+          ],
+          "font": "TimesNewRomanPSMT",
+          "font_size": 24.02,
+          "bold": false,
+          "italic": false
+        }
+      ],
+      "heading_candidates": [
+        "Assignment Problem:",
+        "Hungarian Algorithm",
+        "Example 2"
+      ],
+      "image_count": 0,
+      "rendered_image": null,
+      "needs_vision": false,
+      "extraction_warnings": []
+    },
+    {
+      "number": 13,
+      "width": 960.0,
+      "height": 540.0,
+      "native_text": "Assignment Problem: Hungarian Algorithm\nExample 2\nStep 5: Select the smallest uncrossed out element.  This element is subtracted from every\nuncrossed element and added to every element at the intersection of two lines.",
+      "recovered_text": "",
+      "recovery_model": null,
+      "recovery_confidence": null,
+      "spans": [
+        {
+          "id": "p13-s0",
+          "text": "Assignment Problem: ",
+          "bbox": [
+            46.67,
+            7.72,
+            317.62,
+            39.49
+          ],
+          "font": "TrebuchetMS",
+          "font_size": 27.77,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p13-s1",
+          "text": "Hungarian Algorithm ",
+          "bbox": [
+            317.83,
+            7.72,
+            593.64,
+            39.49
+          ],
+          "font": "TrebuchetMS-Bold",
+          "font_size": 27.77,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p13-s2",
+          "text": "Example 2",
+          "bbox": [
+            46.67,
+            42.85,
+            167.08,
+            73.6
+          ],
+          "font": "TimesNewRomanPSMT",
+          "font_size": 27.77,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p13-s3",
+          "text": "Step 5: Select the smallest uncrossed out element.  This element is subtracted from every ",
+          "bbox": [
+            46.67,
+            92.32,
+            904.82,
+            118.92
+          ],
+          "font": "TimesNewRomanPSMT",
+          "font_size": 24.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p13-s4",
+          "text": "uncrossed element and added to every element at the intersection of two lines.",
+          "bbox": [
+            46.67,
+            120.82,
+            795.64,
+            147.44
+          ],
+          "font": "TimesNewRomanPSMT",
+          "font_size": 24.05,
+          "bold": false,
+          "italic": false
+        }
+      ],
+      "heading_candidates": [
+        "Assignment Problem:",
+        "Hungarian Algorithm",
+        "Example 2"
+      ],
+      "image_count": 0,
+      "rendered_image": null,
+      "needs_vision": false,
+      "extraction_warnings": []
+    },
+    {
+      "number": 14,
+      "width": 960.0,
+      "height": 540.0,
+      "native_text": "Assignment Problem: Hungarian Algorithm\nExample 2\nStep 6: Again, perform assignment row-wise & Coloumn-wise",
+      "recovered_text": "",
+      "recovery_model": null,
+      "recovery_confidence": null,
+      "spans": [
+        {
+          "id": "p14-s0",
+          "text": "Assignment Problem: ",
+          "bbox": [
+            46.67,
+            7.72,
+            317.62,
+            39.49
+          ],
+          "font": "TrebuchetMS",
+          "font_size": 27.77,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p14-s1",
+          "text": "Hungarian Algorithm ",
+          "bbox": [
+            317.83,
+            7.72,
+            593.64,
+            39.49
+          ],
+          "font": "TrebuchetMS-Bold",
+          "font_size": 27.77,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p14-s2",
+          "text": "Example 2",
+          "bbox": [
+            46.67,
+            42.85,
+            167.08,
+            73.6
+          ],
+          "font": "TimesNewRomanPSMT",
+          "font_size": 27.77,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p14-s3",
+          "text": "Step 6: Again, perform assignment row-wise",
+          "bbox": [
+            46.67,
+            78.36,
+            476.42,
+            104.96
+          ],
+          "font": "TimesNewRomanPSMT",
+          "font_size": 24.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p14-s4",
+          "text": " & Coloumn-wise",
+          "bbox": [
+            476.42,
+            78.36,
+            648.48,
+            104.96
+          ],
+          "font": "TimesNewRomanPSMT",
+          "font_size": 24.02,
+          "bold": false,
+          "italic": false
+        }
+      ],
+      "heading_candidates": [
+        "Assignment Problem:",
+        "Hungarian Algorithm",
+        "Example 2"
+      ],
+      "image_count": 0,
+      "rendered_image": null,
+      "needs_vision": false,
+      "extraction_warnings": []
+    },
+    {
+      "number": 15,
+      "width": 960.0,
+      "height": 540.0,
+      "native_text": "Assignment Problem: Hungarian Algorithm\nExample 2\nStep 7: If drawing lines do not provide a feasible solution, then we should perform the\ntask of drawing lines one more time.\nActually, we should continue drawing lines until a feasible assignment is possible.",
+      "recovered_text": "",
+      "recovery_model": null,
+      "recovery_confidence": null,
+      "spans": [
+        {
+          "id": "p15-s0",
+          "text": "Assignment Problem: ",
+          "bbox": [
+            46.67,
+            7.72,
+            317.62,
+            39.49
+          ],
+          "font": "TrebuchetMS",
+          "font_size": 27.77,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p15-s1",
+          "text": "Hungarian Algorithm ",
+          "bbox": [
+            317.83,
+            7.72,
+            593.64,
+            39.49
+          ],
+          "font": "TrebuchetMS-Bold",
+          "font_size": 27.77,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p15-s2",
+          "text": "Example 2",
+          "bbox": [
+            46.67,
+            42.85,
+            167.08,
+            73.6
+          ],
+          "font": "TimesNewRomanPSMT",
+          "font_size": 27.77,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p15-s3",
+          "text": "Step 7: If drawing lines do not provide a feasible solution, then we should perform the ",
+          "bbox": [
+            46.67,
+            79.14,
+            881.19,
+            105.74
+          ],
+          "font": "TimesNewRomanPSMT",
+          "font_size": 24.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p15-s4",
+          "text": "task of drawing lines one more time.",
+          "bbox": [
+            46.67,
+            107.67,
+            397.82,
+            134.27
+          ],
+          "font": "TimesNewRomanPSMT",
+          "font_size": 24.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p15-s5",
+          "text": "Actually, we should continue drawing lines until a feasible assignment is possible.",
+          "bbox": [
+            46.67,
+            142.96,
+            835.82,
+            169.56
+          ],
+          "font": "TimesNewRomanPSMT",
+          "font_size": 24.02,
+          "bold": false,
+          "italic": false
+        }
+      ],
+      "heading_candidates": [
+        "Assignment Problem:",
+        "Hungarian Algorithm",
+        "Example 2"
+      ],
+      "image_count": 0,
+      "rendered_image": null,
+      "needs_vision": false,
+      "extraction_warnings": []
+    },
+    {
+      "number": 16,
+      "width": 960.0,
+      "height": 540.0,
+      "native_text": "Assignment Problem: Hungarian Algorithm\nExample 3: Multiple solution\nTeam 1\nTeam 2\nTeam 3\nTeam 4\nJob 1\n8\n6\n4\n7\nJob 2\n6\n5\n5\n8\nJob 3\n9\n10\n11\n12\nJob 4\n7\n6\n8\n10",
+      "recovered_text": "",
+      "recovery_model": null,
+      "recovery_confidence": null,
+      "spans": [
+        {
+          "id": "p16-s0",
+          "text": "Assignment Problem: ",
+          "bbox": [
+            46.67,
+            7.72,
+            317.62,
+            39.49
+          ],
+          "font": "TrebuchetMS",
+          "font_size": 27.77,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p16-s1",
+          "text": "Hungarian Algorithm ",
+          "bbox": [
+            317.83,
+            7.72,
+            593.64,
+            39.49
+          ],
+          "font": "TrebuchetMS-Bold",
+          "font_size": 27.77,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p16-s2",
+          "text": "Example 3: Multiple solution",
+          "bbox": [
+            46.67,
+            42.85,
+            374.81,
+            73.6
+          ],
+          "font": "TimesNewRomanPSMT",
+          "font_size": 27.77,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p16-s3",
+          "text": "Team 1",
+          "bbox": [
+            266.75,
+            148.3,
+            327.64,
+            168.93
+          ],
+          "font": "TrebuchetMS-Bold",
+          "font_size": 18.02,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p16-s4",
+          "text": "Team 2",
+          "bbox": [
+            394.85,
+            148.3,
+            455.74,
+            168.93
+          ],
+          "font": "TrebuchetMS-Bold",
+          "font_size": 18.02,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p16-s5",
+          "text": "Team 3",
+          "bbox": [
+            522.95,
+            148.3,
+            583.82,
+            168.93
+          ],
+          "font": "TrebuchetMS-Bold",
+          "font_size": 18.02,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p16-s6",
+          "text": "Team 4",
+          "bbox": [
+            651.05,
+            148.3,
+            711.88,
+            168.93
+          ],
+          "font": "TrebuchetMS-Bold",
+          "font_size": 18.02,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p16-s7",
+          "text": "Job 1",
+          "bbox": [
+            138.65,
+            177.55,
+            181.93,
+            198.18
+          ],
+          "font": "TrebuchetMS",
+          "font_size": 18.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p16-s8",
+          "text": "8",
+          "bbox": [
+            266.75,
+            177.55,
+            276.2,
+            198.18
+          ],
+          "font": "TrebuchetMS",
+          "font_size": 18.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p16-s9",
+          "text": "6",
+          "bbox": [
+            394.85,
+            177.55,
+            404.3,
+            198.18
+          ],
+          "font": "TrebuchetMS",
+          "font_size": 18.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p16-s10",
+          "text": "4",
+          "bbox": [
+            522.95,
+            177.55,
+            532.4,
+            198.18
+          ],
+          "font": "TrebuchetMS",
+          "font_size": 18.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p16-s11",
+          "text": "7",
+          "bbox": [
+            651.05,
+            177.55,
+            660.5,
+            198.18
+          ],
+          "font": "TrebuchetMS",
+          "font_size": 18.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p16-s12",
+          "text": "Job 2",
+          "bbox": [
+            138.65,
+            206.77,
+            181.93,
+            227.4
+          ],
+          "font": "TrebuchetMS",
+          "font_size": 18.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p16-s13",
+          "text": "6",
+          "bbox": [
+            266.75,
+            206.77,
+            276.2,
+            227.4
+          ],
+          "font": "TrebuchetMS",
+          "font_size": 18.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p16-s14",
+          "text": "5",
+          "bbox": [
+            394.85,
+            206.77,
+            404.3,
+            227.4
+          ],
+          "font": "TrebuchetMS",
+          "font_size": 18.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p16-s15",
+          "text": "5",
+          "bbox": [
+            522.95,
+            206.77,
+            532.4,
+            227.4
+          ],
+          "font": "TrebuchetMS",
+          "font_size": 18.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p16-s16",
+          "text": "8",
+          "bbox": [
+            651.05,
+            206.77,
+            660.5,
+            227.4
+          ],
+          "font": "TrebuchetMS",
+          "font_size": 18.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p16-s17",
+          "text": "Job 3",
+          "bbox": [
+            138.65,
+            236.02,
+            181.93,
+            256.65
+          ],
+          "font": "TrebuchetMS",
+          "font_size": 18.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p16-s18",
+          "text": "9",
+          "bbox": [
+            266.75,
+            236.02,
+            276.2,
+            256.65
+          ],
+          "font": "TrebuchetMS",
+          "font_size": 18.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p16-s19",
+          "text": "10",
+          "bbox": [
+            394.85,
+            236.02,
+            414.07,
+            256.65
+          ],
+          "font": "TrebuchetMS",
+          "font_size": 18.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p16-s20",
+          "text": "11",
+          "bbox": [
+            522.95,
+            236.02,
+            542.17,
+            256.65
+          ],
+          "font": "TrebuchetMS",
+          "font_size": 18.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p16-s21",
+          "text": "12",
+          "bbox": [
+            651.05,
+            236.02,
+            670.27,
+            256.65
+          ],
+          "font": "TrebuchetMS",
+          "font_size": 18.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p16-s22",
+          "text": "Job 4",
+          "bbox": [
+            138.65,
+            265.27,
+            181.93,
+            285.9
+          ],
+          "font": "TrebuchetMS",
+          "font_size": 18.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p16-s23",
+          "text": "7",
+          "bbox": [
+            266.75,
+            265.27,
+            276.2,
+            285.9
+          ],
+          "font": "TrebuchetMS",
+          "font_size": 18.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p16-s24",
+          "text": "6",
+          "bbox": [
+            394.85,
+            265.27,
+            404.3,
+            285.9
+          ],
+          "font": "TrebuchetMS",
+          "font_size": 18.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p16-s25",
+          "text": "8",
+          "bbox": [
+            522.95,
+            265.27,
+            532.4,
+            285.9
+          ],
+          "font": "TrebuchetMS",
+          "font_size": 18.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p16-s26",
+          "text": "10",
+          "bbox": [
+            651.05,
+            265.27,
+            670.27,
+            285.9
+          ],
+          "font": "TrebuchetMS",
+          "font_size": 18.02,
+          "bold": false,
+          "italic": false
+        }
+      ],
+      "heading_candidates": [
+        "Assignment Problem:",
+        "Hungarian Algorithm",
+        "Example 3: Multiple solution",
+        "Team 1",
+        "Team 2",
+        "Team 3",
+        "Team 4"
+      ],
+      "image_count": 0,
+      "rendered_image": null,
+      "needs_vision": false,
+      "extraction_warnings": []
+    },
+    {
+      "number": 17,
+      "width": 960.0,
+      "height": 540.0,
+      "native_text": "Assignment Problem: Hungarian Algorithm\nExample 4:\nMachine\n1\nMachine\n2\nMachine\n3\nMachine\n4\nJob 1\n1\n4\n6\n3\nJob 2\n9\n7\n10\n9\nJob 3\n4\n5\n11\n7\nJob 4\n8\n7\n8\n5",
+      "recovered_text": "Assignment Problem: Hungarian Algorithm\nExample 4:\nTABLE: Machine 1 | Machine 2 | Machine 3 | Machine 4\nTABLE: Job 1 | 1 | 4 | 6 | 3\nTABLE: Job 2 | 9 | 7 | 10 | 9\nTABLE: Job 3 | 4 | 5 | 11 | 7\nTABLE: Job 4 | 8 | 7 | 8 | 5\nVISUAL: Multiple matrix transformation steps shown vertically connected by arrows pointing downwards, and a final transformation step connected by an arrow pointing horizontally to the left.",
+      "recovery_model": "gemini-3.5-flash-lite",
+      "recovery_confidence": 0.95,
+      "spans": [
+        {
+          "id": "p17-s0",
+          "text": "Assignment Problem: ",
+          "bbox": [
+            46.67,
+            7.72,
+            317.62,
+            39.49
+          ],
+          "font": "TrebuchetMS",
+          "font_size": 27.77,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p17-s1",
+          "text": "Hungarian Algorithm ",
+          "bbox": [
+            317.83,
+            7.72,
+            593.64,
+            39.49
+          ],
+          "font": "TrebuchetMS-Bold",
+          "font_size": 27.77,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p17-s2",
+          "text": "Example 4:",
+          "bbox": [
+            46.67,
+            42.85,
+            175.16,
+            73.6
+          ],
+          "font": "TimesNewRomanPSMT",
+          "font_size": 27.77,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p17-s3",
+          "text": "Machine",
+          "bbox": [
+            108.02,
+            111.24,
+            177.7,
+            131.87
+          ],
+          "font": "TrebuchetMS-Bold",
+          "font_size": 18.02,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p17-s4",
+          "text": "1",
+          "bbox": [
+            108.02,
+            133.02,
+            118.58,
+            153.65
+          ],
+          "font": "TrebuchetMS-Bold",
+          "font_size": 18.02,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p17-s5",
+          "text": "Machine",
+          "bbox": [
+            192.08,
+            111.24,
+            261.64,
+            131.87
+          ],
+          "font": "TrebuchetMS-Bold",
+          "font_size": 18.02,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p17-s6",
+          "text": "2",
+          "bbox": [
+            192.08,
+            133.02,
+            202.64,
+            153.65
+          ],
+          "font": "TrebuchetMS-Bold",
+          "font_size": 18.02,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p17-s7",
+          "text": "Machine",
+          "bbox": [
+            276.1,
+            111.24,
+            345.82,
+            131.87
+          ],
+          "font": "TrebuchetMS-Bold",
+          "font_size": 18.02,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p17-s8",
+          "text": "3",
+          "bbox": [
+            276.1,
+            133.02,
+            286.66,
+            153.65
+          ],
+          "font": "TrebuchetMS-Bold",
+          "font_size": 18.02,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p17-s9",
+          "text": "Machine",
+          "bbox": [
+            360.15,
+            111.24,
+            429.71,
+            131.87
+          ],
+          "font": "TrebuchetMS-Bold",
+          "font_size": 18.02,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p17-s10",
+          "text": "4",
+          "bbox": [
+            360.15,
+            133.02,
+            370.71,
+            153.65
+          ],
+          "font": "TrebuchetMS-Bold",
+          "font_size": 18.02,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p17-s11",
+          "text": "Job 1",
+          "bbox": [
+            24.0,
+            166.8,
+            67.15,
+            187.43
+          ],
+          "font": "TrebuchetMS",
+          "font_size": 18.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p17-s12",
+          "text": "1",
+          "bbox": [
+            108.02,
+            166.8,
+            117.47,
+            187.43
+          ],
+          "font": "TrebuchetMS",
+          "font_size": 18.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p17-s13",
+          "text": "4",
+          "bbox": [
+            192.08,
+            166.8,
+            201.53,
+            187.43
+          ],
+          "font": "TrebuchetMS",
+          "font_size": 18.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p17-s14",
+          "text": "6",
+          "bbox": [
+            276.1,
+            166.8,
+            285.55,
+            187.43
+          ],
+          "font": "TrebuchetMS",
+          "font_size": 18.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p17-s15",
+          "text": "3",
+          "bbox": [
+            360.15,
+            166.8,
+            369.6,
+            187.43
+          ],
+          "font": "TrebuchetMS",
+          "font_size": 18.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p17-s16",
+          "text": "Job 2",
+          "bbox": [
+            24.0,
+            198.99,
+            67.15,
+            219.62
+          ],
+          "font": "TrebuchetMS",
+          "font_size": 18.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p17-s17",
+          "text": "9",
+          "bbox": [
+            108.02,
+            198.99,
+            117.47,
+            219.62
+          ],
+          "font": "TrebuchetMS",
+          "font_size": 18.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p17-s18",
+          "text": "7",
+          "bbox": [
+            192.08,
+            198.99,
+            201.53,
+            219.62
+          ],
+          "font": "TrebuchetMS",
+          "font_size": 18.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p17-s19",
+          "text": "10",
+          "bbox": [
+            276.1,
+            198.99,
+            295.32,
+            219.62
+          ],
+          "font": "TrebuchetMS",
+          "font_size": 18.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p17-s20",
+          "text": "9",
+          "bbox": [
+            360.15,
+            198.99,
+            369.6,
+            219.62
+          ],
+          "font": "TrebuchetMS",
+          "font_size": 18.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p17-s21",
+          "text": "Job 3",
+          "bbox": [
+            24.0,
+            231.19,
+            67.15,
+            251.82
+          ],
+          "font": "TrebuchetMS",
+          "font_size": 18.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p17-s22",
+          "text": "4",
+          "bbox": [
+            108.02,
+            231.19,
+            117.47,
+            251.82
+          ],
+          "font": "TrebuchetMS",
+          "font_size": 18.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p17-s23",
+          "text": "5",
+          "bbox": [
+            192.08,
+            231.19,
+            201.53,
+            251.82
+          ],
+          "font": "TrebuchetMS",
+          "font_size": 18.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p17-s24",
+          "text": "11",
+          "bbox": [
+            276.1,
+            231.19,
+            295.32,
+            251.82
+          ],
+          "font": "TrebuchetMS",
+          "font_size": 18.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p17-s25",
+          "text": "7",
+          "bbox": [
+            360.15,
+            231.19,
+            369.6,
+            251.82
+          ],
+          "font": "TrebuchetMS",
+          "font_size": 18.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p17-s26",
+          "text": "Job 4",
+          "bbox": [
+            24.0,
+            263.37,
+            67.15,
+            284.0
+          ],
+          "font": "TrebuchetMS",
+          "font_size": 18.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p17-s27",
+          "text": "8",
+          "bbox": [
+            108.02,
+            263.37,
+            117.47,
+            284.0
+          ],
+          "font": "TrebuchetMS",
+          "font_size": 18.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p17-s28",
+          "text": "7",
+          "bbox": [
+            192.08,
+            263.37,
+            201.53,
+            284.0
+          ],
+          "font": "TrebuchetMS",
+          "font_size": 18.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p17-s29",
+          "text": "8",
+          "bbox": [
+            276.1,
+            263.37,
+            285.55,
+            284.0
+          ],
+          "font": "TrebuchetMS",
+          "font_size": 18.02,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p17-s30",
+          "text": "5",
+          "bbox": [
+            360.15,
+            263.37,
+            369.6,
+            284.0
+          ],
+          "font": "TrebuchetMS",
+          "font_size": 18.02,
+          "bold": false,
+          "italic": false
+        }
+      ],
+      "heading_candidates": [
+        "Assignment Problem:",
+        "Hungarian Algorithm",
+        "Example 4:",
+        "Machine",
+        "Assignment Problem: Hungarian Algorithm"
+      ],
+      "image_count": 9,
+      "rendered_image": "/private/tmp/Attend75-studyme-proof/research/studyme-proof/eight-chapter/artifacts/qbm5/pages/page-17.jpg",
+      "needs_vision": true,
+      "extraction_warnings": [
+        "image-dominant page (38%)"
+      ]
+    },
+    {
+      "number": 18,
+      "width": 960.0,
+      "height": 540.0,
+      "native_text": "Assignment Problem: Hungarian Algorithm\nExamples",
+      "recovered_text": "Assignment Problem: Hungarian Algorithm\nExamples\n4. (Multiple Optimal Solutions) solve the minimal assignment problem whose cost matrix is given below. Also, give all possible optimal solutions.\n1 2 3 4\nI 2 3 4 5\nII 4 5 6 7\nIII 7 8 9 8\nIV 3 5 8 4\n10. The assignment cost of assigning any one operator to any one machine is given in the following table.\nOperator I II III VI\nMachine A 10 5 13 15\nMachine B 3 9 18 3\nMachine C 10 7 3 2\nMachine D 5 11 9 7\nFind the optimal assignment.\nTABLE: 1 | 2 | 3 | 4\nTABLE: I | 2 | 3 | 4 | 5\nTABLE: II | 4 | 5 | 6 | 7\nTABLE: III | 7 | 8 | 9 | 8\nTABLE: IV | 3 | 5 | 8 | 4\nTABLE: Operator I II III VI\nTABLE: Machine A 10 5 13 15\nTABLE: Machine B 3 9 18 3\nTABLE: Machine C 10 7 3 2\nTABLE: Machine D 5 11 9 7",
+      "recovery_model": "gemini-3.5-flash-lite",
+      "recovery_confidence": 0.95,
+      "spans": [
+        {
+          "id": "p18-s0",
+          "text": "Assignment Problem: ",
+          "bbox": [
+            46.67,
+            7.72,
+            317.62,
+            39.49
+          ],
+          "font": "TrebuchetMS",
+          "font_size": 27.77,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p18-s1",
+          "text": "Hungarian Algorithm ",
+          "bbox": [
+            317.83,
+            7.72,
+            593.64,
+            39.49
+          ],
+          "font": "TrebuchetMS-Bold",
+          "font_size": 27.77,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p18-s2",
+          "text": "Examples",
+          "bbox": [
+            46.67,
+            42.85,
+            157.25,
+            73.6
+          ],
+          "font": "TimesNewRomanPSMT",
+          "font_size": 27.77,
+          "bold": false,
+          "italic": false
+        }
+      ],
+      "heading_candidates": [
+        "Assignment Problem:",
+        "Hungarian Algorithm",
+        "Examples",
+        "Assignment Problem: Hungarian Algorithm"
+      ],
+      "image_count": 2,
+      "rendered_image": "/private/tmp/Attend75-studyme-proof/research/studyme-proof/eight-chapter/artifacts/qbm5/pages/page-18.jpg",
+      "needs_vision": true,
+      "extraction_warnings": [
+        "image-dominant page (62%)"
+      ]
+    },
+    {
+      "number": 19,
+      "width": 960.0,
+      "height": 540.0,
+      "native_text": "Assignment Problem: Hungarian Algorithm\nExamples",
+      "recovered_text": "",
+      "recovery_model": null,
+      "recovery_confidence": null,
+      "spans": [
+        {
+          "id": "p19-s0",
+          "text": "Assignment Problem: ",
+          "bbox": [
+            46.67,
+            7.72,
+            317.62,
+            39.49
+          ],
+          "font": "TrebuchetMS",
+          "font_size": 27.77,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p19-s1",
+          "text": "Hungarian Algorithm ",
+          "bbox": [
+            317.83,
+            7.72,
+            593.64,
+            39.49
+          ],
+          "font": "TrebuchetMS-Bold",
+          "font_size": 27.77,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p19-s2",
+          "text": "Examples",
+          "bbox": [
+            46.67,
+            42.85,
+            157.25,
+            73.6
+          ],
+          "font": "TimesNewRomanPSMT",
+          "font_size": 27.77,
+          "bold": false,
+          "italic": false
+        }
+      ],
+      "heading_candidates": [
+        "Assignment Problem:",
+        "Hungarian Algorithm",
+        "Examples"
+      ],
+      "image_count": 1,
+      "rendered_image": null,
+      "needs_vision": false,
+      "extraction_warnings": []
+    },
+    {
+      "number": 20,
+      "width": 960.0,
+      "height": 540.0,
+      "native_text": "Assignment Problem: Hungarian Algorithm\nExamples",
+      "recovered_text": "Assignment Problem: Hungarian Algorithm\nExamples\nExample 9.3 A company has 5 jobs to be done on five machines. Any job can be done on any machine. The cost of doing the jobs on different machines are given below. Assign the jobs for different machines so as to minimize the total cost.\nScanned with CamScanner\nTABLE: Machines A B C D E\nTABLE: Jobs 1 13 8 16 18 19\nTABLE: Jobs 2 9 15 24 9 12\nTABLE: Jobs 3 12 9 4 4 4\nTABLE: Jobs 4 6 12 10 8 13\nTABLE: Jobs 5 15 17 18 12 20",
+      "recovery_model": "gemini-3.5-flash-lite",
+      "recovery_confidence": 0.95,
+      "spans": [
+        {
+          "id": "p20-s0",
+          "text": "Assignment Problem: ",
+          "bbox": [
+            46.67,
+            7.72,
+            317.62,
+            39.49
+          ],
+          "font": "TrebuchetMS",
+          "font_size": 27.77,
+          "bold": false,
+          "italic": false
+        },
+        {
+          "id": "p20-s1",
+          "text": "Hungarian Algorithm ",
+          "bbox": [
+            317.83,
+            7.72,
+            593.64,
+            39.49
+          ],
+          "font": "TrebuchetMS-Bold",
+          "font_size": 27.77,
+          "bold": true,
+          "italic": false
+        },
+        {
+          "id": "p20-s2",
+          "text": "Examples",
+          "bbox": [
+            46.67,
+            42.85,
+            157.25,
+            73.6
+          ],
+          "font": "TimesNewRomanPSMT",
+          "font_size": 27.77,
+          "bold": false,
+          "italic": false
+        }
+      ],
+      "heading_candidates": [
+        "Assignment Problem:",
+        "Hungarian Algorithm",
+        "Examples",
+        "Assignment Problem: Hungarian Algorithm",
+        "Example 9.3"
+      ],
+      "image_count": 1,
+      "rendered_image": "/private/tmp/Attend75-studyme-proof/research/studyme-proof/eight-chapter/artifacts/qbm5/pages/page-20.jpg",
+      "needs_vision": true,
+      "extraction_warnings": [
+        "image-dominant page (60%)"
+      ]
+    }
+  ],
+  "parser_version": "source-ir-v2"
+}

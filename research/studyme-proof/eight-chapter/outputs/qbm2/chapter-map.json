@@ -1,0 +1,700 @@
+{
+  "chapter_title": "Graphical Solution of Linear Programming Models",
+  "chapter_nature": "mixed",
+  "source_order_topic_ids": [
+    "t1",
+    "t2",
+    "t3",
+    "t4",
+    "t5",
+    "t6",
+    "t7",
+    "t8",
+    "t9"
+  ],
+  "topics": [
+    {
+      "id": "t1",
+      "title": "Graphical Solution Scope and Basics",
+      "parent_id": null,
+      "source": {
+        "pages": [
+          1,
+          2
+        ],
+        "span_ids": []
+      },
+      "side_headings": [
+        {
+          "title": "Graphical Solution",
+          "simplified_meaning": "Introduction to graphical linear programming methods.",
+          "source": {
+            "pages": [
+              1,
+              2
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "must_cover": [
+        "Graphical solution is limited to linear programming models containing only two decision variables.",
+        "Used to identify the optimal solution and visualize how solutions are obtained.",
+        "Nonnegativity constraints correspond to the first or positive quadrant of a graph."
+      ],
+      "emphasis": {
+        "rank": 4,
+        "level": "foundation",
+        "source_depth": "Basic scope and axis mapping rules for two-variable linear programs.",
+        "confidence": 1.0
+      },
+      "representations": [
+        {
+          "type": "direct_explanation",
+          "purpose": "Explain restrictions and visualization purpose of graphical methods.",
+          "source": {
+            "pages": [
+              2
+            ],
+            "span_ids": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Graphical Solution of Maximization Model",
+      "parent_id": null,
+      "source": {
+        "pages": [
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        "span_ids": []
+      },
+      "side_headings": [
+        {
+          "title": "Coordinate Axes",
+          "simplified_meaning": "Setting up coordinate axes for a maximization model.",
+          "source": {
+            "pages": [
+              3
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "title": "Labor Constraint",
+          "simplified_meaning": "Plotting the first constraint equation.",
+          "source": {
+            "pages": [
+              4
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "title": "Labor Constraint Area",
+          "simplified_meaning": "Shading the half-space for the labor constraint.",
+          "source": {
+            "pages": [
+              5
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "title": "Clay Constraint Area",
+          "simplified_meaning": "Shading the half-space for the clay constraint.",
+          "source": {
+            "pages": [
+              6
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "title": "Feasible Region",
+          "simplified_meaning": "Finding the overlap of all constraint areas.",
+          "source": {
+            "pages": [
+              7,
+              8
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "title": "Corner Points",
+          "simplified_meaning": "Identifying extreme points where constraints intersect.",
+          "source": {
+            "pages": [
+              8,
+              9,
+              10,
+              11
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "must_cover": [
+        "Convert constraints to equalities to find axis intercepts.",
+        "The feasible region consists of points that simultaneously satisfy all constraints.",
+        "The corner point property states that an optimal solution always occurs at a corner point.",
+        "Evaluate the objective function at every corner point to find the optimum."
+      ],
+      "emphasis": {
+        "rank": 1,
+        "level": "high",
+        "source_depth": "Detailed walkthrough of plotting, feasible regions, corner points, and maximization evaluation.",
+        "confidence": 1.0
+      },
+      "representations": [
+        {
+          "type": "worked_problem",
+          "purpose": "Demonstrate complete maximization problem solution step by step.",
+          "source": {
+            "pages": [
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11
+            ],
+            "span_ids": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "Graphical Solution of Minimization Model",
+      "parent_id": null,
+      "source": {
+        "pages": [
+          12,
+          13,
+          14,
+          15,
+          16,
+          17
+        ],
+        "span_ids": []
+      },
+      "side_headings": [
+        {
+          "title": "LP Model Formulation - Minimization",
+          "simplified_meaning": "Setting up a fertilizer minimization problem.",
+          "source": {
+            "pages": [
+              12,
+              13,
+              14
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "title": "Constraint Graph - Minimization",
+          "simplified_meaning": "Plotting greater-than-or-equal-to constraints.",
+          "source": {
+            "pages": [
+              15
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "title": "Feasible Region - Minimization",
+          "simplified_meaning": "Determining feasible solution area for minimization.",
+          "source": {
+            "pages": [
+              16
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "title": "Optimal Solution Point - Minimization",
+          "simplified_meaning": "Evaluating objective function at corner points to minimize cost.",
+          "source": {
+            "pages": [
+              17
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "must_cover": [
+        "Formulate objective function to minimize total cost.",
+        "Plot constraints involving greater-than-or-equal-to inequalities.",
+        "Calculate corner points and evaluate cost to find minimum."
+      ],
+      "emphasis": {
+        "rank": 2,
+        "level": "high",
+        "source_depth": "Comprehensive worked example of a cost minimization linear program.",
+        "confidence": 1.0
+      },
+      "representations": [
+        {
+          "type": "worked_problem",
+          "purpose": "Demonstrate complete minimization problem formulation and graphical solution.",
+          "source": {
+            "pages": [
+              12,
+              13,
+              14,
+              15,
+              16,
+              17
+            ],
+            "span_ids": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Irregular Types of Linear Programming Problems",
+      "parent_id": null,
+      "source": {
+        "pages": [
+          18,
+          19,
+          20,
+          21,
+          22
+        ],
+        "span_ids": []
+      },
+      "side_headings": [
+        {
+          "title": "Irregular Types of Linear Programming Problems",
+          "simplified_meaning": "Introduction to special situations in linear programming.",
+          "source": {
+            "pages": [
+              18
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "title": "An Infeasible Problem",
+          "simplified_meaning": "Models where no single solution satisfies all constraints.",
+          "source": {
+            "pages": [
+              19,
+              20
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "title": "An Unbounded Problem",
+          "simplified_meaning": "Models where the feasible region is open and objective increases indefinitely.",
+          "source": {
+            "pages": [
+              21
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "title": "A Multiple Solution Problem",
+          "simplified_meaning": "Models yielding multiple optimal solutions.",
+          "source": {
+            "pages": [
+              22
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "must_cover": [
+        "List special situations: redundant constraints, infeasible solutions, unbounded solutions, and multiple optimal solutions.",
+        "Define infeasibility as a condition where no feasible solution region exists.",
+        "Describe unboundedness where the objective function increases indefinitely in directions where the region is unconstrained."
+      ],
+      "emphasis": {
+        "rank": 3,
+        "level": "medium",
+        "source_depth": "Catalogues four specific irregular model categories with definitions and examples.",
+        "confidence": 1.0
+      },
+      "representations": [
+        {
+          "type": "catalogue",
+          "purpose": "List special irregular LP problem types and behaviors.",
+          "source": {
+            "pages": [
+              18,
+              19,
+              20,
+              21,
+              22
+            ],
+            "span_ids": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "Characteristics of Linear Programming Problems",
+      "parent_id": null,
+      "source": {
+        "pages": [
+          23
+        ],
+        "span_ids": []
+      },
+      "side_headings": [
+        {
+          "title": "Characteristics of Linear Programming Problems",
+          "simplified_meaning": "General components required for linear programming.",
+          "source": {
+            "pages": [
+              23
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "must_cover": [
+        "Decisions require alternative courses of action represented by decision variables.",
+        "Goals are expressed as an objective function.",
+        "Restrictions are represented by constraints.",
+        "Objectives and constraints must be definable by linear mathematical functional relationships."
+      ],
+      "emphasis": {
+        "rank": 6,
+        "level": "foundation",
+        "source_depth": "Core definitional characteristics of linear programming.",
+        "confidence": 1.0
+      },
+      "representations": [
+        {
+          "type": "catalogue",
+          "purpose": "Enumerate fundamental components of linear programming models.",
+          "source": {
+            "pages": [
+              23
+            ],
+            "span_ids": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "t6",
+      "title": "Example Problem No. 1: Hot Dog Mixture",
+      "parent_id": null,
+      "source": {
+        "pages": [
+          24,
+          25,
+          26
+        ],
+        "span_ids": []
+      },
+      "side_headings": [
+        {
+          "title": "Problem Statement",
+          "simplified_meaning": "Hot dog batch formulation requirements.",
+          "source": {
+            "pages": [
+              24
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "title": "Solution",
+          "simplified_meaning": "Formulating variables, objective function, and constraints.",
+          "source": {
+            "pages": [
+              25,
+              26
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "must_cover": [
+        "Determine optimal mixture of chicken and mutton to minimize costs for 1000-pound batches.",
+        "Establish recipe constraints including minimum weights and ratio requirements."
+      ],
+      "emphasis": {
+        "rank": 5,
+        "level": "case",
+        "source_depth": "Formulation case study for ingredient blending.",
+        "confidence": 1.0
+      },
+      "representations": [
+        {
+          "type": "source_case",
+          "purpose": "Provide practice formulation case for ingredient blending.",
+          "source": {
+            "pages": [
+              24,
+              25,
+              26
+            ],
+            "span_ids": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "t7",
+      "title": "Example Problem No. 2: Graphical Maximization Exercise",
+      "parent_id": null,
+      "source": {
+        "pages": [
+          27,
+          28,
+          29
+        ],
+        "span_ids": []
+      },
+      "side_headings": [
+        {
+          "title": "Example Problem No. 2",
+          "simplified_meaning": "Graphical maximization practice exercise.",
+          "source": {
+            "pages": [
+              27,
+              28,
+              29
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "must_cover": [
+        "Plot constraint equations.",
+        "Determine feasible solution space and extreme points.",
+        "Evaluate objective function at each extreme point to find the optimal solution."
+      ],
+      "emphasis": {
+        "rank": 7,
+        "level": "case",
+        "source_depth": "Worked practice exercise for a 3-constraint maximization model.",
+        "confidence": 1.0
+      },
+      "representations": [
+        {
+          "type": "worked_problem",
+          "purpose": "Walk through a secondary graphical maximization exercise.",
+          "source": {
+            "pages": [
+              27,
+              28,
+              29
+            ],
+            "span_ids": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "t8",
+      "title": "Reddy Mikks Paint Problem Formulation",
+      "parent_id": null,
+      "source": {
+        "pages": [
+          30,
+          31
+        ],
+        "span_ids": []
+      },
+      "side_headings": [
+        {
+          "title": "Problem",
+          "simplified_meaning": "Reddy Mikks paint production data and market demand.",
+          "source": {
+            "pages": [
+              30
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "title": "Solution",
+          "simplified_meaning": "Formulation of decision variables and constraints for paint mix.",
+          "source": {
+            "pages": [
+              31
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "must_cover": [
+        "Determine optimum product mix of interior and exterior paints to maximize profit.",
+        "Incorporate raw material availability and market demand constraints."
+      ],
+      "emphasis": {
+        "rank": 8,
+        "level": "case",
+        "source_depth": "Formulation case study involving raw material usage and market constraints.",
+        "confidence": 1.0
+      },
+      "representations": [
+        {
+          "type": "source_case",
+          "purpose": "Formulate a classic paint production LP model.",
+          "source": {
+            "pages": [
+              30,
+              31
+            ],
+            "span_ids": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "t9",
+      "title": "Example 2.2: Electronic Component Production and Cash Flow",
+      "parent_id": null,
+      "source": {
+        "pages": [
+          32,
+          33
+        ],
+        "span_ids": []
+      },
+      "side_headings": [
+        {
+          "title": "Problem",
+          "simplified_meaning": "Electronic components production with cash flow and time constraints.",
+          "source": {
+            "pages": [
+              32
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "title": "Solution",
+          "simplified_meaning": "Mathematical formulation of profit maximization with budget and time limits.",
+          "source": {
+            "pages": [
+              33
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "must_cover": [
+        "Formulate an LP model maximizing total profit defined as selling price minus cost price.",
+        "Include initial cash balance budget constraint alongside machine and assembly time constraints."
+      ],
+      "emphasis": {
+        "rank": 9,
+        "level": "case",
+        "source_depth": "Comprehensive formulation case combining financial cash constraints with production hours.",
+        "confidence": 1.0
+      },
+      "representations": [
+        {
+          "type": "source_case",
+          "purpose": "Formulate an electronic components manufacturing model with financial cash limits.",
+          "source": {
+            "pages": [
+              32,
+              33
+            ],
+            "span_ids": []
+          }
+        }
+      ]
+    }
+  ],
+  "numerical_families": [
+    {
+      "id": "n1",
+      "title": "Graphical Linear Programming Model Solution",
+      "source": {
+        "pages": [
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          15,
+          16,
+          17,
+          27,
+          28,
+          29,
+          31,
+          33
+        ],
+        "span_ids": []
+      },
+      "recognition_cues": [
+        "Two decision variables (x1, x2)",
+        "Objective function starting with Maximize Z or Minimize Z",
+        "Linear inequality constraints and nonnegativity constraints"
+      ],
+      "formula_as_printed": "Maximize Z = 40x1 + 50x2",
+      "method_steps_as_printed": [
+        "Convert constraints to equalities to find axis intercepts",
+        "Plot constraints and identify the overlapping feasible region",
+        "Determine coordinates of all corner points",
+        "Evaluate the objective function at each corner point to identify the optimal solution"
+      ],
+      "observed_variations": [
+        "Maximization models",
+        "Minimization models",
+        "Models with equality constraints or ratio constraints"
+      ],
+      "verification_plugin": "lp"
+    }
+  ],
+  "source_issues": [
+    {
+      "kind": "unreadable",
+      "description": "Pages 1, 5, 6, 10, 13, 15, 17, 20, 22, 29, 30, 31, 32, 33 were image-dominant and required vision recovery.",
+      "impact": "Low; text and formulas were successfully recovered via vision plugins.",
+      "source": {
+        "pages": [
+          1,
+          5,
+          6,
+          10,
+          13,
+          15,
+          17,
+          20,
+          22,
+          29,
+          30,
+          31,
+          32,
+          33
+        ],
+        "span_ids": []
+      }
+    }
+  ]
+}

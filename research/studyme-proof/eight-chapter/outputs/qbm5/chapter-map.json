@@ -1,0 +1,468 @@
+{
+  "chapter_title": "Assignment Problem and Hungarian Method",
+  "chapter_nature": "mixed",
+  "source_order_topic_ids": [
+    "t1",
+    "t2",
+    "t3",
+    "t4",
+    "t5",
+    "t6",
+    "t7",
+    "t8"
+  ],
+  "topics": [
+    {
+      "id": "t1",
+      "title": "Assignment Problem Definition and Context",
+      "parent_id": null,
+      "source": {
+        "pages": [
+          2
+        ],
+        "span_ids": []
+      },
+      "side_headings": [
+        {
+          "title": "Assignment Problem",
+          "simplified_meaning": "Context and objective of assigning jobs to workers at least cost",
+          "source": {
+            "pages": [
+              2
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "must_cover": [
+        "Management assigns personnel, jobs, machines, or salespersons to locations or projects.",
+        "Objective is to assign n jobs to n workers at the least possible total cost C_ij."
+      ],
+      "emphasis": {
+        "rank": 3,
+        "level": "foundation",
+        "source_depth": "Introductory business scenarios and cost matrix notation for assignment.",
+        "confidence": 0.95
+      },
+      "representations": [
+        {
+          "type": "direct_explanation",
+          "purpose": "Define the basic assignment objective and parameters",
+          "source": {
+            "pages": [
+              2
+            ],
+            "span_ids": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Relation to Transportation Model",
+      "parent_id": null,
+      "source": {
+        "pages": [
+          3
+        ],
+        "span_ids": []
+      },
+      "side_headings": [
+        {
+          "title": "Assignment Problem",
+          "simplified_meaning": "Special case of the transportation model with 1 unit supply and demand",
+          "source": {
+            "pages": [
+              3
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "must_cover": [
+        "Assignment problem is a special case of the Transportation Model.",
+        "Jobs represent sources and machines represent destinations with 1 unit supply and demand."
+      ],
+      "emphasis": {
+        "rank": 7,
+        "level": "low",
+        "source_depth": "Single conceptual connection to the transportation model.",
+        "confidence": 0.95
+      },
+      "representations": [
+        {
+          "type": "contrast",
+          "purpose": "Relate assignment problem structure to transportation model parameters",
+          "source": {
+            "pages": [
+              3
+            ],
+            "span_ids": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "Mathematical Formulation of Assignment Problem",
+      "parent_id": null,
+      "source": {
+        "pages": [
+          4,
+          5
+        ],
+        "span_ids": []
+      },
+      "side_headings": [
+        {
+          "title": "Formulation",
+          "simplified_meaning": "Decision variables, objective function, and constraints for 3x3 assignment",
+          "source": {
+            "pages": [
+              4
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "must_cover": [
+        "Define X_ij as 1 if job i is assigned to worker j, 0 otherwise.",
+        "Objective function minimizes total cost Z.",
+        "Constraints ensure each job goes to one worker and each worker gets one job."
+      ],
+      "emphasis": {
+        "rank": 2,
+        "level": "high",
+        "source_depth": "Explicit formulation equations and bipartite graph representation.",
+        "confidence": 0.98
+      },
+      "representations": [
+        {
+          "type": "formula_method",
+          "purpose": "Present linear programming formulation and constraints",
+          "source": {
+            "pages": [
+              4,
+              5
+            ],
+            "span_ids": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Hungarian Algorithm Basic Reduction Steps",
+      "parent_id": null,
+      "source": {
+        "pages": [
+          6,
+          7
+        ],
+        "span_ids": []
+      },
+      "side_headings": [
+        {
+          "title": "Hungarian Algorithm",
+          "simplified_meaning": "Row and column minimum subtraction steps for example 1",
+          "source": {
+            "pages": [
+              6,
+              7
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "must_cover": [
+        "Step 1: Select smallest value in each row and subtract from that row.",
+        "Step 2: Identify column minimum and subtract from respective column elements."
+      ],
+      "emphasis": {
+        "rank": 1,
+        "level": "high",
+        "source_depth": "Detailed step-by-step matrix transformations with numerical tables.",
+        "confidence": 0.98
+      },
+      "representations": [
+        {
+          "type": "flow",
+          "purpose": "Demonstrate the sequential matrix reduction steps",
+          "source": {
+            "pages": [
+              6,
+              7
+            ],
+            "span_ids": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "Hungarian Algorithm Assignment Steps",
+      "parent_id": null,
+      "source": {
+        "pages": [
+          8,
+          9
+        ],
+        "span_ids": []
+      },
+      "side_headings": [
+        {
+          "title": "Hungarian Algorithm",
+          "simplified_meaning": "Making row-wise and column-wise zero assignments",
+          "source": {
+            "pages": [
+              8,
+              9
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "must_cover": [
+        "Step 3: Make assignment at zero position row-wise, prioritizing rows with a single zero.",
+        "Step 4: Make assignment at unoccupied zero positions column-wise, prioritizing columns with a single unoccupied zero."
+      ],
+      "emphasis": {
+        "rank": 4,
+        "level": "medium",
+        "source_depth": "Sequential zero assignment rules and visual sub-steps.",
+        "confidence": 0.97
+      },
+      "representations": [
+        {
+          "type": "decision_rule",
+          "purpose": "Define priority rules for allocating assignments to zero entries",
+          "source": {
+            "pages": [
+              8,
+              9
+            ],
+            "span_ids": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "t6",
+      "title": "Handling Infeasible Solutions and Line Coverings",
+      "parent_id": null,
+      "source": {
+        "pages": [
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "span_ids": []
+      },
+      "side_headings": [
+        {
+          "title": "Hungarian Algorithm",
+          "simplified_meaning": "Line drawing, matrix adjustment, and iteration for optimal feasible assignment",
+          "source": {
+            "pages": [
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "must_cover": [
+        "Identify when no more assignments are possible and solution is not feasible.",
+        "Draw minimum number of lines through rows and columns to cover all zeros.",
+        "Select smallest uncrossed element, subtract from uncrossed elements, and add at intersections.",
+        "Repeat assignment and line drawing until a feasible solution is reached."
+      ],
+      "emphasis": {
+        "rank": 5,
+        "level": "medium",
+        "source_depth": "Multi-step iterative procedure for complex matrix adjustments.",
+        "confidence": 0.96
+      },
+      "representations": [
+        {
+          "type": "flow",
+          "purpose": "Outline iterative resolution of unfeasible assignment states",
+          "source": {
+            "pages": [
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
+            ],
+            "span_ids": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "t7",
+      "title": "Additional Examples and Multiple Solutions",
+      "parent_id": null,
+      "source": {
+        "pages": [
+          16,
+          17,
+          18,
+          19
+        ],
+        "span_ids": []
+      },
+      "side_headings": [
+        {
+          "title": "Hungarian Algorithm",
+          "simplified_meaning": "Worked examples featuring multiple solutions and machine allocations",
+          "source": {
+            "pages": [
+              16,
+              17,
+              18,
+              19
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "must_cover": [
+        "Example 3 covers multiple solutions.",
+        "Example 4 and subsequent problems provide practice cost matrices for operators and machines."
+      ],
+      "emphasis": {
+        "rank": 6,
+        "level": "case",
+        "source_depth": "Diverse problem statements and matrix variations.",
+        "confidence": 0.95
+      },
+      "representations": [
+        {
+          "type": "worked_problem",
+          "purpose": "Provide practice problems for multiple optimal solutions and machine assignments",
+          "source": {
+            "pages": [
+              16,
+              17,
+              18,
+              19
+            ],
+            "span_ids": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "t8",
+      "title": "Comprehensive Five-Job Machine Problem",
+      "parent_id": null,
+      "source": {
+        "pages": [
+          20
+        ],
+        "span_ids": []
+      },
+      "side_headings": [
+        {
+          "title": "Examples",
+          "simplified_meaning": "Example 9.3 minimizing total cost for 5 jobs and 5 machines",
+          "source": {
+            "pages": [
+              20
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "must_cover": [
+        "Example 9.3 presents a 5 jobs by 5 machines cost minimization problem."
+      ],
+      "emphasis": {
+        "rank": 8,
+        "level": "case",
+        "source_depth": "Single 5x5 cost matrix problem statement.",
+        "confidence": 0.95
+      },
+      "representations": [
+        {
+          "type": "source_case",
+          "purpose": "Present a larger 5-machine assignment problem instance",
+          "source": {
+            "pages": [
+              20
+            ],
+            "span_ids": []
+          }
+        }
+      ]
+    }
+  ],
+  "numerical_families": [
+    {
+      "id": "n1",
+      "title": "Hungarian Method for Assignment Problem",
+      "source": {
+        "pages": [
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        "span_ids": []
+      },
+      "recognition_cues": [
+        "n jobs to n workers or machines cost matrix",
+        "Minimization of total assignment cost"
+      ],
+      "formula_as_printed": "Min Z = C_11 X_11 + C_12 X_12 + ... + C_nn X_nn",
+      "method_steps_as_printed": [
+        "Select smallest value in each row and subtract from each value in that row",
+        "Identify column minimum and subtract from respective column elements",
+        "Make assignment at zero position row-wise for rows with single zero",
+        "Make assignment at unoccupied zero position column-wise",
+        "Draw minimum number of lines through rows and columns to cover all zeros",
+        "Subtract smallest uncrossed element from uncrossed elements and add at intersection of two lines",
+        "Repeat assignment until feasible solution is reached"
+      ],
+      "observed_variations": [
+        "Standard square cost matrix assignment",
+        "Problems with multiple optimal solutions"
+      ],
+      "verification_plugin": "assignment"
+    }
+  ],
+  "source_issues": [
+    {
+      "kind": "unreadable",
+      "description": "Page 18 contains overlapping text in table headings such as operator column labeled 'VI' and mixed numbering.",
+      "impact": "Minor ambiguity in operator table headers.",
+      "source": {
+        "pages": [
+          18
+        ],
+        "span_ids": []
+      }
+    }
+  ]
+}

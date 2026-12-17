@@ -1,0 +1,688 @@
+{
+  "chapter_title": "Queuing Models and Waiting Lines",
+  "chapter_nature": "mixed",
+  "source_order_topic_ids": [
+    "t1",
+    "t2",
+    "t3",
+    "t4",
+    "t5",
+    "t6",
+    "t7",
+    "t8",
+    "t9",
+    "t10",
+    "t11",
+    "t12"
+  ],
+  "topics": [
+    {
+      "id": "t1",
+      "title": "Causes of Waiting Lines",
+      "parent_id": null,
+      "source": {
+        "pages": [
+          1
+        ],
+        "span_ids": []
+      },
+      "side_headings": [
+        {
+          "title": "Why is there waiting?",
+          "simplified_meaning": "Waiting lines stem from temporary supply and demand imbalances.",
+          "source": {
+            "pages": [
+              1
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "must_cover": [
+        "Waiting lines occur due to temporary supply and demand imbalances.",
+        "Services cannot be stored ahead of time, leading to system overloads.",
+        "Managerial goal is balancing service adequacy with reasonable cost."
+      ],
+      "emphasis": {
+        "rank": 10,
+        "level": "foundation",
+        "source_depth": "Introductory conceptual overview explaining the origin of waiting lines in services.",
+        "confidence": 1.0
+      },
+      "representations": [
+        {
+          "type": "direct_explanation",
+          "purpose": "Explain the fundamental cause of queues",
+          "source": {
+            "pages": [
+              1
+            ],
+            "span_ids": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Characteristics of Waiting Lines",
+      "parent_id": null,
+      "source": {
+        "pages": [
+          2
+        ],
+        "span_ids": []
+      },
+      "side_headings": [
+        {
+          "title": "Characteristic of Waiting line",
+          "simplified_meaning": "The five core attributes defining a queuing system.",
+          "source": {
+            "pages": [
+              2
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "must_cover": [
+        "Population source",
+        "Number of servers (channels)",
+        "Arrival and service patterns",
+        "Queue discipline",
+        "Queue length"
+      ],
+      "emphasis": {
+        "rank": 9,
+        "level": "foundation",
+        "source_depth": "Enumerates the five primary structural dimensions of any queuing system.",
+        "confidence": 1.0
+      },
+      "representations": [
+        {
+          "type": "catalogue",
+          "purpose": "List the five core characteristics of waiting lines",
+          "source": {
+            "pages": [
+              2
+            ],
+            "span_ids": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "Population Source",
+      "parent_id": "t2",
+      "source": {
+        "pages": [
+          3
+        ],
+        "span_ids": []
+      },
+      "side_headings": [
+        {
+          "title": "1. Population source",
+          "simplified_meaning": "Finite versus infinite customer sources.",
+          "source": {
+            "pages": [
+              3
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "must_cover": [
+        "Finite-Source: Limited potential number of customers (e.g., 10 machines for a repairman).",
+        "Infinite-source: Unlimited potential number of customers (e.g., supermarkets, banks)."
+      ],
+      "emphasis": {
+        "rank": 8,
+        "level": "medium",
+        "source_depth": "Defines finite and infinite source classifications with concrete examples.",
+        "confidence": 1.0
+      },
+      "representations": [
+        {
+          "type": "contrast",
+          "purpose": "Contrast finite and infinite population sources",
+          "source": {
+            "pages": [
+              3
+            ],
+            "span_ids": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Number of Servers (Channels)",
+      "parent_id": "t2",
+      "source": {
+        "pages": [
+          4
+        ],
+        "span_ids": []
+      },
+      "side_headings": [
+        {
+          "title": "2. Number of servers (channels)",
+          "simplified_meaning": "Single-server versus multiple-server systems.",
+          "source": {
+            "pages": [
+              4
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "must_cover": [
+        "Single-server systems feature one service point (e.g., small grocery store, single-bay car wash).",
+        "Multiple-server systems feature multiple service points (e.g., banks, airline ticket counters)."
+      ],
+      "emphasis": {
+        "rank": 7,
+        "level": "medium",
+        "source_depth": "Distinguishes single-server and multiple-server channel configurations.",
+        "confidence": 1.0
+      },
+      "representations": [
+        {
+          "type": "contrast",
+          "purpose": "Differentiate single and multiple server structures",
+          "source": {
+            "pages": [
+              4
+            ],
+            "span_ids": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "Arrival and Service Patterns",
+      "parent_id": "t2",
+      "source": {
+        "pages": [
+          5
+        ],
+        "span_ids": []
+      },
+      "side_headings": [
+        {
+          "title": "3. Arrival and service patterns",
+          "simplified_meaning": "Variability described by Poisson arrivals and Exponential service times.",
+          "source": {
+            "pages": [
+              5
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "must_cover": [
+        "Waiting lines result from arrival and service variability.",
+        "Arrivals are assumed to follow a Poisson distribution.",
+        "Service times are assumed to follow an Exponential distribution."
+      ],
+      "emphasis": {
+        "rank": 6,
+        "level": "medium",
+        "source_depth": "Explains theoretical distributions governing arrivals and service times.",
+        "confidence": 1.0
+      },
+      "representations": [
+        {
+          "type": "direct_explanation",
+          "purpose": "State the standard statistical assumptions for arrival and service patterns",
+          "source": {
+            "pages": [
+              5
+            ],
+            "span_ids": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "t6",
+      "title": "Queue Discipline and Queue Length",
+      "parent_id": "t2",
+      "source": {
+        "pages": [
+          6
+        ],
+        "span_ids": []
+      },
+      "side_headings": [
+        {
+          "title": "4. Queue discipline (order of service)",
+          "simplified_meaning": "Order of processing and capacity limits of queues.",
+          "source": {
+            "pages": [
+              6
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "must_cover": [
+        "Queue discipline refers to processing order (e.g., FCFS/FIFO in banks, Priority in emergency rooms).",
+        "Queue length can be finite (e.g., car service center with parking limits) or infinite (reservation counter)."
+      ],
+      "emphasis": {
+        "rank": 5,
+        "level": "medium",
+        "source_depth": "Details service order rules and finite versus infinite queue length constraints.",
+        "confidence": 1.0
+      },
+      "representations": [
+        {
+          "type": "catalogue",
+          "purpose": "Catalog queue disciplines and queue length types",
+          "source": {
+            "pages": [
+              6
+            ],
+            "span_ids": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "t7",
+      "title": "Customer Impatience Behaviors",
+      "parent_id": null,
+      "source": {
+        "pages": [
+          7
+        ],
+        "span_ids": []
+      },
+      "side_headings": [
+        {
+          "title": "Reneging, Jockeying, & Balking",
+          "simplified_meaning": "Balking, reneging, and jockeying caused by customer impatience.",
+          "source": {
+            "pages": [
+              7
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "must_cover": [
+        "Reneging: waiting customers grow impatient and leave the line.",
+        "Jockeying: customers switch to another line.",
+        "Balking: arriving customers decide the line is too long and do not enter.",
+        "Chapter models assume customers are patient and remain until served."
+      ],
+      "emphasis": {
+        "rank": 4,
+        "level": "medium",
+        "source_depth": "Identifies three impatience behaviors and states the standard patient-customer model assumption.",
+        "confidence": 1.0
+      },
+      "representations": [
+        {
+          "type": "catalogue",
+          "purpose": "Define customer impatience behaviors",
+          "source": {
+            "pages": [
+              7
+            ],
+            "span_ids": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "t8",
+      "title": "Queuing System Structure and Performance Measures",
+      "parent_id": null,
+      "source": {
+        "pages": [
+          8,
+          9,
+          10
+        ],
+        "span_ids": []
+      },
+      "side_headings": [
+        {
+          "title": "Queuing System/ Waiting Line System",
+          "simplified_meaning": "Flow from input source through waiting line to service facility.",
+          "source": {
+            "pages": [
+              8
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "title": "Measures of Waiting-line performance",
+          "simplified_meaning": "Key operational metrics: average number waiting, average wait time, and utilization.",
+          "source": {
+            "pages": [
+              9
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "must_cover": [
+        "System flow: Input Source -> Waiting Line -> Service Facility.",
+        "Three key managerial performance measures: average number waiting, average wait time, and system utilization.",
+        "Standard notation symbols (lambda, mu, Lq, Ls, r, rho, Wq, Ws, 1/mu) and unit consistency rules."
+      ],
+      "emphasis": {
+        "rank": 3,
+        "level": "high",
+        "source_depth": "Outlines system layout, primary performance metrics, and standardized mathematical notation symbols.",
+        "confidence": 1.0
+      },
+      "representations": [
+        {
+          "type": "flow",
+          "purpose": "Map the components of a queuing system",
+          "source": {
+            "pages": [
+              8
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "type": "catalogue",
+          "purpose": "List performance measures and mathematical symbols",
+          "source": {
+            "pages": [
+              9,
+              10
+            ],
+            "span_ids": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "t9",
+      "title": "Single-Server Queuing Formulas",
+      "parent_id": null,
+      "source": {
+        "pages": [
+          11,
+          12
+        ],
+        "span_ids": []
+      },
+      "side_headings": [
+        {
+          "title": "Queuing Models / Waiting Line Model",
+          "simplified_meaning": "Mathematical formulas for single-server queuing models.",
+          "source": {
+            "pages": [
+              11
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "must_cover": [
+        "Average number being served: r = lambda / mu",
+        "Average number in line: Lq = lambda^2 / (mu(mu - lambda))",
+        "Average number in system: Ls = Lq + r",
+        "Average waiting time in line: Wq = Lq / lambda",
+        "Formulas for system utilization, system wait time, and probabilities of zero, n, or less than n customers."
+      ],
+      "emphasis": {
+        "rank": 2,
+        "level": "high",
+        "source_depth": "Presents foundational mathematical formulas for operating characteristics in single-server systems.",
+        "confidence": 1.0
+      },
+      "representations": [
+        {
+          "type": "formula_method",
+          "purpose": "Provide single-server model equations",
+          "source": {
+            "pages": [
+              11,
+              12
+            ],
+            "span_ids": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "t10",
+      "title": "Bakery Queuing Problem",
+      "parent_id": null,
+      "source": {
+        "pages": [
+          13,
+          14
+        ],
+        "span_ids": []
+      },
+      "side_headings": [
+        {
+          "title": "Queuing Models / Waiting Line Model",
+          "simplified_meaning": "Worked problem setup for a bakery with Poisson arrivals and exponential service.",
+          "source": {
+            "pages": [
+              13
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "must_cover": [
+        "Bakery scenario: arrivals average 18 per hour (Poisson), service time averages 3 minutes (Exponential).",
+        "Questions cover arrival/service rates, average number served, number in system, and system utilization for 1 server."
+      ],
+      "emphasis": {
+        "rank": 11,
+        "level": "case",
+        "source_depth": "Presents a practice problem scenario for bakery customer traffic and clerk service.",
+        "confidence": 1.0
+      },
+      "representations": [
+        {
+          "type": "worked_problem",
+          "purpose": "Practice problem statement for bakery queuing",
+          "source": {
+            "pages": [
+              13,
+              14
+            ],
+            "span_ids": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "t11",
+      "title": "Airline Ticket Desk Problem and Solutions",
+      "parent_id": null,
+      "source": {
+        "pages": [
+          15,
+          16
+        ],
+        "span_ids": []
+      },
+      "side_headings": [
+        {
+          "title": "Queuing Models / Waiting Line Model",
+          "simplified_meaning": "Worked example for an airline ticket desk.",
+          "source": {
+            "pages": [
+              15
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "must_cover": [
+        "Airline ticket desk scenario: 1 agent, 15 requests/hour Poisson, 3 minutes mean service time exponential.",
+        "Calculations for utilization (0.75), idle time (25%), expected number waiting (2.25), system time (.20 hour), and probabilities (P0=0.25, P4=0.079)."
+      ],
+      "emphasis": {
+        "rank": 1,
+        "level": "high",
+        "source_depth": "Provides a fully worked numerical example calculating utilization, waiting metrics, and probabilities.",
+        "confidence": 1.0
+      },
+      "representations": [
+        {
+          "type": "worked_problem",
+          "purpose": "Demonstrate complete solution steps for single-server queue",
+          "source": {
+            "pages": [
+              15,
+              16
+            ],
+            "span_ids": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "t12",
+      "title": "Fast-Food Drive-Up Window and Clinic Problems",
+      "parent_id": null,
+      "source": {
+        "pages": [
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23
+        ],
+        "span_ids": []
+      },
+      "side_headings": [
+        {
+          "title": "Kendall’s notation = Model M/M/1:/ ",
+          "simplified_meaning": "Kendall notation and worked problems for drive-up windows and clinics.",
+          "source": {
+            "pages": [
+              17
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "must_cover": [
+        "Kendall's notation introduced as M/M/1:infinity/infinity.",
+        "Fast-food drive-up window problem calculating utilization (0.8333), line length (4.167), system length (5), line wait (10 mins), system wait (12 mins), and probability for two cars (.1157).",
+        "Clinic problem involving arrival rate 8/hour and doctor service rate 9/hour with probability and expectation questions."
+      ],
+      "emphasis": {
+        "rank": 12,
+        "level": "case",
+        "source_depth": "Introduces M/M/1 Kendall notation alongside comprehensive worked and unworked practice problems.",
+        "confidence": 1.0
+      },
+      "representations": [
+        {
+          "type": "worked_problem",
+          "purpose": "Provide worked computations for fast-food drive-up queue",
+          "source": {
+            "pages": [
+              17,
+              18,
+              19,
+              20,
+              21
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "type": "worked_problem",
+          "purpose": "Provide problem statement and initial solution steps for clinic queue",
+          "source": {
+            "pages": [
+              22,
+              23
+            ],
+            "span_ids": []
+          }
+        }
+      ]
+    }
+  ],
+  "numerical_families": [
+    {
+      "id": "n1",
+      "title": "Single-Server Exponential Queuing Model (M/M/1)",
+      "source": {
+        "pages": [
+          11,
+          16,
+          18,
+          19,
+          20,
+          21
+        ],
+        "span_ids": []
+      },
+      "recognition_cues": [
+        "Poisson arrivals",
+        "Exponential service times",
+        "Single server",
+        "Infinite population and queue length"
+      ],
+      "formula_as_printed": "r = lambda / mu; Lq = lambda^2 / (mu(mu - lambda)); Ls = Lq + r; Wq = Lq / lambda; Ws = Ls / lambda; rho = lambda / (M*mu); P0 = 1 - (lambda / mu); Pn = (1 - lambda / mu) * (lambda / mu)^n",
+      "method_steps_as_printed": [
+        "Determine arrival rate (lambda) and service rate (mu) in identical time units",
+        "Compute system utilization (rho)",
+        "Calculate average number of customers waiting in line (Lq) and in system (Ls)",
+        "Calculate average waiting time in line (Wq) and in system (Ws)",
+        "Compute probabilities of zero or n customers in the system (P0, Pn)"
+      ],
+      "observed_variations": [
+        "Single-server model with given arrival and service rates per hour",
+        "Converting service time in minutes to service rate per hour"
+      ],
+      "verification_plugin": "queue_mm1"
+    }
+  ],
+  "source_issues": [
+    {
+      "kind": "unreadable",
+      "description": "Some source pages contain image-dominant text with potential symbol corruption in formulas (e.g., lambda, mu, rho characters).",
+      "impact": "Requires visual recovery and careful parsing of mathematical expressions.",
+      "source": {
+        "pages": [
+          10,
+          11,
+          16,
+          18,
+          19,
+          20,
+          21
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "kind": "missing_context",
+      "description": "Source text for the clinic problem on page 23 cuts off abruptly in the solution steps.",
+      "impact": "Full numerical answers for parts (a) through (e) of the clinic problem are incomplete in the source material.",
+      "source": {
+        "pages": [
+          23
+        ],
+        "span_ids": []
+      }
+    }
+  ]
+}

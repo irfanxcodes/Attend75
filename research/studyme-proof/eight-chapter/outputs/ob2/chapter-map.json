@@ -1,0 +1,474 @@
+{
+  "chapter_title": "Personality, Attitude and Values",
+  "chapter_nature": "theory",
+  "source_order_topic_ids": [
+    "t1",
+    "t2",
+    "t3",
+    "t4",
+    "t5",
+    "t6",
+    "t7",
+    "t8"
+  ],
+  "topics": [
+    {
+      "id": "t1",
+      "title": "Personality Definition",
+      "parent_id": null,
+      "source": {
+        "pages": [
+          5
+        ],
+        "span_ids": []
+      },
+      "side_headings": [],
+      "must_cover": [
+        "Personality is the sum total of ways in which an individual reacts to and interacts with others",
+        "Enduring characteristics that describe an individual's behavior"
+      ],
+      "emphasis": {
+        "rank": 8,
+        "level": "foundation",
+        "source_depth": "Basic definition statement of personality characteristics.",
+        "confidence": 0.95
+      },
+      "representations": [
+        {
+          "type": "direct_explanation",
+          "purpose": "Define personality concept",
+          "source": {
+            "pages": [
+              5
+            ],
+            "span_ids": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Determinants of Personality",
+      "parent_id": null,
+      "source": {
+        "pages": [
+          6
+        ],
+        "span_ids": []
+      },
+      "side_headings": [
+        {
+          "title": "1. HEREDITY",
+          "simplified_meaning": "Genetic and biological traits determined at conception",
+          "source": {
+            "pages": [
+              6
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "title": "2. Environment",
+          "simplified_meaning": "Culture, family, social groups, and life experiences",
+          "source": {
+            "pages": [
+              6
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "title": "3. Situation",
+          "simplified_meaning": "Contextual factors influencing trait expression",
+          "source": {
+            "pages": [
+              6
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "must_cover": [
+        "Heredity includes physical attributes, temperament, energy levels, and biological rhythms",
+        "Environment covers culture, family, social groups, and life experiences",
+        "Situation makes personality dynamic based on context"
+      ],
+      "emphasis": {
+        "rank": 5,
+        "level": "medium",
+        "source_depth": "Three distinct categories with bullet points.",
+        "confidence": 0.95
+      },
+      "representations": [
+        {
+          "type": "catalogue",
+          "purpose": "List the three determinants of personality",
+          "source": {
+            "pages": [
+              6
+            ],
+            "span_ids": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "Big Five Personality Model",
+      "parent_id": null,
+      "source": {
+        "pages": [
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "span_ids": []
+      },
+      "side_headings": [
+        {
+          "title": "THE BIG FIVE PERSONALITY MODEL",
+          "simplified_meaning": "Five basic dimensions of human personality",
+          "source": {
+            "pages": [
+              7,
+              8,
+              9,
+              10
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "title": "THE BIG FIVE PERSONALITY TRAITS (OCEAN)",
+          "simplified_meaning": "Acronym representation of the traits",
+          "source": {
+            "pages": [
+              11
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "must_cover": [
+        "Extraversion, agreeableness, conscientiousness, emotional stability/neuroticism, and openness to experience",
+        "Model influence on organizational behavior criteria like job performance and satisfaction"
+      ],
+      "emphasis": {
+        "rank": 1,
+        "level": "high",
+        "source_depth": "Extensively covered across multiple definitions, tables, and OB criteria models.",
+        "confidence": 0.98
+      },
+      "representations": [
+        {
+          "type": "catalogue",
+          "purpose": "Detail the five dimensions and their impacts",
+          "source": {
+            "pages": [
+              7,
+              8,
+              9,
+              10
+            ],
+            "span_ids": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Holland's Job Typology",
+      "parent_id": null,
+      "source": {
+        "pages": [
+          14,
+          15,
+          16,
+          17
+        ],
+        "span_ids": []
+      },
+      "side_headings": [
+        {
+          "title": "HOLLAND'S JOB TYPOLOGY",
+          "simplified_meaning": "RIASEC vocational personality types and career alignment",
+          "source": {
+            "pages": [
+              14,
+              15,
+              16,
+              17
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "must_cover": [
+        "Six ideal vocational types: Realistic, Investigative, Artistic, Social, Enterprising, Conventional (RIASEC)",
+        "Alignment between personality traits and work environments"
+      ],
+      "emphasis": {
+        "rank": 2,
+        "level": "high",
+        "source_depth": "Descriptive text, hexagon visual framework, and career examples.",
+        "confidence": 0.95
+      },
+      "representations": [
+        {
+          "type": "catalogue",
+          "purpose": "Present the six vocational types and sample careers",
+          "source": {
+            "pages": [
+              14,
+              15,
+              16
+            ],
+            "span_ids": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "Values",
+      "parent_id": null,
+      "source": {
+        "pages": [
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25
+        ],
+        "span_ids": []
+      },
+      "side_headings": [
+        {
+          "title": "VALUES",
+          "simplified_meaning": "Definition and nature of values",
+          "source": {
+            "pages": [
+              18,
+              19,
+              20
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "title": "TERMINAL VALUES, INSTRUMENTAL VALUES",
+          "simplified_meaning": "Types of values and workplace workforce characteristics",
+          "source": {
+            "pages": [
+              21,
+              22,
+              23,
+              24,
+              25
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "must_cover": [
+        "Values are long lasting, stable beliefs containing a judgmental element about what is good or bad",
+        "Terminal values refer to desirable end-states; instrumental values refer to preferable modes of behavior",
+        "Dominant workforce values including Gen Z priorities like compensation, career advancement, and flexibility"
+      ],
+      "emphasis": {
+        "rank": 3,
+        "level": "high",
+        "source_depth": "Definitions, classifications, examples, and modern workforce surveys.",
+        "confidence": 0.95
+      },
+      "representations": [
+        {
+          "type": "contrast",
+          "purpose": "Distinguish terminal values from instrumental values",
+          "source": {
+            "pages": [
+              21
+            ],
+            "span_ids": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "t6",
+      "title": "Attitude Definitions and Factors",
+      "parent_id": null,
+      "source": {
+        "pages": [
+          26,
+          27,
+          28
+        ],
+        "span_ids": []
+      },
+      "side_headings": [
+        {
+          "title": "ATTITUDE",
+          "simplified_meaning": "Definitions and factors influencing attitude",
+          "source": {
+            "pages": [
+              26,
+              27,
+              28
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "must_cover": [
+        "Attitudes are evaluative statements—either favorable or unfavorable—about objects, people, or events",
+        "Factors influencing attitude include past experience, social factors (roles and norms), and classical conditioning"
+      ],
+      "emphasis": {
+        "rank": 6,
+        "level": "medium",
+        "source_depth": "Definitions and bulleted list of formation factors.",
+        "confidence": 0.95
+      },
+      "representations": [
+        {
+          "type": "direct_explanation",
+          "purpose": "Define attitudes and formation factors",
+          "source": {
+            "pages": [
+              27,
+              28
+            ],
+            "span_ids": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "t7",
+      "title": "Components of Attitude",
+      "parent_id": null,
+      "source": {
+        "pages": [
+          29,
+          30,
+          31
+        ],
+        "span_ids": []
+      },
+      "side_headings": [
+        {
+          "title": "3 COMPONENTS OF ATTITUDE",
+          "simplified_meaning": "Cognitive, affective, and behavioral components",
+          "source": {
+            "pages": [
+              29,
+              30,
+              31
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "must_cover": [
+        "Cognitive component: opinion or belief segment",
+        "Affective component: emotional or feeling segment",
+        "Behavioral component: intention to behave in a certain way"
+      ],
+      "emphasis": {
+        "rank": 4,
+        "level": "high",
+        "source_depth": "Structured definitions with visual models and tiger/supervisor examples.",
+        "confidence": 0.95
+      },
+      "representations": [
+        {
+          "type": "hierarchy",
+          "purpose": "Break down attitude into its three core components",
+          "source": {
+            "pages": [
+              29
+            ],
+            "span_ids": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "t8",
+      "title": "Major Job Attitudes",
+      "parent_id": null,
+      "source": {
+        "pages": [
+          32,
+          33
+        ],
+        "span_ids": []
+      },
+      "side_headings": [
+        {
+          "title": "MAJOR JOB ATTITUDES",
+          "simplified_meaning": "Job satisfaction, job involvement, and psychological empowerment",
+          "source": {
+            "pages": [
+              32,
+              33
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "must_cover": [
+        "Job satisfaction: positive feeling resulting from evaluation of job characteristics",
+        "Job involvement: degree of psychological identification with work and self-worth",
+        "Psychological empowerment: beliefs regarding influence, competence, meaningfulness, and autonomy"
+      ],
+      "emphasis": {
+        "rank": 7,
+        "level": "medium",
+        "source_depth": "Table structure defining attitudes and their outcomes.",
+        "confidence": 0.95
+      },
+      "representations": [
+        {
+          "type": "catalogue",
+          "purpose": "Outline major job attitudes and their importance",
+          "source": {
+            "pages": [
+              32,
+              33
+            ],
+            "span_ids": []
+          }
+        }
+      ]
+    }
+  ],
+  "numerical_families": [],
+  "source_issues": [
+    {
+      "kind": "unreadable",
+      "description": "Pages 1, 3, 4, 11, 12, 18, 26 are noted as image-dominant with vision recovery notices.",
+      "impact": "Low impact as text was successfully recovered.",
+      "source": {
+        "pages": [
+          1,
+          3,
+          4,
+          11,
+          12,
+          18,
+          26
+        ],
+        "span_ids": []
+      }
+    }
+  ]
+}

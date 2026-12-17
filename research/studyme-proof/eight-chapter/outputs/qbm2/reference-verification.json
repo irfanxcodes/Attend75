@@ -1,0 +1,65 @@
+{
+  "normalization": "manually normalized from the cited source pages for this proof",
+  "source_pages": [
+    3,
+    9,
+    11
+  ],
+  "result": {
+    "plugin": "lp",
+    "supported": true,
+    "verified": true,
+    "normalized_inputs": {
+      "objective": [
+        40.0,
+        50.0
+      ],
+      "direction": "max",
+      "constraints": [
+        {
+          "coefficients": [
+            1.0,
+            2.0
+          ],
+          "relation": "<=",
+          "rhs": 40.0
+        },
+        {
+          "coefficients": [
+            4.0,
+            3.0
+          ],
+          "relation": "<=",
+          "rhs": 120.0
+        }
+      ]
+    },
+    "computed_outputs": {
+      "corner_points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          20.0
+        ],
+        [
+          24.0,
+          8.0
+        ],
+        [
+          30.0,
+          0.0
+        ]
+      ],
+      "optimal_point": [
+        24.0,
+        8.0
+      ],
+      "optimal_value": 1360.0
+    },
+    "discrepancies": [],
+    "error": null
+  }
+}

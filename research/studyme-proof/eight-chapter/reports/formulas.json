@@ -1,0 +1,52 @@
+[
+  {
+    "case": "qbm2",
+    "title": "Determine Axis Intercepts",
+    "latex": "x_1 + 2x_2 = 40 \\implies (0, 20), (40, 0); \\quad 4x_1 + 3x_2 = 120 \\implies (0, 40), (30, 0)"
+  },
+  {
+    "case": "qbm2",
+    "title": "Calculate Intersection Corner Point B",
+    "latex": "4(x_1 + 2x_2 = 40) - (4x_1 + 3x_2 = 120) \\implies 5x_2 = 40 \\implies x_2 = 8; \\quad x_1 + 2(8) = 40 \\implies x_1 = 24"
+  },
+  {
+    "case": "qbm2",
+    "title": "Evaluate Corner Points in Objective Function",
+    "latex": "Z(A) = 40(0) + 50(20) = \\$1000; \\quad Z(B) = 40(24) + 50(8) = \\$1360; \\quad Z(C) = 40(30) + 50(0) = \\$1200"
+  },
+  {
+    "case": "qbm7",
+    "title": "Service Rate Conversion",
+    "latex": "\\mu = \\frac{1}{2 \\text{ mins} \\times (1 \\text{ hr} / 60 \\text{ mins})} = 30 \\text{ cust / hr}"
+  },
+  {
+    "case": "qbm7",
+    "title": "Average Employee Utilization",
+    "latex": "\\rho = \\frac{\\lambda}{\\mu} = \\frac{25}{30} = 0.8333"
+  },
+  {
+    "case": "qbm7",
+    "title": "Average Number of Customers in Line",
+    "latex": "L_q = \\frac{\\lambda^2}{\\mu(\\mu - \\lambda)} = \\frac{25^2}{30(30 - 25)} = 4.167"
+  },
+  {
+    "case": "qbm7",
+    "title": "Average Number of Customers in the System",
+    "latex": "L_s = \\frac{\\lambda}{\\mu - \\lambda} = \\frac{25}{30 - 25} = 5"
+  },
+  {
+    "case": "qbm7",
+    "title": "Average Waiting Time in Line",
+    "latex": "W_q = \\frac{L_q}{\\lambda} = \\frac{4.167}{25} = 0.1667 \\text{ hrs} = 10 \\text{ mins}"
+  },
+  {
+    "case": "qbm7",
+    "title": "Average Waiting Time in the System",
+    "latex": "W_s = \\frac{L_s}{\\lambda} = \\frac{5}{25} = 0.2 \\text{ hrs} = 12 \\text{ mins}"
+  },
+  {
+    "case": "qbm7",
+    "title": "Probability of Exactly Two Cars in System",
+    "latex": "p_2 = \\left(1 - \\frac{\\lambda}{\\mu}\\right)\\left(\\frac{\\lambda}{\\mu}\\right)^2 = \\left(1 - \\frac{25}{30}\\right)\\left(\\frac{25}{30}\\right)^2 = 0.1157"
+  }
+]

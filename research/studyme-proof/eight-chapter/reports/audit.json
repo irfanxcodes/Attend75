@@ -1,0 +1,252 @@
+[
+  {
+    "source_id": "ob2",
+    "category": "theory",
+    "pages": 33,
+    "vision_pages": 20,
+    "unreadable_pages": [],
+    "map_model": "gemini-3.5-flash-lite",
+    "map_page_coverage": 0.913,
+    "topics": 8,
+    "compiled_topic": "Big Five Personality Model",
+    "compiler_model": "gemini-3.5-flash-lite",
+    "blocks": [
+      "prose",
+      "catalogue",
+      "prose"
+    ],
+    "published_blocks": [
+      "prose",
+      "catalogue",
+      "prose"
+    ],
+    "publish_status": "source_grounded",
+    "removed_blocks": [],
+    "source_lexical_overlap": 0.429,
+    "max_prose_words": 35,
+    "max_item_words": 36,
+    "verification_plugin": null,
+    "verification_passed": null,
+    "compiler_notes": [],
+    "failures": []
+  },
+  {
+    "source_id": "ob4",
+    "category": "theory",
+    "pages": 20,
+    "vision_pages": 7,
+    "unreadable_pages": [],
+    "map_model": "gemini-3.5-flash-lite",
+    "map_page_coverage": 1.0,
+    "topics": 7,
+    "compiled_topic": "Herzberg's Two-Factor Theory",
+    "compiler_model": "gemini-3.5-flash-lite",
+    "blocks": [
+      "prose",
+      "contrast"
+    ],
+    "published_blocks": [
+      "prose",
+      "contrast"
+    ],
+    "publish_status": "source_grounded",
+    "removed_blocks": [],
+    "source_lexical_overlap": 0.776,
+    "max_prose_words": 41,
+    "max_item_words": 0,
+    "verification_plugin": null,
+    "verification_passed": null,
+    "compiler_notes": [],
+    "failures": []
+  },
+  {
+    "source_id": "ob11",
+    "category": "theory",
+    "pages": 19,
+    "vision_pages": 9,
+    "unreadable_pages": [],
+    "map_model": "gemini-3.8-flash",
+    "map_page_coverage": 1.0,
+    "topics": 6,
+    "compiled_topic": "Creating and Sustaining Culture",
+    "compiler_model": "gemini-3.5-flash-lite",
+    "blocks": [
+      "flow",
+      "catalogue"
+    ],
+    "published_blocks": [
+      "flow",
+      "catalogue"
+    ],
+    "publish_status": "source_grounded",
+    "removed_blocks": [],
+    "source_lexical_overlap": 0.864,
+    "max_prose_words": 0,
+    "max_item_words": 23,
+    "verification_plugin": null,
+    "verification_passed": null,
+    "compiler_notes": [],
+    "failures": []
+  },
+  {
+    "source_id": "qbm2",
+    "category": "numerical",
+    "pages": 33,
+    "vision_pages": 14,
+    "unreadable_pages": [],
+    "map_model": "gemini-3.5-flash-lite",
+    "map_page_coverage": 1.0,
+    "topics": 9,
+    "compiled_topic": "Graphical Solution of Maximization Model",
+    "compiler_model": "gemini-3.8-flash",
+    "blocks": [
+      "flow",
+      "worked_method"
+    ],
+    "published_blocks": [
+      "flow",
+      "worked_method"
+    ],
+    "publish_status": "verified",
+    "removed_blocks": [],
+    "source_lexical_overlap": 0.391,
+    "max_prose_words": 0,
+    "max_item_words": 30,
+    "verification_plugin": "lp",
+    "verification_passed": true,
+    "compiler_notes": [
+      "gemini-3.8-flash: pruned repetitive blocks ['Key Graphical Concepts']"
+    ],
+    "failures": []
+  },
+  {
+    "source_id": "qbm5",
+    "category": "numerical",
+    "pages": 20,
+    "vision_pages": 9,
+    "unreadable_pages": [],
+    "map_model": "gemini-3.5-flash-lite",
+    "map_page_coverage": 1.0,
+    "topics": 8,
+    "compiled_topic": "Hungarian Algorithm Basic Reduction Steps",
+    "compiler_model": "gemini-3.5-flash-lite",
+    "blocks": [
+      "flow"
+    ],
+    "published_blocks": [
+      "flow"
+    ],
+    "publish_status": "method_only",
+    "removed_blocks": [],
+    "source_lexical_overlap": 0.526,
+    "max_prose_words": 0,
+    "max_item_words": 24,
+    "verification_plugin": "assignment",
+    "verification_passed": true,
+    "compiler_notes": [
+      "gemini-3.5-flash-lite: pruned repetitive blocks ['Reduction Operations']"
+    ],
+    "failures": []
+  },
+  {
+    "source_id": "qbm7",
+    "category": "numerical",
+    "pages": 23,
+    "vision_pages": 7,
+    "unreadable_pages": [],
+    "map_model": "gemini-3.5-flash-lite",
+    "map_page_coverage": 1.0,
+    "topics": 12,
+    "compiled_topic": "Fast-Food Drive-Up Window and Clinic Problems",
+    "compiler_model": "gemini-3.8-flash",
+    "blocks": [
+      "prose",
+      "worked_method",
+      "catalogue"
+    ],
+    "published_blocks": [
+      "prose",
+      "worked_method",
+      "catalogue"
+    ],
+    "publish_status": "verified",
+    "removed_blocks": [],
+    "source_lexical_overlap": 0.443,
+    "max_prose_words": 35,
+    "max_item_words": 22,
+    "verification_plugin": "queue_mm1",
+    "verification_passed": true,
+    "compiler_notes": [],
+    "failures": []
+  },
+  {
+    "source_id": "ccfa8",
+    "category": "mixed",
+    "pages": 40,
+    "vision_pages": 0,
+    "unreadable_pages": [],
+    "map_model": "gemini-3.5-flash-lite",
+    "map_page_coverage": 1.0,
+    "topics": 13,
+    "compiled_topic": "Application Programming Interface (API)",
+    "compiler_model": "gemini-3.5-flash-lite",
+    "blocks": [
+      "prose",
+      "catalogue",
+      "catalogue",
+      "catalogue"
+    ],
+    "published_blocks": [
+      "prose",
+      "catalogue",
+      "catalogue",
+      "catalogue"
+    ],
+    "publish_status": "source_grounded",
+    "removed_blocks": [],
+    "source_lexical_overlap": 0.786,
+    "max_prose_words": 40,
+    "max_item_words": 17,
+    "verification_plugin": null,
+    "verification_passed": null,
+    "compiler_notes": [],
+    "failures": []
+  },
+  {
+    "source_id": "qbm4",
+    "category": "difficult",
+    "pages": 67,
+    "vision_pages": 42,
+    "unreadable_pages": [],
+    "map_model": "gemini-3.5-flash-lite",
+    "map_page_coverage": 1.0,
+    "topics": 8,
+    "compiled_topic": "North-West Corner Method (NWCM)",
+    "compiler_model": "openai/gpt-oss-120b",
+    "blocks": [
+      "flow",
+      "catalogue",
+      "catalogue",
+      "catalogue"
+    ],
+    "published_blocks": [
+      "flow"
+    ],
+    "publish_status": "method_only",
+    "removed_blocks": [
+      "Worked Example 1 (Pages 20‑24)",
+      "Worked Example 2 (Pages 25‑28)",
+      "Worked Example 3 (Pages 30‑31)"
+    ],
+    "source_lexical_overlap": 0.45,
+    "max_prose_words": 0,
+    "max_item_words": 38,
+    "verification_plugin": "transportation",
+    "verification_passed": true,
+    "compiler_notes": [
+      "gemini-3.8-flash: RuntimeError: HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-limit. \\n* ",
+      "openai/gpt-oss-120b: pruned repetitive blocks ['Core Procedure']"
+    ],
+    "failures": []
+  }
+]
