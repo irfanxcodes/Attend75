@@ -9,3 +9,7 @@ outputs/current-baseline-fm-source.pdf
 
 # Python cache
 scripts/__pycache__/
+
+# Private V2 preview build dependencies/output
+v2/node_modules
+v2/dist/

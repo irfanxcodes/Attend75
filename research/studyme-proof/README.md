@@ -63,8 +63,26 @@ python3 research/studyme-proof/scripts/score_explanations.py
 
 ## Review images
 
+First proof:
+
 - `artifacts/proof-map.png`
 - `artifacts/proof-theory.png`
 - `artifacts/proof-npv.png`
 
-The HTML files beside them exist only to render the PNGs and are not production UI.
+Redesigned V2 proof:
+
+- `artifacts/v2-map.png`
+- `artifacts/v2-theory.png`
+- `artifacts/v2-npv.png`
+- `artifacts/v2-source-check.png`
+
+Run the private interactive V2 preview:
+
+```bash
+cd research/studyme-proof/v2
+ln -s /path/to/Attend75/frontend/node_modules node_modules
+./node_modules/.bin/vite build
+python3 -m http.server 5199 --bind ::1 --directory dist
+```
+
+The V2 implementation is not imported by production code. See `V2_REDESIGN.md` for the source-content contract and interaction changes.

@@ -1,0 +1,20 @@
+{
+  "name": "studyme-adaptive-proof-v2",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host ::1 --port 5199",
+    "build": "vite build",
+    "validate": "node validate.mjs"
+  },
+  "dependencies": {
+    "framer-motion": "^11.18.2",
+    "katex": "^0.16.45",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "vite": "^8.0.1"
+  }
+}
