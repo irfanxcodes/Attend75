@@ -67,9 +67,37 @@ def _try_refresh_portal_session(record):
     - Portal cookies expire (20-60 min) but backend session is still valid (12 hours)
     - User clicks date/marks after being idle for 20+ minutes
     """
-    # Persisted multi-college credentials are a later migration. Never look up
-    # an ICFAI credential by a CMR roll number in the meantime.
-    if getattr(record, "college_id", DEFAULT_COLLEGE_ID) != DEFAULT_COLLEGE_ID:
+    college_id = getattr(record, "college_id", DEFAULT_COLLEGE_ID)
+    if college_id == "cmr":
+        encrypted_password = getattr(record, "encrypted_portal_password", None)
+        login_id = getattr(record, "portal_login_id", None)
+        if not encrypted_password or not login_id:
+            _logger.warning(
+                "[auth_service] Cannot refresh CMR portal session for %s: session credential unavailable",
+                record.roll_number,
+            )
+            return False
+        try:
+            password = credential_crypto_service.decrypt(encrypted_password)
+            callback = getattr(record.scraper, "on_authenticated", None)
+            record.scraper.on_authenticated = None
+            try:
+                record.scraper.login(roll_number=login_id, password=password)
+            finally:
+                record.scraper.on_authenticated = callback
+            _logger.info("[auth_service] CMR portal session refreshed for %s", record.roll_number)
+            return True
+        except Exception as exc:
+            _logger.warning(
+                "[auth_service] CMR portal session refresh failed for %s: %s",
+                record.roll_number,
+                type(exc).__name__,
+            )
+            return False
+
+    # ICFAI credentials are persisted only for linked accounts. Never look up
+    # another college's credential by roll number.
+    if college_id != DEFAULT_COLLEGE_ID:
         return False
 
     try:
@@ -462,6 +490,16 @@ def _login_user_impl(
         overall_percent = round((total_attended / total_sessions) * 100, 1) if total_sessions > 0 else None
 
         _raise_if_cancelled(cancel_event)
+        encrypted_session_password = None
+        if college_id == "cmr":
+            try:
+                encrypted_session_password = credential_crypto_service.encrypt(password)
+            except Exception:
+                # Login remains usable even if session renewal cannot be enabled.
+                _logger.warning(
+                    "Could not encrypt the process-local CMR session credential for %s",
+                    canonical_roll,
+                )
         record = session_store.create(
             roll_number=canonical_roll,
             scraper=scraper,
@@ -474,6 +512,7 @@ def _login_user_impl(
             selected_semester_label=_resolve_semester_label(data),
             college_id=college_id,
             portal_login_id=roll_number,
+            encrypted_portal_password=encrypted_session_password,
         )
         if cancel_event is not None and cancel_event.is_set():
             session_store.revoke(record.token)

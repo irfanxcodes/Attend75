@@ -9,6 +9,7 @@ const isRollNumber = (value, roll) => !value || String(value).trim().toUpperCase
 import DashboardSkeleton from '../components/skeleton/DashboardSkeleton'
 import { parseAdminSession } from '../services/adminApi'
 import { fetchSessionStatus, loginWithFirebase } from '../services/attendanceApi'
+import { fetchRestoredCmrAttendance } from '../services/cmrAttendanceRefresh'
 import { subscribeToFirebaseAuthState } from '../services/firebaseAuth'
 import {
   clearPersistedSession,
@@ -218,36 +219,62 @@ function AppRoutes() {
     if (persistedSession && persistedSession.token) {
       // Validate the token with the server in the background
       fetchSessionStatus(persistedSession.token)
-        .then(({ status, expiresAt, name: serverName, collegeId: serverCollegeId }) => {
+        .then(async ({ status, expiresAt, name: serverName, collegeId: serverCollegeId }) => {
           if (!isActive) return
 
           if (status === 'linked' || status === 'unknown') {
-            // Token is still valid — restore session immediately.
-            // Only reuse cached attendance saved for this roll number, semester and program.
-            const cachedAttendance = loadAttendanceSnapshot(persistedSession)
+            // Session validation force-refreshes the portal. For CMR, read the
+            // refreshed attendance back before restoring an older local snapshot.
+            const resolvedCollegeId = serverCollegeId || persistedSession.collegeId
+            let freshCmrAttendance = null
+            if (status === 'linked' && resolvedCollegeId === 'cmr') {
+              try {
+                freshCmrAttendance = await fetchRestoredCmrAttendance({
+                  ...persistedSession,
+                  collegeId: resolvedCollegeId,
+                })
+              } catch {
+                // Keep offline/session restoration available when DHONDI is busy.
+              }
+              if (!isActive) return
+            }
+
+            // Only reuse cached attendance when a fresh CMR response was not available.
+            const cachedAttendance = freshCmrAttendance ? null : loadAttendanceSnapshot(persistedSession)
+            const restoredSemester = freshCmrAttendance?.selectedSemester || persistedSession.selectedSemester
+            const restoredProgram = freshCmrAttendance?.selectedProgram ?? persistedSession.selectedProgram
+            const restoredSemesters = freshCmrAttendance?.semesters?.length
+              ? freshCmrAttendance.semesters
+              : persistedSession.semesters
+            const restoredPrograms = freshCmrAttendance?.programs?.length
+              ? freshCmrAttendance.programs
+              : persistedSession.programs
 
             // Older sessions saved the roll number as the name; the server
             // now sends the real one.
             const savedName = isRollNumber(persistedSession.portalName, persistedSession.rollNumber) ? '' : persistedSession.portalName
-            actions.setAuthSession({
+            const restoredSession = {
               id: persistedSession.rollNumber,
               name: isRollNumber(persistedSession.name, persistedSession.rollNumber) && serverName ? serverName : persistedSession.name,
               portalName: savedName || serverName || persistedSession.portalName,
               rollNumber: persistedSession.rollNumber,
               authProvider: persistedSession.authProvider,
-              collegeId: serverCollegeId || persistedSession.collegeId,
+              collegeId: resolvedCollegeId,
               capabilities: persistedSession.capabilities,
               token: persistedSession.token,
               expiresAt: expiresAt || persistedSession.expiresAt,
-              semesters: persistedSession.semesters,
-              selectedSemester: persistedSession.selectedSemester,
-              programs: persistedSession.programs,
-              selectedProgram: persistedSession.selectedProgram,
+              semesters: restoredSemesters,
+              selectedSemester: restoredSemester,
+              programs: restoredPrograms,
+              selectedProgram: restoredProgram,
               programFull: persistedSession.programFull || null,
               programSn: persistedSession.programSn || null,
-            })
+            }
+            actions.setAuthSession(restoredSession)
 
-            if (cachedAttendance) {
+            if (freshCmrAttendance) {
+              actions.setAttendanceData(freshCmrAttendance.attendanceData, restoredSession)
+            } else if (cachedAttendance) {
               actions.setAttendanceData(cachedAttendance, persistedSession, { restoredFromSnapshot: true })
             }
 

@@ -10,6 +10,7 @@ import pytest
 
 from services.timetable_service import (
     _build_student_classes,
+    _clean_faculty,
     _match_student_classes,
     _resolve_student_semester,
     _schedule_excludes_semester,
@@ -92,6 +93,39 @@ def test_partial_match_expands_within_own_semester_only():
     classes, _ = _build_student_classes(SCHEDULE, subjects, 5)
     assert {c["semester"] for c in classes} == {"5"}
     assert "FM" in {c["course"] for c in classes}
+
+
+def test_faculty_placeholders_are_not_displayed_as_names():
+    assert _clean_faculty("0") == ""
+    assert _clean_faculty(" N/A ") == ""
+    assert _clean_faculty("Saubhagya Bhalla") == "Saubhagya Bhalla"
+
+
+def test_sem6_bba_inserted_letter_aliases_resolve_full_timetable():
+    # Live revised timetable uses BUL/LSCM/PJM while attendance uses
+    # BL/LCM/PM for the same Section L subjects.
+    revised = [
+        _cls("Monday", "09:30", "BUL", "6"),
+        _cls("Monday", "10:25", "BS", "6"),
+        _cls("Tuesday", "09:30", "CCL", "6"),
+        _cls("Tuesday", "10:25", "IBDA", "6"),
+        _cls("Wednesday", "09:30", "LSCM", "6"),
+        _cls("Wednesday", "10:25", "PJM", "6"),
+    ]
+    subjects = [
+        {"abbr": "BL", "section": "L", "name": "Business Laws"},
+        {"abbr": "BS", "section": "L", "name": "Business Strategy"},
+        {"abbr": "CCL", "section": "L", "name": "Cryptography for Cyber Laws"},
+        {"abbr": "IBDA", "section": "L", "name": "Industrial and Business Domain Analysis"},
+        {"abbr": "LCM", "section": "L", "name": "Leadership and Change Management"},
+        {"abbr": "PM", "section": "L", "name": "Project Management"},
+    ]
+
+    classes, resolved = _build_student_classes(revised, subjects, 6)
+
+    assert {item["course"] for item in classes} == {"BUL", "BS", "CCL", "IBDA", "LSCM", "PJM"}
+    aliases = {item.get("portal_abbr"): item["abbr"] for item in resolved if item.get("portal_abbr")}
+    assert aliases == {"BL": "BUL", "LCM": "LSCM", "PM": "PJM"}
 
 
 def test_unknown_semester_never_picks_lowest():
