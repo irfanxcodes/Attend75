@@ -590,6 +590,10 @@ function TimetableView({ token }) {
   }
 
   const days = Object.keys(timetable.schedule)
+  const weeklyClassCount = Object.values(timetable.schedule).reduce(
+    (total, dayClasses) => total + (Array.isArray(dayClasses) ? dayClasses.length : 0),
+    0,
+  )
   const todayName = new Date().toLocaleDateString('en-US', { weekday: 'long' })
   const classes = activeDay ? timetable.schedule[activeDay] || [] : []
 
@@ -632,7 +636,7 @@ function TimetableView({ token }) {
         </div>
         <div className="flex items-center gap-2.5">
           <span className="rounded-full bg-[#FF916C]/15 px-2.5 py-1 text-[9px] font-bold text-[#FF916C]">
-            {timetable.totalClasses} classes/week
+            {weeklyClassCount} {weeklyClassCount === 1 ? 'class' : 'classes'}/week
           </span>
           <button
             type="button"

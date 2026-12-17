@@ -21,8 +21,9 @@ logger = logging.getLogger(__name__)
 # Cache parsed timetables to avoid re-downloading PDFs on every request
 _timetable_cache: dict[int, dict] = {}  # notice_id -> {parsed_at, schedule}
 
-# Increment this whenever the parser logic changes so stale cache entries are dropped.
-_PARSER_VERSION = 11
+# Increment this whenever the parser or subject matching logic changes so stale
+# cache entries are dropped.
+_PARSER_VERSION = 12
 
 _ROMAN_VALUES = {
     'I': 1, 'II': 2, 'III': 3, 'IV': 4, 'V': 5, 'VI': 6,
@@ -699,6 +700,24 @@ def _abbr_alias_matches(student_abbr: str, student_name: str, course: str) -> bo
         return False
     if len(c) >= 2 and len(a) >= 2 and (c in a or a in c):
         return True
+
+    # Some BBA timetable codes insert one or two distinguishing letters while
+    # preserving the portal abbreviation in order: BL -> BUL, LCM -> LSCM,
+    # PM -> PJM. Accept that shape only when both ends agree and the candidate
+    # is at most two letters longer. _resolve_abbr_aliases still requires this
+    # to be the only candidate in the student's section and semester.
+    candidate_chars = iter(c)
+    is_ordered_subsequence = (
+        len(a) >= 2
+        and len(c) > len(a)
+        and len(c) - len(a) <= 2
+        and a[0] == c[0]
+        and a[-1] == c[-1]
+        and all(char in candidate_chars for char in a)
+    )
+    if is_ordered_subsequence:
+        return True
+
     words = [w for w in re.split(r'[\s/,&\-]+', (student_name or "").upper()) if w]
     initials = "".join(w[0] for w in words if w not in _NAME_STOPWORDS and w[0].isalnum())
     return len(c) >= 2 and len(initials) >= 2 and (c == initials or (len(c) >= 3 and c in initials))
