@@ -1,3 +1,4 @@
+import '@fontsource/doto/900.css'
 import { useEffect, useRef, useState } from 'react'
 
 const T = 24, W = 28, H = 31
@@ -44,21 +45,30 @@ function PacmanGame({ onGameEnd, onScoreUpdate, isActive, initialScore = 0 }) {
   const canvasRef = useRef(null)
   const wallCanvasRef = useRef(null)
   const stateRef = useRef(null)
+  const gameStateRef = useRef('menu')
+  const bestRef = useRef(0)
+  const initializedRef = useRef(false)
   const rafRef = useRef(null)
   const [lives, setLives] = useState(3)
   const [score, setScore] = useState(initialScore)
   const [best, setBest] = useState(0)
   const [level, setLevel] = useState(1)
   const [powerPercent, setPowerPercent] = useState(0)
-  const [gameState, setGameState] = useState('menu') // menu, ready, play, dying, over
+  const [gameState, setGameState] = useState('menu') // menu, play, dying, over
   const [isPaused, setIsPaused] = useState(false)
+
+  const changeGameState = (nextState) => {
+    gameStateRef.current = nextState
+    setGameState(nextState)
+  }
 
   // Load best score
   useEffect(() => {
     try {
-      const saved = localStorage.getItem('pm_best')
-      if (saved) setBest(+saved || 0)
-    } catch(e) {}
+      const saved = Number(localStorage.getItem('pm_best')) || 0
+      bestRef.current = saved
+      setBest(saved)
+    } catch { /* localStorage unavailable */ }
   }, [])
 
   // Initialize game
@@ -150,9 +160,9 @@ function PacmanGame({ onGameEnd, onScoreUpdate, isActive, initialScore = 0 }) {
     setLives(3)
     setLevel(1)
     setPowerPercent(0)
-    setGameState('ready')
-    
-    setTimeout(() => setGameState('play'), 1800)
+    // Start immediately. The previous 1.8-second READY timer made a loaded
+    // game feel stuck and could leave the animation loop on stale state.
+    changeGameState('play')
   }
 
   const free = (M, x, y) => {
@@ -212,7 +222,8 @@ function PacmanGame({ onGameEnd, onScoreUpdate, isActive, initialScore = 0 }) {
 
   const setDir = (a, b) => {
     const st = stateRef.current
-    if (!st || (gameState !== 'play' && gameState !== 'ready')) return
+    const phase = gameStateRef.current
+    if (!st || (phase !== 'play' && phase !== 'ready')) return
     
     st.pac.qx = a
     st.pac.qy = b
@@ -244,7 +255,7 @@ function PacmanGame({ onGameEnd, onScoreUpdate, isActive, initialScore = 0 }) {
     return Math.hypot(o.tx - px, o.ty - py) > 6 ? [px, py] : CORNERS[3]
   }
 
-  const gChoose = (o, M, pac, ghosts, modeT, level) => {
+  const gChoose = (o, M, pac, ghosts, modeT) => {
     if (o.mode === 'eaten' && o.tx === 13 && o.ty === 14) o.mode = 'leave'
     if (o.mode === 'leave' && o.ty <= 11) o.mode = 'normal'
 
@@ -278,7 +289,7 @@ function PacmanGame({ onGameEnd, onScoreUpdate, isActive, initialScore = 0 }) {
     }
 
     const sp = o.mode === 'eaten' ? 15 : o.mode === 'fright' ? 4.2 : 7 + level * 0.2
-    move(o, sp * dt, (e) => gChoose(e, M, pac, ghosts, modeT, level), M)
+    move(o, sp * dt, (e) => gChoose(e, M, pac, ghosts, modeT), M)
   }
 
   const eat = () => {
@@ -317,14 +328,14 @@ function PacmanGame({ onGameEnd, onScoreUpdate, isActive, initialScore = 0 }) {
     const st = stateRef.current
     if (!st) return
 
-    setGameState('dying')
+    changeGameState('dying')
     st.stT = 0
     st.lives--
     setLives(st.lives)
 
     try {
       navigator.vibrate && navigator.vibrate(180)
-    } catch(e) {}
+    } catch { /* vibration unavailable */ }
   }
 
   const collide = () => {
@@ -356,18 +367,13 @@ function PacmanGame({ onGameEnd, onScoreUpdate, isActive, initialScore = 0 }) {
     if (!st) return
 
     st.anim += dt
+    const phase = gameStateRef.current
 
-    if (gameState === 'ready') {
-      st.stT += dt
-      if (st.stT > 1.8) setGameState('play')
-      return
-    }
-
-    if (gameState === 'dying') {
+    if (phase === 'dying') {
       st.stT += dt
       if (st.stT > 1.6) {
         if (st.lives <= 0) {
-          setGameState('over')
+          changeGameState('over')
           onGameEnd(st.score)
         } else {
           resetGame()
@@ -376,7 +382,7 @@ function PacmanGame({ onGameEnd, onScoreUpdate, isActive, initialScore = 0 }) {
       return
     }
 
-    if (gameState !== 'play') return
+    if (phase !== 'play') return
 
     st.modeT += dt
 
@@ -404,19 +410,20 @@ function PacmanGame({ onGameEnd, onScoreUpdate, isActive, initialScore = 0 }) {
     st.pops.forEach(p => p.t -= dt)
     st.pops = st.pops.filter(p => p.t > 0)
 
-    if (st.left <= 0 && gameState === 'play') {
+    if (st.left <= 0 && gameStateRef.current === 'play') {
       st.level++
       setLevel(st.level)
       buildMaze()
       resetGame()
     }
 
-    // Update best score
-    if (st.score > best) {
+    // Keep the hot animation loop off React/localStorage once the best is set.
+    if (st.score > bestRef.current) {
+      bestRef.current = st.score
       setBest(st.score)
       try {
         localStorage.setItem('pm_best', st.score)
-      } catch(e) {}
+      } catch { /* localStorage unavailable */ }
     }
   }
 
@@ -481,7 +488,7 @@ function PacmanGame({ onGameEnd, onScoreUpdate, isActive, initialScore = 0 }) {
     ctx.fillStyle = '#ffd93b'
     ctx.beginPath()
 
-    if (gameState === 'dying') {
+    if (gameStateRef.current === 'dying') {
       const a = Math.min(st.stT / 1.3, 1) * Math.PI
       if (a >= Math.PI - 0.02) {
         ctx.shadowBlur = 0
@@ -535,7 +542,7 @@ function PacmanGame({ onGameEnd, onScoreUpdate, isActive, initialScore = 0 }) {
     }
 
     // Draw ghosts
-    if (gameState !== 'dying') {
+    if (gameStateRef.current !== 'dying') {
       st.ghosts.forEach(o => drawGhost(ctx, o, st.anim))
     }
 
@@ -543,7 +550,7 @@ function PacmanGame({ onGameEnd, onScoreUpdate, isActive, initialScore = 0 }) {
     drawPacman(ctx)
 
     // Draw score popups
-    ctx.font = "12px 'Press Start 2P', monospace"
+    ctx.font = "900 16px 'Doto', monospace"
     ctx.textAlign = 'center'
     st.pops.forEach(p => {
       ctx.fillStyle = '#3be8ff'
@@ -551,25 +558,33 @@ function PacmanGame({ onGameEnd, onScoreUpdate, isActive, initialScore = 0 }) {
     })
 
     // Draw ready message
-    if (gameState === 'ready') {
+    if (gameStateRef.current === 'ready') {
       ctx.fillStyle = '#ffd93b'
       ctx.fillText('READY!', W * T / 2, 17.5 * T + 5)
     }
   }
 
-  // Game loop — only (re)start when isActive or isPaused changes, NOT on gameState
-  // gameState is managed internally by resetGame/update; re-running on it causes
-  // drawWalls+resetGame to fire on every transition (the source of the 30-60s delay).
+  // Initialize once, then only stop/start the animation loop for pauses.
+  // Game phase lives in a ref so the long-running RAF always sees transitions
+  // without reinitializing the maze on every React state change.
   useEffect(() => {
-    if (!isActive || isPaused) return
+    if (!isActive) {
+      initializedRef.current = false
+      return
+    }
 
-    drawWalls()
-    resetGame()
+    if (!initializedRef.current) {
+      drawWalls()
+      resetGame()
+      initializedRef.current = true
+    }
+
+    if (isPaused) return
 
     let last = performance.now()
-    const loop = (n) => {
-      const dt = Math.min((n - last) / 1000, 0.05)
-      last = n
+    const loop = (now) => {
+      const dt = Math.min((now - last) / 1000, 0.05)
+      last = now
       update(dt)
       draw()
       rafRef.current = requestAnimationFrame(loop)
@@ -580,6 +595,7 @@ function PacmanGame({ onGameEnd, onScoreUpdate, isActive, initialScore = 0 }) {
     return () => {
       if (rafRef.current) cancelAnimationFrame(rafRef.current)
     }
+  // The RAF deliberately reads mutable refs instead of restarting for each phase.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isActive, isPaused])
 
@@ -607,6 +623,8 @@ function PacmanGame({ onGameEnd, onScoreUpdate, isActive, initialScore = 0 }) {
 
     window.addEventListener('keydown', handleKey)
     return () => window.removeEventListener('keydown', handleKey)
+  // Handlers read current game data from refs and should only attach once.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   // Touch controls
@@ -651,14 +669,16 @@ function PacmanGame({ onGameEnd, onScoreUpdate, isActive, initialScore = 0 }) {
         canvas.removeEventListener('touchend', handleTouchEnd)
       }
     }
+  // Handlers read current game data from refs and should only attach once.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   return (
-    <div className="flex flex-col h-full bg-[#070b16] text-white font-mono">
-      <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
-        .font-mono { font-family: 'Press Start 2P', monospace; }
-      `}</style>
+    <div
+      className="flex h-full flex-col bg-[#070b16] text-white"
+      style={{ fontFamily: "'Doto', monospace", fontWeight: 900 }}
+      data-game-state={gameState}
+    >
 
       {/* HUD */}
       <div className="flex items-center gap-2 bg-[#111830] border border-[#263059] rounded-xl p-3 m-2">

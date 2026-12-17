@@ -23,6 +23,7 @@ import CollegeInterestPage from '../../components/admin/CollegeInterestPage'
 import ArcadePage from '../../components/admin/ArcadePage'
 import PushNotificationHealthPage from '../../components/admin/PushNotificationHealthPage'
 import AdvertisementsPage from '../../components/admin/AdvertisementsPage'
+import JewelBoxPage from '../../components/admin/JewelBoxPage'
 import StorageCapPage from '../../components/admin/StorageCapPage'
 import StudyMeAnalyticsPage from '../../components/admin/StudyMeAnalyticsPage'
 import ProxyMonitorPage from '../../components/admin/ProxyMonitorPage'
@@ -290,6 +291,8 @@ function AdminDashboard() {
               onRefresh={fetchAllData}
               isLoading={isLoading}
             />
+          ) : activeSection === 'jewel-box' ? (
+            <JewelBoxPage />
           ) : activeSection === 'advertisements' ? (
             <AdvertisementsPage sessionToken={sessionToken} />
           ) : activeSection === 'studyme-analytics' ? (

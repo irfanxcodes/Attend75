@@ -35,6 +35,7 @@ from db.models import subject_request  # noqa: F401
 from db.models import user  # noqa: F401
 from db.models import user_notice  # noqa: F401
 from db.models import user_rating  # noqa: F401
+from db.models import jewel_box  # noqa: F401
 
 config = context.config
 

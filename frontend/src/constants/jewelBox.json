@@ -1,0 +1,215 @@
+{
+  "contact": {
+    "whatsapp": "+917506119337",
+    "phone": "+917506119337"
+  },
+  "items": [
+    {
+      "id": "combo-stud-earrings",
+      "name": "Combo stud earrings",
+      "collection": "daily",
+      "type": "Earrings",
+      "images": [
+        "/shop/piece-971ada.jpg",
+        "/shop/piece-8c97b1.jpg"
+      ],
+      "price": {
+        "min": 233,
+        "max": 233
+      },
+      "stock": "in_stock",
+      "addedOn": "2026-12-16",
+      "description": "Base Metal: Steel Plating: Oxidised Gold Sizing: Non-Adjustable Stone Type: No Stone Type: Studs Net Quantity (N): 1 Combo set of 6 pairs of gold-toned earrings featuring 6 pairs",
+      "details": [
+        "Each pair comes with a clear rubber/ back stopper for comfor"
+      ]
+    },
+    {
+      "id": "meenakari-earrings-3x-combo",
+      "name": "Meenakari earrings (3x combo)",
+      "collection": "daily",
+      "type": "Earrings",
+      "images": [
+        "/shop/piece-0689ca.jpg"
+      ],
+      "price": {
+        "min": 240,
+        "max": 240
+      },
+      "stock": "in_stock",
+      "addedOn": "2026-12-16",
+      "description": "Combo of 3 Enamel Pearl Drop Earrings featuring black bird floral rounds, red leaf-cutout rounds, and white curved squares (Black, Red, and White)",
+      "details": [
+        "Care Instructions:",
+        "Avoid water, perfumes, and harsh chemicals.",
+        "Wipe with a soft, dry cloth after use."
+      ]
+    },
+    {
+      "id": "tear-drop-white-stone-penbant-chain",
+      "name": "Tear Drop White Stone Pendant Chain",
+      "collection": "daily",
+      "type": "Necklaces",
+      "images": [
+        "/shop/piece-b4615e.jpg",
+        "/shop/piece-735abe.jpg"
+      ],
+      "price": {
+        "min": 256,
+        "max": 256
+      },
+      "stock": "in_stock",
+      "addedOn": "2026-12-16",
+      "description": "Finished with a secure lobster clasp and adjustable extender chain for a comfortable fit, it pairs effortlessly with both western and ethnic outfits for office wear, outings, or gifting.",
+      "details": [
+        "Package Contains:1 x Gold-Plated Snake Chain with Teardrop W",
+        "Care Instructions: Keep away from water, perfumes, deodorant"
+      ]
+    },
+    {
+      "id": "heart-hugging-stainless-steel-chain",
+      "name": "Heart hugging stainless steel chain",
+      "collection": "daily",
+      "type": "Necklaces",
+      "images": [
+        "/shop/piece-17799d.jpg",
+        "/shop/piece-450d57.jpg"
+      ],
+      "price": {
+        "min": 256,
+        "max": 256
+      },
+      "stock": "in_stock",
+      "addedOn": "2026-12-16",
+      "description": "Occasion: Great for daily wear, brunch dates, parties, birthdays, anniversaries, and thoughtful gifting.",
+      "details": [
+        "Care Instructions:",
+        "Keep away from water, perfumes, and harsh chemicals."
+      ]
+    },
+    {
+      "id": "heart-stainless-steel-chain",
+      "name": "Heart stainless steel chain",
+      "collection": "daily",
+      "type": "Necklaces",
+      "images": [
+        "/shop/piece-1d31af.jpg",
+        "/shop/piece-0e372f.jpg"
+      ],
+      "price": {
+        "min": 256,
+        "max": 256
+      },
+      "stock": "in_stock",
+      "addedOn": "2026-12-16",
+      "description": "Lightweight & Versatile: Comfortable for all-day wear and easy to pair with western outfits, kurtis, or layered necklace stacks.",
+      "details": [
+        "Care Instructions:",
+        "Keep away from water, perfumes, and harsh chemicals. Wipe ge"
+      ]
+    },
+    {
+      "id": "gold-plated-nail-design-cuff-bangle-bracelet",
+      "name": "Gold-Plated Nail Design Cuff Bangle Bracelet",
+      "collection": "daily",
+      "type": "Bracelets",
+      "images": [
+        "/shop/piece-748ac7.jpg"
+      ],
+      "price": {
+        "min": 230,
+        "max": 230
+      },
+      "stock": "in_stock",
+      "addedOn": "2026-12-16",
+      "description": "Lightweight and comfortable on the wrist, it pairs well worn solo or stacked with a watch for office wear, outings, or gifting.",
+      "details": [
+        "Keep away from water and perfumes, wipe gently with a soft d"
+      ]
+    },
+    {
+      "id": "mystry-jewellery-jar",
+      "name": "Mystery Jewellery Jar",
+      "collection": "daily",
+      "type": "Other",
+      "images": [
+        "/shop/piece-b1afef.jpg"
+      ],
+      "price": {
+        "min": 1499,
+        "max": 1499
+      },
+      "stock": "few_left",
+      "addedOn": "2026-12-16",
+      "description": "Each jar includes surprise designs in the same finish and style shown, so exact pieces and jar lids may vary.",
+      "details": [
+        "Package Contains:",
+        "3 x Pairs of Earrings",
+        "2 x Anti-Tarnish Neck Chains"
+      ]
+    },
+    {
+      "id": "stainless-steel-braclet",
+      "name": "Stainless Steel Bracelet",
+      "collection": "daily",
+      "type": "Bracelets",
+      "images": [
+        "/shop/piece-851fa8.jpg"
+      ],
+      "price": {
+        "min": 230,
+        "max": 230
+      },
+      "stock": "in_stock",
+      "addedOn": "2026-12-16",
+      "description": "Package Contains: 1 x Silver-Plated Screw-Motif Crystal Bangle Bracelet",
+      "details": [
+        "Care Instructions:",
+        "⁠* Avoid water, perfumes, and harsh chemicals.",
+        "⁠* Wipe with a soft, dry cloth after use."
+      ]
+    },
+    {
+      "id": "tulip-braclet",
+      "name": "Tulip Bracelet",
+      "collection": "daily",
+      "type": "Bracelets",
+      "images": [
+        "/shop/piece-bae264.jpg"
+      ],
+      "price": {
+        "min": 260,
+        "max": 260
+      },
+      "stock": "in_stock",
+      "addedOn": "2026-12-16",
+      "description": "Package Contains: 1 x Tulip Vine Stone Bracelet",
+      "details": [
+        "Care Instructions:",
+        "⁠* Avoid water, perfumes, and harsh chemicals.",
+        "⁠* Wipe with a soft, dry cloth after use."
+      ]
+    },
+    {
+      "id": "waist-chain",
+      "name": "Waist-chain",
+      "collection": "ethnic",
+      "type": "Other",
+      "images": [
+        "/shop/piece-dbc976.jpg",
+        "/shop/waist-chain-f1e403.jpg"
+      ],
+      "price": {
+        "min": 395,
+        "max": 395
+      },
+      "stock": "few_left",
+      "addedOn": "2026-12-16",
+      "description": "",
+      "details": [
+        "Lightweight",
+        "Adjustable size"
+      ]
+    }
+  ]
+}

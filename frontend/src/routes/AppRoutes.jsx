@@ -38,6 +38,7 @@ const Circle = lazy(() => import('../pages/Circle'))
 const ArcadeHome = lazy(() => import('../pages/ArcadeHome'))
 const ArcadeGamePage = lazy(() => import('../pages/ArcadeGamePage'))
 const Terms = lazy(() => import('../pages/Terms'))
+const Shop = lazy(() => import('../pages/Shop'))
 
 // Routes that open the dashboard show its skeleton instead of a text card,
 // so the dashboard fills in rather than switching from a loading screen.
@@ -377,6 +378,7 @@ function AppRoutes() {
           <Route path="study/:subjectId/upload" element={<CapabilityRoute capability="studyTools"><ChapterUpload /></CapabilityRoute>} />
           <Route path="profile" element={<Profile />} />
           <Route path="premium" element={<Premium />} />
+          <Route path="shop" element={<Shop />} />
           <Route path="circle" element={<CapabilityRoute capability="friendCircle"><Circle /></CapabilityRoute>} />
           <Route path="arcade" element={<CapabilityRoute capability="arcade"><ArcadeHome /></CapabilityRoute>} />
           <Route path="arcade/:gameSlug" element={<CapabilityRoute capability="arcade"><ArcadeGamePage /></CapabilityRoute>} />

@@ -5,7 +5,7 @@ import useCircleWaiting from '../../hooks/useCircleWaiting'
 import { collegeSupports } from '../../colleges/registry'
 
 // Pages where the tab would get in the way.
-const HIDDEN_ON = ['/app/circle', '/app/arcade']
+const HIDDEN_ON = ['/app/circle', '/app/arcade', '/app/shop']
 
 /**
  * A slim tab on the right edge of the app. It tells every student, free or paid,

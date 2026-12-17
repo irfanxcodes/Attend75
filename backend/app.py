@@ -23,6 +23,7 @@ from fastapi.staticfiles import StaticFiles
 
 from db.session import init_database
 from routers.advertisement import router as advertisement_router
+from routers.jewel_box import router as jewel_box_router
 from routers.arcade import router as arcade_router
 from routers.auth import router as auth_router
 from routers.admin import router as admin_router
@@ -269,6 +270,7 @@ app.include_router(internal_router)
 app.include_router(portal_proxy_router)
 app.include_router(portal_helper_router)
 app.include_router(advertisement_router)
+app.include_router(jewel_box_router)
 app.include_router(arcade_router)
 app.include_router(feedback_router)
 app.include_router(firebase_auth_router)

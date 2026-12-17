@@ -26,6 +26,8 @@ const MOVE_MS = 440
  */
 function LiquidTabBar({ items, activeIndex, onNavigate, onSameTab, layout = 'bottom' }) {
   const isTop = layout === 'top'
+  // Six or more phone tabs: icons only, so every tab keeps room for its icon
+  const compact = !isTop && items.length > 5
   const barRef = useRef(null)
   const lensRef = useRef(null)
   const blobRef = useRef(null)
@@ -230,10 +232,10 @@ function LiquidTabBar({ items, activeIndex, onNavigate, onSameTab, layout = 'bot
             ) : null}
           </span>
         ) : (
-          <span className={`relative flex h-12 min-w-0 items-center justify-center gap-1.5 px-3 transition-transform duration-200 ${pressed && i === hoverIndex ? 'scale-[1.08]' : ''}`}>
+          <span className={`relative flex h-12 min-w-0 items-center justify-center gap-1.5 transition-transform duration-200 ${compact ? 'px-2' : 'px-3'} ${pressed && i === hoverIndex ? 'scale-[1.08]' : ''}`}>
             <Icon className={`h-[22px] w-[22px] shrink-0 transition-colors duration-150 ${highlighted ? 'text-[#FFE1D3]' : 'text-[#F1ECFF]'}`} strokeWidth={highlighted ? 2.2 : 1.8} />
             <AnimatePresence initial={false}>
-              {active ? (
+              {active && !compact ? (
                 <Motion.span
                   key="label"
                   initial={{ opacity: 0, width: 0 }}
@@ -257,7 +259,7 @@ function LiquidTabBar({ items, activeIndex, onNavigate, onSameTab, layout = 'bot
           <li
             key={item.to}
             ref={(el) => { tabRefs.current[i] = el }}
-            className={isTop ? 'relative flex min-w-0 justify-center' : `relative flex min-w-0 justify-center ${active ? 'flex-[1.9]' : 'flex-1'}`}
+            className={isTop ? 'relative flex min-w-0 justify-center' : `relative flex min-w-0 justify-center ${active && !compact ? 'flex-[1.9]' : 'flex-1'}`}
             data-walkthrough={item.walkthrough}
           >
             {item.onActivate ? (

@@ -33,6 +33,12 @@ function ArcadeHome() {
   const navigate = useNavigate()
   const [isMobile, setIsMobile] = useState(window.innerWidth < 768)
 
+  // Start the game-page request while the player is choosing a card. If they
+  // tap immediately, React reuses this same in-flight module request.
+  useEffect(() => {
+    void import('./ArcadeGamePage').catch(() => {})
+  }, [])
+
   // Restore the previously-viewed game card (desktop carousel position)
   const [activeIndex, setActiveIndex] = useState(getLastGameIndex)
 

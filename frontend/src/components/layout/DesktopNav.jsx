@@ -1,13 +1,14 @@
 import { useEffect, useMemo, useState } from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { MotionConfig } from 'framer-motion'
-import { Award, Bell, BookOpen, CalendarDays, Gamepad2, House, User } from 'lucide-react'
+import { Award, Bell, BookOpen, CalendarDays, Gamepad2, Gem, House, User } from 'lucide-react'
 import '@fontsource/doto/900.css'
 import '@fontsource/space-grotesk/700.css'
 import useAppStore from '../../hooks/useAppStore'
 import LiquidTabBar from './LiquidTabBar'
 import { fetchNoticeStats } from '../../services/noticesApi'
 import { collegeSupports, getCollegeConfig } from '../../colleges/registry'
+import { hasSeenShop } from '../../utils/shop'
 
 // Same tabs, order, labels and college rules as the phone's bottom bar.
 const navItems = [
@@ -54,6 +55,9 @@ function DesktopNav() {
   )
   const isProfileActive = location.pathname.startsWith('/app/profile')
   const isArcadeActive = location.pathname.startsWith('/app/arcade')
+  const isShopActive = location.pathname.startsWith('/app/shop')
+  // Pink dot until the shop has been opened once on this browser
+  const showShopDot = !isShopActive && !hasSeenShop()
   const isOnNotices = location.pathname.startsWith('/app/notices')
   const displayName = user?.portalName || user?.name || ''
   const initials = /[A-Za-z]/.test(displayName) ? initialsOf(displayName) : null
@@ -120,6 +124,17 @@ function DesktopNav() {
           </nav>
 
           <div className="pointer-events-auto flex items-center gap-2.5 justify-self-end">
+            <NavLink
+              to="/app/shop"
+              aria-label="The Jewel Box"
+              title="The Jewel Box"
+              aria-current={isShopActive ? 'page' : undefined}
+              onClick={(e) => handleSameRoute(e, isShopActive)}
+              className={`a75-glass relative flex h-[52px] w-[52px] items-center justify-center rounded-full text-[#FFD1E0] outline-none transition hover:text-white focus-visible:ring-2 focus-visible:ring-[#FF916C] ${isShopActive ? 'ring-2 ring-[#FF916C]' : ''}`}
+            >
+              <Gem className="h-5 w-5" strokeWidth={2} />
+              {showShopDot ? <span aria-hidden="true" className="absolute right-3 top-3 h-2.5 w-2.5 rounded-full border-2 border-[#241C3A] bg-[#F37BA6]" /> : null}
+            </NavLink>
             {arcadeEnabled ? (
             <NavLink
               to="/app/arcade"

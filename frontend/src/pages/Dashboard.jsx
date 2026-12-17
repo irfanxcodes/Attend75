@@ -16,6 +16,7 @@ import { loadAttendanceSnapshot } from '../services/sessionPersistence'
 import StaleDataBadge from '../components/common/StaleDataBadge'
 import { collegeSupports } from '../colleges/registry'
 import ArcadeBanner from '../components/arcade/ArcadeBanner'
+import ShopBanner from '../components/shop/ShopBanner'
 import SupportCard from '../components/support/SupportCard'
 import { fetchActiveAdvertisement } from '../services/advertisementApi'
 
@@ -336,8 +337,11 @@ function Dashboard() {
           )}
         />
 
-        {/* Arcade banner */}
-        {arcadeEnabled ? <ArcadeBanner /> : null}
+        {/* Arcade and shop cards share one grid cell, so the lg layout keeps its rows */}
+        <div className="space-y-2.5 md:space-y-4">
+          {arcadeEnabled ? <ArcadeBanner /> : null}
+          <ShopBanner />
+        </div>
 
         {/* Subjects: two on phones until "Show all", every subject from md up */}
         <div ref={subjectsListRef} data-walkthrough="subjects-list" className="a75-card scroll-mt-4 rounded-2xl p-3 md:scroll-mt-28 md:p-4 lg:col-start-2 lg:row-span-3 lg:row-start-1">
