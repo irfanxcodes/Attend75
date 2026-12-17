@@ -1,0 +1,55 @@
+{
+  "topic_id": "t4",
+  "title": "Number of Servers (Channels)",
+  "central_idea": "Waiting line systems are structured with either single or multiple service channels to handle arriving customers.",
+  "blocks": [
+    {
+      "type": "contrast",
+      "title": "Single-Server vs. Multiple-Server Systems",
+      "columns": [
+        "Single-Server Systems",
+        "Multiple-Server Systems"
+      ],
+      "rows": [
+        {
+          "label": "Description",
+          "values": [
+            "Feature one service point.",
+            "Feature multiple service points."
+          ],
+          "source": {
+            "pages": [
+              4
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Examples",
+          "values": [
+            "Small grocery stores with one checkout counter, single-bay car washes.",
+            "Banks, airline ticket counters, railway reservation counters."
+          ],
+          "source": {
+            "pages": [
+              4
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          4
+        ],
+        "span_ids": []
+      }
+    }
+  ],
+  "covered_source_pages": [
+    4
+  ],
+  "unresolved_issues": [],
+  "compiler_model": "gemini-3.5-flash-lite",
+  "prompt_version": "topic-compiler-v3"
+}

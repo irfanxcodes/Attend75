@@ -1,0 +1,21 @@
+{
+  "diagnostics": {
+    "family_id": "topic-t8",
+    "model": null,
+    "seconds": 0,
+    "status": "failed",
+    "schema_errors": [
+      "gemini-3.5-flash-lite: normalization confidence too low: 0.5",
+      "gemini-3.5-flash-lite: unresolved ambiguities: ['The source text only lists the title and mentions examples, but does not contain the actual cost matrix or numerical values for the problem.']",
+      "openai/gpt-oss-120b: 1 validation error for tagged-union[LpNormalization,function-after[validate_matrix(), AssignmentNormalization],function-after[require_service_measure(), QueueNormalization],function-after[validate_shape(), TransportationNormalization]]\nassignment\n  Value error, assignment cost matrix must be square [type=value_error, input_value={'problem_type': 'assignm...ne, 'total_cost': None}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.12/v/value_error"
+    ],
+    "grounding_errors": [],
+    "ambiguities": [],
+    "source_pages": [
+      20
+    ]
+  },
+  "normalized": null,
+  "verification": null,
+  "source_discrepancies": []
+}

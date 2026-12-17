@@ -1,0 +1,25 @@
+{
+  "diagnostics": {
+    "family_id": "topic-t6",
+    "model": null,
+    "seconds": 0,
+    "status": "failed",
+    "schema_errors": [
+      "gemini-3.5-flash-lite: 1 validation error for tagged-union[LpNormalization,function-after[validate_matrix(), AssignmentNormalization],function-after[require_service_measure(), QueueNormalization],function-after[validate_shape(), TransportationNormalization]]\nlp_2d.constraints.0.relation\n  Input should be '<=' or '>=' [type=literal_error, input_value='=', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.12/v/literal_error",
+      "openai/gpt-oss-120b: 1 validation error for tagged-union[LpNormalization,function-after[validate_matrix(), AssignmentNormalization],function-after[require_service_measure(), QueueNormalization],function-after[validate_shape(), TransportationNormalization]]\nlp_2d.constraints.0.relation\n  Input should be '<=' or '>=' [type=literal_error, input_value='=', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.12/v/literal_error"
+    ],
+    "grounding_errors": [],
+    "ambiguities": [],
+    "source_pages": [
+      24,
+      25,
+      26,
+      27,
+      28,
+      29
+    ]
+  },
+  "normalized": null,
+  "verification": null,
+  "source_discrepancies": []
+}

@@ -1,0 +1,86 @@
+{
+  "topic_id": "t6",
+  "title": "Handling Infeasible Solutions and Line Coverings",
+  "central_idea": "The Hungarian algorithm handles infeasible solutions by drawing minimum lines, modifying uncrossed elements, and repeating assignments until feasibility is achieved.",
+  "blocks": [
+    {
+      "type": "flow",
+      "title": "Iterative Process for Infeasible Solutions",
+      "nodes": [
+        {
+          "label": "Assignment Attempt",
+          "explanation": "Perform assignments row-wise and column-wise to find a solution.",
+          "source": {
+            "pages": [
+              11,
+              14
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Identify Infeasibility",
+          "explanation": "Recognize when no more assignments are possible because all zeros are covered and no vacant zero remains.",
+          "source": {
+            "pages": [
+              11
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Draw Minimum Lines",
+          "explanation": "Draw the minimum number of lines through rows and columns starting with rows or columns containing the greatest number of zeros to cover all zero values.",
+          "source": {
+            "pages": [
+              12
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Matrix Modification",
+          "explanation": "Select the smallest uncrossed element, subtract it from every uncrossed element, and add it to elements at the intersection of two lines.",
+          "source": {
+            "pages": [
+              13
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Repeat until Feasible",
+          "explanation": "Continue performing assignments and drawing lines iteratively until a feasible assignment is reached.",
+          "source": {
+            "pages": [
+              14,
+              15
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "span_ids": []
+      }
+    }
+  ],
+  "covered_source_pages": [
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "unresolved_issues": [],
+  "compiler_model": "gemini-3.5-flash-lite",
+  "prompt_version": "topic-compiler-v3"
+}

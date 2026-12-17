@@ -1,0 +1,120 @@
+{
+  "topic_id": "t6",
+  "title": "Example Problem No. 1: Hot Dog Mixture",
+  "central_idea": "Determine the optimal mixture of chicken and mutton in 1000-pound batches to minimize costs while satisfying recipe weight and ratio requirements.",
+  "blocks": [
+    {
+      "type": "prose",
+      "title": "Problem Statement",
+      "text": "The objective is to find the optimal mixture of chicken at $3 per pound and mutton at $5 per pound for 1000-pound hot dog batches to minimize costs. Recipe constraints require at least 500 pounds of chicken, at least 200 pounds of mutton, and a chicken-to-mutton ratio of at least 2 to 1.",
+      "source": {
+        "pages": [
+          24
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "catalogue",
+      "title": "Decision Variables and Objective Function",
+      "items": [
+        {
+          "label": "x1",
+          "explanation": "Pounds of chicken in the mixture.",
+          "source": {
+            "pages": [
+              25
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "x2",
+          "explanation": "Pounds of mutton in the mixture.",
+          "source": {
+            "pages": [
+              25
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Minimize Z = $3x1 + $5x2",
+          "explanation": "Objective function representing the total cost per 1,000-lb batch, where $3x1 is the cost of chicken and $5x2 is the cost of mutton.",
+          "source": {
+            "pages": [
+              25
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          25
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "catalogue",
+      "title": "Model Constraints",
+      "items": [
+        {
+          "label": "Batch Size Constraint",
+          "explanation": "x1 + x2 = 1,000 lb",
+          "source": {
+            "pages": [
+              26
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Ingredient Minimum Constraints",
+          "explanation": "x1 >= 500 for chicken and x2 >= 200 for mutton.",
+          "source": {
+            "pages": [
+              26
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Ratio Constraint",
+          "explanation": "x1 / x2 >= 2 / 1, which translates to x1 - 2x2 >= 0.",
+          "source": {
+            "pages": [
+              26
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Non-negativity Constraints",
+          "explanation": "x1, x2 >= 0",
+          "source": {
+            "pages": [
+              26
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          26
+        ],
+        "span_ids": []
+      }
+    }
+  ],
+  "covered_source_pages": [
+    24,
+    25,
+    26
+  ],
+  "unresolved_issues": [],
+  "compiler_model": "gemini-3.5-flash-lite",
+  "prompt_version": "topic-compiler-v3"
+}

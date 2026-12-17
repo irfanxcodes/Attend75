@@ -1,0 +1,449 @@
+{
+  "topic_id": "t7",
+  "title": "Virtualization Software (Hypervisors and VMMs)",
+  "central_idea": "Virtualization software creates and manages virtual machines by dividing physical hardware resources into multiple virtual environments using either a Type I hypervisor running directly on hardware or a Type II VMM running on a host operating system.",
+  "blocks": [
+    {
+      "type": "contrast",
+      "title": "Process Virtual Machine (PVM) vs System Virtual Machine (SVM)",
+      "columns": [
+        "Process Virtual Machine (PVM)",
+        "System Virtual Machine (SVM)"
+      ],
+      "rows": [
+        {
+          "label": "Level",
+          "values": [
+            "Works at program level",
+            "Works at system/hardware level"
+          ],
+          "source": {
+            "pages": [
+              17
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "OS Requirement",
+          "values": [
+            "No separate OS needed",
+            "Has its own OS (Guest OS)"
+          ],
+          "source": {
+            "pages": [
+              17
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Abstraction",
+          "values": [
+            "High-level",
+            "Low-level"
+          ],
+          "source": {
+            "pages": [
+              17
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Function",
+          "values": [
+            "Acts like a process",
+            "Acts like a full computer"
+          ],
+          "source": {
+            "pages": [
+              17
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Execution",
+          "values": [
+            "Runs under one OS",
+            "Multiple OS run together"
+          ],
+          "source": {
+            "pages": [
+              17
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Creation",
+          "values": [
+            "Created automatically when program starts",
+            "Created manually by user"
+          ],
+          "source": {
+            "pages": [
+              17
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Lifetime",
+          "values": [
+            "Temporary (destroyed after execution)",
+            "Persistent (exists until deleted)"
+          ],
+          "source": {
+            "pages": [
+              17
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Efficiency",
+          "values": [
+            "Lower",
+            "Higher"
+          ],
+          "source": {
+            "pages": [
+              17
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Interface",
+          "values": [
+            "API",
+            "ABI"
+          ],
+          "source": {
+            "pages": [
+              17
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Compatibility",
+          "values": [
+            "Runs applications across platforms",
+            "Runs full OS across platforms"
+          ],
+          "source": {
+            "pages": [
+              17
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Example",
+          "values": [
+            "Java Virtual Machine",
+            "VMware Workstation"
+          ],
+          "source": {
+            "pages": [
+              17
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          17
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "catalogue",
+      "title": "Virtualization Software Types and Layers",
+      "items": [
+        {
+          "label": "Virtual Machines (VMs)",
+          "explanation": "Virtual computers running their own guest OS and applications, such as a Linux VM or Windows VM.",
+          "source": {
+            "pages": [
+              18,
+              19
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "VMM (Type II Virtual Machine Monitor)",
+          "explanation": "Software running on top of a host operating system that manages and controls virtual machines, handles resource allocation, and provides isolation.",
+          "source": {
+            "pages": [
+              18,
+              19
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Type I Hypervisor",
+          "explanation": "Virtualization software that runs directly on hardware without a host OS, acting as a thin layer for higher performance.",
+          "source": {
+            "pages": [
+              18,
+              20,
+              21
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Host Operating System",
+          "explanation": "The main operating system on the computer, such as Windows or Linux, upon which Type II VMMs run.",
+          "source": {
+            "pages": [
+              19
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Hardware",
+          "explanation": "The real physical system components including CPU, RAM, and disk.",
+          "source": {
+            "pages": [
+              19
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          18,
+          19,
+          20,
+          21
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "flow",
+      "title": "Execution Structure Comparison",
+      "nodes": [
+        {
+          "label": "Type II VMM Stack",
+          "explanation": "VMs run on top of the VMM, which runs on top of the Host Operating System, which interfaces with the Hardware.",
+          "source": {
+            "pages": [
+              21,
+              22
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Type I Hypervisor Stack",
+          "explanation": "VMs run directly on top of the Hypervisor, which operates directly on the Hardware without a host operating system.",
+          "source": {
+            "pages": [
+              22
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          21,
+          22
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "catalogue",
+      "title": "Popek and Goldberg Three Important Properties",
+      "items": [
+        {
+          "label": "Efficiency",
+          "explanation": "Normal instructions run directly on hardware with only small performance loss.",
+          "source": {
+            "pages": [
+              20
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Resource Control",
+          "explanation": "The VMM controls all hardware resources so that virtual machines cannot access hardware directly.",
+          "source": {
+            "pages": [
+              20
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Equivalence",
+          "explanation": "Programs behave the same as on a real machine, subject only to minor differences like execution speed.",
+          "source": {
+            "pages": [
+              20
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          20
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "contrast",
+      "title": "VMM vs Hypervisor Comparison",
+      "columns": [
+        "VMM (Type II)",
+        "Hypervisor (Type I)"
+      ],
+      "rows": [
+        {
+          "label": "Location",
+          "values": [
+            "Runs on Host OS",
+            "Runs directly on Hardware"
+          ],
+          "source": {
+            "pages": [
+              21
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Performance",
+          "values": [
+            "Lower",
+            "Higher (near native)"
+          ],
+          "source": {
+            "pages": [
+              21
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "ISA Support",
+          "values": [
+            "Can emulate different ISA",
+            "Requires same ISA"
+          ],
+          "source": {
+            "pages": [
+              21
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Hardware Requirement",
+          "values": [
+            "Works on normal hardware",
+            "Needs hardware support"
+          ],
+          "source": {
+            "pages": [
+              21
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Guest OS Mode",
+          "values": [
+            "Runs in user mode",
+            "Can run in privileged mode"
+          ],
+          "source": {
+            "pages": [
+              21
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Speed",
+          "values": [
+            "Slower",
+            "Faster"
+          ],
+          "source": {
+            "pages": [
+              21
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          21
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "catalogue",
+      "title": "Resource Virtualization",
+      "items": [
+        {
+          "label": "Concept",
+          "explanation": "Resource virtualization divides one physical computer's resources into multiple virtual parts, mapping one real computer to many virtual computers.",
+          "source": {
+            "pages": [
+              23
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Virtualized Resources",
+          "explanation": "Physical components including CPU, memory, storage, network, and I/O devices are shared among virtual machines.",
+          "source": {
+            "pages": [
+              23
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          23
+        ],
+        "span_ids": []
+      }
+    }
+  ],
+  "covered_source_pages": [
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23
+  ],
+  "unresolved_issues": [],
+  "compiler_model": "gemini-3.5-flash-lite",
+  "prompt_version": "topic-compiler-v3"
+}

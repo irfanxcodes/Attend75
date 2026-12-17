@@ -1,0 +1,93 @@
+{
+  "diagnostics": {
+    "family_id": "topic-t7",
+    "model": "gemini-3.5-flash-lite",
+    "seconds": 1.882,
+    "status": "ready",
+    "schema_errors": [],
+    "grounding_errors": [],
+    "ambiguities": [],
+    "source_pages": [
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48,
+      49,
+      50,
+      51
+    ]
+  },
+  "normalized": {
+    "problem_id": "vam_example_p49",
+    "question": "Solve the Transportation Table to find Initial Basic Feasible Solution using Vogel's Approximation Method.",
+    "source": {
+      "pages": [
+        49
+      ],
+      "span_ids": []
+    },
+    "confidence": 1.0,
+    "ambiguities": [],
+    "problem_type": "transportation",
+    "method": "vogel",
+    "row_labels": [
+      "S1",
+      "S2",
+      "S3"
+    ],
+    "column_labels": [
+      "D1",
+      "D2",
+      "D3",
+      "D4"
+    ],
+    "supply": [
+      70.0,
+      55.0,
+      70.0
+    ],
+    "demand": [
+      85.0,
+      35.0,
+      50.0,
+      45.0
+    ],
+    "costs": [
+      [
+        6.0,
+        1.0,
+        9.0,
+        3.0
+      ],
+      [
+        11.0,
+        5.0,
+        2.0,
+        8.0
+      ],
+      [
+        10.0,
+        12.0,
+        4.0,
+        7.0
+      ]
+    ],
+    "source_claimed": {
+      "total_cost": null,
+      "allocation": null
+    }
+  },
+  "verification": {
+    "plugin": "transportation_vam",
+    "supported": true,
+    "verified": false,
+    "normalized_inputs": {},
+    "computed_outputs": {},
+    "discrepancies": [],
+    "error": "unbalanced supply and demand"
+  },
+  "source_discrepancies": []
+}

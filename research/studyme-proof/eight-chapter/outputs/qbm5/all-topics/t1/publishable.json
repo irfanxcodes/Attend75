@@ -1,0 +1,111 @@
+{
+  "topic_id": "t1",
+  "title": "Assignment Problem Definition and Context",
+  "central_idea": "Management assigns personnel, jobs, machines, or salespersons to locations or projects with the objective of minimizing total cost.",
+  "blocks": [
+    {
+      "type": "prose",
+      "title": "Business Context and Objective",
+      "text": "Management frequently needs to assign personnel, jobs, machines, or salespersons to various locations, territories, or projects. Specifically, when considering the assignment of $n$ jobs to $n$ workers, assigning Job $i$ to worker $j$ incurs a specific cost $C_{ij}$. The primary objective is to make these assignments so that the total cost is minimized.",
+      "source": {
+        "pages": [
+          2
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "catalogue",
+      "title": "Assignment Cost Examples",
+      "items": [
+        {
+          "label": "Job 1 Costs",
+          "explanation": "Costs for assigning Job 1 to workers are C11 = 8, C12 = 9, and C13 = 7.",
+          "source": {
+            "pages": [
+              2
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Job 2 Costs",
+          "explanation": "Costs for assigning Job 2 to workers are C21 = 4, C22 = 3, and C23 = 5.",
+          "source": {
+            "pages": [
+              2
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Job 3 Costs",
+          "explanation": "Costs for assigning Job 3 to workers are C31 = 8, C32 = 5, and C33 = 6.",
+          "source": {
+            "pages": [
+              2
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          2
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "worked_method",
+      "title": "Verified assignment",
+      "question": "Consider the situation of assigning n jobs to n workers where the costs are C11=8, C12=9, C13=7, C21=4, C22=3, C23=5, C31=8, C32=5, C33=6. Assign the jobs to workers at the least possible total cost.",
+      "givens": [
+        "Columns: Worker 1, Worker 2, Worker 3",
+        "Job 1: 8, 9, 7",
+        "Job 2: 4, 3, 5",
+        "Job 3: 8, 5, 6"
+      ],
+      "steps": [
+        {
+          "label": "Use each row and column once",
+          "expression": "Job 1 → Worker 3 (cost 7); Job 2 → Worker 1 (cost 4); Job 3 → Worker 2 (cost 5)",
+          "explanation": "This is the minimum-cost one-to-one assignment found from the source matrix.",
+          "verified": true,
+          "source": {
+            "pages": [
+              2
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Add the selected costs",
+          "expression": "7 + 4 + 5 = 16",
+          "explanation": "Only the costs at the selected row-column pairs are included.",
+          "verified": true,
+          "source": {
+            "pages": [
+              2
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "result": "Minimum total cost = 16.",
+      "source": {
+        "pages": [
+          2
+        ],
+        "span_ids": []
+      },
+      "verification_status": "verified"
+    }
+  ],
+  "covered_source_pages": [
+    2
+  ],
+  "unresolved_issues": [],
+  "compiler_model": "gemini-3.5-flash-lite",
+  "prompt_version": "topic-compiler-v3"
+}

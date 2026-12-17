@@ -1,0 +1,296 @@
+{
+  "topic_id": "t7",
+  "title": "Additional Examples and Multiple Solutions",
+  "central_idea": "The Hungarian Algorithm can yield multiple optimal assignments and provides a systematic way to solve cost‑matrix assignment problems for teams or machines.",
+  "blocks": [
+    {
+      "type": "catalogue",
+      "title": "Example 3 – Multiple Optimal Assignments (Teams)",
+      "items": [
+        {
+          "label": "Team 1 – Job 3",
+          "explanation": "Cost = 9; one optimal pairing when Team 1 takes Job 3.",
+          "source": {
+            "pages": [
+              16
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Team 2 – Job 1",
+          "explanation": "Cost = 6; another optimal pairing when Team 2 takes Job 1.",
+          "source": {
+            "pages": [
+              16
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Team 3 – Job 2",
+          "explanation": "Cost = 5; alternative optimal pairing when Team 3 takes Job 2.",
+          "source": {
+            "pages": [
+              16
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Team 4 – Job 4",
+          "explanation": "Cost = 10; completes the assignment with total cost = 30, matching other optimal solutions.",
+          "source": {
+            "pages": [
+              16
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          16
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "catalogue",
+      "title": "Example 4 – Practice Cost Matrix (Machines)",
+      "items": [
+        {
+          "label": "Machine 1 – Job 1",
+          "explanation": "Cost = 1",
+          "source": {
+            "pages": [
+              17
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Machine 1 – Job 2",
+          "explanation": "Cost = 9",
+          "source": {
+            "pages": [
+              17
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Machine 1 – Job 3",
+          "explanation": "Cost = 4",
+          "source": {
+            "pages": [
+              17
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Machine 1 – Job 4",
+          "explanation": "Cost = 8",
+          "source": {
+            "pages": [
+              17
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Machine 2 – Job 1",
+          "explanation": "Cost = 4",
+          "source": {
+            "pages": [
+              17
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Machine 2 – Job 2",
+          "explanation": "Cost = 7",
+          "source": {
+            "pages": [
+              17
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Machine 2 – Job 3",
+          "explanation": "Cost = 5",
+          "source": {
+            "pages": [
+              17
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Machine 2 – Job 4",
+          "explanation": "Cost = 7",
+          "source": {
+            "pages": [
+              17
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Machine 3 – Job 1",
+          "explanation": "Cost = 6",
+          "source": {
+            "pages": [
+              17
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Machine 3 – Job 2",
+          "explanation": "Cost = 10",
+          "source": {
+            "pages": [
+              17
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Machine 3 – Job 3",
+          "explanation": "Cost = 11",
+          "source": {
+            "pages": [
+              17
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Machine 3 – Job 4",
+          "explanation": "Cost = 8",
+          "source": {
+            "pages": [
+              17
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Machine 4 – Job 1",
+          "explanation": "Cost = 3",
+          "source": {
+            "pages": [
+              17
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Machine 4 – Job 2",
+          "explanation": "Cost = 9",
+          "source": {
+            "pages": [
+              17
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Machine 4 – Job 3",
+          "explanation": "Cost = 7",
+          "source": {
+            "pages": [
+              17
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Machine 4 – Job 4",
+          "explanation": "Cost = 5",
+          "source": {
+            "pages": [
+              17
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          17
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "prose",
+      "title": "Connecting the Examples",
+      "text": "Both examples illustrate how the Hungarian Algorithm processes a square cost matrix to locate one or more minimum‑cost assignments. Example 3 shows that different team‑job pairings can achieve the same optimal total cost, highlighting the possibility of multiple solutions. Example 4 supplies a new matrix for machines, inviting practice of the same steps—row/column reductions, zero‑covering, and assignment extraction—to reinforce the method.",
+      "source": {
+        "pages": [
+          16,
+          17
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "worked_method",
+      "title": "Verified assignment",
+      "question": "Find the optimal assignment for Example 3: Multiple solution",
+      "givens": [
+        "Columns: Team 1, Team 2, Team 3, Team 4",
+        "Job 1: 8, 6, 9, 7",
+        "Job 2: 6, 5, 10, 6",
+        "Job 3: 4, 5, 11, 8",
+        "Job 4: 7, 8, 12, 10"
+      ],
+      "steps": [
+        {
+          "label": "Use each row and column once",
+          "expression": "Job 1 → Team 3 (cost 9); Job 2 → Team 4 (cost 6); Job 3 → Team 1 (cost 4); Job 4 → Team 2 (cost 8)",
+          "explanation": "This is the minimum-cost one-to-one assignment found from the source matrix.",
+          "verified": true,
+          "source": {
+            "pages": [
+              16
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Add the selected costs",
+          "expression": "9 + 6 + 4 + 8 = 27",
+          "explanation": "Only the costs at the selected row-column pairs are included.",
+          "verified": true,
+          "source": {
+            "pages": [
+              16
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "result": "Minimum total cost = 27.",
+      "source": {
+        "pages": [
+          16
+        ],
+        "span_ids": []
+      },
+      "verification_status": "verified"
+    }
+  ],
+  "covered_source_pages": [
+    16,
+    17
+  ],
+  "unresolved_issues": [],
+  "compiler_model": "openai/gpt-oss-120b",
+  "prompt_version": "topic-compiler-v3"
+}

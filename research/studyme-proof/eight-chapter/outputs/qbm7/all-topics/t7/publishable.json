@@ -1,0 +1,66 @@
+{
+  "topic_id": "t7",
+  "title": "Customer Impatience Behaviors",
+  "central_idea": "Customer impatience manifests as reneging, jockeying, or balking, contrasting with chapter models that assume complete patience.",
+  "blocks": [
+    {
+      "type": "catalogue",
+      "title": "Impatience Behaviors",
+      "items": [
+        {
+          "label": "Reneging",
+          "explanation": "Waiting customers grow impatient and leave the line.",
+          "source": {
+            "pages": [
+              7
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Jockeying",
+          "explanation": "Customers switch to another line.",
+          "source": {
+            "pages": [
+              7
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Balking",
+          "explanation": "Upon arriving, customers decide the line is too long and, therefore, do not enter the line.",
+          "source": {
+            "pages": [
+              7
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          7
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "prose",
+      "title": "Model Assumptions",
+      "text": "Chapter models assume that customers are patient. This means customers enter the waiting line and remain until they are served, directly connecting to the impatience behaviors that occur when customers do not remain patient.",
+      "source": {
+        "pages": [
+          7
+        ],
+        "span_ids": []
+      }
+    }
+  ],
+  "covered_source_pages": [
+    7
+  ],
+  "unresolved_issues": [],
+  "compiler_model": "gemini-3.5-flash-lite",
+  "prompt_version": "topic-compiler-v3"
+}

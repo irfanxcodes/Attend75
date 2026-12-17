@@ -1,0 +1,75 @@
+{
+  "topic_id": "t6",
+  "title": "SMART Goals",
+  "central_idea": "SMART goals consist of five distinct components—Specific, Measurable, Attainable, Relevant, and Time-bound—that guide structured goal setting using practical data processing examples.",
+  "blocks": [
+    {
+      "type": "catalogue",
+      "title": "What does SMART stand for?",
+      "items": [
+        {
+          "label": "Specific",
+          "explanation": "Goals must be clear and specific, illustrated by a data processing example such as cleaning a specific customer dataset.",
+          "source": {
+            "pages": [
+              19
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Measurable",
+          "explanation": "Goals must include measurable criteria, illustrated by tracking data accuracy percentages or metrics.",
+          "source": {
+            "pages": [
+              19
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Attainable",
+          "explanation": "Goals must be realistic and attainable given current resources and data processing capabilities.",
+          "source": {
+            "pages": [
+              19
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Relevant",
+          "explanation": "Goals must align with broader objectives, such as relevant business or data analysis outcomes.",
+          "source": {
+            "pages": [
+              19
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Time-bound",
+          "explanation": "Goals must have a defined timeline or deadline for completing the data processing task.",
+          "source": {
+            "pages": [
+              19
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          19
+        ],
+        "span_ids": []
+      }
+    }
+  ],
+  "covered_source_pages": [
+    19
+  ],
+  "unresolved_issues": [],
+  "compiler_model": "gemini-3.5-flash-lite",
+  "prompt_version": "topic-compiler-v3"
+}

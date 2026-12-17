@@ -1,0 +1,80 @@
+{
+  "topic_id": "t11",
+  "title": "Airline Ticket Desk Problem and Solutions",
+  "central_idea": "An M/M/1 queuing model determines operating characteristics for a single-agent airline ticket desk with Poisson arrivals and exponential service times.",
+  "blocks": [
+    {
+      "type": "prose",
+      "title": "Problem Context",
+      "text": "An airline plans to open a ticket desk staffed by a single ticket agent where ticket requests arrive at an average rate of 15 per hour following a Poisson distribution. The service time is exponentially distributed with a mean of 3 minutes per request. The performance measures evaluate server utilization, idle percentage, queue length, waiting time in the system, and state probabilities.",
+      "source": {
+        "pages": [
+          15
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "worked_method",
+      "title": "Verified M/M/1 solution",
+      "question": "Determine each of the following: a. System utilization. b. Percentage of time the server (agent) will be idle. c. The expected number of customers waiting to be served. d. The average time customers will spend in the system. e. The probability of zero customers in the system and the probability of four customers in the system.",
+      "givens": [
+        "Arrival rate λ = 15 per hour",
+        "Mean service time = 3 minutes"
+      ],
+      "steps": [
+        {
+          "label": "Convert and compare the rates",
+          "expression": "λ = 15/hour; μ = 20/hour; ρ = 0.7500",
+          "explanation": "A stable M/M/1 queue requires the service rate to exceed the arrival rate.",
+          "verified": true,
+          "source": {
+            "pages": [
+              15
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Find customers in line and system",
+          "expression": "Lq = 2.2500; Ls = 3.0000",
+          "explanation": "Lq counts the average waiting in line; Ls includes the customer in service.",
+          "verified": true,
+          "source": {
+            "pages": [
+              15
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Find waiting times",
+          "expression": "Wq = 9.0000 minutes; Ws = 12.0000 minutes",
+          "explanation": "Convert the calculated hours to minutes.",
+          "verified": true,
+          "source": {
+            "pages": [
+              15
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "result": "ρ=0.7500; Lq=2.2500; Ls=3.0000; Wq=9.0000 min; Ws=12.0000 min",
+      "source": {
+        "pages": [
+          15
+        ],
+        "span_ids": []
+      },
+      "verification_status": "verified"
+    }
+  ],
+  "covered_source_pages": [
+    15,
+    16
+  ],
+  "unresolved_issues": [],
+  "compiler_model": "gemini-3.8-flash",
+  "prompt_version": "topic-compiler-v3"
+}

@@ -1,0 +1,55 @@
+{
+  "topic_id": "t3",
+  "title": "Population Source",
+  "central_idea": "Waiting line models categorize population sources as either finite when potential customers are limited or infinite when they are unlimited.",
+  "blocks": [
+    {
+      "type": "contrast",
+      "title": "Population Source Types",
+      "columns": [
+        "Finite-Source",
+        "Infinite-Source"
+      ],
+      "rows": [
+        {
+          "label": "Definition",
+          "values": [
+            "When the potential number of customers is limited.",
+            "When the potential number of customers is unlimited."
+          ],
+          "source": {
+            "pages": [
+              3
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Example",
+          "values": [
+            "A repairman responsible for 10 machines in a company where potential repairs cannot exceed 10.",
+            "Supermarkets, banks, and toll bridges."
+          ],
+          "source": {
+            "pages": [
+              3
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          3
+        ],
+        "span_ids": []
+      }
+    }
+  ],
+  "covered_source_pages": [
+    3
+  ],
+  "unresolved_issues": [],
+  "compiler_model": "gemini-3.5-flash-lite",
+  "prompt_version": "topic-compiler-v3"
+}

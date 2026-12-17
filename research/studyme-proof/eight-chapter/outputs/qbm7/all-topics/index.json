@@ -1,0 +1,321 @@
+[
+  {
+    "case": "qbm7",
+    "position": 1,
+    "topic_id": "t1",
+    "title": "Causes of Waiting Lines",
+    "source_pages": [
+      1
+    ],
+    "compiler_model": "gemini-3.5-flash-lite",
+    "generated_blocks": [
+      "prose",
+      "prose"
+    ],
+    "normalization_attempted": false,
+    "normalization_status": null,
+    "verification_plugin": null,
+    "verification_passed": null,
+    "publish_status": "source_grounded",
+    "publishable": true,
+    "published_blocks": [
+      "prose",
+      "prose"
+    ],
+    "reasons": []
+  },
+  {
+    "case": "qbm7",
+    "position": 2,
+    "topic_id": "t2",
+    "title": "Characteristics of Waiting Lines",
+    "source_pages": [
+      2
+    ],
+    "compiler_model": "gemini-3.5-flash-lite",
+    "generated_blocks": [
+      "prose",
+      "catalogue"
+    ],
+    "normalization_attempted": false,
+    "normalization_status": null,
+    "verification_plugin": null,
+    "verification_passed": null,
+    "publish_status": "source_grounded",
+    "publishable": true,
+    "published_blocks": [
+      "prose",
+      "catalogue"
+    ],
+    "reasons": []
+  },
+  {
+    "case": "qbm7",
+    "position": 3,
+    "topic_id": "t3",
+    "title": "Population Source",
+    "source_pages": [
+      3
+    ],
+    "compiler_model": "gemini-3.5-flash-lite",
+    "generated_blocks": [
+      "contrast"
+    ],
+    "normalization_attempted": false,
+    "normalization_status": null,
+    "verification_plugin": null,
+    "verification_passed": null,
+    "publish_status": "source_grounded",
+    "publishable": true,
+    "published_blocks": [
+      "contrast"
+    ],
+    "reasons": []
+  },
+  {
+    "case": "qbm7",
+    "position": 4,
+    "topic_id": "t4",
+    "title": "Number of Servers (Channels)",
+    "source_pages": [
+      4
+    ],
+    "compiler_model": "gemini-3.5-flash-lite",
+    "generated_blocks": [
+      "contrast"
+    ],
+    "normalization_attempted": false,
+    "normalization_status": null,
+    "verification_plugin": null,
+    "verification_passed": null,
+    "publish_status": "source_grounded",
+    "publishable": true,
+    "published_blocks": [
+      "contrast"
+    ],
+    "reasons": []
+  },
+  {
+    "case": "qbm7",
+    "position": 5,
+    "topic_id": "t5",
+    "title": "Arrival and Service Patterns",
+    "source_pages": [
+      5
+    ],
+    "compiler_model": "gemini-3.5-flash-lite",
+    "generated_blocks": [
+      "prose",
+      "catalogue"
+    ],
+    "normalization_attempted": false,
+    "normalization_status": null,
+    "verification_plugin": null,
+    "verification_passed": null,
+    "publish_status": "source_grounded",
+    "publishable": true,
+    "published_blocks": [
+      "prose",
+      "catalogue"
+    ],
+    "reasons": []
+  },
+  {
+    "case": "qbm7",
+    "position": 6,
+    "topic_id": "t6",
+    "title": "Queue Discipline and Queue Length",
+    "source_pages": [
+      6
+    ],
+    "compiler_model": "gemini-3.5-flash-lite",
+    "generated_blocks": [
+      "prose",
+      "catalogue",
+      "catalogue"
+    ],
+    "normalization_attempted": false,
+    "normalization_status": null,
+    "verification_plugin": null,
+    "verification_passed": null,
+    "publish_status": "source_grounded",
+    "publishable": true,
+    "published_blocks": [
+      "prose",
+      "catalogue",
+      "catalogue"
+    ],
+    "reasons": []
+  },
+  {
+    "case": "qbm7",
+    "position": 7,
+    "topic_id": "t7",
+    "title": "Customer Impatience Behaviors",
+    "source_pages": [
+      7
+    ],
+    "compiler_model": "gemini-3.5-flash-lite",
+    "generated_blocks": [
+      "catalogue",
+      "prose"
+    ],
+    "normalization_attempted": false,
+    "normalization_status": null,
+    "verification_plugin": null,
+    "verification_passed": null,
+    "publish_status": "source_grounded",
+    "publishable": true,
+    "published_blocks": [
+      "catalogue",
+      "prose"
+    ],
+    "reasons": []
+  },
+  {
+    "case": "qbm7",
+    "position": 8,
+    "topic_id": "t8",
+    "title": "Queuing System Structure and Performance Measures",
+    "source_pages": [
+      8,
+      9,
+      10
+    ],
+    "compiler_model": "gemini-3.5-flash-lite",
+    "generated_blocks": [
+      "flow",
+      "catalogue"
+    ],
+    "normalization_attempted": false,
+    "normalization_status": null,
+    "verification_plugin": null,
+    "verification_passed": null,
+    "publish_status": "source_grounded",
+    "publishable": true,
+    "published_blocks": [
+      "flow",
+      "catalogue"
+    ],
+    "reasons": []
+  },
+  {
+    "case": "qbm7",
+    "position": 9,
+    "topic_id": "t9",
+    "title": "Single-Server Queuing Formulas",
+    "source_pages": [
+      11,
+      12
+    ],
+    "compiler_model": "openai/gpt-oss-120b",
+    "generated_blocks": [
+      "prose",
+      "catalogue",
+      "hierarchy"
+    ],
+    "normalization_attempted": false,
+    "normalization_status": null,
+    "verification_plugin": null,
+    "verification_passed": null,
+    "publish_status": "source_grounded",
+    "publishable": true,
+    "published_blocks": [
+      "prose",
+      "catalogue",
+      "hierarchy"
+    ],
+    "reasons": []
+  },
+  {
+    "case": "qbm7",
+    "position": 10,
+    "topic_id": "t10",
+    "title": "Bakery Queuing Problem",
+    "source_pages": [
+      13,
+      14
+    ],
+    "compiler_model": "openai/gpt-oss-120b",
+    "generated_blocks": [
+      "prose",
+      "formula",
+      "worked_method",
+      "catalogue",
+      "source_warning"
+    ],
+    "normalization_attempted": true,
+    "normalization_status": "ready",
+    "verification_plugin": "queue_mm1",
+    "verification_passed": true,
+    "publish_status": "verified",
+    "publishable": true,
+    "published_blocks": [
+      "prose",
+      "formula",
+      "catalogue",
+      "source_warning",
+      "worked_method"
+    ],
+    "reasons": []
+  },
+  {
+    "case": "qbm7",
+    "position": 11,
+    "topic_id": "t11",
+    "title": "Airline Ticket Desk Problem and Solutions",
+    "source_pages": [
+      15,
+      16
+    ],
+    "compiler_model": "gemini-3.8-flash",
+    "generated_blocks": [
+      "prose",
+      "worked_method"
+    ],
+    "normalization_attempted": true,
+    "normalization_status": "ready",
+    "verification_plugin": "queue_mm1",
+    "verification_passed": true,
+    "publish_status": "verified",
+    "publishable": true,
+    "published_blocks": [
+      "prose",
+      "worked_method"
+    ],
+    "reasons": []
+  },
+  {
+    "case": "qbm7",
+    "position": 12,
+    "topic_id": "t12",
+    "title": "Fast-Food Drive-Up Window and Clinic Problems",
+    "source_pages": [
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23
+    ],
+    "compiler_model": "gemini-3.8-flash",
+    "generated_blocks": [
+      "prose",
+      "worked_method",
+      "catalogue"
+    ],
+    "normalization_attempted": true,
+    "normalization_status": "ready",
+    "verification_plugin": "queue_mm1",
+    "verification_passed": true,
+    "publish_status": "verified",
+    "publishable": true,
+    "published_blocks": [
+      "prose",
+      "catalogue",
+      "worked_method"
+    ],
+    "reasons": []
+  }
+]

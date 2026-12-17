@@ -1,0 +1,99 @@
+{
+  "topic_id": "t4",
+  "title": "Holland's Job Typology",
+  "central_idea": "John Holland's job typology supports career decisions and satisfaction by emphasizing the alignment between personality traits and work environments through six ideal vocational personality types known as RIASEC.",
+  "blocks": [
+    {
+      "type": "prose",
+      "title": "Overview of Holland's Theory",
+      "text": "John Holland was a psychologist who researched career choice and satisfaction. His theory emphasizes the alignment between personality traits and work environments, suggesting better job satisfaction and performance when a person's type matches their occupational environment.",
+      "source": {
+        "pages": [
+          14
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "catalogue",
+      "title": "Six Ideal Vocational Personality Types (RIASEC)",
+      "items": [
+        {
+          "label": "Realistic",
+          "explanation": "One of the six ideal vocational personality types used to support career decisions and measure resemblance.",
+          "source": {
+            "pages": [
+              14
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Investigative",
+          "explanation": "One of the six ideal vocational personality types used to support career decisions and measure resemblance.",
+          "source": {
+            "pages": [
+              14
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Artistic",
+          "explanation": "One of the six ideal vocational personality types used to support career decisions and measure resemblance.",
+          "source": {
+            "pages": [
+              14
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Social",
+          "explanation": "One of the six ideal vocational personality types used to support career decisions and measure resemblance.",
+          "source": {
+            "pages": [
+              14
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Enterprising",
+          "explanation": "One of the six ideal vocational personality types used to support career decisions and measure resemblance.",
+          "source": {
+            "pages": [
+              14
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Conventional",
+          "explanation": "One of the six ideal vocational personality types used to support career decisions and measure resemblance, also collectively referred to with the others as Holland Codes or RIASEC.",
+          "source": {
+            "pages": [
+              14
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          14
+        ],
+        "span_ids": []
+      }
+    }
+  ],
+  "covered_source_pages": [
+    14,
+    15,
+    16,
+    17
+  ],
+  "unresolved_issues": [],
+  "compiler_model": "gemini-3.5-flash-lite",
+  "prompt_version": "topic-compiler-v3"
+}

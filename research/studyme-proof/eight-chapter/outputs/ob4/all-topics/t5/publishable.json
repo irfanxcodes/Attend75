@@ -1,0 +1,68 @@
+{
+  "topic_id": "t5",
+  "title": "Goal-Setting Theory",
+  "central_idea": "Edwin Locke proposed that intentions to work toward a goal serve as a major source of work motivation, with specific, difficult, and feedback-supported goals driving higher performance.",
+  "blocks": [
+    {
+      "type": "prose",
+      "title": "Introduction to Goal-Setting Theory",
+      "text": "Edwin Locke proposed that intentions to work toward a goal are a major source of work motivation. Goals inform employees about what needs to be done and how much effort is required.",
+      "source": {
+        "pages": [
+          17,
+          18
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "catalogue",
+      "title": "Important Aspects of Goal-Setting Theory",
+      "items": [
+        {
+          "label": "Specific Goals",
+          "explanation": "Specific goals produce a higher level of output than generalized goals.",
+          "source": {
+            "pages": [
+              18
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Difficult Goals",
+          "explanation": "More difficult goals within capabilities lead to higher performance levels once accepted, prompting employees to exert high effort.",
+          "source": {
+            "pages": [
+              18
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Feedback",
+          "explanation": "Feedback improves progress tracking and helps people do better regarding their goals.",
+          "source": {
+            "pages": [
+              18
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          18
+        ],
+        "span_ids": []
+      }
+    }
+  ],
+  "covered_source_pages": [
+    17,
+    18
+  ],
+  "unresolved_issues": [],
+  "compiler_model": "gemini-3.5-flash-lite",
+  "prompt_version": "topic-compiler-v3"
+}

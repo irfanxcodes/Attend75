@@ -1,0 +1,7 @@
+{
+  "model": "openai/gpt-oss-120b",
+  "seconds": 2.888,
+  "errors": [],
+  "valid_page_citations": true,
+  "block_count": 5
+}

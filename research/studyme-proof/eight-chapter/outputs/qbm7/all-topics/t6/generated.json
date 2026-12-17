@@ -1,0 +1,88 @@
+{
+  "topic_id": "t6",
+  "title": "Queue Discipline and Queue Length",
+  "central_idea": "Waiting line characteristics include queue discipline, which dictates the order of service, and queue length, which can be either finite or infinite.",
+  "blocks": [
+    {
+      "type": "prose",
+      "title": "Characteristics of Waiting Lines",
+      "text": "Queuing models involve characteristics such as queue discipline and queue length. Queue discipline defines the order in which customers receive service, while queue length represents the capacity limit of the waiting line.",
+      "source": {
+        "pages": [
+          6
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "catalogue",
+      "title": "Queue Discipline (Order of Service)",
+      "items": [
+        {
+          "label": "FCFS (FIFO)",
+          "explanation": "Customers are processed in the order they arrive, as seen in banks, stores, and post offices.",
+          "source": {
+            "pages": [
+              6
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Priority",
+          "explanation": "Customers are processed based on urgency rather than arrival order, as seen in hospital emergency rooms.",
+          "source": {
+            "pages": [
+              6
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          6
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "catalogue",
+      "title": "Queue Length",
+      "items": [
+        {
+          "label": "Finite Queue Length",
+          "explanation": "The waiting line has a strict capacity limit, such as a car service centre limited by parking space.",
+          "source": {
+            "pages": [
+              6
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Infinite Queue Length",
+          "explanation": "The waiting line can accommodate an unlimited number of customers, such as at a reservation counter.",
+          "source": {
+            "pages": [
+              6
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          6
+        ],
+        "span_ids": []
+      }
+    }
+  ],
+  "covered_source_pages": [
+    6
+  ],
+  "unresolved_issues": [],
+  "compiler_model": "gemini-3.5-flash-lite",
+  "prompt_version": "topic-compiler-v3"
+}

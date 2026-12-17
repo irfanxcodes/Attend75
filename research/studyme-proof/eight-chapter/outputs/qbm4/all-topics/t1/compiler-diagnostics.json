@@ -1,0 +1,9 @@
+{
+  "model": "openai/gpt-oss-120b",
+  "seconds": 1.398,
+  "errors": [
+    "gemini-3.5-flash-lite: ValueError: model response was not valid JSON"
+  ],
+  "valid_page_citations": true,
+  "block_count": 3
+}

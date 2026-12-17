@@ -1,0 +1,139 @@
+{
+  "topic_id": "t2",
+  "title": "Graphical Solution of Maximization Model",
+  "central_idea": "A linear programming maximization model is solved graphically by plotting constraint lines to define the overlapping feasible region and evaluating the objective function at all corner points to locate the optimal solution.",
+  "blocks": [
+    {
+      "type": "flow",
+      "title": "Graphical Solution Procedure",
+      "nodes": [
+        {
+          "label": "Convert Constraints to Equalities",
+          "explanation": "Constraints are converted to equalities to plot boundary lines and determine axis intercepts by setting each variable to zero in turn.",
+          "source": {
+            "pages": [
+              3,
+              4
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Identify the Feasible Region",
+          "explanation": "The feasible region is established where all constraint areas overlap, consisting of points that simultaneously satisfy every constraint.",
+          "source": {
+            "pages": [
+              7
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Locate Corner Points",
+          "explanation": "Corner points (or extreme points) are identified where constraint lines intersect, relying on the corner point property which states that an optimal solution will always occur at a corner point.",
+          "source": {
+            "pages": [
+              8
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Evaluate Objective Function",
+          "explanation": "The objective function is evaluated at every corner point of the feasible region to identify the coordinates that yield maximum profit.",
+          "source": {
+            "pages": [
+              9,
+              11
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          3,
+          7,
+          8,
+          9,
+          11
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "worked_method",
+      "title": "Solving the Bowls and Mugs Maximization Problem",
+      "question": "Maximize profit Z = $40x1 + $50x2 subject to labor constraint 1x1 + 2x2 <= 40, clay constraint 4x1 + 3x2 <= 120, and non-negativity constraints x1, x2 >= 0.",
+      "givens": [
+        "Objective function: Maximize Z = 40x1 + 50x2",
+        "Labor constraint: 1x1 + 2x2 <= 40",
+        "Clay constraint: 4x1 + 3x2 <= 120",
+        "Non-negativity: x1, x2 >= 0",
+        "x1 is represented on the X axis (bowls); x2 is represented on the Y axis (mugs)"
+      ],
+      "steps": [
+        {
+          "label": "Determine Axis Intercepts",
+          "expression": "x_1 + 2x_2 = 40 \\implies (0, 20), (40, 0); \\quad 4x_1 + 3x_2 = 120 \\implies (0, 40), (30, 0)",
+          "explanation": "Convert constraints to equalities and set each variable to 0 to find coordinate intercepts for both boundary lines.",
+          "verified": false,
+          "source": {
+            "pages": [
+              3,
+              4
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Calculate Intersection Corner Point B",
+          "expression": "4(x_1 + 2x_2 = 40) - (4x_1 + 3x_2 = 120) \\implies 5x_2 = 40 \\implies x_2 = 8; \\quad x_1 + 2(8) = 40 \\implies x_1 = 24",
+          "explanation": "Solve the two constraint boundary equations simultaneously to find the coordinates of intersection point B.",
+          "verified": false,
+          "source": {
+            "pages": [
+              9
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Evaluate Corner Points in Objective Function",
+          "expression": "Z(A) = 40(0) + 50(20) = \\$1000; \\quad Z(B) = 40(24) + 50(8) = \\$1360; \\quad Z(C) = 40(30) + 50(0) = \\$1200",
+          "explanation": "Substitute coordinates of corner points A(0,20), B(24,8), and C(30,0) into the profit function Z = 40x1 + 50x2.",
+          "verified": false,
+          "source": {
+            "pages": [
+              9
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "result": "Produce 24 units of x1 and 8 units of x2 for a maximum profit of $1360 (optimal solution at corner point B).",
+      "source": {
+        "pages": [
+          9,
+          11
+        ],
+        "span_ids": []
+      },
+      "verification_status": "unverified"
+    }
+  ],
+  "covered_source_pages": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+  ],
+  "unresolved_issues": [],
+  "compiler_model": "gemini-3.8-flash",
+  "prompt_version": "topic-compiler-v3"
+}

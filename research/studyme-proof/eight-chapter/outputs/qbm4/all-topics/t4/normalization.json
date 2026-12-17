@@ -1,0 +1,23 @@
+{
+  "diagnostics": {
+    "family_id": "topic-t4",
+    "model": null,
+    "seconds": 0,
+    "status": "failed",
+    "schema_errors": [
+      "gemini-3.5-flash-lite: normalization confidence too low: 0.4",
+      "gemini-3.5-flash-lite: unresolved ambiguities: ['No complete numerical transportation problem instance is provided in the source text, only a methodological overview.']",
+      "openai/gpt-oss-120b: normalization confidence too low: 0.4",
+      "openai/gpt-oss-120b: unresolved ambiguities: ['No explicit row/column labels, supply, demand, or cost matrix present in source pages.']"
+    ],
+    "grounding_errors": [],
+    "ambiguities": [],
+    "source_pages": [
+      10,
+      11
+    ]
+  },
+  "normalized": null,
+  "verification": null,
+  "source_discrepancies": []
+}

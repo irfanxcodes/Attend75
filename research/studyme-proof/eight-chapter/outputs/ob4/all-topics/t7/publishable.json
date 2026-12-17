@@ -1,0 +1,148 @@
+{
+  "topic_id": "t7",
+  "title": "Management by Objectives (MBO)",
+  "central_idea": "Management by Objectives is a collaborative management system that helps organizations set and achieve goals through employee involvement and structured performance tracking.",
+  "blocks": [
+    {
+      "type": "prose",
+      "title": "Definition and Alternative Name",
+      "text": "Management by Objectives (MBO) is a management system that helps organizations set and achieve goals by involving employees in the process. MBO is also known as Management by Results (MBR).",
+      "source": {
+        "pages": [
+          20
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "flow",
+      "title": "The MBO Process",
+      "nodes": [
+        {
+          "label": "Set Goals",
+          "explanation": "Set goals that are specific, measurable, and agreed upon by management and employees.",
+          "source": {
+            "pages": [
+              20
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Develop Action Plans",
+          "explanation": "Develop action plans to achieve the established goals.",
+          "source": {
+            "pages": [
+              20
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Monitor Progress",
+          "explanation": "Regularly monitor progress toward the goals.",
+          "source": {
+            "pages": [
+              20
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Evaluate Performance",
+          "explanation": "Evaluate performance against the set goals.",
+          "source": {
+            "pages": [
+              20
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Reward Achievements",
+          "explanation": "Reward achievements following the evaluation.",
+          "source": {
+            "pages": [
+              20
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          20
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "catalogue",
+      "title": "Benefits of MBO",
+      "items": [
+        {
+          "label": "Encourages Participation",
+          "explanation": "Encourages employee participation and engagement.",
+          "source": {
+            "pages": [
+              20
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Promotes Self-Growth",
+          "explanation": "Promotes individual self-growth.",
+          "source": {
+            "pages": [
+              20
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Enhances Communication",
+          "explanation": "Enhances communication across the organization.",
+          "source": {
+            "pages": [
+              20
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Aligns Objectives",
+          "explanation": "Helps align objectives across the organization.",
+          "source": {
+            "pages": [
+              20
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Motivates Employees",
+          "explanation": "Motivates employees to achieve defined targets.",
+          "source": {
+            "pages": [
+              20
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          20
+        ],
+        "span_ids": []
+      }
+    }
+  ],
+  "covered_source_pages": [
+    20
+  ],
+  "unresolved_issues": [],
+  "compiler_model": "gemini-3.5-flash-lite",
+  "prompt_version": "topic-compiler-v3"
+}

@@ -1,0 +1,193 @@
+[
+  {
+    "case": "ob4",
+    "position": 1,
+    "topic_id": "t1",
+    "title": "Introduction to Motivation",
+    "source_pages": [
+      2,
+      3
+    ],
+    "compiler_model": "gemini-3.5-flash-lite",
+    "generated_blocks": [
+      "prose",
+      "catalogue"
+    ],
+    "normalization_attempted": false,
+    "normalization_status": null,
+    "verification_plugin": null,
+    "verification_passed": null,
+    "publish_status": "source_grounded",
+    "publishable": true,
+    "published_blocks": [
+      "prose",
+      "catalogue"
+    ],
+    "reasons": []
+  },
+  {
+    "case": "ob4",
+    "position": 2,
+    "topic_id": "t2",
+    "title": "Maslow's Need Hierarchy Theory",
+    "source_pages": [
+      4,
+      5,
+      6
+    ],
+    "compiler_model": "gemini-3.5-flash-lite",
+    "generated_blocks": [
+      "hierarchy",
+      "flow",
+      "prose"
+    ],
+    "normalization_attempted": false,
+    "normalization_status": null,
+    "verification_plugin": null,
+    "verification_passed": null,
+    "publish_status": "source_grounded",
+    "publishable": true,
+    "published_blocks": [
+      "hierarchy",
+      "flow",
+      "prose"
+    ],
+    "reasons": []
+  },
+  {
+    "case": "ob4",
+    "position": 3,
+    "topic_id": "t3",
+    "title": "Herzberg's Two-Factor Theory",
+    "source_pages": [
+      7,
+      8,
+      9,
+      10
+    ],
+    "compiler_model": "gemini-3.5-flash-lite",
+    "generated_blocks": [
+      "prose",
+      "contrast"
+    ],
+    "normalization_attempted": false,
+    "normalization_status": null,
+    "verification_plugin": null,
+    "verification_passed": null,
+    "publish_status": "source_grounded",
+    "publishable": true,
+    "published_blocks": [
+      "prose",
+      "contrast"
+    ],
+    "reasons": []
+  },
+  {
+    "case": "ob4",
+    "position": 4,
+    "topic_id": "t4",
+    "title": "Reinforcement Theory of Motivation",
+    "source_pages": [
+      11,
+      12,
+      13,
+      14,
+      15,
+      16
+    ],
+    "compiler_model": "gemini-3.5-flash-lite",
+    "generated_blocks": [
+      "prose",
+      "catalogue",
+      "source_case"
+    ],
+    "normalization_attempted": false,
+    "normalization_status": null,
+    "verification_plugin": null,
+    "verification_passed": null,
+    "publish_status": "source_grounded",
+    "publishable": true,
+    "published_blocks": [
+      "prose",
+      "catalogue",
+      "source_case"
+    ],
+    "reasons": []
+  },
+  {
+    "case": "ob4",
+    "position": 5,
+    "topic_id": "t5",
+    "title": "Goal-Setting Theory",
+    "source_pages": [
+      17,
+      18
+    ],
+    "compiler_model": "gemini-3.5-flash-lite",
+    "generated_blocks": [
+      "prose",
+      "catalogue"
+    ],
+    "normalization_attempted": false,
+    "normalization_status": null,
+    "verification_plugin": null,
+    "verification_passed": null,
+    "publish_status": "source_grounded",
+    "publishable": true,
+    "published_blocks": [
+      "prose",
+      "catalogue"
+    ],
+    "reasons": []
+  },
+  {
+    "case": "ob4",
+    "position": 6,
+    "topic_id": "t6",
+    "title": "SMART Goals",
+    "source_pages": [
+      19
+    ],
+    "compiler_model": "gemini-3.5-flash-lite",
+    "generated_blocks": [
+      "catalogue"
+    ],
+    "normalization_attempted": false,
+    "normalization_status": null,
+    "verification_plugin": null,
+    "verification_passed": null,
+    "publish_status": "source_grounded",
+    "publishable": true,
+    "published_blocks": [
+      "catalogue"
+    ],
+    "reasons": []
+  },
+  {
+    "case": "ob4",
+    "position": 7,
+    "topic_id": "t7",
+    "title": "Management by Objectives (MBO)",
+    "source_pages": [
+      20
+    ],
+    "compiler_model": "gemini-3.5-flash-lite",
+    "generated_blocks": [
+      "prose",
+      "flow",
+      "catalogue"
+    ],
+    "normalization_attempted": false,
+    "normalization_status": null,
+    "verification_plugin": null,
+    "verification_passed": null,
+    "publish_status": "source_grounded",
+    "publishable": true,
+    "published_blocks": [
+      "prose",
+      "flow",
+      "catalogue"
+    ],
+    "reasons": []
+  }
+]

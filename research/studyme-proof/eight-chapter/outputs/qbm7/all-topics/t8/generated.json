@@ -1,0 +1,99 @@
+{
+  "topic_id": "t8",
+  "title": "Queuing System Structure and Performance Measures",
+  "central_idea": "A queuing system processes an input source through a waiting line and a service facility, and operations managers evaluate it using customer count, wait time, and system utilization.",
+  "blocks": [
+    {
+      "type": "flow",
+      "title": "Queuing System Flow",
+      "nodes": [
+        {
+          "label": "Input Source",
+          "explanation": "The population of customers or items that enter the service system.",
+          "source": {
+            "pages": [
+              8
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Waiting Line",
+          "explanation": "The queue where customers wait before receiving service.",
+          "source": {
+            "pages": [
+              8
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Service Facility",
+          "explanation": "The facility where service is actually performed for the customers.",
+          "source": {
+            "pages": [
+              8
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          8
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "catalogue",
+      "title": "Measures of Waiting-Line Performance",
+      "items": [
+        {
+          "label": "Average Number Waiting",
+          "explanation": "The average number of customers waiting, either in line or in the system.",
+          "source": {
+            "pages": [
+              9
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Average Wait Time",
+          "explanation": "The average time customers wait, either in line or in the system.",
+          "source": {
+            "pages": [
+              9
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "System Utilization",
+          "explanation": "The percentage of capacity utilized in the system.",
+          "source": {
+            "pages": [
+              9
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          9
+        ],
+        "span_ids": []
+      }
+    }
+  ],
+  "covered_source_pages": [
+    8,
+    9,
+    10
+  ],
+  "unresolved_issues": [],
+  "compiler_model": "gemini-3.5-flash-lite",
+  "prompt_version": "topic-compiler-v3"
+}

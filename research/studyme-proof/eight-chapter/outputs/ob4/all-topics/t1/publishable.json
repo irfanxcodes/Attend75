@@ -1,0 +1,57 @@
+{
+  "topic_id": "t1",
+  "title": "Introduction to Motivation",
+  "central_idea": "Motivation serves as the driving force behind human actions, initiating, guiding, and maintaining goal-oriented behaviors while answering why people act.",
+  "blocks": [
+    {
+      "type": "prose",
+      "title": "Definition of Motivation",
+      "text": "The term motivation describes why a person does something and acts as the driving force behind human actions. It functions as the process that initiates, guides, and maintains goal-oriented behaviors.",
+      "source": {
+        "pages": [
+          3
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "catalogue",
+      "title": "Perspectives on Why We Work",
+      "items": [
+        {
+          "label": "Wealth protection and basic survival",
+          "explanation": "Different perspectives exist on why people work, ranging from securing basic survival to protecting wealth.",
+          "source": {
+            "pages": [
+              2
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Achievement, social connection, and respect",
+          "explanation": "People also work to pursue achievement, build social connections, and gain respect.",
+          "source": {
+            "pages": [
+              2
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          2
+        ],
+        "span_ids": []
+      }
+    }
+  ],
+  "covered_source_pages": [
+    2,
+    3
+  ],
+  "unresolved_issues": [],
+  "compiler_model": "gemini-3.5-flash-lite",
+  "prompt_version": "topic-compiler-v3"
+}

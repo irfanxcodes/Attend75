@@ -1,0 +1,179 @@
+{
+  "topic_id": "t9",
+  "title": "Processor Virtualization",
+  "central_idea": "Processor virtualization shares a single physical CPU among multiple virtual machines by directly executing matching instruction sets or trapping and emulating privileged and sensitive operations.",
+  "blocks": [
+    {
+      "type": "prose",
+      "title": "Processor Virtualization Overview",
+      "text": "Processor virtualization shares one physical CPU among multiple virtual machines so each VM feels like it has its own processor. It relies on time sharing, state saving, and resource control managed by virtualization software.",
+      "source": {
+        "pages": [
+          26
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "contrast",
+      "title": "Instruction Execution: Same ISA versus Different ISA",
+      "columns": [
+        "Same ISA (Guest = Host)",
+        "Different ISA"
+      ],
+      "rows": [
+        {
+          "label": "Execution Method",
+          "values": [
+            "Instructions run directly on hardware for fast performance.",
+            "Uses emulation where instructions are converted before execution."
+          ],
+          "source": {
+            "pages": [
+              26,
+              27,
+              28
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          26,
+          27,
+          28
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "catalogue",
+      "title": "Types of Instructions",
+      "items": [
+        {
+          "label": "Privileged Instructions",
+          "explanation": "Can only be executed by the OS in kernel mode, covering tasks like memory management and I/O device access; a VM attempt triggers a trap.",
+          "source": {
+            "pages": [
+              27
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Sensitive Instructions",
+          "explanation": "May affect system behavior and require monitoring. They include control-sensitive instructions that change system settings and behavior-sensitive instructions that depend on system state.",
+          "source": {
+            "pages": [
+              27
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          27
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "flow",
+      "title": "How VMM Handles Instructions",
+      "nodes": [
+        {
+          "label": "VM Executes Instruction",
+          "explanation": "The virtual machine attempts to run an instruction directly if it is normal.",
+          "source": {
+            "pages": [
+              27,
+              28
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Privileged Check",
+          "explanation": "If the instruction is privileged, a trap occurs and control transfers to the VMM.",
+          "source": {
+            "pages": [
+              27,
+              28
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "VMM Handling & Return",
+          "explanation": "The VMM handles the instruction and then returns execution control back to the VM.",
+          "source": {
+            "pages": [
+              28
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          27,
+          28
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "catalogue",
+      "title": "Main Components of VMM",
+      "items": [
+        {
+          "label": "Dispatcher",
+          "explanation": "Controls execution and handles traps.",
+          "source": {
+            "pages": [
+              28
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Allocator",
+          "explanation": "Allocates CPU resources to virtual machines.",
+          "source": {
+            "pages": [
+              28
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Interpreter Routines",
+          "explanation": "Executes privileged instructions safely.",
+          "source": {
+            "pages": [
+              28
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          28
+        ],
+        "span_ids": []
+      }
+    }
+  ],
+  "covered_source_pages": [
+    26,
+    27,
+    28,
+    29
+  ],
+  "unresolved_issues": [],
+  "compiler_model": "gemini-3.5-flash-lite",
+  "prompt_version": "topic-compiler-v3"
+}

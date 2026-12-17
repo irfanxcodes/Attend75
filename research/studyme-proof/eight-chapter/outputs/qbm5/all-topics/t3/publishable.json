@@ -1,0 +1,125 @@
+{
+  "topic_id": "t3",
+  "title": "Mathematical Formulation of Assignment Problem",
+  "central_idea": "The assignment problem is modeled by binary variables X_{ij} indicating job‑worker assignments, an objective that minimizes total cost Z, and constraints that enforce a one‑to‑one matching.",
+  "blocks": [
+    {
+      "type": "catalogue",
+      "title": "Decision Variables",
+      "items": [
+        {
+          "label": "X_{ij}",
+          "explanation": "X_{ij}=1 if job i is assigned to worker j, otherwise 0.",
+          "source": {
+            "pages": [
+              4
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          4
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "prose",
+      "title": "Objective Function",
+      "text": "Minimize the total assignment cost Z = \\sum_{i}\\sum_{j} c_{ij} X_{ij}, where c_{ij} is the cost of assigning job i to worker j.",
+      "source": {
+        "pages": [
+          5
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "hierarchy",
+      "title": "Assignment Constraints",
+      "root": "One‑to‑One Matching",
+      "items": [
+        {
+          "label": "Job constraint",
+          "explanation": "For each job i, \\sum_{j} X_{ij}=1 ensures it is assigned to exactly one worker.",
+          "source": {
+            "pages": [
+              5
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Worker constraint",
+          "explanation": "For each worker j, \\sum_{i} X_{ij}=1 ensures they receive exactly one job.",
+          "source": {
+            "pages": [
+              5
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          5
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "worked_method",
+      "title": "Verified assignment",
+      "question": "Assign jobs to workers at the least possible total cost with given cost matrix C_ij.",
+      "givens": [
+        "Columns: Worker 1, Worker 2, Worker 3",
+        "Job 1: 8, 9, 7",
+        "Job 2: 4, 3, 5",
+        "Job 3: 8, 5, 6"
+      ],
+      "steps": [
+        {
+          "label": "Use each row and column once",
+          "expression": "Job 1 → Worker 3 (cost 7); Job 2 → Worker 1 (cost 4); Job 3 → Worker 2 (cost 5)",
+          "explanation": "This is the minimum-cost one-to-one assignment found from the source matrix.",
+          "verified": true,
+          "source": {
+            "pages": [
+              2
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Add the selected costs",
+          "expression": "7 + 4 + 5 = 16",
+          "explanation": "Only the costs at the selected row-column pairs are included.",
+          "verified": true,
+          "source": {
+            "pages": [
+              2
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "result": "Minimum total cost = 16.",
+      "source": {
+        "pages": [
+          2
+        ],
+        "span_ids": []
+      },
+      "verification_status": "verified"
+    }
+  ],
+  "covered_source_pages": [
+    4,
+    5
+  ],
+  "unresolved_issues": [],
+  "compiler_model": "openai/gpt-oss-120b",
+  "prompt_version": "topic-compiler-v3"
+}

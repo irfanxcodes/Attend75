@@ -1,0 +1,35 @@
+{
+  "topic_id": "t1",
+  "title": "Causes of Waiting Lines",
+  "central_idea": "Waiting lines arise from temporary supply and demand imbalances when services cannot be stored ahead of time, requiring managers to balance service adequacy with reasonable costs.",
+  "blocks": [
+    {
+      "type": "prose",
+      "title": "Causes of Waiting",
+      "text": "Waiting lines occur due to a temporary imbalance between supply, which is the service, and demand, which is the arrival of customers. Since services cannot be performed ahead of time and stored for later use, the system experiences temporary overloads.",
+      "source": {
+        "pages": [
+          1
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "prose",
+      "title": "Managerial Perspective",
+      "text": "The key managerial objective in managing waiting lines is to determine a balance that delivers an adequate level of service while maintaining a reasonable cost.",
+      "source": {
+        "pages": [
+          1
+        ],
+        "span_ids": []
+      }
+    }
+  ],
+  "covered_source_pages": [
+    1
+  ],
+  "unresolved_issues": [],
+  "compiler_model": "gemini-3.5-flash-lite",
+  "prompt_version": "topic-compiler-v3"
+}

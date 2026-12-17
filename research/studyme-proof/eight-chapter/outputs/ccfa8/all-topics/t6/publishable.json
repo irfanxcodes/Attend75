@@ -1,0 +1,296 @@
+{
+  "topic_id": "t6",
+  "title": "Types of Virtual Machines",
+  "central_idea": "Process Virtual Machines (PVM) run a single program using API interfaces, while System Virtual Machines (SVM) run a complete operating system using ABI interfaces.",
+  "blocks": [
+    {
+      "type": "hierarchy",
+      "title": "Classification of Virtual Machines",
+      "root": "Virtual Machines",
+      "items": [
+        {
+          "label": "Process Virtual Machine (PVM)",
+          "explanation": "Supports only one program at a time; uses API interfaces",
+          "source": {
+            "pages": [
+              12
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "System Virtual Machine (SVM)",
+          "explanation": "Provides a full computer system with its own OS; uses ABI interfaces",
+          "source": {
+            "pages": [
+              12
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          12
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "catalogue",
+      "title": "Key Features of Process Virtual Machine",
+      "items": [
+        {
+          "label": "Single Process Support",
+          "explanation": "Runs one application only",
+          "source": {
+            "pages": [
+              13
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Platform Independence",
+          "explanation": "Program can run on different hardware without modification",
+          "source": {
+            "pages": [
+              13
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Resource Sharing",
+          "explanation": "CPU and memory are shared by the host OS among many PVMs",
+          "source": {
+            "pages": [
+              13
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Isolation (Sandbox)",
+          "explanation": "Errors in one process do not affect others",
+          "source": {
+            "pages": [
+              13
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          13
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "catalogue",
+      "title": "Key Features of System Virtual Machine",
+      "items": [
+        {
+          "label": "Complete System",
+          "explanation": "Includes its own OS, applications, and virtual hardware",
+          "source": {
+            "pages": [
+              15
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Multiple OS Support",
+          "explanation": "Different guest OSes can run concurrently on the same host",
+          "source": {
+            "pages": [
+              15
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Isolation",
+          "explanation": "Crash in one VM does not affect others",
+          "source": {
+            "pages": [
+              15
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Resource Sharing (Time‑Sharing)",
+          "explanation": "CPU and memory are allocated among VMs by the hypervisor",
+          "source": {
+            "pages": [
+              16
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Hardware Abstraction",
+          "explanation": "Guest OS sees a consistent virtual hardware layer regardless of physical hardware",
+          "source": {
+            "pages": [
+              16
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          15,
+          16
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "contrast",
+      "title": "Process VM vs System VM",
+      "columns": [
+        "Process Virtual Machine (PVM)",
+        "System Virtual Machine (SVM)"
+      ],
+      "rows": [
+        {
+          "label": "Purpose",
+          "values": [
+            "Runs a single program",
+            "Runs a full computer system"
+          ],
+          "source": {
+            "pages": [
+              17
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Level",
+          "values": [
+            "Program level",
+            "System/hardware level"
+          ],
+          "source": {
+            "pages": [
+              17
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "OS Requirement",
+          "values": [
+            "No separate OS needed",
+            "Has its own guest OS"
+          ],
+          "source": {
+            "pages": [
+              17
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Abstraction",
+          "values": [
+            "High‑level",
+            "Low‑level"
+          ],
+          "source": {
+            "pages": [
+              17
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Interface",
+          "values": [
+            "API",
+            "ABI"
+          ],
+          "source": {
+            "pages": [
+              12
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Lifetime",
+          "values": [
+            "Temporary (destroyed after execution)",
+            "Persistent (exists until deleted)"
+          ],
+          "source": {
+            "pages": [
+              17
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Efficiency",
+          "values": [
+            "Lower",
+            "Higher"
+          ],
+          "source": {
+            "pages": [
+              17
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          17
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "prose",
+      "title": "Snapshots & Cloning",
+      "text": "A snapshot saves the current state of a VM for later restoration, while a clone creates a duplicate VM instantly. Both tools aid backup, testing, and migration.",
+      "source": {
+        "pages": [
+          12
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "prose",
+      "title": "Virtualization Software (Hypervisor)",
+      "text": "Hypervisors (type I) run directly on hardware, providing efficient resource management, whereas type II VMMs run atop a host OS like regular applications.",
+      "source": {
+        "pages": [
+          18
+        ],
+        "span_ids": []
+      }
+    }
+  ],
+  "covered_source_pages": [
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18
+  ],
+  "unresolved_issues": [],
+  "compiler_model": "openai/gpt-oss-120b",
+  "prompt_version": "topic-compiler-v3"
+}

@@ -1,0 +1,86 @@
+{
+  "topic_id": "t2",
+  "title": "Characteristics of Waiting Lines",
+  "central_idea": "Waiting line models are defined by five main characteristics including population source, server count, arrival and service patterns, queue discipline, and queue length.",
+  "blocks": [
+    {
+      "type": "prose",
+      "title": "Queuing Models and Characteristics",
+      "text": "Waiting line models are characterized by five main structural elements that dictate how queues form and operate.",
+      "source": {
+        "pages": [
+          2
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "catalogue",
+      "title": "Main Characteristics of Waiting Lines",
+      "items": [
+        {
+          "label": "Population source",
+          "explanation": "The source of customers or items that generate the waiting line.",
+          "source": {
+            "pages": [
+              2
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Number of servers (channels)",
+          "explanation": "The capacity or count of service facilities available to handle arrivals.",
+          "source": {
+            "pages": [
+              2
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Arrival and service patterns",
+          "explanation": "The statistical or behavioral patterns governing how customers arrive and how long service takes.",
+          "source": {
+            "pages": [
+              2
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Queue discipline (order of service)",
+          "explanation": "The rule or order by which customers in the queue are selected for service.",
+          "source": {
+            "pages": [
+              2
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Queue length",
+          "explanation": "The limitation or capacity regarding how many customers can wait in the line.",
+          "source": {
+            "pages": [
+              2
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          2
+        ],
+        "span_ids": []
+      }
+    }
+  ],
+  "covered_source_pages": [
+    2
+  ],
+  "unresolved_issues": [],
+  "compiler_model": "gemini-3.5-flash-lite",
+  "prompt_version": "topic-compiler-v3"
+}

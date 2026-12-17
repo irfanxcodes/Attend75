@@ -1,0 +1,70 @@
+{
+  "topic_id": "t3",
+  "title": "Balanced and Unbalanced Transportation Problems",
+  "central_idea": "Transportation problems are classified as balanced when total supply equals total demand, or unbalanced otherwise, requiring adjustment with dummy points before solution.",
+  "blocks": [
+    {
+      "type": "prose",
+      "title": "Balanced Transportation Problem",
+      "text": "A balanced transportation problem occurs when the total supply matches the total demand. The primary aim of a transportation problem is to determine the minimum costs in transporting items from manufacturing companies to destination malls.",
+      "source": {
+        "pages": [
+          9
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "catalogue",
+      "title": "Unbalanced Transportation Problem Adjustments",
+      "items": [
+        {
+          "label": "Requirement to Balance",
+          "explanation": "Unbalanced matrices must be balanced before solving the transportation problem.",
+          "source": {
+            "pages": [
+              9
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Excess Supply",
+          "explanation": "If the sum of supplies is greater than the sum of demands, add a dummy demand point (column) with zero transportation cost.",
+          "source": {
+            "pages": [
+              9
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Excess Demand",
+          "explanation": "If the sum of supplies is less than the sum of demands, add a dummy supply point (row) with zero transportation cost.",
+          "source": {
+            "pages": [
+              9
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          9
+        ],
+        "span_ids": []
+      }
+    }
+  ],
+  "covered_source_pages": [
+    9,
+    52,
+    53,
+    54,
+    65
+  ],
+  "unresolved_issues": [],
+  "compiler_model": "gemini-3.5-flash-lite",
+  "prompt_version": "topic-compiler-v3"
+}

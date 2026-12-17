@@ -1,0 +1,95 @@
+{
+  "topic_id": "t4",
+  "title": "Irregular Types of Linear Programming Problems",
+  "central_idea": "Certain linear programming models present special situations where general rules do not apply, including redundant constraints, infeasible solutions, unbounded solutions, and multiple optimal solutions.",
+  "blocks": [
+    {
+      "type": "catalogue",
+      "title": "Special Situations in Linear Programming",
+      "items": [
+        {
+          "label": "Redundant Constraint",
+          "explanation": "A constraint that does not affect the feasible region of the problem.",
+          "source": {
+            "pages": [
+              18
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Infeasible solutions",
+          "explanation": "A condition where no single solution satisfies all constraints and no feasible solution region exists.",
+          "source": {
+            "pages": [
+              18,
+              19
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Unbounded solutions",
+          "explanation": "A condition where the objective function increases indefinitely in unconstrained directions.",
+          "source": {
+            "pages": [
+              18,
+              21
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Multiple optimal solutions",
+          "explanation": "A situation where more than one optimal solution exists for the problem.",
+          "source": {
+            "pages": [
+              18,
+              22
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          18
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "prose",
+      "title": "Infeasible Problems",
+      "text": "Infeasibility arises when no single solution satisfies all of an LP problem's constraints, meaning no feasible solution region exists. Consequently, every possible solution violates at least one constraint.",
+      "source": {
+        "pages": [
+          19,
+          20
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "prose",
+      "title": "Unbounded Problems",
+      "text": "If the feasible region is unbounded in one or more directions, the model may or may not have a finite solution depending on the objective function. In an unbounded problem, the value of the objective function increases indefinitely.",
+      "source": {
+        "pages": [
+          21
+        ],
+        "span_ids": []
+      }
+    }
+  ],
+  "covered_source_pages": [
+    18,
+    19,
+    20,
+    21,
+    22
+  ],
+  "unresolved_issues": [],
+  "compiler_model": "gemini-3.5-flash-lite",
+  "prompt_version": "topic-compiler-v3"
+}

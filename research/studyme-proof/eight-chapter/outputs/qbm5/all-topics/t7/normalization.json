@@ -1,0 +1,119 @@
+{
+  "diagnostics": {
+    "family_id": "topic-t7",
+    "model": "gemini-3.5-flash-lite",
+    "seconds": 1.864,
+    "status": "ready",
+    "schema_errors": [],
+    "grounding_errors": [],
+    "ambiguities": [],
+    "source_pages": [
+      16,
+      17,
+      18,
+      19
+    ]
+  },
+  "normalized": {
+    "problem_id": "Example 3",
+    "question": "Find the optimal assignment for Example 3: Multiple solution",
+    "source": {
+      "pages": [
+        16
+      ],
+      "span_ids": []
+    },
+    "confidence": 0.95,
+    "ambiguities": [],
+    "problem_type": "assignment",
+    "row_labels": [
+      "Job 1",
+      "Job 2",
+      "Job 3",
+      "Job 4"
+    ],
+    "column_labels": [
+      "Team 1",
+      "Team 2",
+      "Team 3",
+      "Team 4"
+    ],
+    "direction": "min",
+    "costs": [
+      [
+        8.0,
+        6.0,
+        9.0,
+        7.0
+      ],
+      [
+        6.0,
+        5.0,
+        10.0,
+        6.0
+      ],
+      [
+        4.0,
+        5.0,
+        11.0,
+        8.0
+      ],
+      [
+        7.0,
+        8.0,
+        12.0,
+        10.0
+      ]
+    ],
+    "source_claimed": {
+      "assignment_zero_based": null,
+      "total_cost": null
+    }
+  },
+  "verification": {
+    "plugin": "assignment",
+    "supported": true,
+    "verified": true,
+    "normalized_inputs": {
+      "costs": [
+        [
+          8.0,
+          6.0,
+          9.0,
+          7.0
+        ],
+        [
+          6.0,
+          5.0,
+          10.0,
+          6.0
+        ],
+        [
+          4.0,
+          5.0,
+          11.0,
+          8.0
+        ],
+        [
+          7.0,
+          8.0,
+          12.0,
+          10.0
+        ]
+      ],
+      "direction": "min"
+    },
+    "computed_outputs": {
+      "assignment_zero_based": [
+        2,
+        3,
+        0,
+        1
+      ],
+      "total_cost": 27.0
+    },
+    "discrepancies": [],
+    "error": null
+  },
+  "source_discrepancies": []
+}

@@ -1,0 +1,24 @@
+{
+  "topic_id": "t2",
+  "title": "Relation to Transportation Model",
+  "central_idea": "The assignment problem is a special case of the transportation model where jobs act as sources and machines act as destinations, each having a supply and demand of 1 unit.",
+  "blocks": [
+    {
+      "type": "prose",
+      "title": "Assignment Problem as a Special Case",
+      "text": "The assignment problem is a specific situation derived from the transportation model. In this setup, jobs function as sources and machines function as destinations. Each source has an available supply of 1 unit, and each destination has a demand of 1 unit.",
+      "source": {
+        "pages": [
+          3
+        ],
+        "span_ids": []
+      }
+    }
+  ],
+  "covered_source_pages": [
+    3
+  ],
+  "unresolved_issues": [],
+  "compiler_model": "gemini-3.5-flash-lite",
+  "prompt_version": "topic-compiler-v3"
+}

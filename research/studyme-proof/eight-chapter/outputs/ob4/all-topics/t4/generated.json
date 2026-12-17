@@ -1,0 +1,127 @@
+{
+  "topic_id": "t4",
+  "title": "Reinforcement Theory of Motivation",
+  "central_idea": "Reinforcement theory states that behavior is driven by its consequences, utilizing reinforcement, punishment, and extinction to achieve desired employee motivation levels.",
+  "blocks": [
+    {
+      "type": "prose",
+      "title": "Core Principles of Reinforcement Theory",
+      "text": "Reinforcement theory dictates that human behavior is driven by its consequences. Consequently, positive behaviors should be rewarded positively, while negative behaviors should not be rewarded or should face punishment.",
+      "source": {
+        "pages": [
+          11,
+          12
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "catalogue",
+      "title": "Mechanisms of Motivation",
+      "items": [
+        {
+          "label": "Positive Reinforcement",
+          "explanation": "Encourages desired behavior to repeat in the future by providing rewards, such as extra days off for good job performance.",
+          "source": {
+            "pages": [
+              13
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Negative Reinforcement",
+          "explanation": "Encourages desired behavior by removing or avoiding an aversive stimulus, such as lowering tedious tasks for an employee who performed well.",
+          "source": {
+            "pages": [
+              13
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Positive Punishment",
+          "explanation": "Involves the delivery of an aversive stimulus, such as criticism, to reduce undesirable behavior like coming late.",
+          "source": {
+            "pages": [
+              15
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Negative Punishment",
+          "explanation": "Removes a pleasant stimulus, such as revoking flexible work hours if an employee starts coming late, to reduce undesirable behavior.",
+          "source": {
+            "pages": [
+              15
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Extinction",
+          "explanation": "Implies the absence of reinforcements, ending a learned behavior when incentives stop, such as stopping overtime pay after a project ends.",
+          "source": {
+            "pages": [
+              16
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          11,
+          13,
+          15,
+          16
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "source_case",
+      "title": "Microsoft Discretionary Time Off Policy",
+      "events": [
+        {
+          "label": "Policy Update",
+          "explanation": "Microsoft upgraded its four-week leave policy to unlimited time off, called Discretionary Time off, for US salaried employees starting January 16.",
+          "source": {
+            "pages": [
+              14
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Nature of the Reward",
+          "explanation": "This policy functions as paid time off granted for noteworthy achievement or contribution, alongside other standard leave types.",
+          "source": {
+            "pages": [
+              14
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          14
+        ],
+        "span_ids": []
+      }
+    }
+  ],
+  "covered_source_pages": [
+    11,
+    12,
+    13,
+    14,
+    15,
+    16
+  ],
+  "unresolved_issues": [],
+  "compiler_model": "gemini-3.5-flash-lite",
+  "prompt_version": "topic-compiler-v3"
+}

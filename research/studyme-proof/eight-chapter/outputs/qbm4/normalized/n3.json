@@ -1,0 +1,162 @@
+{
+  "case": "qbm4",
+  "family_id": "n3",
+  "family_title": "Vogel's Approximation Method (VAM)",
+  "diagnostics": {
+    "family_id": "n3",
+    "model": "gemini-3.5-flash-lite",
+    "seconds": 1.601,
+    "status": "ready",
+    "schema_errors": [],
+    "grounding_errors": [],
+    "ambiguities": [],
+    "source_pages": [
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48,
+      49,
+      50,
+      51,
+      55,
+      56,
+      57,
+      58,
+      59,
+      60,
+      61,
+      62,
+      63,
+      64,
+      66,
+      67
+    ]
+  },
+  "normalized": {
+    "problem_id": "vam_example_p43",
+    "question": "Solve the Transportation Table to find Initial Basic Feasible Solution using North-West Comer Method.",
+    "source": {
+      "pages": [
+        43
+      ],
+      "span_ids": []
+    },
+    "confidence": 1.0,
+    "ambiguities": [],
+    "problem_type": "transportation",
+    "method": "vogel",
+    "row_labels": [
+      "S1",
+      "S2",
+      "S3"
+    ],
+    "column_labels": [
+      "D1",
+      "D2",
+      "D3",
+      "D4"
+    ],
+    "supply": [
+      7.0,
+      9.0,
+      18.0
+    ],
+    "demand": [
+      5.0,
+      8.0,
+      7.0,
+      14.0
+    ],
+    "costs": [
+      [
+        19.0,
+        30.0,
+        50.0,
+        10.0
+      ],
+      [
+        70.0,
+        30.0,
+        40.0,
+        60.0
+      ],
+      [
+        40.0,
+        8.0,
+        70.0,
+        20.0
+      ]
+    ],
+    "source_claimed": {
+      "total_cost": null,
+      "allocation": null
+    }
+  },
+  "verification": {
+    "plugin": "transportation_vam",
+    "supported": true,
+    "verified": true,
+    "normalized_inputs": {
+      "supply": [
+        7.0,
+        9.0,
+        18.0
+      ],
+      "demand": [
+        5.0,
+        8.0,
+        7.0,
+        14.0
+      ],
+      "costs": [
+        [
+          19.0,
+          30.0,
+          50.0,
+          10.0
+        ],
+        [
+          70.0,
+          30.0,
+          40.0,
+          60.0
+        ],
+        [
+          40.0,
+          8.0,
+          70.0,
+          20.0
+        ]
+      ]
+    },
+    "computed_outputs": {
+      "allocation": [
+        [
+          5.0,
+          0.0,
+          0.0,
+          2.0
+        ],
+        [
+          0.0,
+          0.0,
+          7.0,
+          2.0
+        ],
+        [
+          0.0,
+          8.0,
+          0.0,
+          10.0
+        ]
+      ],
+      "total_cost": 779.0
+    },
+    "discrepancies": [],
+    "error": null
+  },
+  "source_discrepancies": []
+}

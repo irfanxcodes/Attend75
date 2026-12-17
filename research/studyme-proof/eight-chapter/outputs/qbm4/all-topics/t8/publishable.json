@@ -1,0 +1,163 @@
+{
+  "topic_id": "t8",
+  "title": "Unbalanced Problems Solved via Methods",
+  "central_idea": "Unbalanced transportation problems are first balanced by adding dummy rows or columns, then solved using the North‑West Corner Method, Least Cost Method, or Vogel’s Approximation Method as described in the source pages.",
+  "blocks": [
+    {
+      "type": "prose",
+      "title": "Balancing an Unbalanced Transportation Problem",
+      "text": "If total supply does not equal total demand, a dummy row (if supply < demand) or dummy column (if demand < supply) is added with zero cost to make the problem balanced before applying any solution method.",
+      "source": {
+        "pages": [
+          55
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "flow",
+      "title": "North‑West Corner Method for a Balanced Problem",
+      "nodes": [
+        {
+          "label": "Start at NW cell",
+          "explanation": "Allocate the minimum of supply and demand, then cross out the satisfied row or column.",
+          "source": {
+            "pages": [
+              66
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Move East or South",
+          "explanation": "Proceed to the next cell in the first unsatisfied row or column and repeat allocation.",
+          "source": {
+            "pages": [
+              66
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Finish",
+          "explanation": "Continue until all supplies and demands are satisfied, yielding an initial feasible solution.",
+          "source": {
+            "pages": [
+              66
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          66
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "flow",
+      "title": "Least Cost Method after Balancing",
+      "nodes": [
+        {
+          "label": "Select lowest cost cell",
+          "explanation": "Allocate as much as possible to the cell with the smallest transportation cost among all remaining cells.",
+          "source": {
+            "pages": [
+              58
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Cross out satisfied row/column",
+          "explanation": "Remove the row or column whose supply or demand is exhausted, then repeat with the next lowest cost cell.",
+          "source": {
+            "pages": [
+              58
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Terminate",
+          "explanation": "The process ends when all supplies and demands are allocated, producing a cost‑effective initial solution.",
+          "source": {
+            "pages": [
+              58
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          58
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "flow",
+      "title": "Vogel’s Approximation Method (VAM) on a Balanced Matrix",
+      "nodes": [
+        {
+          "label": "Compute penalties",
+          "explanation": "For each row and column, subtract the two smallest costs to obtain a penalty reflecting the cost of not choosing the cheapest cell.",
+          "source": {
+            "pages": [
+              61
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Select highest penalty",
+          "explanation": "Choose the row or column with the largest penalty, then allocate to its cheapest cell.",
+          "source": {
+            "pages": [
+              61
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Update matrix",
+          "explanation": "Cross out the satisfied row or column, recompute penalties for the reduced matrix, and repeat.",
+          "source": {
+            "pages": [
+              61
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Complete allocation",
+          "explanation": "Continue until all supplies and demands are met, yielding a near‑optimal initial solution.",
+          "source": {
+            "pages": [
+              61
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          61
+        ],
+        "span_ids": []
+      }
+    }
+  ],
+  "covered_source_pages": [
+    55,
+    58,
+    61,
+    66
+  ],
+  "unresolved_issues": [],
+  "compiler_model": "openai/gpt-oss-120b",
+  "prompt_version": "topic-compiler-v3"
+}

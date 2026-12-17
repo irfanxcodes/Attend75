@@ -1,0 +1,138 @@
+{
+  "diagnostics": {
+    "family_id": "topic-t2",
+    "model": "gemini-3.5-flash-lite",
+    "seconds": 1.964,
+    "status": "ready",
+    "schema_errors": [],
+    "grounding_errors": [],
+    "ambiguities": [],
+    "source_pages": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      27,
+      28,
+      29
+    ]
+  },
+  "normalized": {
+    "problem_id": "maximization_model_1",
+    "question": "Maximize Z = $40x1 + $50x2 subject to 1x1 + 2x2 <= 40, 4x1 + 3x2 <= 120, x1, x2 >= 0",
+    "source": {
+      "pages": [
+        3
+      ],
+      "span_ids": []
+    },
+    "confidence": 1.0,
+    "ambiguities": [],
+    "problem_type": "lp_2d",
+    "variable_labels": [
+      "x1",
+      "x2"
+    ],
+    "direction": "max",
+    "objective": [
+      40.0,
+      50.0
+    ],
+    "constraints": [
+      {
+        "coefficients": [
+          1.0,
+          2.0
+        ],
+        "relation": "<=",
+        "rhs": 40.0
+      },
+      {
+        "coefficients": [
+          4.0,
+          3.0
+        ],
+        "relation": "<=",
+        "rhs": 120.0
+      }
+    ],
+    "source_claimed": {
+      "point": [
+        24.0,
+        8.0
+      ],
+      "objective_value": 1360.0
+    }
+  },
+  "verification": {
+    "plugin": "lp",
+    "supported": true,
+    "verified": true,
+    "normalized_inputs": {
+      "objective": [
+        40.0,
+        50.0
+      ],
+      "direction": "max",
+      "constraints": [
+        {
+          "coefficients": [
+            1.0,
+            2.0
+          ],
+          "relation": "<=",
+          "rhs": 40.0
+        },
+        {
+          "coefficients": [
+            4.0,
+            3.0
+          ],
+          "relation": "<=",
+          "rhs": 120.0
+        }
+      ]
+    },
+    "computed_outputs": {
+      "corner_points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          20.0
+        ],
+        [
+          24.0,
+          8.0
+        ],
+        [
+          30.0,
+          0.0
+        ]
+      ],
+      "optimal_point": [
+        24.0,
+        8.0
+      ],
+      "optimal_value": 1360.0
+    },
+    "discrepancies": [],
+    "error": null
+  },
+  "source_discrepancies": []
+}

@@ -1,0 +1,56 @@
+{
+  "topic_id": "t5",
+  "title": "Arrival and Service Patterns",
+  "central_idea": "Waiting lines emerge from arrival and service variability, which are commonly described by theoretical Poisson and Exponential distributions.",
+  "blocks": [
+    {
+      "type": "prose",
+      "title": "Arrival and Service Variability",
+      "text": "Waiting lines are a direct result of arrival and service variability. These underlying variabilities can be effectively described using theoretical distributions.",
+      "source": {
+        "pages": [
+          5
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "catalogue",
+      "title": "Theoretical Distribution Assumptions",
+      "items": [
+        {
+          "label": "Arrival Distribution",
+          "explanation": "Arrivals are assumed to follow a Poisson distribution.",
+          "source": {
+            "pages": [
+              5
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Service Time Distribution",
+          "explanation": "Service times are assumed to follow an Exponential distribution.",
+          "source": {
+            "pages": [
+              5
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          5
+        ],
+        "span_ids": []
+      }
+    }
+  ],
+  "covered_source_pages": [
+    5
+  ],
+  "unresolved_issues": [],
+  "compiler_model": "gemini-3.5-flash-lite",
+  "prompt_version": "topic-compiler-v3"
+}

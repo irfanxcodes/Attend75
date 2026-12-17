@@ -142,6 +142,90 @@ class NumericalVerifier:
         )
 
     @staticmethod
+    def least_cost(problem: TransportationProblem) -> VerificationResult:
+        if problem.costs is None:
+            return VerificationResult(plugin="transportation_lcm", supported=True, verified=False, error="cost matrix is required")
+        if abs(sum(problem.supply) - sum(problem.demand)) > 1e-8:
+            return VerificationResult(plugin="transportation_lcm", supported=True, verified=False, error="unbalanced supply and demand")
+        rows, columns = len(problem.supply), len(problem.demand)
+        if len(problem.costs) != rows or any(len(row) != columns for row in problem.costs):
+            return VerificationResult(plugin="transportation_lcm", supported=True, verified=False, error="cost matrix shape mismatch")
+        supply, demand = list(map(float, problem.supply)), list(map(float, problem.demand))
+        allocation = [[0.0 for _ in range(columns)] for _ in range(rows)]
+        active_rows, active_columns = set(range(rows)), set(range(columns))
+        while active_rows and active_columns:
+            candidates = []
+            for row in active_rows:
+                for column in active_columns:
+                    possible = min(supply[row], demand[column])
+                    candidates.append((float(problem.costs[row][column]), -possible, row, column))
+            _, _, row, column = min(candidates)
+            amount = min(supply[row], demand[column])
+            allocation[row][column] += amount
+            supply[row] -= amount
+            demand[column] -= amount
+            if abs(supply[row]) < 1e-8:
+                active_rows.discard(row)
+            if abs(demand[column]) < 1e-8:
+                active_columns.discard(column)
+        total = sum(allocation[i][j] * problem.costs[i][j] for i in range(rows) for j in range(columns))
+        return VerificationResult(
+            plugin="transportation_lcm", supported=True, verified=True,
+            normalized_inputs=problem.model_dump(mode="json"),
+            computed_outputs={"allocation": allocation, "total_cost": total},
+        )
+
+    @staticmethod
+    def vogel(problem: TransportationProblem) -> VerificationResult:
+        if problem.costs is None:
+            return VerificationResult(plugin="transportation_vam", supported=True, verified=False, error="cost matrix is required")
+        if abs(sum(problem.supply) - sum(problem.demand)) > 1e-8:
+            return VerificationResult(plugin="transportation_vam", supported=True, verified=False, error="unbalanced supply and demand")
+        rows, columns = len(problem.supply), len(problem.demand)
+        if len(problem.costs) != rows or any(len(row) != columns for row in problem.costs):
+            return VerificationResult(plugin="transportation_vam", supported=True, verified=False, error="cost matrix shape mismatch")
+        supply, demand = list(map(float, problem.supply)), list(map(float, problem.demand))
+        allocation = [[0.0 for _ in range(columns)] for _ in range(rows)]
+        active_rows, active_columns = set(range(rows)), set(range(columns))
+
+        def penalty(costs: list[float]) -> float:
+            ordered = sorted(costs)
+            return ordered[0] if len(ordered) == 1 else ordered[1] - ordered[0]
+
+        while active_rows and active_columns:
+            options = []
+            for row in active_rows:
+                row_costs = [float(problem.costs[row][column]) for column in active_columns]
+                minimum = min(row_costs)
+                possible = max(min(supply[row], demand[column]) for column in active_columns if problem.costs[row][column] == minimum)
+                options.append((penalty(row_costs), -minimum, possible, "row", row))
+            for column in active_columns:
+                column_costs = [float(problem.costs[row][column]) for row in active_rows]
+                minimum = min(column_costs)
+                possible = max(min(supply[row], demand[column]) for row in active_rows if problem.costs[row][column] == minimum)
+                options.append((penalty(column_costs), -minimum, possible, "column", column))
+            _, _, _, axis, index = max(options)
+            if axis == "row":
+                cells = [(float(problem.costs[index][column]), -min(supply[index], demand[column]), index, column) for column in active_columns]
+            else:
+                cells = [(float(problem.costs[row][index]), -min(supply[row], demand[index]), row, index) for row in active_rows]
+            _, _, row, column = min(cells)
+            amount = min(supply[row], demand[column])
+            allocation[row][column] += amount
+            supply[row] -= amount
+            demand[column] -= amount
+            if abs(supply[row]) < 1e-8:
+                active_rows.discard(row)
+            if abs(demand[column]) < 1e-8:
+                active_columns.discard(column)
+        total = sum(allocation[i][j] * problem.costs[i][j] for i in range(rows) for j in range(columns))
+        return VerificationResult(
+            plugin="transportation_vam", supported=True, verified=True,
+            normalized_inputs=problem.model_dump(mode="json"),
+            computed_outputs={"allocation": allocation, "total_cost": total},
+        )
+
+    @staticmethod
     def northwest_corner(problem: TransportationProblem) -> VerificationResult:
         if abs(sum(problem.supply) - sum(problem.demand)) > 1e-8:
             return VerificationResult(plugin="transportation", supported=True, verified=False, error="unbalanced supply and demand")

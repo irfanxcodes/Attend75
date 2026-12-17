@@ -1,0 +1,236 @@
+{
+  "topic_id": "t3",
+  "title": "Graphical Solution of Minimization Model",
+  "central_idea": "Formulating a linear program to minimize fertilizer cost, plotting the ≥ constraints, and evaluating corner points identifies the cheapest feasible purchase mix.",
+  "blocks": [
+    {
+      "type": "prose",
+      "title": "Problem Context",
+      "text": "A farmer can buy Super‑gro ($6 per bag) and Crop‑quick ($3 per bag) to satisfy at least 16 lb nitrogen and 24 lb phosphate.",
+      "source": {
+        "pages": [
+          12
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "hierarchy",
+      "title": "Model Components",
+      "root": "Linear Program",
+      "items": [
+        {
+          "label": "Decision Variables",
+          "explanation": "x₁ = bags of Super‑gro, x₂ = bags of Crop‑quick",
+          "source": {
+            "pages": [
+              14
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Objective Function",
+          "explanation": "Minimize Z = 6x₁ + 3x₂",
+          "source": {
+            "pages": [
+              14
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Constraints",
+          "explanation": "2x₁+4x₂ ≥ 16 (nitrogen), 4x₁+3x₂ ≥ 24 (phosphate), x₁,x₂ ≥ 0",
+          "source": {
+            "pages": [
+              14
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          14
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "catalogue",
+      "title": "Constraint Graph",
+      "items": [
+        {
+          "label": "Line 2x₁+4x₂ = 16",
+          "explanation": "Boundary of nitrogen requirement; region above the line satisfies the ≥ inequality.",
+          "source": {
+            "pages": [
+              15
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Line 4x₁+3x₂ = 24",
+          "explanation": "Boundary of phosphate requirement; region above the line satisfies the ≥ inequality.",
+          "source": {
+            "pages": [
+              15
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Feasible Region",
+          "explanation": "Intersection of the two half‑planes and the non‑negative quadrant.",
+          "source": {
+            "pages": [
+              16
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          15,
+          16
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "flow",
+      "title": "Corner‑Point Evaluation",
+      "nodes": [
+        {
+          "label": "A (0,8)",
+          "explanation": "Intersection of x₁=0 with phosphate line; Z=24",
+          "source": {
+            "pages": [
+              16
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "B (4.8,1.6)",
+          "explanation": "Intersection of the two constraint lines; Z=33.6",
+          "source": {
+            "pages": [
+              16
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "C (8,0)",
+          "explanation": "Intersection of x₂=0 with nitrogen line; Z=48",
+          "source": {
+            "pages": [
+              16
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          16
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "prose",
+      "title": "Optimal Solution",
+      "text": "The smallest cost occurs at corner point B (4.8 bags Super‑gro, 1.6 bags Crop‑quick) with total cost $33.60.",
+      "source": {
+        "pages": [
+          17
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "worked_method",
+      "title": "Verified graphical solution",
+      "question": "How much of each brand to purchase to minimize total cost of fertilizer given following data ?",
+      "givens": [
+        "Min Z = 6x₁ + 3x₂",
+        "2x₁ + 4x₂ >= 16",
+        "4x₁ + 3x₂ >= 24",
+        "x₁, x₂ ≥ 0"
+      ],
+      "steps": [
+        {
+          "label": "Find feasible corner points",
+          "expression": "(0, 8); (4.8, 1.6); (8, 0)",
+          "explanation": "The optimum of this two-variable model must occur at a feasible corner point.",
+          "verified": true,
+          "source": {
+            "pages": [
+              12,
+              14,
+              15,
+              16
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Evaluate the objective",
+          "expression": "Z(0,8) = 24; Z(4.8,1.6) = 33.6; Z(8,0) = 48",
+          "explanation": "Substitute every feasible corner into the objective function.",
+          "verified": true,
+          "source": {
+            "pages": [
+              12,
+              14,
+              15,
+              16
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Choose the best feasible value",
+          "expression": "x₁ = 0, x₂ = 8; Z = 24",
+          "explanation": "Select the smallest objective value.",
+          "verified": true,
+          "source": {
+            "pages": [
+              12,
+              14,
+              15,
+              16
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "result": "Optimal point (0, 8); objective value 24.",
+      "source": {
+        "pages": [
+          12,
+          14,
+          15,
+          16
+        ],
+        "span_ids": []
+      },
+      "verification_status": "verified"
+    }
+  ],
+  "covered_source_pages": [
+    12,
+    14,
+    15,
+    16,
+    17
+  ],
+  "unresolved_issues": [],
+  "compiler_model": "openai/gpt-oss-120b",
+  "prompt_version": "topic-compiler-v3"
+}

@@ -1,0 +1,26 @@
+{
+  "topic_id": "t9",
+  "title": "Example 2.2: Electronic Component Production and Cash Flow",
+  "central_idea": "Formulate a linear programming model to maximize total profit defined as selling price minus cost price, subject to cash balance, machine, and assembly time constraints.",
+  "blocks": [
+    {
+      "type": "prose",
+      "title": "Problem Formulation and Objective",
+      "text": "The objective is to formulate an LP model that maximizes total profit, which is defined as the selling price minus the cost price. This model incorporates an initial cash balance budget constraint alongside standard machine and assembly time constraints.",
+      "source": {
+        "pages": [
+          32,
+          33
+        ],
+        "span_ids": []
+      }
+    }
+  ],
+  "covered_source_pages": [
+    32,
+    33
+  ],
+  "unresolved_issues": [],
+  "compiler_model": "gemini-3.5-flash-lite",
+  "prompt_version": "topic-compiler-v3"
+}

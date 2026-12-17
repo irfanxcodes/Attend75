@@ -1,0 +1,151 @@
+{
+  "topic_id": "t5_elements_and_transmission_of_culture",
+  "title": "Elements and Transmission of Culture",
+  "central_idea": "Organizational culture is transmitted through stories, rituals, material symbols, and language, comprising both visible tangible artifacts and underlying intangible beliefs, values, and assumptions.",
+  "blocks": [
+    {
+      "type": "catalogue",
+      "title": "How Employees Learn Culture",
+      "items": [
+        {
+          "label": "Stories",
+          "explanation": "Employees learn culture through narratives and accounts of company events.",
+          "source": {
+            "pages": [
+              13
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Rituals",
+          "explanation": "Employees learn culture through repetitive activities and ceremonies.",
+          "source": {
+            "pages": [
+              13
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Material Symbols",
+          "explanation": "Employees learn culture through physical objects and symbols.",
+          "source": {
+            "pages": [
+              13
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Language",
+          "explanation": "Employees learn culture through specific terms, acronyms, and ways of communicating.",
+          "source": {
+            "pages": [
+              13
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          13
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "contrast",
+      "title": "Elements of Organizational Culture",
+      "columns": [
+        "Tangible Artifacts (Above the Surface)",
+        "Intangible Artifacts (Beneath the Surface)"
+      ],
+      "rows": [
+        {
+          "label": "Components",
+          "values": [
+            "Physical structures, rituals/ceremonies, stories, and language",
+            "Beliefs, values, and assumptions"
+          ],
+          "source": {
+            "pages": [
+              14
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          14
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "catalogue",
+      "title": "Workplace Rituals",
+      "items": [
+        {
+          "label": "Team outings and fun games",
+          "explanation": "Group activities and games designed to engage employees.",
+          "source": {
+            "pages": [
+              15
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Birthday celebrations",
+          "explanation": "Celebrations held to acknowledge employee birthdays.",
+          "source": {
+            "pages": [
+              15
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          15
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "source_case",
+      "title": "Southwest Airlines Star of the Month Story",
+      "events": [
+        {
+          "label": "DeAnte Green's Story",
+          "explanation": "The 'Star of the Month' story illustrates servant leadership, dedication during crises, and the 'one Team, all Heart' ethos.",
+          "source": {
+            "pages": [
+              16
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          16
+        ],
+        "span_ids": []
+      }
+    }
+  ],
+  "covered_source_pages": [
+    13,
+    14,
+    15,
+    16
+  ],
+  "unresolved_issues": [],
+  "compiler_model": "gemini-3.5-flash-lite",
+  "prompt_version": "topic-compiler-v3"
+}

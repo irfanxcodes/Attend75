@@ -52,6 +52,19 @@ def test_mm1_matches_qbm_drive_up_example():
     assert abs(result.computed_outputs["P2"] - 0.1157407407) < 1e-8
 
 
+def test_transportation_heuristics_match_all_three_source_totals():
+    problem = TransportationProblem(
+        supply=[7, 9, 18], demand=[5, 8, 7, 14],
+        costs=[[19, 30, 50, 10], [70, 30, 40, 60], [40, 8, 70, 20]],
+    )
+    northwest = NumericalVerifier.northwest_corner(problem)
+    least_cost = NumericalVerifier.least_cost(problem)
+    vogel = NumericalVerifier.vogel(problem)
+    assert northwest.verified and northwest.computed_outputs["total_cost"] == 1015
+    assert least_cost.verified and least_cost.computed_outputs["total_cost"] == 814
+    assert vogel.verified and vogel.computed_outputs["total_cost"] == 779
+
+
 def test_northwest_corner_matches_source_supply_and_demand():
     result = NumericalVerifier.northwest_corner(TransportationProblem(
         supply=[500, 600, 250], demand=[600, 400, 200, 150],

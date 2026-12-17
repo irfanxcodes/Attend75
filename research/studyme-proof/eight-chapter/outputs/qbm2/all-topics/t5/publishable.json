@@ -1,0 +1,65 @@
+{
+  "topic_id": "t5",
+  "title": "Characteristics of Linear Programming Problems",
+  "central_idea": "Linear programming problems require choosing among alternative courses of action using decision variables, an objective function, and constraints defined by linear mathematical relationships.",
+  "blocks": [
+    {
+      "type": "catalogue",
+      "title": "Characteristics of Linear Programming Problems",
+      "items": [
+        {
+          "label": "Alternative Courses of Action",
+          "explanation": "A decision amongst alternative courses of action is required, which is represented in the model by decision variables.",
+          "source": {
+            "pages": [
+              23
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Objective Function",
+          "explanation": "The problem encompasses a goal, expressed as an objective function, that the decision maker wants to achieve.",
+          "source": {
+            "pages": [
+              23
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Constraints",
+          "explanation": "Restrictions represented by constraints exist that limit the extent of achievement of the objective.",
+          "source": {
+            "pages": [
+              23
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Linear Relationships",
+          "explanation": "The objective and constraints must be definable by linear mathematical functional relationships.",
+          "source": {
+            "pages": [
+              23
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          23
+        ],
+        "span_ids": []
+      }
+    }
+  ],
+  "covered_source_pages": [
+    23
+  ],
+  "unresolved_issues": [],
+  "compiler_model": "gemini-3.5-flash-lite",
+  "prompt_version": "topic-compiler-v3"
+}

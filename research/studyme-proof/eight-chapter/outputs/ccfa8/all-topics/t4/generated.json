@@ -1,0 +1,172 @@
+{
+  "topic_id": "t4",
+  "title": "Instruction Set Architecture (ISA)",
+  "central_idea": "The Instruction Set Architecture (ISA) serves as the language of the CPU and connects software like the operating system with the underlying hardware.",
+  "blocks": [
+    {
+      "type": "prose",
+      "title": "What is ISA?",
+      "text": "An ISA is the language of the CPU, functioning as the set of instructions that a processor understands and executes. Program binaries depend on both the operating system and the ISA, meaning a program compiled for Intel (x86) cannot run directly on ARM.",
+      "source": {
+        "pages": [
+          7,
+          8
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "flow",
+      "title": "Where ISA Exists",
+      "nodes": [
+        {
+          "label": "Application",
+          "explanation": "High-level software programs written by users.",
+          "source": {
+            "pages": [
+              8
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Operating System",
+          "explanation": "System software managed above the ISA layer.",
+          "source": {
+            "pages": [
+              8
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "ISA",
+          "explanation": "Connects software (OS) with hardware (CPU).",
+          "source": {
+            "pages": [
+              8
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Hardware (CPU)",
+          "explanation": "The physical processor that executes instructions.",
+          "source": {
+            "pages": [
+              8
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          8
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "catalogue",
+      "title": "What ISA Defines",
+      "items": [
+        {
+          "label": "Instruction format",
+          "explanation": "Specifies commands such as ADD and SUB.",
+          "source": {
+            "pages": [
+              8
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Data types",
+          "explanation": "Defines types like int and float.",
+          "source": {
+            "pages": [
+              8
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Registers",
+          "explanation": "Small memory located inside the CPU.",
+          "source": {
+            "pages": [
+              8
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Addressing modes",
+          "explanation": "Determines how memory is accessed.",
+          "source": {
+            "pages": [
+              8
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Interrupts & exception handling",
+          "explanation": "Specifies how system interrupts and exceptions are handled.",
+          "source": {
+            "pages": [
+              8
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          8
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "catalogue",
+      "title": "Running Programs with Different ISAs",
+      "items": [
+        {
+          "label": "Interpretation",
+          "explanation": "Executes instructions one by one.",
+          "source": {
+            "pages": [
+              7
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Binary Translation",
+          "explanation": "Converts instructions from one ISA to another, such as using an emulator like QEMU.",
+          "source": {
+            "pages": [
+              7
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          7
+        ],
+        "span_ids": []
+      }
+    }
+  ],
+  "covered_source_pages": [
+    7,
+    8
+  ],
+  "unresolved_issues": [],
+  "compiler_model": "gemini-3.5-flash-lite",
+  "prompt_version": "topic-compiler-v3"
+}

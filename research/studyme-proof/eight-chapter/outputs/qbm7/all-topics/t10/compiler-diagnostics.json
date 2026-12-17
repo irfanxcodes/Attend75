@@ -1,0 +1,9 @@
+{
+  "model": "openai/gpt-oss-120b",
+  "seconds": 5.193,
+  "errors": [
+    "gemini-3.8-flash: RuntimeError: HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-limit. \\n* "
+  ],
+  "valid_page_citations": true,
+  "block_count": 5
+}

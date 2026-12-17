@@ -1,0 +1,7 @@
+{
+  "model": "gemini-3.5-flash-lite",
+  "seconds": 5.231,
+  "errors": [],
+  "valid_page_citations": true,
+  "block_count": 2
+}

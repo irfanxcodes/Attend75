@@ -1,0 +1,11 @@
+{
+  "status": "method_only",
+  "publishable": true,
+  "reasons": [
+    "worked result withheld because source inputs could not be normalized and verified"
+  ],
+  "removed_blocks": [
+    "Illustrative Example (Pages 42‑48)"
+  ],
+  "verified_blocks": []
+}

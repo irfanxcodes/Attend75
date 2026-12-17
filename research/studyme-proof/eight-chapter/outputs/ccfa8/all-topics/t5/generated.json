@@ -1,0 +1,305 @@
+{
+  "topic_id": "t5",
+  "title": "Virtual Machines Fundamentals",
+  "central_idea": "A virtual machine is a software-based computer running inside a physical host machine, providing isolated execution, resource sharing, and encapsulation through virtualization.",
+  "blocks": [
+    {
+      "type": "hierarchy",
+      "title": "Basic Architecture of Virtual Machines",
+      "root": "Host Machine",
+      "items": [
+        {
+          "label": "Host Machine & OS",
+          "explanation": "The real physical computer and its operating system.",
+          "source": {
+            "pages": [
+              9
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Guest Machine & OS",
+          "explanation": "The virtual computer running inside the host machine along with its operating system.",
+          "source": {
+            "pages": [
+              9
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          9
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "flow",
+      "title": "Virtual Machine Structure",
+      "nodes": [
+        {
+          "label": "Applications",
+          "explanation": "User programs running at the topmost layer.",
+          "source": {
+            "pages": [
+              10
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Guest OS",
+          "explanation": "Operating system installed inside the virtual machine.",
+          "source": {
+            "pages": [
+              10
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Virtual Hardware",
+          "explanation": "Virtual CPU, memory, and storage assigned to the VM.",
+          "source": {
+            "pages": [
+              10
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Virtualization Software (Hypervisor)",
+          "explanation": "Special software that creates and manages virtual machines by dividing hardware resources.",
+          "source": {
+            "pages": [
+              9,
+              10
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Physical Hardware",
+          "explanation": "The underlying real physical computer hardware.",
+          "source": {
+            "pages": [
+              10
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          10
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "catalogue",
+      "title": "Important Features of Virtual Machines",
+      "items": [
+        {
+          "label": "Isolation",
+          "explanation": "Each VM works separately so that problems like viruses or crashes in one VM will not affect others.",
+          "source": {
+            "pages": [
+              10
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Resource Sharing",
+          "explanation": "Multiple VMs share one physical machine for efficient hardware use.",
+          "source": {
+            "pages": [
+              10
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Hardware Independence",
+          "explanation": "VMs use virtual hardware and can easily run on different physical machines.",
+          "source": {
+            "pages": [
+              10
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Encapsulation",
+          "explanation": "An entire VM is stored as a single file or package, making it easy to copy, move, or backup.",
+          "source": {
+            "pages": [
+              10,
+              11
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          10,
+          11
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "contrast",
+      "title": "Traditional Approach vs Virtualization Approach",
+      "columns": [
+        "Traditional Approach",
+        "Virtualization Approach"
+      ],
+      "rows": [
+        {
+          "label": "Creation of Machine",
+          "values": [
+            "Partition disk, install OS separately",
+            "Install virtualization software, create VMs easily"
+          ],
+          "source": {
+            "pages": [
+              11
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Resource Allocation",
+          "values": [
+            "Fixed (RAM, disk cannot change easily)",
+            "Dynamic (can increase/decrease anytime)"
+          ],
+          "source": {
+            "pages": [
+              11
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Concurrent Execution",
+          "values": [
+            "Only one OS used at a time",
+            "Multiple OS run at same time"
+          ],
+          "source": {
+            "pages": [
+              11
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Resource Reuse",
+          "values": [
+            "Resources locked to one OS",
+            "Resources shared between VMs"
+          ],
+          "source": {
+            "pages": [
+              11
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Untrusted Software",
+          "values": [
+            "Risky, may damage system",
+            "Safe (runs inside isolated VM)"
+          ],
+          "source": {
+            "pages": [
+              11
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Failure Handling",
+          "values": [
+            "System crash affects whole machine",
+            "Only that VM affected, others safe"
+          ],
+          "source": {
+            "pages": [
+              11
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Execution Mode",
+          "values": [
+            "Runs directly on hardware (privileged mode)",
+            "Runs through virtualization software"
+          ],
+          "source": {
+            "pages": [
+              11
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          11
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "catalogue",
+      "title": "Types of Virtual Machines",
+      "items": [
+        {
+          "label": "Process Virtual Machine (PVM)",
+          "explanation": "A virtual environment created to support only one program or process at a time, such as a mobile app sandbox.",
+          "source": {
+            "pages": [
+              12
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "System Virtual Machine",
+          "explanation": "A virtual machine that provides a complete system environment capable of running an operating system and multiple applications.",
+          "source": {
+            "pages": [
+              12
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          12
+        ],
+        "span_ids": []
+      }
+    }
+  ],
+  "covered_source_pages": [
+    9,
+    10,
+    11,
+    12
+  ],
+  "unresolved_issues": [],
+  "compiler_model": "gemini-3.5-flash-lite",
+  "prompt_version": "topic-compiler-v3"
+}

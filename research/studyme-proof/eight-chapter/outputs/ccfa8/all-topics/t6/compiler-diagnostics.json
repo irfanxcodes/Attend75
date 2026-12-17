@@ -1,0 +1,9 @@
+{
+  "model": "openai/gpt-oss-120b",
+  "seconds": 2.963,
+  "errors": [
+    "gemini-3.5-flash-lite: too many blocks (11); topic was not simplified"
+  ],
+  "valid_page_citations": true,
+  "block_count": 6
+}

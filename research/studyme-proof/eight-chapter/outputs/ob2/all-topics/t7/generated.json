@@ -1,0 +1,76 @@
+{
+  "topic_id": "t7",
+  "title": "Components of Attitude",
+  "central_idea": "Attitudes are composed of three closely related components: cognitive, affective, and behavioral.",
+  "blocks": [
+    {
+      "type": "catalogue",
+      "title": "3 Components of Attitude",
+      "items": [
+        {
+          "label": "Cognitive component",
+          "explanation": "Consists of the opinion or belief segment of an attitude, representing an evaluation.",
+          "source": {
+            "pages": [
+              29,
+              30,
+              31
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Affective component",
+          "explanation": "Consists of the emotional or feeling segment of an attitude.",
+          "source": {
+            "pages": [
+              29,
+              30,
+              31
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Behavioral component",
+          "explanation": "Consists of an intention to behave in a certain way toward someone or something.",
+          "source": {
+            "pages": [
+              29,
+              30,
+              31
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          29,
+          30,
+          31
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "prose",
+      "title": "Relationship and Example of Attitude Components",
+      "text": "Cognition, affect, and behavior are closely related and connect to form an overall attitude. For example, believing a supervisor is unfair is the cognitive component, disliking the supervisor is the affective component, and looking for other work is the behavioral component, altogether forming a negative attitude toward the supervisor.",
+      "source": {
+        "pages": [
+          31
+        ],
+        "span_ids": []
+      }
+    }
+  ],
+  "covered_source_pages": [
+    29,
+    30,
+    31
+  ],
+  "unresolved_issues": [],
+  "compiler_model": "gemini-3.5-flash-lite",
+  "prompt_version": "topic-compiler-v3"
+}

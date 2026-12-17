@@ -1,0 +1,68 @@
+{
+  "topic_id": "t6_cross_cultural_dimensions_and_communication",
+  "title": "Cross-Cultural Dimensions and Communication",
+  "central_idea": "Cross-cultural analysis is understood through macro-level comparative culture dimensions and manifested through specific interpersonal communication differences such as greetings, card exchange, and physical proximity.",
+  "blocks": [
+    {
+      "type": "prose",
+      "title": "Hofstede's Cultural Dimensions",
+      "text": "Hofstede's Cultural Dimensions introduces macro-level comparative culture analysis.",
+      "source": {
+        "pages": [
+          18
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "catalogue",
+      "title": "Interpersonal Cultural Differences in Communication",
+      "items": [
+        {
+          "label": "Greetings",
+          "explanation": "Interpersonal differences appear in greeting styles such as a handshake versus a bow.",
+          "source": {
+            "pages": [
+              19
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Card Exchange Etiquette",
+          "explanation": "Communicators must navigate specific expectations regarding whether and how to exchange business cards.",
+          "source": {
+            "pages": [
+              19
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Physical Proximity",
+          "explanation": "Individuals experience varying levels of personal comfort regarding physical distance and standing close during interactions.",
+          "source": {
+            "pages": [
+              19
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          19
+        ],
+        "span_ids": []
+      }
+    }
+  ],
+  "covered_source_pages": [
+    17,
+    18,
+    19
+  ],
+  "unresolved_issues": [],
+  "compiler_model": "gemini-3.5-flash-lite",
+  "prompt_version": "topic-compiler-v3"
+}

@@ -1,0 +1,68 @@
+{
+  "topic_id": "t6",
+  "title": "Attitude Definitions and Factors",
+  "central_idea": "Attitudes are complex evaluative statements reflecting feelings toward objects, people, or events, and they are shaped by past experience, social factors, and classical conditioning.",
+  "blocks": [
+    {
+      "type": "prose",
+      "title": "Definition of Attitude",
+      "text": "Attitudes are evaluative statements, either favorable or unfavorable, regarding objects, people, or events. They reflect how we feel about something and represent a willingness to respond or a disposition to react positively or negatively.",
+      "source": {
+        "pages": [
+          27
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "catalogue",
+      "title": "Factors Influencing Attitude",
+      "items": [
+        {
+          "label": "Past experience",
+          "explanation": "Attitudes form directly as a result of experience, emerging from direct personal experience or observation.",
+          "source": {
+            "pages": [
+              28
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Social factors",
+          "explanation": "Social roles and social norms strongly influence attitudes, where roles dictate expected behavior in a context and norms define society's rules for appropriate behavior.",
+          "source": {
+            "pages": [
+              28
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Classical conditioning",
+          "explanation": "A learning theory proposing the use of neutral stimuli to evoke a specific involuntary response, such as using advertisements to create a favorable attitude toward a product.",
+          "source": {
+            "pages": [
+              28
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          28
+        ],
+        "span_ids": []
+      }
+    }
+  ],
+  "covered_source_pages": [
+    26,
+    27,
+    28
+  ],
+  "unresolved_issues": [],
+  "compiler_model": "gemini-3.5-flash-lite",
+  "prompt_version": "topic-compiler-v3"
+}

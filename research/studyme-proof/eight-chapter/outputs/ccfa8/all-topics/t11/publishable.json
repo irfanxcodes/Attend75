@@ -1,0 +1,240 @@
+{
+  "topic_id": "t11",
+  "title": "Storage Virtualization",
+  "central_idea": "Storage virtualization combines multiple physical storage devices into a single virtual storage system through storage pool creation and logical storage abstraction.",
+  "blocks": [
+    {
+      "type": "flow",
+      "title": "Storage Virtualization Flow",
+      "nodes": [
+        {
+          "label": "Multiple Disks",
+          "explanation": "Physical storage devices and hardware connected together.",
+          "source": {
+            "pages": [
+              33
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Storage Pool",
+          "explanation": "Combined collection of the multiple physical storage devices.",
+          "source": {
+            "pages": [
+              32,
+              33
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Virtual Storage",
+          "explanation": "Logical storage created from the pool and presented transparently.",
+          "source": {
+            "pages": [
+              32,
+              33
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "VM/User",
+          "explanation": "The final consumer that accesses the unified virtual storage.",
+          "source": {
+            "pages": [
+              32,
+              33
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          32,
+          33
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "hierarchy",
+      "title": "Key Concepts of Storage Virtualization",
+      "root": "Storage Virtualization System",
+      "items": [
+        {
+          "label": "Storage Pool",
+          "explanation": "A collection of many storage devices that acts like one big storage.",
+          "source": {
+            "pages": [
+              32
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Logical Storage",
+          "explanation": "Virtual disks created from the pool and given to VMs.",
+          "source": {
+            "pages": [
+              32
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Transparency",
+          "explanation": "The user does not know where data is stored or which disk is used.",
+          "source": {
+            "pages": [
+              32
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          32
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "catalogue",
+      "title": "Technologies Used in Storage Virtualization",
+      "items": [
+        {
+          "label": "Storage Area Network (SAN)",
+          "explanation": "A high-speed network that connects storage devices, used in data centers.",
+          "source": {
+            "pages": [
+              32
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "iSCSI",
+          "explanation": "A technology used in storage networks that relies on the internet using TCP/IP.",
+          "source": {
+            "pages": [
+              32
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Fibre Channel (FC)",
+          "explanation": "A high-speed storage network technology used for connecting storage components.",
+          "source": {
+            "pages": [
+              32
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          32
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "catalogue",
+      "title": "Examples of Storage Virtualization",
+      "items": [
+        {
+          "label": "RAID",
+          "explanation": "Combining multiple physical disks together.",
+          "source": {
+            "pages": [
+              33
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Logical volumes in Linux",
+          "explanation": "Logical volume management approach for storage abstraction.",
+          "source": {
+            "pages": [
+              33
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Google File System",
+          "explanation": "Distributed file system acting as an example of storage virtualization.",
+          "source": {
+            "pages": [
+              33
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          33
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "contrast",
+      "title": "Advantages and Disadvantages of Storage Virtualization",
+      "columns": [
+        "Advantages",
+        "Disadvantages"
+      ],
+      "rows": [
+        {
+          "label": "Management and Space",
+          "values": [
+            "Easy storage management and better utilization of space",
+            "Complex setup requiring skilled administrators"
+          ],
+          "source": {
+            "pages": [
+              33
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Performance and Flexibility",
+          "values": [
+            "Fast data access, easy backup and recovery, and ability to add or remove disks anytime",
+            "Cost of infrastructure"
+          ],
+          "source": {
+            "pages": [
+              33
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          33
+        ],
+        "span_ids": []
+      }
+    }
+  ],
+  "covered_source_pages": [
+    31,
+    32,
+    33
+  ],
+  "unresolved_issues": [],
+  "compiler_model": "gemini-3.5-flash-lite",
+  "prompt_version": "topic-compiler-v3"
+}

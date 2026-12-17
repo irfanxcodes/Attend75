@@ -1,0 +1,115 @@
+{
+  "case": "qbm5",
+  "family_id": "n1",
+  "family_title": "Hungarian Method for Assignment Problem",
+  "diagnostics": {
+    "family_id": "n1",
+    "model": "gemini-3.5-flash-lite",
+    "seconds": 1.423,
+    "status": "ready",
+    "schema_errors": [],
+    "grounding_errors": [],
+    "ambiguities": [],
+    "source_pages": [
+      2,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20
+    ]
+  },
+  "normalized": {
+    "problem_id": "Example 1",
+    "question": "Consider the situation of assigning n jobs to n workers with C11=8, C12=9, C13=7, C21=4, C22=3, C23=5, C31=8, C32=5, C33=6.",
+    "source": {
+      "pages": [
+        2
+      ],
+      "span_ids": []
+    },
+    "confidence": 1.0,
+    "ambiguities": [],
+    "problem_type": "assignment",
+    "row_labels": [
+      "Job 1",
+      "Job 2",
+      "Job 3"
+    ],
+    "column_labels": [
+      "Worker 1",
+      "Worker 2",
+      "Worker 3"
+    ],
+    "direction": "min",
+    "costs": [
+      [
+        8.0,
+        9.0,
+        7.0
+      ],
+      [
+        4.0,
+        3.0,
+        5.0
+      ],
+      [
+        8.0,
+        5.0,
+        6.0
+      ]
+    ],
+    "source_claimed": {
+      "assignment_zero_based": null,
+      "total_cost": null
+    }
+  },
+  "verification": {
+    "plugin": "assignment",
+    "supported": true,
+    "verified": true,
+    "normalized_inputs": {
+      "costs": [
+        [
+          8.0,
+          9.0,
+          7.0
+        ],
+        [
+          4.0,
+          3.0,
+          5.0
+        ],
+        [
+          8.0,
+          5.0,
+          6.0
+        ]
+      ],
+      "direction": "min"
+    },
+    "computed_outputs": {
+      "assignment_zero_based": [
+        2,
+        0,
+        1
+      ],
+      "total_cost": 16.0
+    },
+    "discrepancies": [],
+    "error": null
+  },
+  "source_discrepancies": []
+}

@@ -1,0 +1,146 @@
+{
+  "topic_id": "t10",
+  "title": "Bakery Queuing Problem",
+  "central_idea": "For a single‑server bakery with Poisson arrivals (λ = 18 h⁻¹) and exponential service (μ = 20 h⁻¹), the key performance measures follow the M/M/1 formulas.",
+  "blocks": [
+    {
+      "type": "prose",
+      "title": "Problem Overview",
+      "text": "Customers arrive at a bakery at an average rate of 18 per hour (Poisson). Each clerk serves a customer in an average of three minutes, which follows an exponential distribution.",
+      "source": {
+        "pages": [
+          13
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "formula",
+      "title": "Arrival and Service Rates",
+      "formula_id": "source_formula_1",
+      "display_latex": "\\lambda = 18\\ \\text{customers/hour},\\quad \\mu = \\frac{60}{3}=20\\ \\text{customers/hour}",
+      "variables": [
+        {
+          "symbol": "\\lambda",
+          "meaning": "arrival rate"
+        },
+        {
+          "symbol": "\\mu",
+          "meaning": "service rate"
+        }
+      ],
+      "source": {
+        "pages": [
+          13
+        ],
+        "span_ids": []
+      },
+      "verified": false
+    },
+    {
+      "type": "worked_method",
+      "title": "Average Number Served (L_s)",
+      "question": "Compute the average number of customers being served at any time for M=1.",
+      "givens": [
+        "λ = 18 h⁻¹",
+        "μ = 20 h⁻¹"
+      ],
+      "steps": [
+        {
+          "label": "Utilization ρ",
+          "expression": "ρ = λ/μ",
+          "explanation": "The proportion of time the server is busy.",
+          "verified": false,
+          "source": {
+            "pages": [
+              13
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Average number in service L_s",
+          "expression": "L_s = ρ",
+          "explanation": "For an M/M/1 system, the mean number in service equals the utilization.",
+          "verified": false,
+          "source": {
+            "pages": [
+              13
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "result": "L_s = 0.9 customers",
+      "source": {
+        "pages": [
+          13
+        ],
+        "span_ids": []
+      },
+      "verification_status": "unverified"
+    },
+    {
+      "type": "catalogue",
+      "title": "System Measures from Given Data",
+      "items": [
+        {
+          "label": "Average number waiting (L_q)",
+          "explanation": "Given as 8.1 customers.",
+          "source": {
+            "pages": [
+              13
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Average number in system (L)",
+          "explanation": "L = L_q + L_s = 8.1 + 0.9 = 9.0 customers.",
+          "source": {
+            "pages": [
+              13
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "System utilization (ρ)",
+          "explanation": "ρ = λ/μ = 18/20 = 0.9 (90 %).",
+          "source": {
+            "pages": [
+              13
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          13
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "source_warning",
+      "title": "Assumption Check",
+      "source_statement": "The model assumes a single server (M=1) and exponential service times.",
+      "verified_finding": "not yet verified",
+      "impact": "If multiple clerks operate simultaneously, the formulas would change to M/M/c.",
+      "source": {
+        "pages": [
+          14
+        ],
+        "span_ids": []
+      }
+    }
+  ],
+  "covered_source_pages": [
+    13,
+    14
+  ],
+  "unresolved_issues": [],
+  "compiler_model": "openai/gpt-oss-120b",
+  "prompt_version": "topic-compiler-v3"
+}

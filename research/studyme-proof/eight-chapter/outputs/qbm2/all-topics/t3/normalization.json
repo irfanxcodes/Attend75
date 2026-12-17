@@ -1,0 +1,134 @@
+{
+  "diagnostics": {
+    "family_id": "topic-t3",
+    "model": "gemini-3.5-flash-lite",
+    "seconds": 3.476,
+    "status": "ready",
+    "schema_errors": [],
+    "grounding_errors": [],
+    "ambiguities": [],
+    "source_pages": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17
+    ]
+  },
+  "normalized": {
+    "problem_id": "minimization_model_1",
+    "question": "How much of each brand to purchase to minimize total cost of fertilizer given following data ?",
+    "source": {
+      "pages": [
+        12,
+        14,
+        15,
+        16
+      ],
+      "span_ids": []
+    },
+    "confidence": 1.0,
+    "ambiguities": [],
+    "problem_type": "lp_2d",
+    "variable_labels": [
+      "x1",
+      "x2"
+    ],
+    "direction": "min",
+    "objective": [
+      6.0,
+      3.0
+    ],
+    "constraints": [
+      {
+        "coefficients": [
+          2.0,
+          4.0
+        ],
+        "relation": ">=",
+        "rhs": 16.0
+      },
+      {
+        "coefficients": [
+          4.0,
+          3.0
+        ],
+        "relation": ">=",
+        "rhs": 24.0
+      }
+    ],
+    "source_claimed": {
+      "point": [
+        0.0,
+        8.0
+      ],
+      "objective_value": 24.0
+    }
+  },
+  "verification": {
+    "plugin": "lp",
+    "supported": true,
+    "verified": true,
+    "normalized_inputs": {
+      "objective": [
+        6.0,
+        3.0
+      ],
+      "direction": "min",
+      "constraints": [
+        {
+          "coefficients": [
+            2.0,
+            4.0
+          ],
+          "relation": ">=",
+          "rhs": 16.0
+        },
+        {
+          "coefficients": [
+            4.0,
+            3.0
+          ],
+          "relation": ">=",
+          "rhs": 24.0
+        }
+      ]
+    },
+    "computed_outputs": {
+      "corner_points": [
+        [
+          0.0,
+          8.0
+        ],
+        [
+          4.8,
+          1.6
+        ],
+        [
+          8.0,
+          0.0
+        ]
+      ],
+      "optimal_point": [
+        0.0,
+        8.0
+      ],
+      "optimal_value": 24.0
+    },
+    "discrepancies": [],
+    "error": null
+  },
+  "source_discrepancies": []
+}

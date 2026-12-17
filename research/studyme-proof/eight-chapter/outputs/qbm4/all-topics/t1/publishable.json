@@ -1,0 +1,78 @@
+{
+  "topic_id": "t1",
+  "title": "Introduction and Objectives",
+  "central_idea": "Transportation involves moving goods between locations and incurs costs that are minimized, making it a classic minimization problem.",
+  "blocks": [
+    {
+      "type": "prose",
+      "title": "Definition of Transportation",
+      "text": "Transportation means the movement of goods from one place to another, whether between cities, places, or countries.",
+      "source": {
+        "pages": [
+          2
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "hierarchy",
+      "title": "Scope of Transportation",
+      "root": "Transportation contexts",
+      "items": [
+        {
+          "label": "City‑to‑city",
+          "explanation": "Movement between neighboring or distant cities",
+          "source": {
+            "pages": [
+              2
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Place‑to‑place",
+          "explanation": "Movement between any two locations within a region",
+          "source": {
+            "pages": [
+              2
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Country‑to‑country",
+          "explanation": "International movement of goods across borders",
+          "source": {
+            "pages": [
+              2
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          2
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "prose",
+      "title": "Cost Minimization Objective",
+      "text": "Every movement incurs expenses, and the transportation problem seeks to minimize these costs, classifying it as a minimization type problem.",
+      "source": {
+        "pages": [
+          2
+        ],
+        "span_ids": []
+      }
+    }
+  ],
+  "covered_source_pages": [
+    2
+  ],
+  "unresolved_issues": [],
+  "compiler_model": "openai/gpt-oss-120b",
+  "prompt_version": "topic-compiler-v3"
+}

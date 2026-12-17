@@ -1,0 +1,68 @@
+{
+  "topic_id": "t1",
+  "title": "Graphical Solution Scope and Basics",
+  "central_idea": "Graphical solutions are restricted to linear programming models with two decision variables to visualize and identify optimal solutions.",
+  "blocks": [
+    {
+      "type": "prose",
+      "title": "Scope and Purpose of Graphical Solutions",
+      "text": "Graphical solutions are limited to linear programming models containing only two decision variables, though they can be used with three variables with great difficulty. This method is used to identify the optimal solution and provides a visualization of how solutions are obtained for a linear programming problem. One decision variable is plotted on the horizontal (X) axis and the other on the vertical (Y) axis.",
+      "source": {
+        "pages": [
+          1,
+          2
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "catalogue",
+      "title": "Graphical Plotting Basics",
+      "items": [
+        {
+          "label": "Horizontal Axis",
+          "explanation": "Used to plot one of the two decision variables (X axis).",
+          "source": {
+            "pages": [
+              2
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Vertical Axis",
+          "explanation": "Used to plot the second decision variable (Y axis).",
+          "source": {
+            "pages": [
+              2
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Nonnegativity Constraints",
+          "explanation": "Correspond to the first or positive quadrant of a graph.",
+          "source": {
+            "pages": [
+              2
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          2
+        ],
+        "span_ids": []
+      }
+    }
+  ],
+  "covered_source_pages": [
+    1,
+    2
+  ],
+  "unresolved_issues": [],
+  "compiler_model": "gemini-3.5-flash-lite",
+  "prompt_version": "topic-compiler-v3"
+}

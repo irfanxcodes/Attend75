@@ -1,0 +1,194 @@
+{
+  "topic_id": "t10",
+  "title": "Memory Virtualization",
+  "central_idea": "Memory virtualization shares physical RAM among multiple virtual machines or processes by mapping logical addresses to physical locations using page tables, TLB caching, and page faults.",
+  "blocks": [
+    {
+      "type": "prose",
+      "title": "What is Memory Virtualization?",
+      "text": "Memory virtualization shares physical memory among multiple virtual machines or processes, making each feel like it has its own independent memory. It maps one physical RAM to many virtual RAMs for different VMs or processes.",
+      "source": {
+        "pages": [
+          29
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "catalogue",
+      "title": "Types of Memory",
+      "items": [
+        {
+          "label": "Primary Memory (RAM)",
+          "explanation": "Fast, temporary, and limited memory that is mainly shared in virtualization.",
+          "source": {
+            "pages": [
+              29
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Secondary Memory (Hard Disk)",
+          "explanation": "Slow, permanent, and large storage.",
+          "source": {
+            "pages": [
+              29
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          29
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "flow",
+      "title": "Memory Access Process",
+      "nodes": [
+        {
+          "label": "Program Request",
+          "explanation": "A program requests memory using a logical address.",
+          "source": {
+            "pages": [
+              30
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "TLB Check",
+          "explanation": "The system checks the Translation Lookaside Buffer for recent memory addresses. A hit provides fast access, while a miss requires consulting the page table.",
+          "source": {
+            "pages": [
+              30
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Page Fault Handling",
+          "explanation": "If the required data is not in RAM, a page fault occurs and the data is loaded from the disk.",
+          "source": {
+            "pages": [
+              30
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          30
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "catalogue",
+      "title": "Important Components",
+      "items": [
+        {
+          "label": "Page Table",
+          "explanation": "Stores the mapping of virtual memory pages to physical memory frames.",
+          "source": {
+            "pages": [
+              30
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "TLB (Translation Lookaside Buffer)",
+          "explanation": "A fast cache used to store recent memory addresses during address translation.",
+          "source": {
+            "pages": [
+              30
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Page Fault",
+          "explanation": "An event triggered when the required data is not present in RAM, requiring it to be loaded from disk.",
+          "source": {
+            "pages": [
+              30
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          30
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "catalogue",
+      "title": "Key Concepts in Memory Virtualization",
+      "items": [
+        {
+          "label": "Abstraction",
+          "explanation": "Hides real physical memory from the processes or VMs.",
+          "source": {
+            "pages": [
+              31
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Isolation",
+          "explanation": "Ensures one VM cannot access another virtual machine's memory.",
+          "source": {
+            "pages": [
+              31
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Sharing",
+          "explanation": "Allows efficient use of physical RAM across multiple entities.",
+          "source": {
+            "pages": [
+              31
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Mapping",
+          "explanation": "Converts logical addresses seen by programs into physical locations in RAM.",
+          "source": {
+            "pages": [
+              31
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          31
+        ],
+        "span_ids": []
+      }
+    }
+  ],
+  "covered_source_pages": [
+    29,
+    30,
+    31
+  ],
+  "unresolved_issues": [],
+  "compiler_model": "gemini-3.5-flash-lite",
+  "prompt_version": "topic-compiler-v3"
+}

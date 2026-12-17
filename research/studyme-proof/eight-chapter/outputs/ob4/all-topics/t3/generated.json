@@ -1,0 +1,72 @@
+{
+  "topic_id": "t3",
+  "title": "Herzberg's Two-Factor Theory",
+  "central_idea": "Factors that satisfy people are distinct from factors that dissatisfy them, separating intrinsic growth needs from extrinsic baseline requirements.",
+  "blocks": [
+    {
+      "type": "prose",
+      "title": "Development of the Theory",
+      "text": "Psychologist Frederick Herzberg asked people to describe situations where they felt exceptionally good or bad about their jobs. Because responses differed significantly between good and bad experiences, he concluded that the factors causing satisfaction are clearly distinct from those causing dissatisfaction.",
+      "source": {
+        "pages": [
+          7,
+          8
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "contrast",
+      "title": "Motivation Factors vs. Hygiene Factors",
+      "columns": [
+        "Motivation Factors",
+        "Hygiene Factors"
+      ],
+      "rows": [
+        {
+          "label": "Nature of Needs",
+          "values": [
+            "Intrinsic needs that promote growth and contentment.",
+            "Extrinsic needs that must be present to prevent dissatisfaction."
+          ],
+          "source": {
+            "pages": [
+              9
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Core Examples",
+          "values": [
+            "Achievement, recognition, advancement, work, possibilities of growth, responsibility.",
+            "Company policy and administration, supervision, relationships, salary, job security, personal life, working conditions."
+          ],
+          "source": {
+            "pages": [
+              9,
+              10
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          9,
+          10
+        ],
+        "span_ids": []
+      }
+    }
+  ],
+  "covered_source_pages": [
+    7,
+    8,
+    9,
+    10
+  ],
+  "unresolved_issues": [],
+  "compiler_model": "gemini-3.5-flash-lite",
+  "prompt_version": "topic-compiler-v3"
+}

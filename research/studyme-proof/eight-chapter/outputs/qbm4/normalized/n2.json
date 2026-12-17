@@ -1,0 +1,153 @@
+{
+  "case": "qbm4",
+  "family_id": "n2",
+  "family_title": "Least Cost Method (LCM)",
+  "diagnostics": {
+    "family_id": "n2",
+    "model": "gemini-3.5-flash-lite",
+    "seconds": 1.412,
+    "status": "ready",
+    "schema_errors": [],
+    "grounding_errors": [],
+    "ambiguities": [],
+    "source_pages": [
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41
+    ]
+  },
+  "normalized": {
+    "problem_id": "Problem 2",
+    "question": "Solve the Transportation Table using Least Cost Method.",
+    "source": {
+      "pages": [
+        38,
+        39,
+        40,
+        41
+      ],
+      "span_ids": []
+    },
+    "confidence": 0.95,
+    "ambiguities": [],
+    "problem_type": "transportation",
+    "method": "least_cost",
+    "row_labels": [
+      "O1",
+      "O2",
+      "O3"
+    ],
+    "column_labels": [
+      "D1",
+      "D2",
+      "D3",
+      "D4"
+    ],
+    "supply": [
+      19.0,
+      37.0,
+      34.0
+    ],
+    "demand": [
+      16.0,
+      18.0,
+      31.0,
+      25.0
+    ],
+    "costs": [
+      [
+        5.0,
+        3.0,
+        6.0,
+        2.0
+      ],
+      [
+        4.0,
+        7.0,
+        9.0,
+        1.0
+      ],
+      [
+        3.0,
+        4.0,
+        7.0,
+        5.0
+      ]
+    ],
+    "source_claimed": {
+      "total_cost": 367.0,
+      "allocation": null
+    }
+  },
+  "verification": {
+    "plugin": "transportation_lcm",
+    "supported": true,
+    "verified": true,
+    "normalized_inputs": {
+      "supply": [
+        19.0,
+        37.0,
+        34.0
+      ],
+      "demand": [
+        16.0,
+        18.0,
+        31.0,
+        25.0
+      ],
+      "costs": [
+        [
+          5.0,
+          3.0,
+          6.0,
+          2.0
+        ],
+        [
+          4.0,
+          7.0,
+          9.0,
+          1.0
+        ],
+        [
+          3.0,
+          4.0,
+          7.0,
+          5.0
+        ]
+      ]
+    },
+    "computed_outputs": {
+      "allocation": [
+        [
+          0.0,
+          18.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          12.0,
+          25.0
+        ],
+        [
+          16.0,
+          0.0,
+          18.0,
+          0.0
+        ]
+      ],
+      "total_cost": 367.0
+    },
+    "discrepancies": [],
+    "error": null
+  },
+  "source_discrepancies": []
+}

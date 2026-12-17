@@ -1,0 +1,61 @@
+{
+  "diagnostics": {
+    "family_id": "topic-t11",
+    "model": "gemini-3.5-flash-lite",
+    "seconds": 0.924,
+    "status": "ready",
+    "schema_errors": [],
+    "grounding_errors": [],
+    "ambiguities": [],
+    "source_pages": [
+      15,
+      16
+    ]
+  },
+  "normalized": {
+    "problem_id": "airline_ticket_desk",
+    "question": "Determine each of the following: a. System utilization. b. Percentage of time the server (agent) will be idle. c. The expected number of customers waiting to be served. d. The average time customers will spend in the system. e. The probability of zero customers in the system and the probability of four customers in the system.",
+    "source": {
+      "pages": [
+        15
+      ],
+      "span_ids": []
+    },
+    "confidence": 1.0,
+    "ambiguities": [],
+    "problem_type": "queue_mm1",
+    "arrival_rate_per_hour": 15.0,
+    "service_rate_per_hour": 20.0,
+    "service_time_minutes": 3.0,
+    "probability_n": null,
+    "source_claimed": {
+      "utilization": null,
+      "Lq": null,
+      "Ls": null,
+      "Wq_minutes": null,
+      "Ws_minutes": null,
+      "probability_n": null
+    }
+  },
+  "verification": {
+    "plugin": "queue_mm1",
+    "supported": true,
+    "verified": true,
+    "normalized_inputs": {
+      "arrival_rate": 15.0,
+      "service_rate": 20.0,
+      "probability_n": null
+    },
+    "computed_outputs": {
+      "utilization": 0.75,
+      "Lq": 2.25,
+      "Ls": 3.0,
+      "Wq_hours": 0.15,
+      "Ws_hours": 0.2,
+      "P0": 0.25
+    },
+    "discrepancies": [],
+    "error": null
+  },
+  "source_discrepancies": []
+}

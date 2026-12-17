@@ -1,0 +1,142 @@
+{
+  "topic_id": "t4",
+  "title": "Solution Methods Overview",
+  "central_idea": "Transportation problems require finding an initial basic feasible solution before determining the optimum solution using specific methods and feasibility conditions.",
+  "blocks": [
+    {
+      "type": "prose",
+      "title": "Solving Transportation Problems",
+      "text": "Finding an optimum solution directly is not possible, so the first step requires finding an Initial Basic Feasible Solution. Depending on that solution, one can infer whether an optimum solution exists and subsequently find the optimal solution.",
+      "source": {
+        "pages": [
+          11
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "hierarchy",
+      "title": "Transportation Problem Solution Structure",
+      "root": "Transportation Problem Solutions",
+      "items": [
+        {
+          "label": "Initial Feasible Solutions",
+          "explanation": "Provides a solution that may not be the best, found using Northwest Corner Method, Least Cost Method, or Vogel Approximation Method.",
+          "source": {
+            "pages": [
+              10,
+              11
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Optimum Solutions",
+          "explanation": "Represents the best solution of the transportation problem, found using the Modified Distribution Method.",
+          "source": {
+            "pages": [
+              10,
+              11
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          10,
+          11
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "catalogue",
+      "title": "Initial Basic Feasible Solution Methods",
+      "items": [
+        {
+          "label": "NWCM",
+          "explanation": "Northwest-Corner Method used for finding initial feasible solutions.",
+          "source": {
+            "pages": [
+              10,
+              11
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "LCM",
+          "explanation": "Least-Cost Method used for finding initial feasible solutions.",
+          "source": {
+            "pages": [
+              10,
+              11
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "VAM",
+          "explanation": "Vogel Approximation Method used for finding initial feasible solutions.",
+          "source": {
+            "pages": [
+              10,
+              11
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          10,
+          11
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "catalogue",
+      "title": "Optimum Solution Method",
+      "items": [
+        {
+          "label": "MODI",
+          "explanation": "Modified Distribution Method used to find the best possible solution.",
+          "source": {
+            "pages": [
+              10,
+              11
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          10,
+          11
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "prose",
+      "title": "Condition for Feasibility",
+      "text": "The condition for feasibility requires that the number of allocations equals m + n - 1, where m represents the number of rows and n represents the number of columns.",
+      "source": {
+        "pages": [
+          11
+        ],
+        "span_ids": []
+      }
+    }
+  ],
+  "covered_source_pages": [
+    10,
+    11
+  ],
+  "unresolved_issues": [],
+  "compiler_model": "gemini-3.5-flash-lite",
+  "prompt_version": "topic-compiler-v3"
+}

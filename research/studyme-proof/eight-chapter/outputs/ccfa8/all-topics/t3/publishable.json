@@ -1,0 +1,149 @@
+{
+  "topic_id": "t3",
+  "title": "Application Binary Interface (ABI)",
+  "central_idea": "An Application Binary Interface (ABI) provides the rules that help a compiled program interact correctly with the operating system, libraries, and hardware at the machine code level.",
+  "blocks": [
+    {
+      "type": "prose",
+      "title": "What is ABI?",
+      "text": "An Application Binary Interface defines how a compiled program in binary form interacts with the operating system, libraries, and hardware. It acts as the rules that help compiled programs run correctly on a system, functioning like a waiter delivering food to a table after a program is compiled.",
+      "source": {
+        "pages": [
+          5
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "catalogue",
+      "title": "What ABI Includes",
+      "items": [
+        {
+          "label": "Calling conventions",
+          "explanation": "Defines how functions are called at the low machine code level.",
+          "source": {
+            "pages": [
+              6
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "System calls",
+          "explanation": "Defines how a program requests services from the operating system.",
+          "source": {
+            "pages": [
+              6
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Memory usage",
+          "explanation": "Governs how memory is utilized by the compiled binary.",
+          "source": {
+            "pages": [
+              6
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Data types at binary level",
+          "explanation": "Defines data types specifically at the low-level machine code stage.",
+          "source": {
+            "pages": [
+              6
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          6
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "contrast",
+      "title": "API vs ABI Level of Operation",
+      "columns": [
+        "API",
+        "ABI"
+      ],
+      "rows": [
+        {
+          "label": "Level of Operation",
+          "values": [
+            "Works at the source code level for programmers while writing code.",
+            "Works at the compiled binary level after the program is converted into machine code."
+          ],
+          "source": {
+            "pages": [
+              7
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          7
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "flow",
+      "title": "Where ABI Exists and Functions",
+      "nodes": [
+        {
+          "label": "Application (Compiled Binary)",
+          "explanation": "The program is written by a programmer and compiled into binary machine code.",
+          "source": {
+            "pages": [
+              6
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "ABI",
+          "explanation": "The binary uses ABI rules to call OS services, use libraries, and access system resources.",
+          "source": {
+            "pages": [
+              6
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Operating System",
+          "explanation": "The OS receives requests and system calls structured according to the ABI rules.",
+          "source": {
+            "pages": [
+              6
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          6
+        ],
+        "span_ids": []
+      }
+    }
+  ],
+  "covered_source_pages": [
+    5,
+    6,
+    7
+  ],
+  "unresolved_issues": [],
+  "compiler_model": "gemini-3.5-flash-lite",
+  "prompt_version": "topic-compiler-v3"
+}

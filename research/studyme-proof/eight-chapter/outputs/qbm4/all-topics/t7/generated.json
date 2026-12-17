@@ -1,0 +1,171 @@
+{
+  "topic_id": "t7",
+  "title": "Vogel's Approximation Method (VAM)",
+  "central_idea": "VAM iteratively assigns shipments by penalising rows or columns with the greatest cost difference, yielding a lower‑cost initial feasible solution than the North‑West Corner or Least Cost methods.",
+  "blocks": [
+    {
+      "type": "prose",
+      "title": "Purpose of VAM",
+      "text": "VAM seeks the initial basic feasible solution of a transportation problem with the smallest possible total cost, making it the most preferred method compared with the North‑West Corner Method (NWCM) and Least Cost Method (LCM).",
+      "source": {
+        "pages": [
+          42
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "flow",
+      "title": "Step‑by‑Step Procedure",
+      "nodes": [
+        {
+          "label": "Step 1 – Compute Penalties",
+          "explanation": "For each row and column, subtract the two smallest unit costs; the result is the penalty representing the extra cost if the cheapest cell is not used.",
+          "source": {
+            "pages": [
+              42
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Step 2 – Choose Highest Penalty",
+          "explanation": "Select the row or column with the largest penalty, then within that line pick the cell with the minimum unit cost and allocate the lesser of its supply or demand.",
+          "source": {
+            "pages": [
+              42
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Step 3 – Adjust and Eliminate",
+          "explanation": "Reduce the corresponding supply and demand, remove any satisfied row or column (if both are satisfied, keep one with a zero value for future penalty calculations).",
+          "source": {
+            "pages": [
+              42
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Step 4 – Repeat",
+          "explanation": "Re‑compute penalties for the reduced matrix and repeat steps 1‑3 until all supplies and demands are satisfied.",
+          "source": {
+            "pages": [
+              42
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          42
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "catalogue",
+      "title": "Key Comparisons",
+      "items": [
+        {
+          "label": "Cost Efficiency",
+          "explanation": "The total cost obtained by VAM (Rs 779 in the example) is lower than that from NWCM and LCM.",
+          "source": {
+            "pages": [
+              48
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Number of Allocations",
+          "explanation": "VAM yields the required m + n − 1 basic allocations (6 for a 3 × 4 problem).",
+          "source": {
+            "pages": [
+              48
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          48
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "worked_method",
+      "title": "Illustrative Example (Pages 42‑48)",
+      "question": "Find the initial basic feasible solution for the given cost matrix using VAM.",
+      "givens": [
+        "Cost matrix and supplies/demands as shown on pages 42‑44.",
+        "Supply: S1 = 7, S2 = 9, S3 = 18; Demand: D1 = 5, D2 = 8, D3 = 7, D4 = 14."
+      ],
+      "steps": [
+        {
+          "label": "Compute initial penalties",
+          "expression": "Row S1: |19‑30|=11, Row S2: |30‑40|=10, Row S3: |8‑20|=12; Column D1: |19‑40|=21, D2: |30‑8|=22, D3: |50‑40|=10, D4: |10‑60|=50",
+          "explanation": "Largest penalty is column D2 (22).",
+          "verified": false,
+          "source": {
+            "pages": [
+              42
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Allocate in column D2",
+          "expression": "Allocate min(supply S3=18, demand D2=8)=8 units to cell (S3,D2) at cost 8.",
+          "explanation": "Reduces S3 to 10 and D2 to 0; column D2 is eliminated.",
+          "verified": false,
+          "source": {
+            "pages": [
+              42
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Re‑compute penalties and continue",
+          "expression": "Next highest penalty is column D1 (21); allocate 5 units to (S1,D1) at cost 19, etc.",
+          "explanation": "Proceeding through penalties yields allocations: (S1,D1)=5, (S2,D3)=7, (S1,D4)=2, (S2,D4)=2, (S3,D3)=7, (S3,D4)=2.",
+          "verified": false,
+          "source": {
+            "pages": [
+              46,
+              47,
+              48
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "result": "Total transportation cost = 8*8 + 19*5 + 20*10 + 10*2 + 40*7 + 60*2 = Rs 779",
+      "source": {
+        "pages": [
+          48
+        ],
+        "span_ids": []
+      },
+      "verification_status": "unverified"
+    }
+  ],
+  "covered_source_pages": [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48
+  ],
+  "unresolved_issues": [],
+  "compiler_model": "openai/gpt-oss-120b",
+  "prompt_version": "topic-compiler-v3"
+}

@@ -1,0 +1,205 @@
+{
+  "topic_id": "t13",
+  "title": "Virtualization Management",
+  "central_idea": "Virtualization management involves controlling, monitoring, and maintaining virtual machines and resources efficiently to ensure best performance, security, and efficiency.",
+  "blocks": [
+    {
+      "type": "prose",
+      "title": "What is Virtualization Management?",
+      "text": "Virtualization management is the process of controlling, monitoring, and maintaining virtual machines and resources efficiently. It ensures that all VMs and resources are managed properly for optimal performance, security, and efficiency.",
+      "source": {
+        "pages": [
+          38,
+          40
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "catalogue",
+      "title": "Key Features of Virtualization Management",
+      "items": [
+        {
+          "label": "Configuration Management",
+          "explanation": "Supports multiple VMs, enables easy device management, maintains isolation between VMs, and sets up VM resources like CPU, RAM, and storage.",
+          "source": {
+            "pages": [
+              38,
+              39
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Detect Problems",
+          "explanation": "Finds system issues such as deadlocks when the system is stuck and bottlenecks at slow parts.",
+          "source": {
+            "pages": [
+              39
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Capacity Planning",
+          "explanation": "Decides how much resource is needed and evaluates future requirements.",
+          "source": {
+            "pages": [
+              39
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Dynamic Workload Balancing",
+          "explanation": "Distributes load evenly across systems, such as shifting load from a busy VM to another.",
+          "source": {
+            "pages": [
+              39
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Performance Monitoring",
+          "explanation": "Tracks CPU usage, memory usage, and speed.",
+          "source": {
+            "pages": [
+              39
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Dependency & Analysis",
+          "explanation": "Checks how systems depend on each other and analyzes performance.",
+          "source": {
+            "pages": [
+              39
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Alerts",
+          "explanation": "Notifies administrators upon system failure or high load.",
+          "source": {
+            "pages": [
+              39
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Reporting",
+          "explanation": "Shows reports on resource usage and performance.",
+          "source": {
+            "pages": [
+              39,
+              40
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Power Management",
+          "explanation": "Saves energy by turning off unused VMs.",
+          "source": {
+            "pages": [
+              40
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Backup & Rollback",
+          "explanation": "Saves VM state and restores it when needed.",
+          "source": {
+            "pages": [
+              40
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Security",
+          "explanation": "Controls access and protects data.",
+          "source": {
+            "pages": [
+              40
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Garbage Collection",
+          "explanation": "Removes unused files and resources.",
+          "source": {
+            "pages": [
+              40
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          38,
+          39,
+          40
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "catalogue",
+      "title": "Challenges in Virtualization Management",
+      "items": [
+        {
+          "label": "Complex implementation",
+          "explanation": "Managing virtual environments introduces architectural and operational complexity.",
+          "source": {
+            "pages": [
+              38
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Different devices (heterogeneity)",
+          "explanation": "Handling diverse hardware and device types across the infrastructure.",
+          "source": {
+            "pages": [
+              38
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Driver requirements",
+          "explanation": "Requires specific drivers for each operating system.",
+          "source": {
+            "pages": [
+              38
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          38
+        ],
+        "span_ids": []
+      }
+    }
+  ],
+  "covered_source_pages": [
+    38,
+    39,
+    40
+  ],
+  "unresolved_issues": [],
+  "compiler_model": "gemini-3.5-flash-lite",
+  "prompt_version": "topic-compiler-v3"
+}

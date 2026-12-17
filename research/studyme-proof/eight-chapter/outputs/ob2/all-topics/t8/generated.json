@@ -1,0 +1,58 @@
+{
+  "topic_id": "t8",
+  "title": "Major Job Attitudes",
+  "central_idea": "Major job attitudes encompass job satisfaction, job involvement, and psychological empowerment, each defining distinct evaluations, identifications, or beliefs regarding work that connect to outcomes like performance, turnover, and productivity.",
+  "blocks": [
+    {
+      "type": "catalogue",
+      "title": "Major Job Attitudes Definitions and Outcomes",
+      "items": [
+        {
+          "label": "Job satisfaction",
+          "explanation": "A positive feeling about a job resulting from an evaluation of its characteristics, where high levels connect to positive feelings and low levels to negative feelings, linking to job performance and turnover.",
+          "source": {
+            "pages": [
+              32
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Job involvement",
+          "explanation": "The degree to which people identify psychologically with their job and consider their perceived performance level important to self-worth, connecting to performance and productivity.",
+          "source": {
+            "pages": [
+              32
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Psychological empowerment",
+          "explanation": "Employees' beliefs in the degree to which they influence their work environment, their competence, the meaningfulness of their job, and their perceived autonomy, where high levels relate positively to job performance.",
+          "source": {
+            "pages": [
+              32,
+              33
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          32,
+          33
+        ],
+        "span_ids": []
+      }
+    }
+  ],
+  "covered_source_pages": [
+    32,
+    33
+  ],
+  "unresolved_issues": [],
+  "compiler_model": "gemini-3.5-flash-lite",
+  "prompt_version": "topic-compiler-v3"
+}

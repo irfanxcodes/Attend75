@@ -59,6 +59,7 @@ class ModelRouter:
         "chapter_map": [("gemini", "gemini-3.5-flash-lite"), ("gemini", "gemini-3.8-flash"), ("groq", "openai/gpt-oss-120b")],
         "theory": [("gemini", "gemini-3.5-flash-lite"), ("groq", "openai/gpt-oss-120b"), ("gemini", "gemini-3.8-flash")],
         "numerical": [("gemini", "gemini-3.8-flash"), ("groq", "openai/gpt-oss-120b")],
+        "numerical_normalization": [("gemini", "gemini-3.5-flash-lite"), ("groq", "openai/gpt-oss-120b")],
     }
 
     def __init__(self, cache_dir: Path, env_path: Path = DEFAULT_ENV):
@@ -152,7 +153,7 @@ class ModelRouter:
     def _call_groq(self, model: str, prompt: str) -> ModelResult:
         payload = {
             "model": model,
-            "messages": [{"role": "user", "content": prompt}],
+            "messages": [{"role": "user", "content": "Return valid json only.\n" + prompt}],
             "temperature": 0,
             "max_completion_tokens": 8000,
             "reasoning_effort": "low",

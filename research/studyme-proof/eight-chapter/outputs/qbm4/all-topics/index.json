@@ -1,0 +1,295 @@
+[
+  {
+    "case": "qbm4",
+    "position": 1,
+    "topic_id": "t1",
+    "title": "Introduction and Objectives",
+    "source_pages": [
+      2
+    ],
+    "compiler_model": "openai/gpt-oss-120b",
+    "generated_blocks": [
+      "prose",
+      "hierarchy",
+      "prose"
+    ],
+    "normalization_attempted": false,
+    "normalization_status": null,
+    "verification_plugin": null,
+    "verification_passed": null,
+    "publish_status": "source_grounded",
+    "publishable": true,
+    "published_blocks": [
+      "prose",
+      "hierarchy",
+      "prose"
+    ],
+    "reasons": []
+  },
+  {
+    "case": "qbm4",
+    "position": 2,
+    "topic_id": "t2",
+    "title": "Problem Formulation",
+    "source_pages": [
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "compiler_model": "openai/gpt-oss-120b",
+    "generated_blocks": [
+      "prose",
+      "hierarchy",
+      "formula",
+      "catalogue",
+      "catalogue"
+    ],
+    "normalization_attempted": true,
+    "normalization_status": "failed",
+    "verification_plugin": null,
+    "verification_passed": null,
+    "publish_status": "method_only",
+    "publishable": true,
+    "published_blocks": [
+      "prose",
+      "hierarchy",
+      "formula",
+      "catalogue",
+      "catalogue"
+    ],
+    "reasons": [
+      "worked result withheld because source inputs could not be normalized and verified"
+    ]
+  },
+  {
+    "case": "qbm4",
+    "position": 3,
+    "topic_id": "t3",
+    "title": "Balanced and Unbalanced Transportation Problems",
+    "source_pages": [
+      9,
+      52,
+      53,
+      54,
+      65
+    ],
+    "compiler_model": "gemini-3.5-flash-lite",
+    "generated_blocks": [
+      "prose",
+      "catalogue"
+    ],
+    "normalization_attempted": false,
+    "normalization_status": null,
+    "verification_plugin": null,
+    "verification_passed": null,
+    "publish_status": "source_grounded",
+    "publishable": true,
+    "published_blocks": [
+      "prose",
+      "catalogue"
+    ],
+    "reasons": []
+  },
+  {
+    "case": "qbm4",
+    "position": 4,
+    "topic_id": "t4",
+    "title": "Solution Methods Overview",
+    "source_pages": [
+      10,
+      11
+    ],
+    "compiler_model": "gemini-3.5-flash-lite",
+    "generated_blocks": [
+      "prose",
+      "hierarchy",
+      "catalogue",
+      "catalogue",
+      "prose"
+    ],
+    "normalization_attempted": true,
+    "normalization_status": "failed",
+    "verification_plugin": null,
+    "verification_passed": null,
+    "publish_status": "method_only",
+    "publishable": true,
+    "published_blocks": [
+      "prose",
+      "hierarchy",
+      "catalogue",
+      "catalogue",
+      "prose"
+    ],
+    "reasons": [
+      "worked result withheld because source inputs could not be normalized and verified"
+    ]
+  },
+  {
+    "case": "qbm4",
+    "position": 5,
+    "topic_id": "t5",
+    "title": "North-West Corner Method (NWCM)",
+    "source_pages": [
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31
+    ],
+    "compiler_model": "openai/gpt-oss-120b",
+    "generated_blocks": [
+      "flow",
+      "catalogue",
+      "catalogue",
+      "catalogue"
+    ],
+    "normalization_attempted": true,
+    "normalization_status": "ready",
+    "verification_plugin": "transportation",
+    "verification_passed": true,
+    "publish_status": "verified",
+    "publishable": true,
+    "published_blocks": [
+      "flow",
+      "catalogue",
+      "catalogue",
+      "catalogue",
+      "worked_method"
+    ],
+    "reasons": []
+  },
+  {
+    "case": "qbm4",
+    "position": 6,
+    "topic_id": "t6",
+    "title": "Least Cost Method (LCM)",
+    "source_pages": [
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41
+    ],
+    "compiler_model": "openai/gpt-oss-120b",
+    "generated_blocks": [
+      "hierarchy",
+      "catalogue",
+      "formula"
+    ],
+    "normalization_attempted": false,
+    "normalization_status": null,
+    "verification_plugin": null,
+    "verification_passed": null,
+    "publish_status": "source_grounded",
+    "publishable": true,
+    "published_blocks": [
+      "hierarchy",
+      "catalogue",
+      "formula"
+    ],
+    "reasons": []
+  },
+  {
+    "case": "qbm4",
+    "position": 7,
+    "topic_id": "t7",
+    "title": "Vogel's Approximation Method (VAM)",
+    "source_pages": [
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48,
+      49,
+      50,
+      51
+    ],
+    "compiler_model": "openai/gpt-oss-120b",
+    "generated_blocks": [
+      "prose",
+      "flow",
+      "catalogue",
+      "worked_method"
+    ],
+    "normalization_attempted": true,
+    "normalization_status": "ready",
+    "verification_plugin": "transportation_vam",
+    "verification_passed": false,
+    "publish_status": "method_only",
+    "publishable": true,
+    "published_blocks": [
+      "prose",
+      "flow",
+      "catalogue"
+    ],
+    "reasons": [
+      "worked result withheld because source inputs could not be normalized and verified"
+    ]
+  },
+  {
+    "case": "qbm4",
+    "position": 8,
+    "topic_id": "t8",
+    "title": "Unbalanced Problems Solved via Methods",
+    "source_pages": [
+      55,
+      56,
+      57,
+      58,
+      59,
+      60,
+      61,
+      62,
+      63,
+      64,
+      66,
+      67
+    ],
+    "compiler_model": "openai/gpt-oss-120b",
+    "generated_blocks": [
+      "prose",
+      "flow",
+      "flow",
+      "flow"
+    ],
+    "normalization_attempted": true,
+    "normalization_status": "failed",
+    "verification_plugin": null,
+    "verification_passed": null,
+    "publish_status": "method_only",
+    "publishable": true,
+    "published_blocks": [
+      "prose",
+      "flow",
+      "flow",
+      "flow"
+    ],
+    "reasons": [
+      "worked result withheld because source inputs could not be normalized and verified"
+    ]
+  }
+]

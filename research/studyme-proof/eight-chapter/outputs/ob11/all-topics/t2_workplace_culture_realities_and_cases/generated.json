@@ -1,0 +1,113 @@
+{
+  "topic_id": "t2_workplace_culture_realities_and_cases",
+  "title": "Workplace Culture and Work-Life Cases",
+  "central_idea": "Workplace realities span from social media debates over severe night-shift exploitation and retaliatory MNC layoffs to corporate employer branding strategies and wellness initiatives like mandatory switch-off rules.",
+  "blocks": [
+    {
+      "type": "source_case",
+      "title": "Night-Shift Exploitation Controversy",
+      "events": [
+        {
+          "label": "The Incident",
+          "explanation": "A Reddit user posted about working an exhausting overnight screen-monitoring shift followed by being forced to continue working until noon the next day without rest.",
+          "source": {
+            "pages": [
+              3
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Impact and Reaction",
+          "explanation": "Despite working from home, the employee suffered severe sleep deprivation and felt 'tortured' by having to repeat the routine for several days, sparking viral debate on workplace toxicity, exploitation, work-life balance, and labor laws in India.",
+          "source": {
+            "pages": [
+              3
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          3
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "source_case",
+      "title": "MNC Employee Discharge Following Overtime Refusal",
+      "events": [
+        {
+          "label": "The Layoff",
+          "explanation": "A long-time female employee of 3.5 years at a reputed MNC was allegedly asked to resign after refusing to work overtime.",
+          "source": {
+            "pages": [
+              4
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Discrepancy and Context",
+          "explanation": "While the official reason cited was budget cuts, a coworker questioned this narrative since she was the only employee affected, noting she was known for speaking her mind and refusing extra work unlike silent colleagues.",
+          "source": {
+            "pages": [
+              4
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          4
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "prose",
+      "title": "Employer Branding Strategy",
+      "text": "Employer branding operates as an integral part of overall company strategy to attract, retain, and engage top talent. It functions as a strategic narrative communicating the company's work environment, offered experiences, and upheld values.",
+      "source": {
+        "pages": [
+          5
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "catalogue",
+      "title": "Corporate Wellness Measures",
+      "items": [
+        {
+          "label": "Motilal Oswal 'Switch-off from work' Rule",
+          "explanation": "A policy directing employees from senior manager and below to completely switch off from work after their shift to support employee wellness.",
+          "source": {
+            "pages": [
+              6
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          6
+        ],
+        "span_ids": []
+      }
+    }
+  ],
+  "covered_source_pages": [
+    3,
+    4,
+    5,
+    6
+  ],
+  "unresolved_issues": [],
+  "compiler_model": "gemini-3.5-flash-lite",
+  "prompt_version": "topic-compiler-v3"
+}

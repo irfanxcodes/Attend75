@@ -1,0 +1,47 @@
+{
+  "topic_id": "t5",
+  "title": "Hungarian Algorithm Assignment Steps",
+  "central_idea": "The Hungarian algorithm assigns zero positions row-wise and column-wise, prioritizing rows and columns with a single zero.",
+  "blocks": [
+    {
+      "type": "catalogue",
+      "title": "Row-Wise and Column-Wise Assignment Steps",
+      "items": [
+        {
+          "label": "Step 3: Row-Wise Zero Assignment",
+          "explanation": "Make an assignment at a zero position row-wise, prioritizing the row that has only one zero first.",
+          "source": {
+            "pages": [
+              8
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Step 4: Column-Wise Vacant Zero Assignment",
+          "explanation": "Make an assignment at unoccupied or vacant zero positions column-wise if any column has them, prioritizing the column with only one unoccupied zero that is neither assigned nor crossed.",
+          "source": {
+            "pages": [
+              9
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          8,
+          9
+        ],
+        "span_ids": []
+      }
+    }
+  ],
+  "covered_source_pages": [
+    8,
+    9
+  ],
+  "unresolved_issues": [],
+  "compiler_model": "gemini-3.5-flash-lite",
+  "prompt_version": "topic-compiler-v3"
+}

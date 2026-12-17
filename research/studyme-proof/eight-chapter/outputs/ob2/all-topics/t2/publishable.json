@@ -1,0 +1,88 @@
+{
+  "topic_id": "t2",
+  "title": "Determinants of Personality",
+  "central_idea": "Personality is shaped by an interaction between foundational hereditary traits, environmental factors, and dynamic situational contexts.",
+  "blocks": [
+    {
+      "type": "hierarchy",
+      "title": "Determinants of Personality",
+      "root": "Personality Determinants",
+      "items": [
+        {
+          "label": "1. Heredity",
+          "explanation": "Traits determined at conception and influenced by genetic factors, including physical attributes, temperament, energy levels, and biological rhythms.",
+          "source": {
+            "pages": [
+              6
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "2. Environment",
+          "explanation": "Encompasses culture, family, social groups, and life experiences which shape values, behaviors, and conditioning.",
+          "source": {
+            "pages": [
+              6
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "3. Situation",
+          "explanation": "Influences personality to be dynamic and vary based on context, causing certain traits to express more strongly in specific settings.",
+          "source": {
+            "pages": [
+              6
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          6
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "flow",
+      "title": "Interaction of Determinants",
+      "nodes": [
+        {
+          "label": "Heredity Foundation",
+          "explanation": "Provides the foundational traits determined at conception.",
+          "source": {
+            "pages": [
+              6
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Environmental and Situational Influence",
+          "explanation": "Environment and situational factors influence the expression and development of these foundational traits.",
+          "source": {
+            "pages": [
+              6
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          6
+        ],
+        "span_ids": []
+      }
+    }
+  ],
+  "covered_source_pages": [
+    6
+  ],
+  "unresolved_issues": [],
+  "compiler_model": "gemini-3.5-flash-lite",
+  "prompt_version": "topic-compiler-v3"
+}

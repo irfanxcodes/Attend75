@@ -1,0 +1,124 @@
+{
+  "topic_id": "t11",
+  "title": "Airline Ticket Desk Problem and Solutions",
+  "central_idea": "An M/M/1 queuing model determines operating characteristics for a single-agent airline ticket desk with Poisson arrivals and exponential service times.",
+  "blocks": [
+    {
+      "type": "prose",
+      "title": "Problem Context",
+      "text": "An airline plans to open a ticket desk staffed by a single ticket agent where ticket requests arrive at an average rate of 15 per hour following a Poisson distribution. The service time is exponentially distributed with a mean of 3 minutes per request. The performance measures evaluate server utilization, idle percentage, queue length, waiting time in the system, and state probabilities.",
+      "source": {
+        "pages": [
+          15
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "worked_method",
+      "title": "Performance Measures for the Airline Ticket Desk",
+      "question": "Determine the system utilization, percentage of server idle time, expected number of customers waiting to be served, average time spent in the system, and the probabilities of zero and four customers in the system.",
+      "givens": [
+        "Arrival rate (\\lambda) = 15 requests per hour (Poisson)",
+        "Mean service time = 3 minutes per request (exponential), yielding \\mu = 60 / 3 = 20 requests per hour",
+        "Number of servers (M) = 1"
+      ],
+      "steps": [
+        {
+          "label": "System utilization",
+          "expression": "\\rho = \\frac{\\lambda}{\\mu} = \\frac{15}{20} = 0.75",
+          "explanation": "Calculates the proportion of time the ticket agent is busy serving requests.",
+          "verified": false,
+          "source": {
+            "pages": [
+              15,
+              16
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Server idle time percentage",
+          "expression": "P_0 = 1 - \\rho = 1 - 0.75 = 0.25 = 25\\%",
+          "explanation": "Represents the percentage of time the agent is idle.",
+          "verified": false,
+          "source": {
+            "pages": [
+              15,
+              16
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Expected number of customers waiting",
+          "expression": "L_q = \\frac{\\lambda^2}{\\mu(\\mu - \\lambda)} = \\frac{15^2}{20(20 - 15)} = \\frac{225}{100} = 2.25",
+          "explanation": "Computes the average number of customers waiting in line before service.",
+          "verified": false,
+          "source": {
+            "pages": [
+              15,
+              16
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Average time spent in the system",
+          "expression": "W = \\frac{1}{\\mu - \\lambda} = \\frac{1}{20 - 15} = \\frac{1}{5} = 0.20\\text{ hour}",
+          "explanation": "Determines the total average time a customer spends both waiting and receiving service (0.20 hour or 12 minutes).",
+          "verified": false,
+          "source": {
+            "pages": [
+              15,
+              16
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Probability of zero customers in the system",
+          "expression": "P_0 = 1 - \\frac{\\lambda}{\\mu} = 0.25",
+          "explanation": "Calculates the probability that no customers are present at the desk.",
+          "verified": false,
+          "source": {
+            "pages": [
+              15,
+              16
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Probability of four customers in the system",
+          "expression": "P_4 = P_0 \\left(\\frac{\\lambda}{\\mu}\\right)^4 = 0.25 \\times (0.75)^4 = 0.25 \\times 0.3164 \\approx 0.079",
+          "explanation": "Calculates the probability of exactly four customers being in the ticket desk system.",
+          "verified": false,
+          "source": {
+            "pages": [
+              15,
+              16
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "result": "Utilization = 0.75, idle time = 25%, expected waiting = 2.25 customers, time in system = 0.20 hour, P0 = 0.25, and P4 = 0.079",
+      "source": {
+        "pages": [
+          15,
+          16
+        ],
+        "span_ids": []
+      },
+      "verification_status": "unverified"
+    }
+  ],
+  "covered_source_pages": [
+    15,
+    16
+  ],
+  "unresolved_issues": [],
+  "compiler_model": "gemini-3.8-flash",
+  "prompt_version": "topic-compiler-v3"
+}

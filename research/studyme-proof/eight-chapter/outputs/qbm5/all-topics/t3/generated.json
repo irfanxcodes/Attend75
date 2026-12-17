@@ -1,0 +1,80 @@
+{
+  "topic_id": "t3",
+  "title": "Mathematical Formulation of Assignment Problem",
+  "central_idea": "The assignment problem is modeled by binary variables X_{ij} indicating job‑worker assignments, an objective that minimizes total cost Z, and constraints that enforce a one‑to‑one matching.",
+  "blocks": [
+    {
+      "type": "catalogue",
+      "title": "Decision Variables",
+      "items": [
+        {
+          "label": "X_{ij}",
+          "explanation": "X_{ij}=1 if job i is assigned to worker j, otherwise 0.",
+          "source": {
+            "pages": [
+              4
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          4
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "prose",
+      "title": "Objective Function",
+      "text": "Minimize the total assignment cost Z = \\sum_{i}\\sum_{j} c_{ij} X_{ij}, where c_{ij} is the cost of assigning job i to worker j.",
+      "source": {
+        "pages": [
+          5
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "hierarchy",
+      "title": "Assignment Constraints",
+      "root": "One‑to‑One Matching",
+      "items": [
+        {
+          "label": "Job constraint",
+          "explanation": "For each job i, \\sum_{j} X_{ij}=1 ensures it is assigned to exactly one worker.",
+          "source": {
+            "pages": [
+              5
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Worker constraint",
+          "explanation": "For each worker j, \\sum_{i} X_{ij}=1 ensures they receive exactly one job.",
+          "source": {
+            "pages": [
+              5
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          5
+        ],
+        "span_ids": []
+      }
+    }
+  ],
+  "covered_source_pages": [
+    4,
+    5
+  ],
+  "unresolved_issues": [],
+  "compiler_model": "openai/gpt-oss-120b",
+  "prompt_version": "topic-compiler-v3"
+}

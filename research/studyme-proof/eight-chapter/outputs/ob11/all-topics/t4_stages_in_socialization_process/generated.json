@@ -1,0 +1,57 @@
+{
+  "topic_id": "t4_stages_in_socialization_process",
+  "title": "Stages in the Socialization Process",
+  "central_idea": "The socialization process consists of three connected stages: prearrival learning, encounter with workplace reality, and metamorphosis through adjustment.",
+  "blocks": [
+    {
+      "type": "flow",
+      "title": "Connection of Socialization Stages",
+      "nodes": [
+        {
+          "label": "Prearrival Stage",
+          "explanation": "The period of learning that occurs before an employee joins the organization, setting the initial foundation.",
+          "source": {
+            "pages": [
+              11
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Encounter Stage",
+          "explanation": "Follows prearrival when the new employee joins, seeing what the organization is really like and confronting divergences between expectations and reality.",
+          "source": {
+            "pages": [
+              11
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Metamorphosis Stage",
+          "explanation": "Follows the encounter stage as the employee adapts to resolve differences, changing and adjusting to the work, work group, and organization.",
+          "source": {
+            "pages": [
+              11
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          11,
+          12
+        ],
+        "span_ids": []
+      }
+    }
+  ],
+  "covered_source_pages": [
+    11,
+    12
+  ],
+  "unresolved_issues": [],
+  "compiler_model": "gemini-3.5-flash-lite",
+  "prompt_version": "topic-compiler-v3"
+}

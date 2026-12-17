@@ -1,0 +1,172 @@
+{
+  "topic_id": "t9",
+  "title": "Single-Server Queuing Formulas",
+  "central_idea": "The single‑server (M/M/1) waiting‑line model relates arrival rate λ and service rate μ to key performance measures such as utilization, average numbers, waiting times, and state probabilities.",
+  "blocks": [
+    {
+      "type": "prose",
+      "title": "Model Overview",
+      "text": "In the M/M/1 queue customers arrive at rate λ and are served one‑at‑a‑time at rate μ. The model assumes exponential inter‑arrival and service times and an infinite waiting line.",
+      "source": {
+        "pages": [
+          11
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "catalogue",
+      "title": "Core Performance Formulas",
+      "items": [
+        {
+          "label": "System utilization (ρ)",
+          "explanation": "ρ = λ / μ, the proportion of time the server is busy.",
+          "source": {
+            "pages": [
+              12
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Average number being served (r)",
+          "explanation": "r = λ / μ = ρ.",
+          "source": {
+            "pages": [
+              11
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Average number waiting in line (Lq)",
+          "explanation": "Lq = λ² / [μ(μ − λ)] = ρ² / (1 − ρ).",
+          "source": {
+            "pages": [
+              11
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Average number in system (Ls)",
+          "explanation": "Ls = Lq + r = ρ / (1 − ρ).",
+          "source": {
+            "pages": [
+              11
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Average waiting time in line (Wq)",
+          "explanation": "Wq = Lq / λ = ρ / [μ(1 − ρ)].",
+          "source": {
+            "pages": [
+              11
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Average time in system (Ws)",
+          "explanation": "Ws = Wq + 1/μ = 1 / [μ(1 − ρ)].",
+          "source": {
+            "pages": [
+              12
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Probability of zero customers (P0)",
+          "explanation": "P0 = 1 − ρ.",
+          "source": {
+            "pages": [
+              12
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Probability of exactly n customers (Pn)",
+          "explanation": "Pn = (1 − ρ) ρⁿ, for n ≥ 0.",
+          "source": {
+            "pages": [
+              12
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Probability of fewer than n customers (P< n)",
+          "explanation": "P< n = 1 − ρⁿ.",
+          "source": {
+            "pages": [
+              12
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          11,
+          12
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "hierarchy",
+      "title": "Relationships Among Measures",
+      "root": "Utilization ρ = λ/μ",
+      "items": [
+        {
+          "label": "Lq ↔ Wq",
+          "explanation": "Little’s law links average number waiting (Lq) and average waiting time (Wq) via λ.",
+          "source": {
+            "pages": [
+              11
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Ls ↔ Ws",
+          "explanation": "Similarly, Ls = λ Ws, connecting system size and time.",
+          "source": {
+            "pages": [
+              11
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Pn ↔ P0",
+          "explanation": "State probabilities follow a geometric progression based on ρ, with P0 as the base.",
+          "source": {
+            "pages": [
+              12
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          11,
+          12
+        ],
+        "span_ids": []
+      }
+    }
+  ],
+  "covered_source_pages": [
+    11,
+    12
+  ],
+  "unresolved_issues": [],
+  "compiler_model": "openai/gpt-oss-120b",
+  "prompt_version": "topic-compiler-v3"
+}

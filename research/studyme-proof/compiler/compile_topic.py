@@ -143,7 +143,7 @@ def _duplicate_blocks(blocks) -> list[tuple[str, str, float]]:
                 continue
             similarity = _similarity(blocks[left], blocks[right])
             redundant_types = {"prose", "flow", "hierarchy", "catalogue", "contrast"}
-            if similarity >= 0.50 and blocks[left].type in redundant_types and blocks[right].type in redundant_types:
+            if similarity >= 0.80 and blocks[left].type in redundant_types and blocks[right].type in redundant_types:
                 duplicates.append((blocks[left].title, blocks[right].title, round(similarity, 2)))
     return duplicates
 

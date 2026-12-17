@@ -1,0 +1,2102 @@
+[
+  {
+    "case": "ob2",
+    "position": 1,
+    "topic_id": "t1",
+    "title": "Personality Definition",
+    "source_pages": [
+      5
+    ],
+    "compiler_model": "gemini-3.5-flash-lite",
+    "generated_blocks": [
+      "prose"
+    ],
+    "normalization_attempted": false,
+    "normalization_status": null,
+    "verification_plugin": null,
+    "verification_passed": null,
+    "publish_status": "source_grounded",
+    "publishable": true,
+    "published_blocks": [
+      "prose"
+    ],
+    "reasons": []
+  },
+  {
+    "case": "ob2",
+    "position": 2,
+    "topic_id": "t2",
+    "title": "Determinants of Personality",
+    "source_pages": [
+      6
+    ],
+    "compiler_model": "gemini-3.5-flash-lite",
+    "generated_blocks": [
+      "hierarchy",
+      "flow"
+    ],
+    "normalization_attempted": false,
+    "normalization_status": null,
+    "verification_plugin": null,
+    "verification_passed": null,
+    "publish_status": "source_grounded",
+    "publishable": true,
+    "published_blocks": [
+      "hierarchy",
+      "flow"
+    ],
+    "reasons": []
+  },
+  {
+    "case": "ob2",
+    "position": 3,
+    "topic_id": "t3",
+    "title": "Big Five Personality Model",
+    "source_pages": [
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+    ],
+    "compiler_model": "gemini-3.5-flash-lite",
+    "generated_blocks": [
+      "prose",
+      "catalogue",
+      "prose"
+    ],
+    "normalization_attempted": false,
+    "normalization_status": null,
+    "verification_plugin": null,
+    "verification_passed": null,
+    "publish_status": "source_grounded",
+    "publishable": true,
+    "published_blocks": [
+      "prose",
+      "catalogue",
+      "prose"
+    ],
+    "reasons": []
+  },
+  {
+    "case": "ob2",
+    "position": 4,
+    "topic_id": "t4",
+    "title": "Holland's Job Typology",
+    "source_pages": [
+      14,
+      15,
+      16,
+      17
+    ],
+    "compiler_model": "gemini-3.5-flash-lite",
+    "generated_blocks": [
+      "prose",
+      "catalogue"
+    ],
+    "normalization_attempted": false,
+    "normalization_status": null,
+    "verification_plugin": null,
+    "verification_passed": null,
+    "publish_status": "source_grounded",
+    "publishable": true,
+    "published_blocks": [
+      "prose",
+      "catalogue"
+    ],
+    "reasons": []
+  },
+  {
+    "case": "ob2",
+    "position": 5,
+    "topic_id": "t5",
+    "title": "Values",
+    "source_pages": [
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25
+    ],
+    "compiler_model": "gemini-3.5-flash-lite",
+    "generated_blocks": [
+      "prose",
+      "contrast",
+      "catalogue"
+    ],
+    "normalization_attempted": false,
+    "normalization_status": null,
+    "verification_plugin": null,
+    "verification_passed": null,
+    "publish_status": "source_grounded",
+    "publishable": true,
+    "published_blocks": [
+      "prose",
+      "contrast",
+      "catalogue"
+    ],
+    "reasons": []
+  },
+  {
+    "case": "ob2",
+    "position": 6,
+    "topic_id": "t6",
+    "title": "Attitude Definitions and Factors",
+    "source_pages": [
+      26,
+      27,
+      28
+    ],
+    "compiler_model": "gemini-3.5-flash-lite",
+    "generated_blocks": [
+      "prose",
+      "catalogue"
+    ],
+    "normalization_attempted": false,
+    "normalization_status": null,
+    "verification_plugin": null,
+    "verification_passed": null,
+    "publish_status": "source_grounded",
+    "publishable": true,
+    "published_blocks": [
+      "prose",
+      "catalogue"
+    ],
+    "reasons": []
+  },
+  {
+    "case": "ob2",
+    "position": 7,
+    "topic_id": "t7",
+    "title": "Components of Attitude",
+    "source_pages": [
+      29,
+      30,
+      31
+    ],
+    "compiler_model": "gemini-3.5-flash-lite",
+    "generated_blocks": [
+      "catalogue",
+      "prose"
+    ],
+    "normalization_attempted": false,
+    "normalization_status": null,
+    "verification_plugin": null,
+    "verification_passed": null,
+    "publish_status": "source_grounded",
+    "publishable": true,
+    "published_blocks": [
+      "catalogue",
+      "prose"
+    ],
+    "reasons": []
+  },
+  {
+    "case": "ob2",
+    "position": 8,
+    "topic_id": "t8",
+    "title": "Major Job Attitudes",
+    "source_pages": [
+      32,
+      33
+    ],
+    "compiler_model": "gemini-3.5-flash-lite",
+    "generated_blocks": [
+      "catalogue"
+    ],
+    "normalization_attempted": false,
+    "normalization_status": null,
+    "verification_plugin": null,
+    "verification_passed": null,
+    "publish_status": "source_grounded",
+    "publishable": true,
+    "published_blocks": [
+      "catalogue"
+    ],
+    "reasons": []
+  },
+  {
+    "case": "ob4",
+    "position": 1,
+    "topic_id": "t1",
+    "title": "Introduction to Motivation",
+    "source_pages": [
+      2,
+      3
+    ],
+    "compiler_model": "gemini-3.5-flash-lite",
+    "generated_blocks": [
+      "prose",
+      "catalogue"
+    ],
+    "normalization_attempted": false,
+    "normalization_status": null,
+    "verification_plugin": null,
+    "verification_passed": null,
+    "publish_status": "source_grounded",
+    "publishable": true,
+    "published_blocks": [
+      "prose",
+      "catalogue"
+    ],
+    "reasons": []
+  },
+  {
+    "case": "ob4",
+    "position": 2,
+    "topic_id": "t2",
+    "title": "Maslow's Need Hierarchy Theory",
+    "source_pages": [
+      4,
+      5,
+      6
+    ],
+    "compiler_model": "gemini-3.5-flash-lite",
+    "generated_blocks": [
+      "hierarchy",
+      "flow",
+      "prose"
+    ],
+    "normalization_attempted": false,
+    "normalization_status": null,
+    "verification_plugin": null,
+    "verification_passed": null,
+    "publish_status": "source_grounded",
+    "publishable": true,
+    "published_blocks": [
+      "hierarchy",
+      "flow",
+      "prose"
+    ],
+    "reasons": []
+  },
+  {
+    "case": "ob4",
+    "position": 3,
+    "topic_id": "t3",
+    "title": "Herzberg's Two-Factor Theory",
+    "source_pages": [
+      7,
+      8,
+      9,
+      10
+    ],
+    "compiler_model": "gemini-3.5-flash-lite",
+    "generated_blocks": [
+      "prose",
+      "contrast"
+    ],
+    "normalization_attempted": false,
+    "normalization_status": null,
+    "verification_plugin": null,
+    "verification_passed": null,
+    "publish_status": "source_grounded",
+    "publishable": true,
+    "published_blocks": [
+      "prose",
+      "contrast"
+    ],
+    "reasons": []
+  },
+  {
+    "case": "ob4",
+    "position": 4,
+    "topic_id": "t4",
+    "title": "Reinforcement Theory of Motivation",
+    "source_pages": [
+      11,
+      12,
+      13,
+      14,
+      15,
+      16
+    ],
+    "compiler_model": "gemini-3.5-flash-lite",
+    "generated_blocks": [
+      "prose",
+      "catalogue",
+      "source_case"
+    ],
+    "normalization_attempted": false,
+    "normalization_status": null,
+    "verification_plugin": null,
+    "verification_passed": null,
+    "publish_status": "source_grounded",
+    "publishable": true,
+    "published_blocks": [
+      "prose",
+      "catalogue",
+      "source_case"
+    ],
+    "reasons": []
+  },
+  {
+    "case": "ob4",
+    "position": 5,
+    "topic_id": "t5",
+    "title": "Goal-Setting Theory",
+    "source_pages": [
+      17,
+      18
+    ],
+    "compiler_model": "gemini-3.5-flash-lite",
+    "generated_blocks": [
+      "prose",
+      "catalogue"
+    ],
+    "normalization_attempted": false,
+    "normalization_status": null,
+    "verification_plugin": null,
+    "verification_passed": null,
+    "publish_status": "source_grounded",
+    "publishable": true,
+    "published_blocks": [
+      "prose",
+      "catalogue"
+    ],
+    "reasons": []
+  },
+  {
+    "case": "ob4",
+    "position": 6,
+    "topic_id": "t6",
+    "title": "SMART Goals",
+    "source_pages": [
+      19
+    ],
+    "compiler_model": "gemini-3.5-flash-lite",
+    "generated_blocks": [
+      "catalogue"
+    ],
+    "normalization_attempted": false,
+    "normalization_status": null,
+    "verification_plugin": null,
+    "verification_passed": null,
+    "publish_status": "source_grounded",
+    "publishable": true,
+    "published_blocks": [
+      "catalogue"
+    ],
+    "reasons": []
+  },
+  {
+    "case": "ob4",
+    "position": 7,
+    "topic_id": "t7",
+    "title": "Management by Objectives (MBO)",
+    "source_pages": [
+      20
+    ],
+    "compiler_model": "gemini-3.5-flash-lite",
+    "generated_blocks": [
+      "prose",
+      "flow",
+      "catalogue"
+    ],
+    "normalization_attempted": false,
+    "normalization_status": null,
+    "verification_plugin": null,
+    "verification_passed": null,
+    "publish_status": "source_grounded",
+    "publishable": true,
+    "published_blocks": [
+      "prose",
+      "flow",
+      "catalogue"
+    ],
+    "reasons": []
+  },
+  {
+    "case": "ob11",
+    "position": 1,
+    "topic_id": "t1_concept_of_organizational_culture",
+    "title": "Concept and Role of Organizational Culture",
+    "source_pages": [
+      1,
+      2
+    ],
+    "compiler_model": "gemini-3.5-flash-lite",
+    "generated_blocks": [
+      "prose"
+    ],
+    "normalization_attempted": false,
+    "normalization_status": null,
+    "verification_plugin": null,
+    "verification_passed": null,
+    "publish_status": "source_grounded",
+    "publishable": true,
+    "published_blocks": [
+      "prose"
+    ],
+    "reasons": []
+  },
+  {
+    "case": "ob11",
+    "position": 2,
+    "topic_id": "t2_workplace_culture_realities_and_cases",
+    "title": "Workplace Culture and Work-Life Cases",
+    "source_pages": [
+      3,
+      4,
+      5,
+      6
+    ],
+    "compiler_model": "gemini-3.5-flash-lite",
+    "generated_blocks": [
+      "source_case",
+      "source_case",
+      "prose",
+      "catalogue"
+    ],
+    "normalization_attempted": false,
+    "normalization_status": null,
+    "verification_plugin": null,
+    "verification_passed": null,
+    "publish_status": "source_grounded",
+    "publishable": true,
+    "published_blocks": [
+      "source_case",
+      "source_case",
+      "prose",
+      "catalogue"
+    ],
+    "reasons": []
+  },
+  {
+    "case": "ob11",
+    "position": 3,
+    "topic_id": "t3_creating_and_sustaining_culture",
+    "title": "Creating and Sustaining Culture",
+    "source_pages": [
+      7,
+      8,
+      9,
+      10
+    ],
+    "compiler_model": "gemini-3.5-flash-lite",
+    "generated_blocks": [
+      "flow",
+      "catalogue"
+    ],
+    "normalization_attempted": false,
+    "normalization_status": null,
+    "verification_plugin": null,
+    "verification_passed": null,
+    "publish_status": "source_grounded",
+    "publishable": true,
+    "published_blocks": [
+      "flow",
+      "catalogue"
+    ],
+    "reasons": []
+  },
+  {
+    "case": "ob11",
+    "position": 4,
+    "topic_id": "t4_stages_in_socialization_process",
+    "title": "Stages in the Socialization Process",
+    "source_pages": [
+      11,
+      12
+    ],
+    "compiler_model": "gemini-3.5-flash-lite",
+    "generated_blocks": [
+      "flow"
+    ],
+    "normalization_attempted": false,
+    "normalization_status": null,
+    "verification_plugin": null,
+    "verification_passed": null,
+    "publish_status": "source_grounded",
+    "publishable": true,
+    "published_blocks": [
+      "flow"
+    ],
+    "reasons": []
+  },
+  {
+    "case": "ob11",
+    "position": 5,
+    "topic_id": "t5_elements_and_transmission_of_culture",
+    "title": "Elements and Transmission of Culture",
+    "source_pages": [
+      13,
+      14,
+      15,
+      16
+    ],
+    "compiler_model": "gemini-3.5-flash-lite",
+    "generated_blocks": [
+      "catalogue",
+      "contrast",
+      "catalogue",
+      "source_case"
+    ],
+    "normalization_attempted": false,
+    "normalization_status": null,
+    "verification_plugin": null,
+    "verification_passed": null,
+    "publish_status": "source_grounded",
+    "publishable": true,
+    "published_blocks": [
+      "catalogue",
+      "contrast",
+      "catalogue",
+      "source_case"
+    ],
+    "reasons": []
+  },
+  {
+    "case": "ob11",
+    "position": 6,
+    "topic_id": "t6_cross_cultural_dimensions_and_communication",
+    "title": "Cross-Cultural Dimensions and Communication",
+    "source_pages": [
+      17,
+      18,
+      19
+    ],
+    "compiler_model": "gemini-3.5-flash-lite",
+    "generated_blocks": [
+      "prose",
+      "catalogue"
+    ],
+    "normalization_attempted": false,
+    "normalization_status": null,
+    "verification_plugin": null,
+    "verification_passed": null,
+    "publish_status": "source_grounded",
+    "publishable": true,
+    "published_blocks": [
+      "prose",
+      "catalogue"
+    ],
+    "reasons": []
+  },
+  {
+    "case": "qbm2",
+    "position": 1,
+    "topic_id": "t1",
+    "title": "Graphical Solution Scope and Basics",
+    "source_pages": [
+      1,
+      2
+    ],
+    "compiler_model": "gemini-3.5-flash-lite",
+    "generated_blocks": [
+      "prose",
+      "catalogue"
+    ],
+    "normalization_attempted": true,
+    "normalization_status": "ready",
+    "verification_plugin": "lp",
+    "verification_passed": true,
+    "publish_status": "verified",
+    "publishable": true,
+    "published_blocks": [
+      "prose",
+      "catalogue",
+      "worked_method"
+    ],
+    "reasons": []
+  },
+  {
+    "case": "qbm2",
+    "position": 2,
+    "topic_id": "t2",
+    "title": "Graphical Solution of Maximization Model",
+    "source_pages": [
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+    ],
+    "compiler_model": "gemini-3.8-flash",
+    "generated_blocks": [
+      "flow",
+      "worked_method"
+    ],
+    "normalization_attempted": true,
+    "normalization_status": "ready",
+    "verification_plugin": "lp",
+    "verification_passed": true,
+    "publish_status": "verified",
+    "publishable": true,
+    "published_blocks": [
+      "flow",
+      "worked_method"
+    ],
+    "reasons": []
+  },
+  {
+    "case": "qbm2",
+    "position": 3,
+    "topic_id": "t3",
+    "title": "Graphical Solution of Minimization Model",
+    "source_pages": [
+      12,
+      13,
+      14,
+      15,
+      16,
+      17
+    ],
+    "compiler_model": "openai/gpt-oss-120b",
+    "generated_blocks": [
+      "prose",
+      "hierarchy",
+      "catalogue",
+      "flow",
+      "prose"
+    ],
+    "normalization_attempted": true,
+    "normalization_status": "ready",
+    "verification_plugin": "lp",
+    "verification_passed": true,
+    "publish_status": "verified",
+    "publishable": true,
+    "published_blocks": [
+      "prose",
+      "hierarchy",
+      "catalogue",
+      "flow",
+      "prose",
+      "worked_method"
+    ],
+    "reasons": []
+  },
+  {
+    "case": "qbm2",
+    "position": 4,
+    "topic_id": "t4",
+    "title": "Irregular Types of Linear Programming Problems",
+    "source_pages": [
+      18,
+      19,
+      20,
+      21,
+      22
+    ],
+    "compiler_model": "gemini-3.5-flash-lite",
+    "generated_blocks": [
+      "catalogue",
+      "prose",
+      "prose"
+    ],
+    "normalization_attempted": false,
+    "normalization_status": null,
+    "verification_plugin": null,
+    "verification_passed": null,
+    "publish_status": "source_grounded",
+    "publishable": true,
+    "published_blocks": [
+      "catalogue",
+      "prose",
+      "prose"
+    ],
+    "reasons": []
+  },
+  {
+    "case": "qbm2",
+    "position": 5,
+    "topic_id": "t5",
+    "title": "Characteristics of Linear Programming Problems",
+    "source_pages": [
+      23
+    ],
+    "compiler_model": "gemini-3.5-flash-lite",
+    "generated_blocks": [
+      "catalogue"
+    ],
+    "normalization_attempted": false,
+    "normalization_status": null,
+    "verification_plugin": null,
+    "verification_passed": null,
+    "publish_status": "source_grounded",
+    "publishable": true,
+    "published_blocks": [
+      "catalogue"
+    ],
+    "reasons": []
+  },
+  {
+    "case": "qbm2",
+    "position": 6,
+    "topic_id": "t6",
+    "title": "Example Problem No. 1: Hot Dog Mixture",
+    "source_pages": [
+      24,
+      25,
+      26
+    ],
+    "compiler_model": "gemini-3.5-flash-lite",
+    "generated_blocks": [
+      "prose",
+      "catalogue",
+      "catalogue"
+    ],
+    "normalization_attempted": true,
+    "normalization_status": "failed",
+    "verification_plugin": null,
+    "verification_passed": null,
+    "publish_status": "method_only",
+    "publishable": true,
+    "published_blocks": [
+      "prose",
+      "catalogue",
+      "catalogue"
+    ],
+    "reasons": [
+      "worked result withheld because source inputs could not be normalized and verified"
+    ]
+  },
+  {
+    "case": "qbm2",
+    "position": 7,
+    "topic_id": "t7",
+    "title": "Example Problem No. 2: Graphical Maximization Exercise",
+    "source_pages": [
+      27,
+      28,
+      29
+    ],
+    "compiler_model": "openai/gpt-oss-120b",
+    "generated_blocks": [
+      "prose",
+      "flow",
+      "catalogue",
+      "prose"
+    ],
+    "normalization_attempted": true,
+    "normalization_status": "ready",
+    "verification_plugin": "lp",
+    "verification_passed": true,
+    "publish_status": "verified",
+    "publishable": true,
+    "published_blocks": [
+      "prose",
+      "flow",
+      "catalogue",
+      "prose",
+      "worked_method"
+    ],
+    "reasons": []
+  },
+  {
+    "case": "qbm2",
+    "position": 8,
+    "topic_id": "t8",
+    "title": "Reddy Mikks Paint Problem Formulation",
+    "source_pages": [
+      30,
+      31
+    ],
+    "compiler_model": "gemini-3.5-flash-lite",
+    "generated_blocks": [
+      "prose"
+    ],
+    "normalization_attempted": true,
+    "normalization_status": "failed",
+    "verification_plugin": null,
+    "verification_passed": null,
+    "publish_status": "method_only",
+    "publishable": true,
+    "published_blocks": [
+      "prose"
+    ],
+    "reasons": [
+      "worked result withheld because source inputs could not be normalized and verified"
+    ]
+  },
+  {
+    "case": "qbm2",
+    "position": 9,
+    "topic_id": "t9",
+    "title": "Example 2.2: Electronic Component Production and Cash Flow",
+    "source_pages": [
+      32,
+      33
+    ],
+    "compiler_model": "gemini-3.5-flash-lite",
+    "generated_blocks": [
+      "prose"
+    ],
+    "normalization_attempted": true,
+    "normalization_status": "failed",
+    "verification_plugin": null,
+    "verification_passed": null,
+    "publish_status": "method_only",
+    "publishable": true,
+    "published_blocks": [
+      "prose"
+    ],
+    "reasons": [
+      "worked result withheld because source inputs could not be normalized and verified"
+    ]
+  },
+  {
+    "case": "qbm5",
+    "position": 1,
+    "topic_id": "t1",
+    "title": "Assignment Problem Definition and Context",
+    "source_pages": [
+      2
+    ],
+    "compiler_model": "gemini-3.5-flash-lite",
+    "generated_blocks": [
+      "prose",
+      "catalogue"
+    ],
+    "normalization_attempted": true,
+    "normalization_status": "ready",
+    "verification_plugin": "assignment",
+    "verification_passed": true,
+    "publish_status": "verified",
+    "publishable": true,
+    "published_blocks": [
+      "prose",
+      "catalogue",
+      "worked_method"
+    ],
+    "reasons": []
+  },
+  {
+    "case": "qbm5",
+    "position": 2,
+    "topic_id": "t2",
+    "title": "Relation to Transportation Model",
+    "source_pages": [
+      3
+    ],
+    "compiler_model": "gemini-3.5-flash-lite",
+    "generated_blocks": [
+      "prose"
+    ],
+    "normalization_attempted": false,
+    "normalization_status": null,
+    "verification_plugin": null,
+    "verification_passed": null,
+    "publish_status": "source_grounded",
+    "publishable": true,
+    "published_blocks": [
+      "prose"
+    ],
+    "reasons": []
+  },
+  {
+    "case": "qbm5",
+    "position": 3,
+    "topic_id": "t3",
+    "title": "Mathematical Formulation of Assignment Problem",
+    "source_pages": [
+      4,
+      5
+    ],
+    "compiler_model": "openai/gpt-oss-120b",
+    "generated_blocks": [
+      "catalogue",
+      "prose",
+      "hierarchy"
+    ],
+    "normalization_attempted": true,
+    "normalization_status": "ready",
+    "verification_plugin": "assignment",
+    "verification_passed": true,
+    "publish_status": "verified",
+    "publishable": true,
+    "published_blocks": [
+      "catalogue",
+      "prose",
+      "hierarchy",
+      "worked_method"
+    ],
+    "reasons": []
+  },
+  {
+    "case": "qbm5",
+    "position": 4,
+    "topic_id": "t4",
+    "title": "Hungarian Algorithm Basic Reduction Steps",
+    "source_pages": [
+      6,
+      7
+    ],
+    "compiler_model": "gemini-3.5-flash-lite",
+    "generated_blocks": [
+      "flow"
+    ],
+    "normalization_attempted": false,
+    "normalization_status": null,
+    "verification_plugin": null,
+    "verification_passed": null,
+    "publish_status": "source_grounded",
+    "publishable": true,
+    "published_blocks": [
+      "flow"
+    ],
+    "reasons": []
+  },
+  {
+    "case": "qbm5",
+    "position": 5,
+    "topic_id": "t5",
+    "title": "Hungarian Algorithm Assignment Steps",
+    "source_pages": [
+      8,
+      9
+    ],
+    "compiler_model": "gemini-3.5-flash-lite",
+    "generated_blocks": [
+      "catalogue"
+    ],
+    "normalization_attempted": false,
+    "normalization_status": null,
+    "verification_plugin": null,
+    "verification_passed": null,
+    "publish_status": "source_grounded",
+    "publishable": true,
+    "published_blocks": [
+      "catalogue"
+    ],
+    "reasons": []
+  },
+  {
+    "case": "qbm5",
+    "position": 6,
+    "topic_id": "t6",
+    "title": "Handling Infeasible Solutions and Line Coverings",
+    "source_pages": [
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+    ],
+    "compiler_model": "gemini-3.5-flash-lite",
+    "generated_blocks": [
+      "flow"
+    ],
+    "normalization_attempted": false,
+    "normalization_status": null,
+    "verification_plugin": null,
+    "verification_passed": null,
+    "publish_status": "source_grounded",
+    "publishable": true,
+    "published_blocks": [
+      "flow"
+    ],
+    "reasons": []
+  },
+  {
+    "case": "qbm5",
+    "position": 7,
+    "topic_id": "t7",
+    "title": "Additional Examples and Multiple Solutions",
+    "source_pages": [
+      16,
+      17,
+      18,
+      19
+    ],
+    "compiler_model": "openai/gpt-oss-120b",
+    "generated_blocks": [
+      "catalogue",
+      "catalogue",
+      "prose"
+    ],
+    "normalization_attempted": true,
+    "normalization_status": "ready",
+    "verification_plugin": "assignment",
+    "verification_passed": true,
+    "publish_status": "verified",
+    "publishable": true,
+    "published_blocks": [
+      "catalogue",
+      "catalogue",
+      "prose",
+      "worked_method"
+    ],
+    "reasons": []
+  },
+  {
+    "case": "qbm5",
+    "position": 8,
+    "topic_id": "t8",
+    "title": "Comprehensive Five-Job Machine Problem",
+    "source_pages": [
+      20
+    ],
+    "compiler_model": "gemini-3.5-flash-lite",
+    "generated_blocks": [
+      "prose"
+    ],
+    "normalization_attempted": true,
+    "normalization_status": "failed",
+    "verification_plugin": null,
+    "verification_passed": null,
+    "publish_status": "method_only",
+    "publishable": true,
+    "published_blocks": [
+      "prose"
+    ],
+    "reasons": [
+      "worked result withheld because source inputs could not be normalized and verified"
+    ]
+  },
+  {
+    "case": "qbm7",
+    "position": 1,
+    "topic_id": "t1",
+    "title": "Causes of Waiting Lines",
+    "source_pages": [
+      1
+    ],
+    "compiler_model": "gemini-3.5-flash-lite",
+    "generated_blocks": [
+      "prose",
+      "prose"
+    ],
+    "normalization_attempted": false,
+    "normalization_status": null,
+    "verification_plugin": null,
+    "verification_passed": null,
+    "publish_status": "source_grounded",
+    "publishable": true,
+    "published_blocks": [
+      "prose",
+      "prose"
+    ],
+    "reasons": []
+  },
+  {
+    "case": "qbm7",
+    "position": 2,
+    "topic_id": "t2",
+    "title": "Characteristics of Waiting Lines",
+    "source_pages": [
+      2
+    ],
+    "compiler_model": "gemini-3.5-flash-lite",
+    "generated_blocks": [
+      "prose",
+      "catalogue"
+    ],
+    "normalization_attempted": false,
+    "normalization_status": null,
+    "verification_plugin": null,
+    "verification_passed": null,
+    "publish_status": "source_grounded",
+    "publishable": true,
+    "published_blocks": [
+      "prose",
+      "catalogue"
+    ],
+    "reasons": []
+  },
+  {
+    "case": "qbm7",
+    "position": 3,
+    "topic_id": "t3",
+    "title": "Population Source",
+    "source_pages": [
+      3
+    ],
+    "compiler_model": "gemini-3.5-flash-lite",
+    "generated_blocks": [
+      "contrast"
+    ],
+    "normalization_attempted": false,
+    "normalization_status": null,
+    "verification_plugin": null,
+    "verification_passed": null,
+    "publish_status": "source_grounded",
+    "publishable": true,
+    "published_blocks": [
+      "contrast"
+    ],
+    "reasons": []
+  },
+  {
+    "case": "qbm7",
+    "position": 4,
+    "topic_id": "t4",
+    "title": "Number of Servers (Channels)",
+    "source_pages": [
+      4
+    ],
+    "compiler_model": "gemini-3.5-flash-lite",
+    "generated_blocks": [
+      "contrast"
+    ],
+    "normalization_attempted": false,
+    "normalization_status": null,
+    "verification_plugin": null,
+    "verification_passed": null,
+    "publish_status": "source_grounded",
+    "publishable": true,
+    "published_blocks": [
+      "contrast"
+    ],
+    "reasons": []
+  },
+  {
+    "case": "qbm7",
+    "position": 5,
+    "topic_id": "t5",
+    "title": "Arrival and Service Patterns",
+    "source_pages": [
+      5
+    ],
+    "compiler_model": "gemini-3.5-flash-lite",
+    "generated_blocks": [
+      "prose",
+      "catalogue"
+    ],
+    "normalization_attempted": false,
+    "normalization_status": null,
+    "verification_plugin": null,
+    "verification_passed": null,
+    "publish_status": "source_grounded",
+    "publishable": true,
+    "published_blocks": [
+      "prose",
+      "catalogue"
+    ],
+    "reasons": []
+  },
+  {
+    "case": "qbm7",
+    "position": 6,
+    "topic_id": "t6",
+    "title": "Queue Discipline and Queue Length",
+    "source_pages": [
+      6
+    ],
+    "compiler_model": "gemini-3.5-flash-lite",
+    "generated_blocks": [
+      "prose",
+      "catalogue",
+      "catalogue"
+    ],
+    "normalization_attempted": false,
+    "normalization_status": null,
+    "verification_plugin": null,
+    "verification_passed": null,
+    "publish_status": "source_grounded",
+    "publishable": true,
+    "published_blocks": [
+      "prose",
+      "catalogue",
+      "catalogue"
+    ],
+    "reasons": []
+  },
+  {
+    "case": "qbm7",
+    "position": 7,
+    "topic_id": "t7",
+    "title": "Customer Impatience Behaviors",
+    "source_pages": [
+      7
+    ],
+    "compiler_model": "gemini-3.5-flash-lite",
+    "generated_blocks": [
+      "catalogue",
+      "prose"
+    ],
+    "normalization_attempted": false,
+    "normalization_status": null,
+    "verification_plugin": null,
+    "verification_passed": null,
+    "publish_status": "source_grounded",
+    "publishable": true,
+    "published_blocks": [
+      "catalogue",
+      "prose"
+    ],
+    "reasons": []
+  },
+  {
+    "case": "qbm7",
+    "position": 8,
+    "topic_id": "t8",
+    "title": "Queuing System Structure and Performance Measures",
+    "source_pages": [
+      8,
+      9,
+      10
+    ],
+    "compiler_model": "gemini-3.5-flash-lite",
+    "generated_blocks": [
+      "flow",
+      "catalogue"
+    ],
+    "normalization_attempted": false,
+    "normalization_status": null,
+    "verification_plugin": null,
+    "verification_passed": null,
+    "publish_status": "source_grounded",
+    "publishable": true,
+    "published_blocks": [
+      "flow",
+      "catalogue"
+    ],
+    "reasons": []
+  },
+  {
+    "case": "qbm7",
+    "position": 9,
+    "topic_id": "t9",
+    "title": "Single-Server Queuing Formulas",
+    "source_pages": [
+      11,
+      12
+    ],
+    "compiler_model": "openai/gpt-oss-120b",
+    "generated_blocks": [
+      "prose",
+      "catalogue",
+      "hierarchy"
+    ],
+    "normalization_attempted": false,
+    "normalization_status": null,
+    "verification_plugin": null,
+    "verification_passed": null,
+    "publish_status": "source_grounded",
+    "publishable": true,
+    "published_blocks": [
+      "prose",
+      "catalogue",
+      "hierarchy"
+    ],
+    "reasons": []
+  },
+  {
+    "case": "qbm7",
+    "position": 10,
+    "topic_id": "t10",
+    "title": "Bakery Queuing Problem",
+    "source_pages": [
+      13,
+      14
+    ],
+    "compiler_model": "openai/gpt-oss-120b",
+    "generated_blocks": [
+      "prose",
+      "formula",
+      "worked_method",
+      "catalogue",
+      "source_warning"
+    ],
+    "normalization_attempted": true,
+    "normalization_status": "ready",
+    "verification_plugin": "queue_mm1",
+    "verification_passed": true,
+    "publish_status": "verified",
+    "publishable": true,
+    "published_blocks": [
+      "prose",
+      "formula",
+      "catalogue",
+      "source_warning",
+      "worked_method"
+    ],
+    "reasons": []
+  },
+  {
+    "case": "qbm7",
+    "position": 11,
+    "topic_id": "t11",
+    "title": "Airline Ticket Desk Problem and Solutions",
+    "source_pages": [
+      15,
+      16
+    ],
+    "compiler_model": "gemini-3.8-flash",
+    "generated_blocks": [
+      "prose",
+      "worked_method"
+    ],
+    "normalization_attempted": true,
+    "normalization_status": "ready",
+    "verification_plugin": "queue_mm1",
+    "verification_passed": true,
+    "publish_status": "verified",
+    "publishable": true,
+    "published_blocks": [
+      "prose",
+      "worked_method"
+    ],
+    "reasons": []
+  },
+  {
+    "case": "qbm7",
+    "position": 12,
+    "topic_id": "t12",
+    "title": "Fast-Food Drive-Up Window and Clinic Problems",
+    "source_pages": [
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23
+    ],
+    "compiler_model": "gemini-3.8-flash",
+    "generated_blocks": [
+      "prose",
+      "worked_method",
+      "catalogue"
+    ],
+    "normalization_attempted": true,
+    "normalization_status": "ready",
+    "verification_plugin": "queue_mm1",
+    "verification_passed": true,
+    "publish_status": "verified",
+    "publishable": true,
+    "published_blocks": [
+      "prose",
+      "catalogue",
+      "worked_method"
+    ],
+    "reasons": []
+  },
+  {
+    "case": "ccfa8",
+    "position": 1,
+    "topic_id": "t1",
+    "title": "Computer System Architecture Foundations",
+    "source_pages": [
+      1,
+      2
+    ],
+    "compiler_model": "gemini-3.5-flash-lite",
+    "generated_blocks": [
+      "prose",
+      "hierarchy",
+      "contrast",
+      "flow",
+      "catalogue",
+      "flow",
+      "prose"
+    ],
+    "normalization_attempted": false,
+    "normalization_status": null,
+    "verification_plugin": null,
+    "verification_passed": null,
+    "publish_status": "source_grounded",
+    "publishable": true,
+    "published_blocks": [
+      "prose",
+      "hierarchy",
+      "contrast",
+      "flow",
+      "catalogue",
+      "flow",
+      "prose"
+    ],
+    "reasons": []
+  },
+  {
+    "case": "ccfa8",
+    "position": 2,
+    "topic_id": "t2",
+    "title": "Application Programming Interface (API)",
+    "source_pages": [
+      2,
+      3,
+      4,
+      5
+    ],
+    "compiler_model": "gemini-3.5-flash-lite",
+    "generated_blocks": [
+      "prose",
+      "catalogue",
+      "catalogue",
+      "catalogue"
+    ],
+    "normalization_attempted": false,
+    "normalization_status": null,
+    "verification_plugin": null,
+    "verification_passed": null,
+    "publish_status": "source_grounded",
+    "publishable": true,
+    "published_blocks": [
+      "prose",
+      "catalogue",
+      "catalogue",
+      "catalogue"
+    ],
+    "reasons": []
+  },
+  {
+    "case": "ccfa8",
+    "position": 3,
+    "topic_id": "t3",
+    "title": "Application Binary Interface (ABI)",
+    "source_pages": [
+      5,
+      6,
+      7
+    ],
+    "compiler_model": "gemini-3.5-flash-lite",
+    "generated_blocks": [
+      "prose",
+      "catalogue",
+      "contrast",
+      "flow"
+    ],
+    "normalization_attempted": false,
+    "normalization_status": null,
+    "verification_plugin": null,
+    "verification_passed": null,
+    "publish_status": "source_grounded",
+    "publishable": true,
+    "published_blocks": [
+      "prose",
+      "catalogue",
+      "contrast",
+      "flow"
+    ],
+    "reasons": []
+  },
+  {
+    "case": "ccfa8",
+    "position": 4,
+    "topic_id": "t4",
+    "title": "Instruction Set Architecture (ISA)",
+    "source_pages": [
+      7,
+      8,
+      9
+    ],
+    "compiler_model": "gemini-3.5-flash-lite",
+    "generated_blocks": [
+      "prose",
+      "flow",
+      "catalogue",
+      "catalogue"
+    ],
+    "normalization_attempted": false,
+    "normalization_status": null,
+    "verification_plugin": null,
+    "verification_passed": null,
+    "publish_status": "source_grounded",
+    "publishable": true,
+    "published_blocks": [
+      "prose",
+      "flow",
+      "catalogue",
+      "catalogue"
+    ],
+    "reasons": []
+  },
+  {
+    "case": "ccfa8",
+    "position": 5,
+    "topic_id": "t5",
+    "title": "Virtual Machines Fundamentals",
+    "source_pages": [
+      9,
+      10,
+      11,
+      12
+    ],
+    "compiler_model": "gemini-3.5-flash-lite",
+    "generated_blocks": [
+      "hierarchy",
+      "flow",
+      "catalogue",
+      "contrast",
+      "catalogue"
+    ],
+    "normalization_attempted": false,
+    "normalization_status": null,
+    "verification_plugin": null,
+    "verification_passed": null,
+    "publish_status": "source_grounded",
+    "publishable": true,
+    "published_blocks": [
+      "hierarchy",
+      "flow",
+      "catalogue",
+      "contrast",
+      "catalogue"
+    ],
+    "reasons": []
+  },
+  {
+    "case": "ccfa8",
+    "position": 6,
+    "topic_id": "t6",
+    "title": "Types of Virtual Machines",
+    "source_pages": [
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18
+    ],
+    "compiler_model": "openai/gpt-oss-120b",
+    "generated_blocks": [
+      "hierarchy",
+      "catalogue",
+      "catalogue",
+      "contrast",
+      "prose",
+      "prose"
+    ],
+    "normalization_attempted": false,
+    "normalization_status": null,
+    "verification_plugin": null,
+    "verification_passed": null,
+    "publish_status": "source_grounded",
+    "publishable": true,
+    "published_blocks": [
+      "hierarchy",
+      "catalogue",
+      "catalogue",
+      "contrast",
+      "prose",
+      "prose"
+    ],
+    "reasons": []
+  },
+  {
+    "case": "ccfa8",
+    "position": 7,
+    "topic_id": "t7",
+    "title": "Virtualization Software (Hypervisors and VMMs)",
+    "source_pages": [
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23
+    ],
+    "compiler_model": "gemini-3.5-flash-lite",
+    "generated_blocks": [
+      "contrast",
+      "catalogue",
+      "flow",
+      "catalogue",
+      "contrast",
+      "catalogue"
+    ],
+    "normalization_attempted": false,
+    "normalization_status": null,
+    "verification_plugin": null,
+    "verification_passed": null,
+    "publish_status": "source_grounded",
+    "publishable": true,
+    "published_blocks": [
+      "contrast",
+      "catalogue",
+      "flow",
+      "catalogue",
+      "contrast",
+      "catalogue"
+    ],
+    "reasons": []
+  },
+  {
+    "case": "ccfa8",
+    "position": 8,
+    "topic_id": "t8",
+    "title": "Resource Virtualization Principles",
+    "source_pages": [
+      23,
+      24,
+      25,
+      26
+    ],
+    "compiler_model": "gemini-3.5-flash-lite",
+    "generated_blocks": [
+      "contrast",
+      "catalogue"
+    ],
+    "normalization_attempted": false,
+    "normalization_status": null,
+    "verification_plugin": null,
+    "verification_passed": null,
+    "publish_status": "source_grounded",
+    "publishable": true,
+    "published_blocks": [
+      "contrast",
+      "catalogue"
+    ],
+    "reasons": []
+  },
+  {
+    "case": "ccfa8",
+    "position": 9,
+    "topic_id": "t9",
+    "title": "Processor Virtualization",
+    "source_pages": [
+      26,
+      27,
+      28,
+      29
+    ],
+    "compiler_model": "gemini-3.5-flash-lite",
+    "generated_blocks": [
+      "prose",
+      "contrast",
+      "catalogue",
+      "flow",
+      "catalogue"
+    ],
+    "normalization_attempted": false,
+    "normalization_status": null,
+    "verification_plugin": null,
+    "verification_passed": null,
+    "publish_status": "source_grounded",
+    "publishable": true,
+    "published_blocks": [
+      "prose",
+      "contrast",
+      "catalogue",
+      "flow",
+      "catalogue"
+    ],
+    "reasons": []
+  },
+  {
+    "case": "ccfa8",
+    "position": 10,
+    "topic_id": "t10",
+    "title": "Memory Virtualization",
+    "source_pages": [
+      29,
+      30,
+      31
+    ],
+    "compiler_model": "gemini-3.5-flash-lite",
+    "generated_blocks": [
+      "prose",
+      "catalogue",
+      "flow",
+      "catalogue",
+      "catalogue"
+    ],
+    "normalization_attempted": false,
+    "normalization_status": null,
+    "verification_plugin": null,
+    "verification_passed": null,
+    "publish_status": "source_grounded",
+    "publishable": true,
+    "published_blocks": [
+      "prose",
+      "catalogue",
+      "flow",
+      "catalogue",
+      "catalogue"
+    ],
+    "reasons": []
+  },
+  {
+    "case": "ccfa8",
+    "position": 11,
+    "topic_id": "t11",
+    "title": "Storage Virtualization",
+    "source_pages": [
+      31,
+      32,
+      33
+    ],
+    "compiler_model": "gemini-3.5-flash-lite",
+    "generated_blocks": [
+      "flow",
+      "hierarchy",
+      "catalogue",
+      "catalogue",
+      "contrast"
+    ],
+    "normalization_attempted": false,
+    "normalization_status": null,
+    "verification_plugin": null,
+    "verification_passed": null,
+    "publish_status": "source_grounded",
+    "publishable": true,
+    "published_blocks": [
+      "flow",
+      "hierarchy",
+      "catalogue",
+      "catalogue",
+      "contrast"
+    ],
+    "reasons": []
+  },
+  {
+    "case": "ccfa8",
+    "position": 12,
+    "topic_id": "t12",
+    "title": "Network and I/O Virtualization",
+    "source_pages": [
+      33,
+      34,
+      35,
+      36,
+      37,
+      38
+    ],
+    "compiler_model": "gemini-3.5-flash-lite",
+    "generated_blocks": [
+      "prose",
+      "catalogue",
+      "flow",
+      "catalogue"
+    ],
+    "normalization_attempted": false,
+    "normalization_status": null,
+    "verification_plugin": null,
+    "verification_passed": null,
+    "publish_status": "source_grounded",
+    "publishable": true,
+    "published_blocks": [
+      "prose",
+      "catalogue",
+      "flow",
+      "catalogue"
+    ],
+    "reasons": []
+  },
+  {
+    "case": "ccfa8",
+    "position": 13,
+    "topic_id": "t13",
+    "title": "Virtualization Management",
+    "source_pages": [
+      38,
+      39,
+      40
+    ],
+    "compiler_model": "gemini-3.5-flash-lite",
+    "generated_blocks": [
+      "prose",
+      "catalogue",
+      "catalogue"
+    ],
+    "normalization_attempted": false,
+    "normalization_status": null,
+    "verification_plugin": null,
+    "verification_passed": null,
+    "publish_status": "source_grounded",
+    "publishable": true,
+    "published_blocks": [
+      "prose",
+      "catalogue",
+      "catalogue"
+    ],
+    "reasons": []
+  },
+  {
+    "case": "qbm4",
+    "position": 1,
+    "topic_id": "t1",
+    "title": "Introduction and Objectives",
+    "source_pages": [
+      2
+    ],
+    "compiler_model": "openai/gpt-oss-120b",
+    "generated_blocks": [
+      "prose",
+      "hierarchy",
+      "prose"
+    ],
+    "normalization_attempted": false,
+    "normalization_status": null,
+    "verification_plugin": null,
+    "verification_passed": null,
+    "publish_status": "source_grounded",
+    "publishable": true,
+    "published_blocks": [
+      "prose",
+      "hierarchy",
+      "prose"
+    ],
+    "reasons": []
+  },
+  {
+    "case": "qbm4",
+    "position": 2,
+    "topic_id": "t2",
+    "title": "Problem Formulation",
+    "source_pages": [
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "compiler_model": "openai/gpt-oss-120b",
+    "generated_blocks": [
+      "prose",
+      "hierarchy",
+      "formula",
+      "catalogue",
+      "catalogue"
+    ],
+    "normalization_attempted": true,
+    "normalization_status": "failed",
+    "verification_plugin": null,
+    "verification_passed": null,
+    "publish_status": "method_only",
+    "publishable": true,
+    "published_blocks": [
+      "prose",
+      "hierarchy",
+      "formula",
+      "catalogue",
+      "catalogue"
+    ],
+    "reasons": [
+      "worked result withheld because source inputs could not be normalized and verified"
+    ]
+  },
+  {
+    "case": "qbm4",
+    "position": 3,
+    "topic_id": "t3",
+    "title": "Balanced and Unbalanced Transportation Problems",
+    "source_pages": [
+      9,
+      52,
+      53,
+      54,
+      65
+    ],
+    "compiler_model": "gemini-3.5-flash-lite",
+    "generated_blocks": [
+      "prose",
+      "catalogue"
+    ],
+    "normalization_attempted": false,
+    "normalization_status": null,
+    "verification_plugin": null,
+    "verification_passed": null,
+    "publish_status": "source_grounded",
+    "publishable": true,
+    "published_blocks": [
+      "prose",
+      "catalogue"
+    ],
+    "reasons": []
+  },
+  {
+    "case": "qbm4",
+    "position": 4,
+    "topic_id": "t4",
+    "title": "Solution Methods Overview",
+    "source_pages": [
+      10,
+      11
+    ],
+    "compiler_model": "gemini-3.5-flash-lite",
+    "generated_blocks": [
+      "prose",
+      "hierarchy",
+      "catalogue",
+      "catalogue",
+      "prose"
+    ],
+    "normalization_attempted": true,
+    "normalization_status": "failed",
+    "verification_plugin": null,
+    "verification_passed": null,
+    "publish_status": "method_only",
+    "publishable": true,
+    "published_blocks": [
+      "prose",
+      "hierarchy",
+      "catalogue",
+      "catalogue",
+      "prose"
+    ],
+    "reasons": [
+      "worked result withheld because source inputs could not be normalized and verified"
+    ]
+  },
+  {
+    "case": "qbm4",
+    "position": 5,
+    "topic_id": "t5",
+    "title": "North-West Corner Method (NWCM)",
+    "source_pages": [
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31
+    ],
+    "compiler_model": "openai/gpt-oss-120b",
+    "generated_blocks": [
+      "flow",
+      "catalogue",
+      "catalogue",
+      "catalogue"
+    ],
+    "normalization_attempted": true,
+    "normalization_status": "ready",
+    "verification_plugin": "transportation",
+    "verification_passed": true,
+    "publish_status": "verified",
+    "publishable": true,
+    "published_blocks": [
+      "flow",
+      "catalogue",
+      "catalogue",
+      "catalogue",
+      "worked_method"
+    ],
+    "reasons": []
+  },
+  {
+    "case": "qbm4",
+    "position": 6,
+    "topic_id": "t6",
+    "title": "Least Cost Method (LCM)",
+    "source_pages": [
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41
+    ],
+    "compiler_model": "openai/gpt-oss-120b",
+    "generated_blocks": [
+      "hierarchy",
+      "catalogue",
+      "formula"
+    ],
+    "normalization_attempted": false,
+    "normalization_status": null,
+    "verification_plugin": null,
+    "verification_passed": null,
+    "publish_status": "source_grounded",
+    "publishable": true,
+    "published_blocks": [
+      "hierarchy",
+      "catalogue",
+      "formula"
+    ],
+    "reasons": []
+  },
+  {
+    "case": "qbm4",
+    "position": 7,
+    "topic_id": "t7",
+    "title": "Vogel's Approximation Method (VAM)",
+    "source_pages": [
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48,
+      49,
+      50,
+      51
+    ],
+    "compiler_model": "openai/gpt-oss-120b",
+    "generated_blocks": [
+      "prose",
+      "flow",
+      "catalogue",
+      "worked_method"
+    ],
+    "normalization_attempted": true,
+    "normalization_status": "ready",
+    "verification_plugin": "transportation_vam",
+    "verification_passed": false,
+    "publish_status": "method_only",
+    "publishable": true,
+    "published_blocks": [
+      "prose",
+      "flow",
+      "catalogue"
+    ],
+    "reasons": [
+      "worked result withheld because source inputs could not be normalized and verified"
+    ]
+  },
+  {
+    "case": "qbm4",
+    "position": 8,
+    "topic_id": "t8",
+    "title": "Unbalanced Problems Solved via Methods",
+    "source_pages": [
+      55,
+      56,
+      57,
+      58,
+      59,
+      60,
+      61,
+      62,
+      63,
+      64,
+      66,
+      67
+    ],
+    "compiler_model": "openai/gpt-oss-120b",
+    "generated_blocks": [
+      "prose",
+      "flow",
+      "flow",
+      "flow"
+    ],
+    "normalization_attempted": true,
+    "normalization_status": "failed",
+    "verification_plugin": null,
+    "verification_passed": null,
+    "publish_status": "method_only",
+    "publishable": true,
+    "published_blocks": [
+      "prose",
+      "flow",
+      "flow",
+      "flow"
+    ],
+    "reasons": [
+      "worked result withheld because source inputs could not be normalized and verified"
+    ]
+  }
+]

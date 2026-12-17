@@ -1,0 +1,125 @@
+{
+  "topic_id": "t1",
+  "title": "Graphical Solution Scope and Basics",
+  "central_idea": "Graphical solutions are restricted to linear programming models with two decision variables to visualize and identify optimal solutions.",
+  "blocks": [
+    {
+      "type": "prose",
+      "title": "Scope and Purpose of Graphical Solutions",
+      "text": "Graphical solutions are limited to linear programming models containing only two decision variables, though they can be used with three variables with great difficulty. This method is used to identify the optimal solution and provides a visualization of how solutions are obtained for a linear programming problem. One decision variable is plotted on the horizontal (X) axis and the other on the vertical (Y) axis.",
+      "source": {
+        "pages": [
+          1,
+          2
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "catalogue",
+      "title": "Graphical Plotting Basics",
+      "items": [
+        {
+          "label": "Horizontal Axis",
+          "explanation": "Used to plot one of the two decision variables (X axis).",
+          "source": {
+            "pages": [
+              2
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Vertical Axis",
+          "explanation": "Used to plot the second decision variable (Y axis).",
+          "source": {
+            "pages": [
+              2
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Nonnegativity Constraints",
+          "explanation": "Correspond to the first or positive quadrant of a graph.",
+          "source": {
+            "pages": [
+              2
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          2
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "worked_method",
+      "title": "Verified graphical solution",
+      "question": "Maximize Z = $40x1 + $50x2 subject to 1x1 + 2x2 <= 40, 4x1 + 3x2 <= 120, x1, x2 >= 0",
+      "givens": [
+        "Max Z = 40x₁ + 50x₂",
+        "1x₁ + 2x₂ <= 40",
+        "4x₁ + 3x₂ <= 120",
+        "x₁, x₂ ≥ 0"
+      ],
+      "steps": [
+        {
+          "label": "Find feasible corner points",
+          "expression": "(0, 0); (0, 20); (24, 8); (30, 0)",
+          "explanation": "The optimum of this two-variable model must occur at a feasible corner point.",
+          "verified": true,
+          "source": {
+            "pages": [
+              3
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Evaluate the objective",
+          "expression": "Z(0,0) = 0; Z(0,20) = 1000; Z(24,8) = 1360; Z(30,0) = 1200",
+          "explanation": "Substitute every feasible corner into the objective function.",
+          "verified": true,
+          "source": {
+            "pages": [
+              3
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Choose the best feasible value",
+          "expression": "x₁ = 24, x₂ = 8; Z = 1360",
+          "explanation": "Select the largest objective value.",
+          "verified": true,
+          "source": {
+            "pages": [
+              3
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "result": "Optimal point (24, 8); objective value 1360.",
+      "source": {
+        "pages": [
+          3
+        ],
+        "span_ids": []
+      },
+      "verification_status": "verified"
+    }
+  ],
+  "covered_source_pages": [
+    1,
+    2
+  ],
+  "unresolved_issues": [],
+  "compiler_model": "gemini-3.5-flash-lite",
+  "prompt_version": "topic-compiler-v3"
+}

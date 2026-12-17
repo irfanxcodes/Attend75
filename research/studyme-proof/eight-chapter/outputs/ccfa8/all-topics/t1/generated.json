@@ -1,0 +1,279 @@
+{
+  "topic_id": "t1",
+  "title": "Computer System Architecture Foundations",
+  "central_idea": "A computer system combines hardware and an operating system, using distinct instruction sets, execution modes, and structural interfaces to bridge user programs and physical components.",
+  "blocks": [
+    {
+      "type": "prose",
+      "title": "Computer System Composition and OS Bridge",
+      "text": "A computer system consists of hardware and an operating system. The operating system acts as a crucial bridge connecting the hardware to user programs.",
+      "source": {
+        "pages": [
+          1
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "hierarchy",
+      "title": "Instruction Set Architecture (ISA)",
+      "root": "ISA represents the set of instructions a processor understands, acting as a boundary between hardware and software where programs written for one ISA cannot run directly on another.",
+      "items": [
+        {
+          "label": "User ISA",
+          "explanation": "Used by application programs.",
+          "source": {
+            "pages": [
+              1
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Full ISA",
+          "explanation": "Used by the operating system.",
+          "source": {
+            "pages": [
+              1
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          1
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "contrast",
+      "title": "Execution Modes",
+      "columns": [
+        "User Mode",
+        "Kernel Mode (Supervisor Mode)"
+      ],
+      "rows": [
+        {
+          "label": "User/System Usage",
+          "values": [
+            "Used by application programs (processes)",
+            "Used by the operating system"
+          ],
+          "source": {
+            "pages": [
+              1
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Hardware Access Level",
+          "values": [
+            "Limited access to hardware",
+            "Full control over hardware"
+          ],
+          "source": {
+            "pages": [
+              1
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          1
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "flow",
+      "title": "System Call Transition",
+      "nodes": [
+        {
+          "label": "Program Request",
+          "explanation": "A program makes a system call when it needs operating system help such as file access.",
+          "source": {
+            "pages": [
+              1
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Mode Shift",
+          "explanation": "Control shifts from user mode to kernel mode to handle the request.",
+          "source": {
+            "pages": [
+              1
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Return Control",
+          "explanation": "After completion of the requested task, control returns back to user mode.",
+          "source": {
+            "pages": [
+              1
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          1
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "catalogue",
+      "title": "Key Interfaces in Architecture",
+      "items": [
+        {
+          "label": "API (Application Programming Interface)",
+          "explanation": "Located between applications and libraries; consists of functions used in programs to let software talk to other software.",
+          "source": {
+            "pages": [
+              1,
+              2
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "ABI (Application Binary Interface)",
+          "explanation": "Located between libraries and the operating system; defines how programs interact at the binary level.",
+          "source": {
+            "pages": [
+              2
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "ISA (Instruction Set Architecture)",
+          "explanation": "Located between the operating system and hardware.",
+          "source": {
+            "pages": [
+              2
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          1,
+          2
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "flow",
+      "title": "Overall Flow",
+      "nodes": [
+        {
+          "label": "Application Programs",
+          "explanation": "Top-level user software layer.",
+          "source": {
+            "pages": [
+              2
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "API",
+          "explanation": "Interface connecting applications to libraries.",
+          "source": {
+            "pages": [
+              2
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Libraries",
+          "explanation": "Intermediate software routines.",
+          "source": {
+            "pages": [
+              2
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "ABI",
+          "explanation": "Interface connecting libraries to the operating system.",
+          "source": {
+            "pages": [
+              2
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Operating System",
+          "explanation": "Manages system resources and execution modes.",
+          "source": {
+            "pages": [
+              2
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "ISA",
+          "explanation": "Interface connecting the operating system to hardware.",
+          "source": {
+            "pages": [
+              2
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Hardware",
+          "explanation": "Underlying physical components.",
+          "source": {
+            "pages": [
+              2
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          2
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "prose",
+      "title": "Key Idea for Virtualization",
+      "text": "Virtualization depends directly on switching between user mode and kernel mode. This control transfer helps manage virtual machines efficiently.",
+      "source": {
+        "pages": [
+          2
+        ],
+        "span_ids": []
+      }
+    }
+  ],
+  "covered_source_pages": [
+    1,
+    2
+  ],
+  "unresolved_issues": [],
+  "compiler_model": "gemini-3.5-flash-lite",
+  "prompt_version": "topic-compiler-v3"
+}

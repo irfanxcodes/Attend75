@@ -1,0 +1,25 @@
+{
+  "topic_id": "t1_concept_of_organizational_culture",
+  "title": "Concept and Role of Organizational Culture",
+  "central_idea": "Organizational culture consists of shared beliefs and values established by leaders and founders that define proper behavior and shape employee perceptions.",
+  "blocks": [
+    {
+      "type": "prose",
+      "title": "Definition and Formation of Organizational Culture",
+      "text": "Organizational culture consists of shared beliefs and values established by leaders and founders. This culture is communicated and reinforced through various methods to shape employee perceptions, behaviors, and understanding. Consequently, an organization's culture defines the proper way to behave within the organization.",
+      "source": {
+        "pages": [
+          2
+        ],
+        "span_ids": []
+      }
+    }
+  ],
+  "covered_source_pages": [
+    1,
+    2
+  ],
+  "unresolved_issues": [],
+  "compiler_model": "gemini-3.5-flash-lite",
+  "prompt_version": "topic-compiler-v3"
+}

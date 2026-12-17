@@ -1,0 +1,91 @@
+{
+  "topic_id": "t2",
+  "title": "Maslow's Need Hierarchy Theory",
+  "central_idea": "Human needs are arranged in a hierarchical structure ranging from foundational survival needs at the bottom to self-actualization at the top, where lower needs must be met before addressing higher ones.",
+  "blocks": [
+    {
+      "type": "hierarchy",
+      "title": "Structure of Maslow's Need Hierarchy",
+      "root": "Need Hierarchy",
+      "items": [
+        {
+          "label": "Self-Actualization Needs",
+          "explanation": "Creative and intellectually oriented needs located at the top of the hierarchy, which become more difficult to satisfy due to interpersonal and environmental barriers.",
+          "source": {
+            "pages": [
+              4
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Physiological Needs",
+          "explanation": "Survival needs located at the bottom of the hierarchy that must be satisfied before an individual can address higher needs.",
+          "source": {
+            "pages": [
+              4
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          4
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "flow",
+      "title": "Progression and Barriers in the Hierarchy",
+      "nodes": [
+        {
+          "label": "Satisfy Survival Needs",
+          "explanation": "An individual must first satisfy lower survival needs at the bottom of the hierarchy.",
+          "source": {
+            "pages": [
+              4
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Address Higher Needs",
+          "explanation": "Once lower needs are met, the individual can move up to satisfy higher needs, though increasing interpersonal and environmental barriers create frustration.",
+          "source": {
+            "pages": [
+              4
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          4
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "prose",
+      "title": "Maslow's Theory at Work",
+      "text": "The theory is applied in the workplace by connecting human needs to organizational rewards and job characteristics. This application encompasses needs ranging from physiological and safety to social, esteem, and self-actualization.",
+      "source": {
+        "pages": [
+          6
+        ],
+        "span_ids": []
+      }
+    }
+  ],
+  "covered_source_pages": [
+    4,
+    5,
+    6
+  ],
+  "unresolved_issues": [],
+  "compiler_model": "gemini-3.5-flash-lite",
+  "prompt_version": "topic-compiler-v3"
+}

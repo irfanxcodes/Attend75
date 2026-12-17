@@ -1,0 +1,24 @@
+{
+  "diagnostics": {
+    "family_id": "topic-t8",
+    "model": null,
+    "seconds": 0,
+    "status": "failed",
+    "schema_errors": [
+      "gemini-3.5-flash-lite: normalized input numbers not found on cited pages: [40.0, 50.0]",
+      "gemini-3.5-flash-lite: normalization confidence too low: 0.5",
+      "gemini-3.5-flash-lite: unresolved ambiguities: ['Complete problem statement and numerical constraints are not visible on the cited pages.']",
+      "openai/gpt-oss-120b: normalization confidence too low: 0.0",
+      "openai/gpt-oss-120b: unresolved ambiguities: ['Missing problem statement details on page 30; unable to extract objective coefficients, constraints, and direction.']"
+    ],
+    "grounding_errors": [],
+    "ambiguities": [],
+    "source_pages": [
+      30,
+      31
+    ]
+  },
+  "normalized": null,
+  "verification": null,
+  "source_discrepancies": []
+}

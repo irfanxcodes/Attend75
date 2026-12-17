@@ -1,0 +1,149 @@
+{
+  "topic_id": "t12",
+  "title": "Network and I/O Virtualization",
+  "central_idea": "Network and I/O virtualization enable multiple virtual machines to share physical network infrastructure and hardware devices through virtual components, switches, and device classifications.",
+  "blocks": [
+    {
+      "type": "prose",
+      "title": "Network Virtualization Overview",
+      "text": "Network virtualization creates multiple virtual networks from physical network infrastructure. It allows virtual machines to communicate with each other and connect to the internet by assigning each VM an IP address, network card, and connection.",
+      "source": {
+        "pages": [
+          33,
+          34,
+          35
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "catalogue",
+      "title": "Key Network Components",
+      "items": [
+        {
+          "label": "VNIC (Virtual Network Interface Card)",
+          "explanation": "Acts as a virtual network card for each virtual machine.",
+          "source": {
+            "pages": [
+              34
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Virtual Switch (Bridge)",
+          "explanation": "Connects virtual machines together and links them to the real network.",
+          "source": {
+            "pages": [
+              34
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Physical NIC",
+          "explanation": "Connects the physical system to the external network.",
+          "source": {
+            "pages": [
+              34
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          34
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "flow",
+      "title": "Network Communication Paths",
+      "nodes": [
+        {
+          "label": "VM to External World",
+          "explanation": "Data flows from the VM through the VNIC, virtual switch, and physical NIC to reach the internet.",
+          "source": {
+            "pages": [
+              34
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "VM to VM (Same System)",
+          "explanation": "Data flows from VM1 through its VNIC, the virtual switch, and the destination VNIC to VM2 without leaving the physical system, providing faster communication.",
+          "source": {
+            "pages": [
+              34
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          34
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "catalogue",
+      "title": "Types of I/O Devices in Virtualization",
+      "items": [
+        {
+          "label": "1. Dedicated Devices",
+          "explanation": "Assigned to only one virtual machine at a time, such as a keyboard, mouse, or monitor, requiring no complex virtualization.",
+          "source": {
+            "pages": [
+              36
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "2. Shared Devices",
+          "explanation": "Used by multiple virtual machines for short periods, such as a network card where virtual versions like VNICs are created.",
+          "source": {
+            "pages": [
+              36
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "3. Spooled Devices",
+          "explanation": "Used one by one in a queue where jobs are stored and processed sequentially, such as a printer.",
+          "source": {
+            "pages": [
+              36,
+              37
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          36,
+          37
+        ],
+        "span_ids": []
+      }
+    }
+  ],
+  "covered_source_pages": [
+    33,
+    34,
+    35,
+    36,
+    37,
+    38
+  ],
+  "unresolved_issues": [],
+  "compiler_model": "gemini-3.5-flash-lite",
+  "prompt_version": "topic-compiler-v3"
+}

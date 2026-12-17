@@ -1,0 +1,208 @@
+{
+  "topic_id": "t7",
+  "title": "Example Problem No. 2: Graphical Maximization Exercise",
+  "central_idea": "The optimal solution of the linear program is found by plotting constraints, identifying the feasible region and its extreme points, and evaluating the objective function at those points.",
+  "blocks": [
+    {
+      "type": "prose",
+      "title": "Problem Statement",
+      "text": "Maximize Z = 4x₁ + 5x₂ subject to x₁ + 2x₂ ≤ 10, 6x₁ + 6x₂ ≤ 36, x₁ ≤ 4, and x₁, x₂ ≥ 0.",
+      "source": {
+        "pages": [
+          27
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "flow",
+      "title": "Solution Procedure",
+      "nodes": [
+        {
+          "label": "Step 1",
+          "explanation": "Plot each constraint as an equality line (Figure 2.23).",
+          "source": {
+            "pages": [
+              27
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Step 2",
+          "explanation": "Shade the region satisfying all inequalities to obtain the feasible solution space (Figure 2.24).",
+          "source": {
+            "pages": [
+              28
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Step 3",
+          "explanation": "Identify the extreme points of the feasible region: A(0,5), B(2,4), C(4,2), D(4,0).",
+          "source": {
+            "pages": [
+              28
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Step 4",
+          "explanation": "Evaluate Z at each extreme point and select the maximum value.",
+          "source": {
+            "pages": [
+              28
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          27,
+          28
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "catalogue",
+      "title": "Extreme Points and Objective Values",
+      "items": [
+        {
+          "label": "A (0, 5)",
+          "explanation": "Z = 4·0 + 5·5 = 25",
+          "source": {
+            "pages": [
+              28
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "B (2, 4)",
+          "explanation": "Z = 4·2 + 5·4 = 28",
+          "source": {
+            "pages": [
+              28
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "C (4, 2)",
+          "explanation": "Z = 4·4 + 5·2 = 26",
+          "source": {
+            "pages": [
+              28
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "D (4, 0)",
+          "explanation": "Z = 4·4 + 5·0 = 16",
+          "source": {
+            "pages": [
+              28
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          28
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "prose",
+      "title": "Optimal Solution",
+      "text": "The highest objective value is Z = 28 at point B (2, 4); thus B is the optimal solution (Figure 2.25).",
+      "source": {
+        "pages": [
+          29
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "worked_method",
+      "title": "Verified graphical solution",
+      "question": "Solve the following model graphically: Maximize Z = 4x1 + 5x2 subject to: x1 + 2x2 <= 10, 6x1 + 6x2 <= 36, x1 <= 4, x1, x2 >= 0",
+      "givens": [
+        "Max Z = 4x₁ + 5x₂",
+        "1x₁ + 2x₂ <= 10",
+        "6x₁ + 6x₂ <= 36",
+        "1x₁ + 0x₂ <= 4",
+        "x₁, x₂ ≥ 0"
+      ],
+      "steps": [
+        {
+          "label": "Find feasible corner points",
+          "expression": "(0, 0); (0, 5); (2, 4); (4, 0); (4, 2)",
+          "explanation": "The optimum of this two-variable model must occur at a feasible corner point.",
+          "verified": true,
+          "source": {
+            "pages": [
+              27,
+              28,
+              29
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Evaluate the objective",
+          "expression": "Z(0,0) = 0; Z(0,5) = 25; Z(2,4) = 28; Z(4,0) = 16; Z(4,2) = 26",
+          "explanation": "Substitute every feasible corner into the objective function.",
+          "verified": true,
+          "source": {
+            "pages": [
+              27,
+              28,
+              29
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Choose the best feasible value",
+          "expression": "x₁ = 2, x₂ = 4; Z = 28",
+          "explanation": "Select the largest objective value.",
+          "verified": true,
+          "source": {
+            "pages": [
+              27,
+              28,
+              29
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "result": "Optimal point (2, 4); objective value 28.",
+      "source": {
+        "pages": [
+          27,
+          28,
+          29
+        ],
+        "span_ids": []
+      },
+      "verification_status": "verified"
+    }
+  ],
+  "covered_source_pages": [
+    27,
+    28,
+    29
+  ],
+  "unresolved_issues": [],
+  "compiler_model": "openai/gpt-oss-120b",
+  "prompt_version": "topic-compiler-v3"
+}

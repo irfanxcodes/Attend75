@@ -1,0 +1,22 @@
+{
+  "diagnostics": {
+    "family_id": "topic-t9",
+    "model": null,
+    "seconds": 0,
+    "status": "failed",
+    "schema_errors": [
+      "gemini-3.5-flash-lite returned no JSON",
+      "openai/gpt-oss-120b: normalization confidence too low: 0.0",
+      "openai/gpt-oss-120b: unresolved ambiguities: ['Unable to locate objective function coefficients, constraint coefficients, RHS values, and direction from provided source.']"
+    ],
+    "grounding_errors": [],
+    "ambiguities": [],
+    "source_pages": [
+      32,
+      33
+    ]
+  },
+  "normalized": null,
+  "verification": null,
+  "source_discrepancies": []
+}

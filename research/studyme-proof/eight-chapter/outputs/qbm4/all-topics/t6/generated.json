@@ -1,0 +1,149 @@
+{
+  "topic_id": "t6",
+  "title": "Least Cost Method (LCM)",
+  "central_idea": "The Least Cost Method selects the lowest unit‑cost cell, allocates the minimum of available supply or demand, eliminates the exhausted row or column (preferring the cell with the largest possible allocation when costs tie), and repeats until all supplies and demands are satisfied, yielding a lower total cost than the North‑West Corner Method.",
+  "blocks": [
+    {
+      "type": "hierarchy",
+      "title": "Step‑by‑step procedure",
+      "root": "Start with the full transportation table",
+      "items": [
+        {
+          "label": "Step 1",
+          "explanation": "Select the cell with the lowest unit cost in the entire table and allocate the smaller of the row’s supply or the column’s demand to that cell.",
+          "source": {
+            "pages": [
+              32
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Step 2",
+          "explanation": "Eliminate the row or column whose supply or demand has been exhausted; if supply equals demand, either the row or column may be removed. When several cells share the lowest cost, choose the one that allows the largest allocation.",
+          "source": {
+            "pages": [
+              32
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Step 3",
+          "explanation": "Repeat the process with the next lowest unit cost, continuing until every supply and demand is satisfied.",
+          "source": {
+            "pages": [
+              32
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          32
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "catalogue",
+      "title": "Key properties of the Least Cost Method",
+      "items": [
+        {
+          "label": "Allocation rule",
+          "explanation": "Always allocate the minimum of the current supply and demand for the chosen cell.",
+          "source": {
+            "pages": [
+              32
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Tie‑breaking rule",
+          "explanation": "If multiple cells share the lowest cost, pick the cell that permits the largest possible allocation.",
+          "source": {
+            "pages": [
+              32
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Termination condition",
+          "explanation": "The algorithm stops when all rows (supplies) and columns (demands) have been exhausted.",
+          "source": {
+            "pages": [
+              32
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Cost advantage",
+          "explanation": "The total transportation cost obtained by LCM is lower than that produced by the North‑West Corner Method.",
+          "source": {
+            "pages": [
+              37
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          32,
+          37
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "formula",
+      "title": "Total transportation cost (example)",
+      "formula_id": "source_formula_1",
+      "display_latex": "\\text{Cost}=8\\times8+10\\times7+20\\times7+40\\times7+70\\times2+40\\times3=814",
+      "variables": [
+        {
+          "symbol": "8",
+          "meaning": "allocation to cell with cost 8"
+        },
+        {
+          "symbol": "10",
+          "meaning": "allocation to cell with cost 10"
+        },
+        {
+          "symbol": "20",
+          "meaning": "allocation to cell with cost 20"
+        },
+        {
+          "symbol": "40",
+          "meaning": "allocation to cell with cost 40"
+        },
+        {
+          "symbol": "70",
+          "meaning": "allocation to cell with cost 70"
+        },
+        {
+          "symbol": "3",
+          "meaning": "allocation to cell with cost 3"
+        }
+      ],
+      "source": {
+        "pages": [
+          37
+        ],
+        "span_ids": []
+      },
+      "verified": false
+    }
+  ],
+  "covered_source_pages": [
+    32,
+    37
+  ],
+  "unresolved_issues": [],
+  "compiler_model": "openai/gpt-oss-120b",
+  "prompt_version": "topic-compiler-v3"
+}

@@ -1,0 +1,24 @@
+{
+  "topic_id": "t1",
+  "title": "Personality Definition",
+  "central_idea": "Personality represents the enduring characteristics and sum total of ways an individual reacts to and interacts with others.",
+  "blocks": [
+    {
+      "type": "prose",
+      "title": "Definition of Personality",
+      "text": "Personality is defined as the sum total of ways in which an individual reacts to and interacts with others. It encompasses the enduring characteristics that describe an individual's behavior.",
+      "source": {
+        "pages": [
+          5
+        ],
+        "span_ids": []
+      }
+    }
+  ],
+  "covered_source_pages": [
+    5
+  ],
+  "unresolved_issues": [],
+  "compiler_model": "gemini-3.5-flash-lite",
+  "prompt_version": "topic-compiler-v3"
+}

@@ -1,0 +1,169 @@
+[
+  {
+    "case": "ob11",
+    "position": 1,
+    "topic_id": "t1_concept_of_organizational_culture",
+    "title": "Concept and Role of Organizational Culture",
+    "source_pages": [
+      1,
+      2
+    ],
+    "compiler_model": "gemini-3.5-flash-lite",
+    "generated_blocks": [
+      "prose"
+    ],
+    "normalization_attempted": false,
+    "normalization_status": null,
+    "verification_plugin": null,
+    "verification_passed": null,
+    "publish_status": "source_grounded",
+    "publishable": true,
+    "published_blocks": [
+      "prose"
+    ],
+    "reasons": []
+  },
+  {
+    "case": "ob11",
+    "position": 2,
+    "topic_id": "t2_workplace_culture_realities_and_cases",
+    "title": "Workplace Culture and Work-Life Cases",
+    "source_pages": [
+      3,
+      4,
+      5,
+      6
+    ],
+    "compiler_model": "gemini-3.5-flash-lite",
+    "generated_blocks": [
+      "source_case",
+      "source_case",
+      "prose",
+      "catalogue"
+    ],
+    "normalization_attempted": false,
+    "normalization_status": null,
+    "verification_plugin": null,
+    "verification_passed": null,
+    "publish_status": "source_grounded",
+    "publishable": true,
+    "published_blocks": [
+      "source_case",
+      "source_case",
+      "prose",
+      "catalogue"
+    ],
+    "reasons": []
+  },
+  {
+    "case": "ob11",
+    "position": 3,
+    "topic_id": "t3_creating_and_sustaining_culture",
+    "title": "Creating and Sustaining Culture",
+    "source_pages": [
+      7,
+      8,
+      9,
+      10
+    ],
+    "compiler_model": "gemini-3.5-flash-lite",
+    "generated_blocks": [
+      "flow",
+      "catalogue"
+    ],
+    "normalization_attempted": false,
+    "normalization_status": null,
+    "verification_plugin": null,
+    "verification_passed": null,
+    "publish_status": "source_grounded",
+    "publishable": true,
+    "published_blocks": [
+      "flow",
+      "catalogue"
+    ],
+    "reasons": []
+  },
+  {
+    "case": "ob11",
+    "position": 4,
+    "topic_id": "t4_stages_in_socialization_process",
+    "title": "Stages in the Socialization Process",
+    "source_pages": [
+      11,
+      12
+    ],
+    "compiler_model": "gemini-3.5-flash-lite",
+    "generated_blocks": [
+      "flow"
+    ],
+    "normalization_attempted": false,
+    "normalization_status": null,
+    "verification_plugin": null,
+    "verification_passed": null,
+    "publish_status": "source_grounded",
+    "publishable": true,
+    "published_blocks": [
+      "flow"
+    ],
+    "reasons": []
+  },
+  {
+    "case": "ob11",
+    "position": 5,
+    "topic_id": "t5_elements_and_transmission_of_culture",
+    "title": "Elements and Transmission of Culture",
+    "source_pages": [
+      13,
+      14,
+      15,
+      16
+    ],
+    "compiler_model": "gemini-3.5-flash-lite",
+    "generated_blocks": [
+      "catalogue",
+      "contrast",
+      "catalogue",
+      "source_case"
+    ],
+    "normalization_attempted": false,
+    "normalization_status": null,
+    "verification_plugin": null,
+    "verification_passed": null,
+    "publish_status": "source_grounded",
+    "publishable": true,
+    "published_blocks": [
+      "catalogue",
+      "contrast",
+      "catalogue",
+      "source_case"
+    ],
+    "reasons": []
+  },
+  {
+    "case": "ob11",
+    "position": 6,
+    "topic_id": "t6_cross_cultural_dimensions_and_communication",
+    "title": "Cross-Cultural Dimensions and Communication",
+    "source_pages": [
+      17,
+      18,
+      19
+    ],
+    "compiler_model": "gemini-3.5-flash-lite",
+    "generated_blocks": [
+      "prose",
+      "catalogue"
+    ],
+    "normalization_attempted": false,
+    "normalization_status": null,
+    "verification_plugin": null,
+    "verification_passed": null,
+    "publish_status": "source_grounded",
+    "publishable": true,
+    "published_blocks": [
+      "prose",
+      "catalogue"
+    ],
+    "reasons": []
+  }
+]

@@ -1,0 +1,66 @@
+{
+  "topic_id": "t1",
+  "title": "Assignment Problem Definition and Context",
+  "central_idea": "Management assigns personnel, jobs, machines, or salespersons to locations or projects with the objective of minimizing total cost.",
+  "blocks": [
+    {
+      "type": "prose",
+      "title": "Business Context and Objective",
+      "text": "Management frequently needs to assign personnel, jobs, machines, or salespersons to various locations, territories, or projects. Specifically, when considering the assignment of $n$ jobs to $n$ workers, assigning Job $i$ to worker $j$ incurs a specific cost $C_{ij}$. The primary objective is to make these assignments so that the total cost is minimized.",
+      "source": {
+        "pages": [
+          2
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "catalogue",
+      "title": "Assignment Cost Examples",
+      "items": [
+        {
+          "label": "Job 1 Costs",
+          "explanation": "Costs for assigning Job 1 to workers are C11 = 8, C12 = 9, and C13 = 7.",
+          "source": {
+            "pages": [
+              2
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Job 2 Costs",
+          "explanation": "Costs for assigning Job 2 to workers are C21 = 4, C22 = 3, and C23 = 5.",
+          "source": {
+            "pages": [
+              2
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Job 3 Costs",
+          "explanation": "Costs for assigning Job 3 to workers are C31 = 8, C32 = 5, and C33 = 6.",
+          "source": {
+            "pages": [
+              2
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          2
+        ],
+        "span_ids": []
+      }
+    }
+  ],
+  "covered_source_pages": [
+    2
+  ],
+  "unresolved_issues": [],
+  "compiler_model": "gemini-3.5-flash-lite",
+  "prompt_version": "topic-compiler-v3"
+}

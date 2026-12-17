@@ -1,0 +1,184 @@
+{
+  "topic_id": "t12",
+  "title": "Fast-Food Drive-Up Window and Clinic Problems",
+  "central_idea": "Waiting line performance metrics and probabilities are evaluated for single-server M/M/1 queueing models using customer arrival and service rates.",
+  "blocks": [
+    {
+      "type": "prose",
+      "title": "Kendall's Notation for the Single-Server Model",
+      "text": "The queueing model is formally denoted in Kendall's notation as M/M/1:∞/∞. This shorthand designates Markovian (Poisson) arrivals, Markovian (exponential) service times, a single server, infinite queue capacity, and an infinite calling population.",
+      "source": {
+        "pages": [
+          17
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "catalogue",
+      "title": "Clinic Single-Doctor Queue Formulation",
+      "items": [
+        {
+          "label": "System Parameters",
+          "explanation": "Arrival rate \\lambda = 8/\\text{hour} (Poisson arrival) and doctor service rate \\mu = 9/\\text{hour} (exponential service).",
+          "source": {
+            "pages": [
+              22,
+              23
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Direct Entry Probability",
+          "explanation": "A customer walks directly into the doctor's room without joining a queue when there is no one currently in the system.",
+          "source": {
+            "pages": [
+              22,
+              23
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Zero Queue Probability",
+          "explanation": "No queue exists when there is either zero or exactly one customer in the system.",
+          "source": {
+            "pages": [
+              22,
+              23
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Probability of 10 Customers",
+          "explanation": "Evaluates the probability of observing exactly 10 customers within the clinic system.",
+          "source": {
+            "pages": [
+              22,
+              23
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Expected Performance Metrics",
+          "explanation": "Includes finding the expected number of patients in the system and the expected waiting time in the queue.",
+          "source": {
+            "pages": [
+              22
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          22,
+          23
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "worked_method",
+      "title": "Verified M/M/1 solution",
+      "question": "Assume a drive-up window at a fast-food restaurant. Customers arrive at the rate of 25 per hour. The employee can serve one customer every two minutes. Assume Poisson arrival and exponential service rates. Determine: A) What is the average utilization of the employee? B) What is the average number of customers in line? C) What is the average number of customers in the system? D) What is the average waiting time in line? E) What is the average waiting time in the system? F) What is the probability that exactly two cars will be in the system?",
+      "givens": [
+        "Arrival rate λ = 25 per hour",
+        "Mean service time = 2 minutes"
+      ],
+      "steps": [
+        {
+          "label": "Convert and compare the rates",
+          "expression": "λ = 25/hour; μ = 30/hour; ρ = 0.8333",
+          "explanation": "A stable M/M/1 queue requires the service rate to exceed the arrival rate.",
+          "verified": true,
+          "source": {
+            "pages": [
+              17,
+              18,
+              19,
+              20,
+              21
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Find customers in line and system",
+          "expression": "Lq = 4.1667; Ls = 5.0000",
+          "explanation": "Lq counts the average waiting in line; Ls includes the customer in service.",
+          "verified": true,
+          "source": {
+            "pages": [
+              17,
+              18,
+              19,
+              20,
+              21
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Find waiting times",
+          "expression": "Wq = 10.0000 minutes; Ws = 12.0000 minutes",
+          "explanation": "Convert the calculated hours to minutes.",
+          "verified": true,
+          "source": {
+            "pages": [
+              17,
+              18,
+              19,
+              20,
+              21
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Find probability of exactly 2",
+          "expression": "P2 = 0.115741",
+          "explanation": "Apply the M/M/1 system-size probability formula.",
+          "verified": true,
+          "source": {
+            "pages": [
+              17,
+              18,
+              19,
+              20,
+              21
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "result": "ρ=0.8333; Lq=4.1667; Ls=5.0000; Wq=10.0000 min; Ws=12.0000 min; P2=0.115741",
+      "source": {
+        "pages": [
+          17,
+          18,
+          19,
+          20,
+          21
+        ],
+        "span_ids": []
+      },
+      "verification_status": "verified"
+    }
+  ],
+  "covered_source_pages": [
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23
+  ],
+  "unresolved_issues": [],
+  "compiler_model": "gemini-3.8-flash",
+  "prompt_version": "topic-compiler-v3"
+}

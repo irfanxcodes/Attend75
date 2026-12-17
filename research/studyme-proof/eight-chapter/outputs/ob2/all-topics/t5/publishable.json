@@ -1,0 +1,124 @@
+{
+  "topic_id": "t5",
+  "title": "Values",
+  "central_idea": "Values are stable beliefs containing judgmental elements that lay the foundation for understanding attitudes and motivations, categorizing into terminal and instrumental types while heavily influencing modern workforce priorities.",
+  "blocks": [
+    {
+      "type": "prose",
+      "title": "Definition and Nature of Values",
+      "text": "Values are long-lasting and stable beliefs regarding what is good, desirable, proper, or bad and undesirable. In organizational behavior, they represent collective conceptions and individual ideas about what is right and desirable, incorporating a judgmental element. These beliefs lay the foundation for understanding people's attitudes and motivations while influencing their perceptions.",
+      "source": {
+        "pages": [
+          19,
+          20
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "contrast",
+      "title": "Terminal vs. Instrumental Values",
+      "columns": [
+        "Terminal Values",
+        "Instrumental Values"
+      ],
+      "rows": [
+        {
+          "label": "Definition",
+          "values": [
+            "Refers to desirable end-states and goals a person wants to achieve during their lifetime.",
+            "Refers to preferable modes of behavior or means of achieving terminal values."
+          ],
+          "source": {
+            "pages": [
+              21
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Examples",
+          "values": [
+            "Prosperity and economic success, Freedom, Health and well-being",
+            "Self-improvement, Autonomy and self-reliance, Personal discipline, kindness, Ambition, Goal-orientation"
+          ],
+          "source": {
+            "pages": [
+              21
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          21
+        ],
+        "span_ids": []
+      }
+    },
+    {
+      "type": "catalogue",
+      "title": "Dominant Workforce and Gen Z Values",
+      "items": [
+        {
+          "label": "Compensation and Career Growth",
+          "explanation": "Gen Z professionals prioritize pay hikes, growth, and career advancement, though frequent job changes are often linked to unmet expectations in learning rather than pay alone.",
+          "source": {
+            "pages": [
+              22,
+              25
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Flexibility and Work-Life Balance",
+          "explanation": "Younger workforces heavily emphasize flexibility, hybrid work models, work-life balance, and unique perks like unlimited sick leave or time off for family and personal interests to prevent burnout.",
+          "source": {
+            "pages": [
+              23,
+              24,
+              25
+            ],
+            "span_ids": []
+          }
+        },
+        {
+          "label": "Wellbeing and Purpose",
+          "explanation": "Mental health, employee wellbeing, and organizational purpose drive Gen Z workplace dynamics, leading companies to introduce initiatives like mental health days and happiness offices.",
+          "source": {
+            "pages": [
+              23,
+              24,
+              25
+            ],
+            "span_ids": []
+          }
+        }
+      ],
+      "source": {
+        "pages": [
+          22,
+          23,
+          24,
+          25
+        ],
+        "span_ids": []
+      }
+    }
+  ],
+  "covered_source_pages": [
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25
+  ],
+  "unresolved_issues": [],
+  "compiler_model": "gemini-3.5-flash-lite",
+  "prompt_version": "topic-compiler-v3"
+}
