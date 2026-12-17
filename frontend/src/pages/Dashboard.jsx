@@ -11,6 +11,7 @@ import Walkthrough, { hasCompletedWalkthrough } from '../components/common/Walkt
 import DemoWalkthrough, { hasDemoWalkthroughCompleted } from '../components/common/DemoWalkthrough'
 import useAppStore from '../hooks/useAppStore'
 import { fetchAttendance, isSessionExpiredError } from '../services/attendanceApi'
+import { shouldRefreshCmrAttendanceOnForeground } from '../services/cmrAttendanceRefresh'
 import { calculatePrediction } from '../utils/calculations'
 import { loadAttendanceSnapshot } from '../services/sessionPersistence'
 import StaleDataBadge from '../components/common/StaleDataBadge'
@@ -55,6 +56,7 @@ function Dashboard() {
 
   const prediction = useMemo(() => calculatePrediction(subjects, selectedTarget), [subjects, selectedTarget])
   const hasSyncedSavedSemester = useRef(false)
+  const lastCmrAttendanceRefreshAtRef = useRef(Date.now())
   const [activeAd, setActiveAd] = useState(null)
   const subjectsListRef = useRef(null)
   const [showAllSubjects, setShowAllSubjects] = useState(false)
@@ -102,11 +104,37 @@ function Dashboard() {
       actions.setSessionSemesters(result.semesters, result.selectedSemester, result.programs, result.selectedProgram)
       if (result.selectedSemester) window.localStorage.setItem('attend75.selectedSemester', result.selectedSemester)
       if (result.selectedProgram) window.localStorage.setItem('attend75.selectedProgram', result.selectedProgram)
+      if (session.collegeId === 'cmr') lastCmrAttendanceRefreshAtRef.current = Date.now()
     } catch (error) {
       if (isSessionExpiredError(error)) { actions.logout(); window.localStorage.removeItem('attend75.selectedSemester'); window.localStorage.removeItem('attend75.selectedProgram'); navigate('/login', { replace: true }); return }
       actions.setError(error.message)
     } finally { actions.setLoading(false) }
   }, [actions, isDemo, navigate, session.collegeId, session.selectedProgram, session.selectedSemester, session.token, user.rollNumber])
+
+  // CMR attendance changes throughout the day. When the installed app or tab
+  // returns from the background, fetch the profile again instead of requiring
+  // a logout/login. The cooldown prevents rapid app switching from hammering DHONDI.
+  useEffect(() => {
+    if (isDemo || session.collegeId !== 'cmr' || !session.token) return undefined
+
+    const refreshWhenVisible = () => {
+      if (document.visibilityState !== 'visible') return
+      const now = Date.now()
+      if (!shouldRefreshCmrAttendanceOnForeground({
+        collegeId: session.collegeId,
+        lastRefreshAt: lastCmrAttendanceRefreshAtRef.current,
+        now,
+      })) return
+
+      // Reserve the refresh before starting it so duplicate visibility events
+      // cannot issue concurrent force-refresh requests.
+      lastCmrAttendanceRefreshAtRef.current = now
+      void handleRefresh()
+    }
+
+    document.addEventListener('visibilitychange', refreshWhenVisible)
+    return () => document.removeEventListener('visibilitychange', refreshWhenVisible)
+  }, [handleRefresh, isDemo, session.collegeId, session.token])
 
   const handleSemesterChange = useCallback(async (semesterId) => {
     actions.setSelectedSemester(semesterId)

@@ -22,6 +22,9 @@ class SessionRecord:
     expires_at: float
     college_id: str = DEFAULT_COLLEGE_ID
     portal_login_id: str | None = None
+    # Encrypted and process-local. Used only to renew an expired CMR portal
+    # cookie during this Attend75 session; never returned or persisted.
+    encrypted_portal_password: str | None = None
     attendance_percent: float | None = None
     user_agent: str | None = None
     event_count: int = 0
@@ -98,6 +101,7 @@ class SessionStore:
         selected_semester_label: str | None = None,
         college_id: str = DEFAULT_COLLEGE_ID,
         portal_login_id: str | None = None,
+        encrypted_portal_password: str | None = None,
     ) -> SessionRecord:
         token = secrets.token_urlsafe(24)
         now = time.time()
@@ -112,6 +116,7 @@ class SessionStore:
             expires_at=now + self._session_ttl_seconds,
             college_id=normalize_college_id(college_id),
             portal_login_id=(portal_login_id or "").strip() or None,
+            encrypted_portal_password=(encrypted_portal_password or "").strip() or None,
             attendance_percent=attendance_percent,
             user_agent=(user_agent or "").strip() or None,
             event_count=0,

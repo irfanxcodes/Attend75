@@ -451,6 +451,33 @@ def test_scraper_login_and_semester_switch_share_normalized_attendance_contract(
     }
 
 
+def test_scraper_force_refresh_bypasses_cmr_attendance_and_profile_caches():
+    initial_html = fixture("profile.html")
+    updated_html = initial_html.replace(
+        "<td>40</td><td>30</td><td>10</td><td>75%</td>",
+        "<td>40</td><td>31</td><td>9</td><td>77.5%</td>",
+        1,
+    )
+    session = ScriptedSession(
+        gets=[
+            FakeResponse(initial_html, url="https://app.dhondi.ai/profile"),
+            FakeResponse(updated_html, url="https://app.dhondi.ai/profile"),
+        ]
+    )
+    scraper = CmrPortalScraper(session=session)
+    scraper._authenticator = StubAuthenticator()
+
+    login = scraper.login("9000000000", "test-password")
+    cached = scraper.fetch_attendance_for_semester()
+    refreshed = scraper.fetch_attendance_for_semester(force_refresh=True)
+
+    assert login["attendance"][0]["attended"] == "30"
+    assert cached["attendance"][0]["attended"] == "30"
+    assert refreshed["attendance"][0]["attended"] == "31"
+    assert refreshed["attendance"][0]["attendance"] == "77.5%"
+    assert len(session.get_calls) == 2
+
+
 def test_scraper_fetches_and_caches_latest_mid_exam_marks():
     session = ScriptedSession(
         gets=[

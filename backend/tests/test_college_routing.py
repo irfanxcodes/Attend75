@@ -163,6 +163,7 @@ def test_auth_service_routes_cmr_without_touching_icfai_tiers_or_registry(monkey
         lambda: (_ for _ in ()).throw(AssertionError("ICFAI tier routing was called")),
     )
     monkeypatch.setattr(auth_service, "_prefetch_marks_after_login_enabled", lambda: False)
+    monkeypatch.setattr(auth_service.credential_crypto_service, "encrypt", lambda value: f"encrypted:{value}")
     monkeypatch.setattr(auth_service, "register_student_login", lambda *args, **kwargs: registry_calls.append((args, kwargs)))
     monkeypatch.setattr(
         cmr_student_service,
@@ -201,9 +202,57 @@ def test_auth_service_routes_cmr_without_touching_icfai_tiers_or_registry(monkey
     assert fake_store.created_with["roll_number"] == "24CMR0001"
     assert fake_store.created_with["portal_login_id"] == "9000000000"
     assert fake_store.created_with["college_id"] == "cmr"
+    assert fake_store.created_with["portal_login_id"] == "9000000000"
+    assert fake_store.created_with["encrypted_portal_password"] == "encrypted:secret"
     assert result["token"] == "cmr-token"
     assert result["roll_number"] == "24CMR0001"
     assert result["college_id"] == "cmr"
+
+
+def test_cmr_expired_portal_cookie_reauthenticates_with_process_local_encrypted_credential(monkeypatch):
+    login_calls = []
+    callback = object()
+
+    class FakeScraper:
+        on_authenticated = callback
+
+        def login(self, roll_number, password):
+            login_calls.append((roll_number, password, self.on_authenticated))
+            return {"attendance": []}
+
+    record = SimpleNamespace(
+        college_id="cmr",
+        roll_number="24CMR0001",
+        portal_login_id="9000000000",
+        encrypted_portal_password="ciphertext",
+        scraper=FakeScraper(),
+    )
+    monkeypatch.setattr(
+        auth_service.credential_crypto_service,
+        "decrypt",
+        lambda value: "secret" if value == "ciphertext" else None,
+    )
+
+    assert auth_service._try_refresh_portal_session(record) is True
+    assert login_calls == [("9000000000", "secret", None)]
+    assert record.scraper.on_authenticated is callback
+
+
+def test_cmr_refresh_fails_closed_without_a_session_credential(monkeypatch):
+    monkeypatch.setattr(
+        auth_service,
+        "SessionLocal",
+        lambda: (_ for _ in ()).throw(AssertionError("CMR must not query ICFAI credentials")),
+    )
+    record = SimpleNamespace(
+        college_id="cmr",
+        roll_number="24CMR0001",
+        portal_login_id="9000000000",
+        encrypted_portal_password=None,
+        scraper=SimpleNamespace(),
+    )
+
+    assert auth_service._try_refresh_portal_session(record) is False
 
 
 def test_async_login_job_propagates_college_id(monkeypatch):
