@@ -10,6 +10,7 @@ import pytest
 
 from services.timetable_service import (
     _build_student_classes,
+    _clean_faculty,
     _match_student_classes,
     _resolve_student_semester,
     _schedule_excludes_semester,
@@ -92,6 +93,12 @@ def test_partial_match_expands_within_own_semester_only():
     classes, _ = _build_student_classes(SCHEDULE, subjects, 5)
     assert {c["semester"] for c in classes} == {"5"}
     assert "FM" in {c["course"] for c in classes}
+
+
+def test_faculty_placeholders_are_not_displayed_as_names():
+    assert _clean_faculty("0") == ""
+    assert _clean_faculty(" N/A ") == ""
+    assert _clean_faculty("Saubhagya Bhalla") == "Saubhagya Bhalla"
 
 
 def test_sem6_bba_inserted_letter_aliases_resolve_full_timetable():

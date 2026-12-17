@@ -23,12 +23,18 @@ _timetable_cache: dict[int, dict] = {}  # notice_id -> {parsed_at, schedule}
 
 # Increment this whenever the parser or subject matching logic changes so stale
 # cache entries are dropped.
-_PARSER_VERSION = 12
+_PARSER_VERSION = 13
 
 _ROMAN_VALUES = {
     'I': 1, 'II': 2, 'III': 3, 'IV': 4, 'V': 5, 'VI': 6,
     'VII': 7, 'VIII': 8, 'IX': 9, 'X': 10, 'XI': 11, 'XII': 12,
 }
+
+
+def _clean_faculty(value) -> str:
+    """Hide empty spreadsheet/PDF placeholders instead of naming them as faculty."""
+    faculty = str(value or "").strip()
+    return "" if faculty.upper() in {"0", "-", "—", "N/A", "NA"} else faculty
 
 
 def _semester_number(value) -> int | None:
@@ -1479,7 +1485,7 @@ def _parse_timetable_from_text(text: str) -> list[dict]:
             i = 0
             while i < len(data_cells) and day_idx < len(days):
                 course_raw = data_cells[i].strip()
-                faculty    = data_cells[i + 1].strip() if i + 1 < len(data_cells) else ""
+                faculty    = _clean_faculty(data_cells[i + 1] if i + 1 < len(data_cells) else "")
                 sem_raw    = data_cells[i + 2].strip() if i + 2 < len(data_cells) else ""
                 sem        = _clean_sem(sem_raw)
 
