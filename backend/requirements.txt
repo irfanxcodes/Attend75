@@ -50,6 +50,7 @@ instructor==1.8.3
 # PDF parsing — better table/image/metadata extraction alongside pdfplumber
 # pymupdf still used by timetable_ocr.py for image/OCR timetable uploads
 pymupdf==1.26.1
+numpy==2.5.5
 
 # ── Docling — unified document parser for AI Lesson Player ────────────────
 # docling-slim: pure-Python wheel, no Rust compilation needed.

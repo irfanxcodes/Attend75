@@ -16,6 +16,8 @@ function getBase() {
   return 'http://127.0.0.1:8000'
 }
 
+function authHeaders(token) { return { Authorization: `Bearer ${token}` } }
+
 // ── Upload ─────────────────────────────────────────────────────────────────
 
 export async function uploadChapterPdf({ token, subjectId, chapterKey, chapterTitle, file, skipFilenameCheck = false }) {
@@ -59,6 +61,12 @@ export async function getAvailableChapters({ token, subjectId }) {
   if (!res.ok) throw new Error(`Failed to fetch available chapters (${res.status})`)
   return res.json()
 }
+
+// ── Adaptive compiler ──────────────────────────────────────────────────────
+async function adaptiveGet(path,token){const res=await fetch(`${getBase()}${path}`,{headers:authHeaders(token)});const body=await res.json().catch(()=>({}));if(!res.ok){const e=new Error(body.detail||`Adaptive request failed (${res.status})`);e.status=res.status;throw e}return body}
+export const getCompilationStatus=({token,uploadId})=>adaptiveGet(`/studyme/chapters/${encodeURIComponent(uploadId)}/compilation/status`,token)
+export const getAdaptiveChapterMap=({token,uploadId})=>adaptiveGet(`/studyme/chapters/${encodeURIComponent(uploadId)}/chapter-map`,token)
+export const getAdaptiveTopic=({token,uploadId,topicId})=>adaptiveGet(`/studyme/chapters/${encodeURIComponent(uploadId)}/topics/${encodeURIComponent(topicId)}`,token)
 
 // ── Delete / Restore Chapter ───────────────────────────────────────────────
 

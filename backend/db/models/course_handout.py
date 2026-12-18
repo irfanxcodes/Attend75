@@ -14,6 +14,7 @@ class CourseHandout(Base):
     __tablename__ = "course_handouts"
 
     id = Column(String(36), primary_key=True, default=_new_uuid)
+    college_id = Column(String(16), nullable=False, default="icfai", index=True)
     subject_id = Column(String(64), nullable=False, index=True)  # e.g. "shac441" or "ma"
     subject_code = Column(String(32), nullable=True)             # e.g. "SHAC441"
     subject_name = Column(String(256), nullable=False)

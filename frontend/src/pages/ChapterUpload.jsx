@@ -19,6 +19,7 @@ import {
 } from '../services/lessonApi'
 import ThemeFonts from '../components/subject/ThemeFonts'
 import { THEME_STYLES, pickSubjectTheme, splitTitle } from '../components/subject/subjectTheme'
+import { lessonDestination } from '../utils/lessonDestination'
 
 const POLL_INTERVAL_MS = 4000
 const MAX_POLLS = 90
@@ -588,7 +589,7 @@ export default function ChapterUpload() {
         setStatus(s)
         if (['ready', 'ready_low_coverage'].includes(s.upload_status)) {
           clearInterval(pollRef.current)
-          if (s.script_id) setTimeout(() => navigate(`/app/study/${subjectId}/${s.script_id}/workspace`), 1500)
+          if (s.script_id) setTimeout(() => navigate(lessonDestination(subjectId, s)), 1500)
         } else if (s.upload_status === 'failed') {
           clearInterval(pollRef.current)
           setError(s.error_message || 'Processing failed. Please try again.')
@@ -653,9 +654,9 @@ export default function ChapterUpload() {
         file,
       })
       if (result.already_processed && result.script_id) {
-        setStatus({ upload_status: 'duplicate', script_id: result.script_id })
+        setStatus({ ...result, upload_status: 'duplicate' })
         setUploading(false)
-        setTimeout(() => navigate(`/app/study/${subjectId}/${result.script_id}/workspace`), 2000)
+        setTimeout(() => navigate(lessonDestination(subjectId, result)), 2000)
         return
       }
       setStatus({ upload_status: 'pending', chapter_key: finalChapterKey })
@@ -715,7 +716,7 @@ export default function ChapterUpload() {
         <LessonList
           theme={theme}
           chapters={available}
-          onStart={(ch) => navigate(`/app/study/${subjectId}/${ch.script_id}/workspace`)}
+          onStart={(ch) => navigate(lessonDestination(subjectId, ch))}
           onDelete={handleDelete}
           deletingId={deletingId}
         />

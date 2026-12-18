@@ -153,6 +153,9 @@ async def startup_event() -> None:
         )
         return
 
+    from services.study_compilation_service import worker as study_compilation_worker
+    study_compilation_worker.start()
+
     # Run retention once safely at startup, then continue daily.
     from services.retention_service import retention_scheduler, run_retention_cleanup
     history_deleted, queue_deleted = run_retention_cleanup()
@@ -184,6 +187,8 @@ async def startup_event() -> None:
 
 @app.on_event("shutdown")
 async def shutdown_event() -> None:
+    from services.study_compilation_service import worker as study_compilation_worker
+    study_compilation_worker.stop()
     from services.notice_scheduler import notice_scheduler
     notice_scheduler.stop()
     from services.retention_service import retention_scheduler

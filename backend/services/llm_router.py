@@ -20,6 +20,7 @@ from litellm import completion, embedding
 from services.llm_config import (
     DOUBT_FALLBACK_CHAIN,
     EMBEDDING_FALLBACK_CHAIN,
+    EMBEDDING_DIMENSIONS,
     INGESTION_FALLBACK_CHAIN,
 )
 
@@ -94,7 +95,7 @@ _setup_provider_env()
 
 def _call_gemini_direct(
     messages: list[dict],
-    model_name: str = "gemini-2.0-flash",
+    model_name: str = "gemini-3.5-flash-lite",
     max_tokens: int = 4096,
     temperature: float = 0.1,
 ) -> str:
@@ -262,11 +263,13 @@ def embed_with_fallback(text: str) -> tuple[list[float], str]:
                 resp = requests.post(
                     url,
                     headers={"x-goog-api-key": key, "Content-Type": "application/json"},
-                    json={"model": f"models/{model_name}", "content": {"parts": [{"text": text[:8000]}]}},
+                    json={"model": f"models/{model_name}", "content": {"parts": [{"text": text[:8000]}]}, "outputDimensionality": EMBEDDING_DIMENSIONS},
                     timeout=30,
                 )
                 resp.raise_for_status()
                 vector = resp.json()["embedding"]["values"]
+                if len(vector) != EMBEDDING_DIMENSIONS:
+                    raise ValueError(f"Expected {EMBEDDING_DIMENSIONS} embedding dimensions, got {len(vector)}")
                 ms = int((time.monotonic() - t0) * 1000)
                 logger.info("[LLMRouter] Gemini embedding success: %s (dims=%d)", model, len(vector))
                 _log_llm_call("embedding", model, success=True, fallback_index=idx, duration_ms=ms)
@@ -283,6 +286,8 @@ def embed_with_fallback(text: str) -> tuple[list[float], str]:
             logger.info("[LLMRouter] Trying embedding: %s", model)
             response = embedding(model=model, input=[text])
             vector = response.data[0]["embedding"]
+            if len(vector) != EMBEDDING_DIMENSIONS:
+                raise ValueError(f"Expected {EMBEDDING_DIMENSIONS} embedding dimensions, got {len(vector)}")
             ms = int((time.monotonic() - t0) * 1000)
             logger.info("[LLMRouter] Embedding success: %s (dims=%d)", model, len(vector))
             _log_llm_call("embedding", model, success=True, fallback_index=idx, duration_ms=ms)

@@ -24,43 +24,26 @@ import os
 # Strategy: Gemini first (best quality + large context), Groq as solid fallback.
 # Gemini models marked with quota issues are demoted to avoid slow failures.
 INGESTION_FALLBACK_CHAIN = [
-    # Tier 1 — primary (fast, free)
-    "gemini/gemini-3.5-flash-lite",                          # 15 RPM free, 1M ctx
-    "groq/llama-3.3-70b-versatile",                          # fast, 8K output
-    # Tier 2 — secondary Gemini
-    "gemini/gemini-3.5-flash",
-    "gemini/gemini-3.6-flash",
-    # Tier 3 — additional providers (tested & working)
-    "mistral/mistral-small-latest",
-    "cohere/command-r",
-    "groq/llama-3.1-8b-instant",
-    # Tier 4 — last resort
-    "openrouter/nvidia/nemotron-3-super-120b-a12b:free",
+    "gemini/gemini-3.5-flash-lite",
+    "groq/openai/gpt-oss-120b",
+    "gemini/gemini-3.8-flash",
+    "groq/openai/gpt-oss-20b",
 ]
-
 # ── DOUBT CHAIN ───────────────────────────────────────────────────────────
 # Called per student doubt during lesson playback.
 DOUBT_FALLBACK_CHAIN = [
-    # Tier 1 — fast response
-    "groq/llama-3.3-70b-versatile",
-    "groq/llama-3.1-8b-instant",
-    # Tier 2 — Gemini
+    "groq/openai/gpt-oss-20b",
+    "groq/openai/gpt-oss-120b",
     "gemini/gemini-3.5-flash-lite",
-    "gemini/gemini-3.5-flash",
-    # Tier 3 — additional
-    "mistral/mistral-small-latest",
-    "cohere/command-r",
-    # Tier 4 — last resort
-    "openrouter/nvidia/nemotron-3-super-120b-a12b:free",
+    "gemini/gemini-3.8-flash",
 ]
-
 # ── EMBEDDING CHAIN ───────────────────────────────────────────────────────
 # Called once per chunk during ingestion, and once per doubt question.
 # Strategy: Mistral primary (confirmed 1024 dims), Gemini secondary.
 EMBEDDING_FALLBACK_CHAIN = [
     "mistral/mistral-embed",                 # confirmed working, 1024 dims
-    "cohere/embed-multilingual-light-v3.0",  # confirmed working, 384 dims
-    "gemini/gemini-embedding-001",           # confirmed working, 3072 dims
+    "cohere/embed-multilingual-v3.0",
+    "gemini/gemini-embedding-001",
 ]
 
 # Dimension of embeddings from the PRIMARY model (mistral-embed = 1024)

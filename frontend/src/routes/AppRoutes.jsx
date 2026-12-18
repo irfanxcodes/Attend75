@@ -29,6 +29,7 @@ const StudyMe = lazy(() => import('../pages/StudyMe'))
 const SubjectDetail = lazy(() => import('../pages/SubjectDetail'))
 const LessonPlayer = lazy(() => import('../pages/LessonPlayer'))
 const WorkspacePlayer = lazy(() => import('../pages/WorkspacePlayer'))
+const AdaptiveLesson = lazy(() => import('../pages/AdaptiveLesson'))
 const ChapterUpload = lazy(() => import('../pages/ChapterUpload'))
 const AdminLogin = lazy(() => import('../pages/admin/AdminLogin'))
 const AdminDashboard = lazy(() => import('../pages/admin/AdminDashboard'))
@@ -391,6 +392,7 @@ function AppRoutes() {
         <Route element={<ProtectedFullScreen isAuthBootstrapComplete={isAuthBootstrapComplete} />}>
           <Route path="/app/study/:subjectId/:lessonId/play" element={<CapabilityRoute capability="studyTools"><LessonPlayer /></CapabilityRoute>} />
           <Route path="/app/study/:subjectId/:lessonId/workspace" element={<CapabilityRoute capability="studyTools"><WorkspacePlayer /></CapabilityRoute>} />
+          <Route path="/app/study/:subjectId/:uploadId/adaptive" element={<CapabilityRoute capability="studyTools"><AdaptiveLesson /></CapabilityRoute>} />
         </Route>
 
         {/* Standard app routes — wrapped in AppLayout with sidebar + bottom nav */}

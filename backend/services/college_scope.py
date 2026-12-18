@@ -27,6 +27,14 @@ def registry_model(college_id: str):
     return StudentRegistry
 
 
+def same_college(record, row) -> bool:
+    return session_college(record) == college_of(getattr(row, "college_id", None))
+
+
+def can_access_chapter(record, upload) -> bool:
+    return bool(record and upload and same_college(record, upload) and (upload.uploaded_by == record.roll_number or upload.is_public))
+
+
 def empty_like(value):
     """
     The same shape with nothing in it. Used for sections a college does not

@@ -19,8 +19,9 @@ from datetime import datetime
 from pathlib import Path
 from typing import Optional
 
-from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, HTTPException, UploadFile
+from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, Header, HTTPException, UploadFile
 from fastapi.responses import JSONResponse, FileResponse
+from sqlalchemy import or_
 from sqlalchemy.orm import Session
 
 from db.session import SessionLocal
@@ -31,6 +32,7 @@ from db.models.ai_concept import AIConcept
 from db.models.student_lesson_progress import StudentLessonProgress
 from models.schemas import (
     AvailableChapterOut,
+    AdaptiveChapterMapOut, AdaptiveTopicOut, StudyCompilationStatusOut,
     DoubtRequest,
     DoubtResponse,
     IngestionStatusOut,
@@ -41,6 +43,7 @@ from models.schemas import (
 )
 from services.llm_config import MAX_UPLOAD_SIZE_BYTES
 from services.session_store import session_store
+from services.college_scope import can_access_chapter, registry_model, session_college
 
 logger = logging.getLogger(__name__)
 
@@ -56,14 +59,31 @@ def _get_db():
         yield session
 
 
-def _resolve_roll_number(token: str) -> str | None:
-    """Get roll number from session token."""
-    record = session_store.get(token)
-    return record.roll_number if record else None
+def _resolve_session(token: str): return session_store.get((token or "").strip())
+def _resolve_roll_number(token: str):
+    record=_resolve_session(token); return record.roll_number if record else None
+
+def _resolve_request_session(authorization, token):
+    bearer=None
+    if authorization:
+        scheme,_,value=authorization.partition(" ")
+        if scheme.lower()=="bearer": bearer=value.strip()
+    return _resolve_session(bearer or token or "")
 
 
 def _compute_hash(file_bytes: bytes) -> str:
     return hashlib.sha256(file_bytes).hexdigest()
+
+def _compiler_meta(db,uid):
+    from db.models.study_compilation import StudyCompilation
+    r=db.query(StudyCompilation).filter_by(upload_id=str(uid)).first();report=r.publish_report if r else {}
+    return {'compiler_status':r.status if r else 'unavailable','compiler_ready_count':int((report or {}).get('publishable_topics',len(r.compiled_topics or {}) if r else 0)),'compiler_topic_count':int((report or {}).get('total_topics',r.progress_total if r else 0))}
+def _accessible(db,uid,record):
+    u=db.get(ChapterUpload,str(uid))
+    if not u or not can_access_chapter(record,u):raise HTTPException(404,'Upload not found')
+    return u
+def _script_id(db,uid):
+    s=db.query(LessonScript).filter(LessonScript.upload_id==str(uid),LessonScript.is_active==True).first();return str(s.id) if s else None
 
 
 # ── Upload PDF ─────────────────────────────────────────────────────────────
@@ -87,9 +107,10 @@ async def upload_chapter_pdf(
     Validation: the uploaded filename (without extension) must contain at least
     one significant word from chapter_title, preventing completely unrelated uploads.
     """
-    roll_number = _resolve_roll_number(token)
-    if not roll_number:
+    record = _resolve_session(token)
+    if not record:
         raise HTTPException(status_code=401, detail="Invalid or expired session token")
+    roll_number=record.roll_number; college_id=session_college(record)
 
     _ALLOWED_EXTENSIONS = {".pdf", ".docx", ".doc", ".pptx", ".ppt"}
     file_ext = Path(file.filename).suffix.lower() if file.filename else ""
@@ -133,8 +154,8 @@ async def upload_chapter_pdf(
 
     # Check if identical file already processed
     existing = db.query(ChapterUpload).filter(
-        ChapterUpload.file_hash == file_hash,
-        ChapterUpload.upload_status.in_(["ready", "ready_low_coverage"]),
+        ChapterUpload.college_id==college_id, ChapterUpload.file_hash == file_hash, ChapterUpload.upload_type=="chapter",
+        ChapterUpload.upload_status.in_(["ready", "ready_low_coverage"]), or_(ChapterUpload.uploaded_by==roll_number,ChapterUpload.is_public==True),
     ).first()
 
     if existing:
@@ -156,7 +177,7 @@ async def upload_chapter_pdf(
             "status": existing.upload_status,
             "already_processed": True,
             "uploaded_by_label": "a classmate" if existing.uploaded_by != roll_number else "you",
-            "message": "This chapter has already been processed. Starting lesson now.",
+            "message": "This chapter has already been processed. Starting lesson now.", **_compiler_meta(db,existing.id),
         }
 
     # Check if same chapter_key already has an admin-approved PUBLIC lesson.
@@ -166,8 +187,9 @@ async def upload_chapter_pdf(
     # completely different files for "fm-chapter-3" and accidentally see
     # each other's slides.
     existing_chapter = db.query(ChapterUpload).filter(
-        ChapterUpload.subject_id == subject_id,
-        ChapterUpload.chapter_key == chapter_key,
+        ChapterUpload.college_id==college_id,
+        ChapterUpload.subject_id == subject_id.lower().strip(),
+        ChapterUpload.chapter_key == chapter_key.lower().strip(),
         ChapterUpload.upload_status.in_(["ready", "ready_low_coverage"]),
         ChapterUpload.is_public == True,  # noqa: E712 — SQLAlchemy requires ==
     ).first()
@@ -190,7 +212,7 @@ async def upload_chapter_pdf(
             "status": existing_chapter.upload_status,
             "already_processed": True,
             "uploaded_by_label": "a classmate" if existing_chapter.uploaded_by != roll_number else "you",
-            "message": "A classmate already uploaded this chapter. Lesson is ready.",
+            "message": "A classmate already uploaded this chapter. Lesson is ready.", **_compiler_meta(db,existing_chapter.id),
         }
 
     # Save file to disk (preserve original extension for correct parser dispatch)
@@ -205,6 +227,7 @@ async def upload_chapter_pdf(
     now = datetime.utcnow()
     upload = ChapterUpload(
         id=upload_id,
+        college_id=college_id,
         subject_id=subject_id.lower().strip(),
         chapter_key=chapter_key.lower().strip(),
         chapter_title=chapter_title.strip() or None,
@@ -218,6 +241,8 @@ async def upload_chapter_pdf(
         updated_at=now,
     )
     db.add(upload)
+    from services.study_compilation_service import enqueue_compilation
+    enqueue_compilation(db,upload,file_path)
     db.commit()
 
     # Kick off background processing
@@ -231,7 +256,7 @@ async def upload_chapter_pdf(
         "script_id": None,
         "status": "pending",
         "already_processed": False,
-        "message": "PDF received. Processing will take 1-3 minutes.",
+        "message": "File received. Building classic and adaptive lessons.", "compiler_status":"waiting_legacy","compiler_ready_count":0,"compiler_topic_count":0,
     }
 
 
@@ -304,6 +329,33 @@ def _run_slide_render_task(upload_id: str) -> None:
             logger.error("[LessonRouter] Slide render task failed for %s: %s", upload_id, exc, exc_info=True)
 
 
+
+# ── Adaptive compiler ─────────────────────────────────────────────────────
+@router.get("/chapters/{upload_id}/compilation/status",response_model=StudyCompilationStatusOut)
+def compilation_status(upload_id:str,authorization:str|None=Header(None),token:str|None=None,db:Session=Depends(_get_db)):
+    from db.models.study_compilation import StudyCompilation
+    record=_resolve_request_session(authorization,token)
+    if not record:raise HTTPException(401,'Invalid session token')
+    u=_accessible(db,upload_id,record);sid=_script_id(db,u.id);r=db.query(StudyCompilation).filter_by(upload_id=str(u.id)).first()
+    if not r:return StudyCompilationStatusOut(upload_id=str(u.id),status='unavailable',stage='unavailable',fallback_available=bool(sid),script_id=sid)
+    report=r.publish_report or {}
+    return StudyCompilationStatusOut(upload_id=str(u.id),status=r.status,stage=r.stage,progress_current=r.progress_current or 0,progress_total=r.progress_total or 0,ready_count=int(report.get('publishable_topics',len(r.compiled_topics or {}))),blocked_count=int(report.get('blocked_topics',0)),fallback_available=bool(sid),script_id=sid,error_message='Adaptive compilation failed. Classic lesson remains available.' if r.status=='failed' else None)
+@router.get("/chapters/{upload_id}/chapter-map",response_model=AdaptiveChapterMapOut)
+def adaptive_map(upload_id:str,authorization:str|None=Header(None),token:str|None=None,db:Session=Depends(_get_db)):
+    from db.models.study_compilation import StudyCompilation
+    record=_resolve_request_session(authorization,token)
+    if not record:raise HTTPException(401,'Invalid session token')
+    u=_accessible(db,upload_id,record);r=db.query(StudyCompilation).filter_by(upload_id=str(u.id)).first()
+    if not r or not r.chapter_map:raise HTTPException(409,'Adaptive chapter map is not ready')
+    return AdaptiveChapterMapOut(upload_id=str(u.id),status=r.status,script_id=_script_id(db,u.id),chapter_map=r.chapter_map,topic_states=r.topic_states or {},publish_report=r.publish_report or {})
+@router.get("/chapters/{upload_id}/topics/{topic_id}",response_model=AdaptiveTopicOut)
+def adaptive_topic(upload_id:str,topic_id:str,authorization:str|None=Header(None),token:str|None=None,db:Session=Depends(_get_db)):
+    from db.models.study_compilation import StudyCompilation
+    record=_resolve_request_session(authorization,token)
+    if not record:raise HTTPException(401,'Invalid session token')
+    u=_accessible(db,upload_id,record);r=db.query(StudyCompilation).filter_by(upload_id=str(u.id)).first();artifact=(r.compiled_topics or {}).get(topic_id) if r else None
+    if not artifact:raise HTTPException(409,'This topic is still compiling or was withheld')
+    return AdaptiveTopicOut(upload_id=str(u.id),topic_id=topic_id,publish_status=artifact.get('publish_status','source_grounded'),topic=artifact.get('topic') or {},gate=artifact.get('gate') or {})
 
 # ── Delete Chapter Upload ─────────────────────────────────────────────────
 
@@ -403,14 +455,10 @@ def get_chapter_status(
     db: Session = Depends(_get_db),
 ):
     """Poll the ingestion status of a chapter."""
-    roll_number = _resolve_roll_number(token)
-    if not roll_number:
-        raise HTTPException(status_code=401, detail="Invalid session token")
-
-    upload = db.query(ChapterUpload).filter(
-        ChapterUpload.chapter_key == chapter_key,
-        ChapterUpload.subject_id == subject_id,
-    ).order_by(ChapterUpload.created_at.desc()).first()
+    record=_resolve_session(token)
+    if not record: raise HTTPException(401,"Invalid session token")
+    roll_number=record.roll_number
+    upload=db.query(ChapterUpload).filter(ChapterUpload.college_id==session_college(record),ChapterUpload.chapter_key==chapter_key.lower().strip(),ChapterUpload.subject_id==subject_id.lower().strip(),or_(ChapterUpload.uploaded_by==roll_number,ChapterUpload.is_public==True)).order_by(ChapterUpload.created_at.desc()).first()
 
     if not upload:
         raise HTTPException(status_code=404, detail="No upload found for this chapter")
@@ -422,6 +470,7 @@ def get_chapter_status(
 
     uploader_label = "you" if upload.uploaded_by == roll_number else "a classmate"
 
+    meta=_compiler_meta(db,upload.id)
     return IngestionStatusOut(
         chapter_key=upload.chapter_key,
         upload_status=upload.upload_status,
@@ -431,6 +480,7 @@ def get_chapter_status(
         uploaded_by_label=uploader_label,
         script_id=str(script.id) if script else None,
         error_message=upload.error_message if upload.upload_status == "failed" else None,
+        upload_id=str(upload.id), **meta,
     )
 
 
@@ -443,16 +493,10 @@ def list_available_chapters(
     db: Session = Depends(_get_db),
 ):
     """List all chapters for a subject that have a ready AI lesson."""
-    from db.models.student_registry import StudentRegistry
-
-    roll_number = _resolve_roll_number(token)
-    if not roll_number:
-        raise HTTPException(status_code=401, detail="Invalid session token")
-
-    uploads = db.query(ChapterUpload).filter(
-        ChapterUpload.subject_id == subject_id,
-        ChapterUpload.upload_status.in_(["ready", "ready_low_coverage"]),
-    ).order_by(ChapterUpload.created_at.desc()).all()
+    record=_resolve_session(token)
+    if not record: raise HTTPException(401,"Invalid session token")
+    roll_number=record.roll_number;college_id=session_college(record);StudentRegistry=registry_model(college_id)
+    uploads=db.query(ChapterUpload).filter(ChapterUpload.college_id==college_id,ChapterUpload.subject_id==subject_id.lower().strip(),ChapterUpload.upload_status.in_(["ready","ready_low_coverage"]),or_(ChapterUpload.uploaded_by==roll_number,ChapterUpload.is_public==True)).order_by(ChapterUpload.created_at.desc()).all()
 
     # Batch-fetch display names for all uploaders to avoid N+1 queries
     uploader_roll_numbers = {u.uploaded_by for u in uploads}
@@ -478,6 +522,7 @@ def list_available_chapters(
         if not is_own and raw_name:
             uploader_name = raw_name.split()[0] if raw_name.strip() else None
 
+        meta=_compiler_meta(db,upload.id)
         result.append(AvailableChapterOut(
             chapter_key=upload.chapter_key,
             chapter_title=upload.chapter_title or upload.chapter_key.replace("-", " ").title(),
@@ -489,7 +534,7 @@ def list_available_chapters(
             is_own_upload=is_own,
             coverage_score=upload.coverage_score,
             concept_count=upload.concept_count or 0,
-            block_count=upload.block_count or 0,
+            block_count=upload.block_count or 0, **meta,
         ))
 
     return result

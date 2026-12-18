@@ -243,8 +243,11 @@ def update_concept_progress(
         StudentConceptProgress.concept_id == concept_id,
     ).first()
 
+    actual_status = body.status
     if existing:
-        existing.status = body.status
+        if body.status != "learning" or existing.status == "unseen":
+            existing.status = body.status
+        actual_status = existing.status
         existing.attempts = max(existing.attempts, body.attempts)
         existing.correct_attempts = max(existing.correct_attempts, body.correct_attempts)
         existing.last_seen_at = now
@@ -269,7 +272,7 @@ def update_concept_progress(
         db.add(row)
 
     db.commit()
-    return {"saved": True, "status": body.status}
+    return {"saved": True, "status": actual_status}
 
 
 # ── Persistent Tutor ──────────────────────────────────────────────────────────

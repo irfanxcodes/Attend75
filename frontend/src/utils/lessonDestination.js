@@ -1,0 +1,1 @@
+export function lessonDestination(subjectId,lesson){if(!lesson)return `/app/study/${subjectId}`;const s=lesson.compiler_status||'unavailable';if(lesson.upload_id&&!['unavailable','failed'].includes(s))return `/app/study/${subjectId}/${lesson.upload_id}/adaptive`;if(lesson.script_id)return `/app/study/${subjectId}/${lesson.script_id}/workspace`;return `/app/study/${subjectId}`}

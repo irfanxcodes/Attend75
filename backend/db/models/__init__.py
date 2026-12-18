@@ -22,6 +22,7 @@ from db.models.lesson_block import LessonBlock
 from db.models.chapter_chunk import ChapterChunk
 from db.models.student_lesson_progress import StudentLessonProgress
 from db.models.course_handout import CourseHandout
+from db.models.study_compilation import StudyCompilation
 
 # StudyMe 2.0 models
 from db.models.concept_section import ConceptSection
@@ -69,6 +70,7 @@ __all__ = [
     "ChapterChunk",
     "StudentLessonProgress",
     "CourseHandout",
+    "StudyCompilation",
     # StudyMe 2.0
     "ConceptSection",
     "StudentConceptProgress",

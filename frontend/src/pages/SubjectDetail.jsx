@@ -14,6 +14,7 @@ import NotebookView from '../components/subject/NotebookView'
 import NoHandoutSheet from '../components/subject/NoHandoutSheet'
 import { SubjectEmpty, SubjectLoading, SubjectProcessing } from '../components/subject/SubjectStates'
 import { conceptProgressFrom, pickSubjectTheme } from '../components/subject/subjectTheme'
+import { lessonDestination } from '../utils/lessonDestination'
 
 const POLL_MS = 3000
 
@@ -220,7 +221,7 @@ export default function SubjectDetail() {
     unitLesson,
     unitProgress: unitLesson ? conceptProgress[unitLesson.upload_id] || null : null,
     onBack: () => navigate('/app/study'),
-    onStart: (lesson) => navigate(`/app/study/${subjectId}/${lesson.script_id}/workspace`),
+    onStart: (lesson) => navigate(lessonDestination(subjectId, lesson)),
     onUpload: uploadChapter,
     onEditChapters: () => {
       const params = new URLSearchParams({ validTitles: JSON.stringify(allChapterTitles) })

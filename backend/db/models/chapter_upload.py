@@ -16,6 +16,7 @@ class ChapterUpload(Base):
     __tablename__ = "chapter_uploads"
 
     id = Column(String(36), primary_key=True, default=_new_uuid)
+    college_id = Column(String(16), nullable=False, default="icfai", index=True)
     subject_id = Column(String(64), nullable=False, index=True)
     chapter_key = Column(String(128), nullable=False, index=True)
     chapter_title = Column(String(256), nullable=True)

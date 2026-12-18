@@ -532,6 +532,18 @@ class IngestionStatusOut(BaseModel):
     uploaded_by_label: str | None = None  # "You" or "a classmate" — never expose roll number
     script_id: str | None = None          # set when status is ready
     error_message: str | None = None
+    upload_id: str | None = None
+    compiler_status: str = "unavailable"
+    compiler_ready_count: int = 0
+    compiler_topic_count: int = 0
+
+
+class StudyCompilationStatusOut(BaseModel):
+    upload_id:str; status:str; stage:str; progress_current:int=0; progress_total:int=0; ready_count:int=0; blocked_count:int=0; fallback_available:bool=False; script_id:str|None=None; error_message:str|None=None
+class AdaptiveChapterMapOut(BaseModel):
+    upload_id:str; status:str; script_id:str|None=None; chapter_map:dict; topic_states:dict[str,dict]=Field(default_factory=dict); publish_report:dict=Field(default_factory=dict)
+class AdaptiveTopicOut(BaseModel):
+    upload_id:str; topic_id:str; publish_status:str; topic:dict; gate:dict=Field(default_factory=dict)
 
 
 class AvailableChapterOut(BaseModel):
@@ -547,6 +559,9 @@ class AvailableChapterOut(BaseModel):
     coverage_score: float | None = None
     concept_count: int
     block_count: int
+    compiler_status: str = "unavailable"
+    compiler_ready_count: int = 0
+    compiler_topic_count: int = 0
 
 
 class LessonBlockOut(BaseModel):

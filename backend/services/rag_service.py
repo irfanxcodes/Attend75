@@ -67,7 +67,7 @@ def index_chapter(upload_id: str, chunks: list[dict], subject_id: str, chapter_k
                             VALUES
                             (gen_random_uuid(), :upload_id, :subject_id, :chapter_key,
                              :chunk_index, :chunk_text, :source_page, :source_heading,
-                             :embedding::vector, :embedding_model, :created_at)
+                             CAST(:embedding AS vector), :embedding_model, :created_at)
                         """),
                         {
                             "upload_id": upload_id,
@@ -151,7 +151,7 @@ def retrieve(question: str, upload_id: str, top_k: int = 3) -> list[str]:
                     FROM chapter_chunks
                     WHERE upload_id = :upload_id
                       AND embedding IS NOT NULL
-                    ORDER BY embedding <=> :query_vector::vector
+                    ORDER BY embedding <=> CAST(:query_vector AS vector)
                     LIMIT :top_k
                 """),
                 {

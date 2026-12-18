@@ -303,6 +303,12 @@ def run_ingestion(upload_id: str) -> None:
                 upload.updated_at = datetime.utcnow()
                 session.commit()
 
+        try:
+            from services.study_compilation_service import release_compilation
+            release_compilation(upload_id)
+        except Exception as compiler_exc:
+            logger.error("[Ingestion] Could not release adaptive compiler: %s", compiler_exc, exc_info=True)
+
         logger.info(
             "[Ingestion] ✓ Complete: upload_id=%s status=%s coverage=%.1f%% blocks=%d",
             upload_id, final_status, coverage_score * 100, len(blocks)
