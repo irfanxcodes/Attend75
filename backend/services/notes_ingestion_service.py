@@ -715,6 +715,8 @@ def _make_friendly_error(raw: str) -> tuple[str, str]:
         friendly = "This file appears to have been uploaded already."
     elif 'foreign key' in raw_lower or 'violates' in raw_lower:
         friendly = "Something went wrong while linking your data. Please try again."
+    elif 'litellm' in raw_lower or 'models failed' in raw_lower or 'unparseable' in raw_lower:
+        friendly = "The AI couldn't finish reading this chapter. Please tap Try again."
     elif 'connection' in raw_lower or 'timeout' in raw_lower or 'refused' in raw_lower:
         friendly = "Couldn't reach the database right now. Please try again in a moment."
     # LLM / AI errors

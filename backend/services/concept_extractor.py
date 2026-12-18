@@ -112,9 +112,10 @@ def _call_llm_for_extraction(chapter_text: str, chapter_title_hint: str = "") ->
             response = litellm.completion(
                 model=model,
                 messages=messages,
-                max_tokens=8192,
+                max_tokens=32768 if model.startswith("gemini/") else 16384,
                 temperature=0.1,
-                timeout=60,
+                timeout=120,
+                response_format={"type": "json_object"},
             )
             raw_content = response.choices[0].message.content or ""
             logger.info("[ConceptExtractor] Got response from %s (%d chars)", model, len(raw_content))
@@ -125,6 +126,7 @@ def _call_llm_for_extraction(chapter_text: str, chapter_title_hint: str = "") ->
                 return parsed, model
 
             logger.warning("[ConceptExtractor] %s returned invalid JSON, trying next", model)
+            last_error = ValueError(f"{model} returned unparseable extraction output")
 
         except Exception as exc:
             logger.warning("[ConceptExtractor] Model %s failed: %s", model, str(exc)[:150])
@@ -134,32 +136,82 @@ def _call_llm_for_extraction(chapter_text: str, chapter_title_hint: str = "") ->
     raise RuntimeError(f"All extraction models failed. Last error: {last_error}")
 
 
+_INVALID_ESCAPE = re.compile(r'\\(?!["\\/bfnrtu])')
+# LaTeX commands whose first letter is also a JSON escape (\frac -> form feed).
+_LATEX_LOOKALIKE = re.compile(
+    r'(?<!\\)\\(?=(?:frac|beta|bar|binom|big|theta|text|times|tau|tilde|top|rho|right|rangle|nu|neq|nabla|newline|not)\b|(?:frac|text|times|right)[^a-zA-Z])'
+)
+
+
+def _close_truncated_json(text: str) -> str:
+    """Close strings/brackets of a JSON object cut off by the output limit."""
+    stack, in_str, esc, last_safe = [], False, False, 0
+    for i, ch in enumerate(text):
+        if in_str:
+            if esc:
+                esc = False
+            elif ch == "\\":
+                esc = True
+            elif ch == '"':
+                in_str = False
+            continue
+        if ch == '"':
+            in_str = True
+        elif ch in "{[":
+            stack.append("}" if ch == "{" else "]")
+        elif ch in "}]" and stack:
+            stack.pop()
+            if len(stack) <= 2:
+                last_safe = i + 1
+    if not stack and not in_str:
+        return text
+    # Cut back to the last fully closed concept, then close what is open.
+    cut = text[:last_safe] if last_safe else text
+    stack = []
+    in_str = esc = False
+    for ch in cut:
+        if in_str:
+            if esc:
+                esc = False
+            elif ch == "\\":
+                esc = True
+            elif ch == '"':
+                in_str = False
+            continue
+        if ch == '"':
+            in_str = True
+        elif ch in "{[":
+            stack.append("}" if ch == "{" else "]")
+        elif ch in "}]" and stack:
+            stack.pop()
+    return cut.rstrip().rstrip(",") + ('"' if in_str else "") + "".join(reversed(stack))
+
+
+def _loads_lenient(candidate: str) -> dict | None:
+    candidate = _LATEX_LOOKALIKE.sub(r"\\\\", candidate.strip())
+    fixed = _INVALID_ESCAPE.sub(r"\\\\", candidate)
+    for attempt in (candidate, fixed, _close_truncated_json(fixed)):
+        try:
+            value = json.loads(attempt, strict=False)
+            if isinstance(value, dict):
+                return value
+        except json.JSONDecodeError:
+            continue
+    return None
+
+
 def _extract_json_from_response(text: str) -> dict | None:
-    """Extract JSON object from LLM response, handling markdown code blocks."""
+    """Extract JSON from an LLM response, repairing LaTeX escapes and truncation."""
     if not text:
         return None
-
-    # Try to find JSON in markdown code block first
-    code_block = re.search(r'```(?:json)?\s*(\{.*?\})\s*```', text, re.DOTALL)
-    if code_block:
-        try:
-            return json.loads(code_block.group(1))
-        except json.JSONDecodeError:
-            pass
-
-    # Try to find raw JSON object
-    json_match = re.search(r'\{.*\}', text, re.DOTALL)
-    if json_match:
-        try:
-            return json.loads(json_match.group())
-        except json.JSONDecodeError:
-            pass
-
-    # Try parsing the whole response
-    try:
-        return json.loads(text.strip())
-    except json.JSONDecodeError:
+    body = text.strip()
+    fence = re.search(r"```(?:json)?\s*(.*?)(?:```|$)", body, re.DOTALL)
+    if fence:
+        body = fence.group(1)
+    start = body.find("{")
+    if start < 0:
         return None
+    return _loads_lenient(body[start:])
 
 
 def _validate_and_parse_concepts(raw: dict, doc: RawDocumentModel) -> ChapterConceptList:
