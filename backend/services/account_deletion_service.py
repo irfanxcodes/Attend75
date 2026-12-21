@@ -68,6 +68,16 @@ def delete_notification_data_for_student(roll_number: str) -> dict:
         )
         session.commit()
 
+    # Admin account deletion covers Google-linked ICFAI accounts only. A City
+    # Clash failure is logged but must not undo the deletion above.
+    try:
+        from services.city_service import delete_player_data
+
+        city_players_deleted = delete_player_data("icfai", roll)
+    except Exception:
+        logger.exception("City Clash cleanup failed during account deletion for %s", roll)
+        city_players_deleted = 0
+
     result = {
         "push_subscriptions": push_deleted,
         "notification_history": history_deleted,
@@ -75,6 +85,7 @@ def delete_notification_data_for_student(roll_number: str) -> dict:
         "attendance_alert_states": alerts_deleted,
         "circle_members": circle_members_deleted,
         "circle_friendships": circle_friendships_deleted,
+        "city_players": city_players_deleted,
     }
     logger.info("Account deletion cascade for %s: %s", roll, result)
     return result

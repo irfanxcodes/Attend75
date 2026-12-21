@@ -2,6 +2,16 @@ import { lazy } from 'react'
 import PacmanGame from './games/PacmanGame'
 
 const gameRegistry = {
+  city: {
+    slug: 'city',
+    title: 'City Clash',
+    description: "Rule Hyderabad's cafés, food spots and sights by visiting them most.",
+    thumbnail: null,
+    selfManaged: true, // full-screen map with its own HUD, sheets and celebrations
+    leaderboard: false, // ranks come from /city/state, not the score leaderboard
+    badge: 'New · Hyderabad',
+    component: lazy(() => import('./games/CityClashGame')),
+  },
   flappy: {
     slug: 'flappy',
     title: 'Flappy Bird',

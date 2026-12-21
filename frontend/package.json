@@ -22,6 +22,7 @@
     "framer-motion": "^11.18.2",
     "katex": "^0.16.45",
     "lucide-react": "^1.8.0",
+    "maplibre-gl": "^5.24.2",
     "mermaid": "^11.4.1",
     "pdfjs-dist": "5.4.296",
     "qrcode.react": "^4.2.0",

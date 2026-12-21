@@ -37,6 +37,7 @@ from routers.push import router as push_router
 from routers.premium import router as premium_router
 from routers.support import router as support_router
 from routers.circle import router as circle_router
+from routers.city import router as city_router
 from routers.studyme import router as studyme_router
 from routers.workspace import router as workspace_router  # StudyMe 2.0
 from routers.internal import router as internal_router
@@ -288,6 +289,7 @@ app.include_router(push_router)
 app.include_router(premium_router)
 app.include_router(support_router)
 app.include_router(circle_router)
+app.include_router(city_router)
 app.include_router(studyme_router)
 
 # Serve uploaded ad media (images/videos) as static files

@@ -5,6 +5,8 @@ import useAppStore from '../hooks/useAppStore'
 import { getLeaderboard, getPersonalBest } from '../services/arcadeApi'
 
 const games = Object.values(gameRegistry)
+// Games with their own ranking (City Clash) have no score leaderboard to fetch.
+const scoredGames = games.filter((game) => game.leaderboard !== false)
 
 // Remember the last-viewed game card so returning from a game keeps you on the
 // same card instead of always scrolling back to the first one (Flappy Bird).
@@ -65,7 +67,7 @@ function ArcadeHome() {
     if (!session.token) return
     let cancelled = false
     async function fetchBests() {
-      for (const g of games) {
+      for (const g of scoredGames) {
         try {
           const data = await getPersonalBest(session.token, g.slug)
           if (!cancelled && data) {
@@ -84,7 +86,7 @@ function ArcadeHome() {
     let cancelled = false
     
     async function fetchAllLeaderboards() {
-      for (const game of games) {
+      for (const game of scoredGames) {
         setLbLoading(prev => ({ ...prev, [game.slug]: true }))
         try {
           const data = await getLeaderboard(game.slug, session.token)
@@ -275,7 +277,7 @@ function DesktopGameCard({ game, personalBest, userRank, topScore, navigate, isA
         {/* Top badge */}
         <div>
           <span className="inline-block px-4 py-1.5 rounded-full text-xs font-semibold uppercase tracking-wider bg-white/20 backdrop-blur-md text-white">
-            {game.slug === 'flappy' ? "This week's game" : 'Classic arcade'}
+            {game.badge || (game.slug === 'flappy' ? "This week's game" : 'Classic arcade')}
           </span>
         </div>
         
@@ -508,6 +510,11 @@ function MobileGameSlide({ game, personalBest, leaderboard, navigate }) {
       <div className="relative z-10 flex-1 flex flex-col justify-between p-6 pt-16 pb-8">
         {/* Top: Title & Stats */}
         <div>
+          {game.badge ? (
+            <span className="mb-3 inline-flex rounded-full border-2 border-[#16131F] bg-[#FFD84D] px-3 py-1 text-[11px] font-black uppercase tracking-wider text-[#16131F] shadow-[2px_2px_0_#16131F]">
+              {game.badge}
+            </span>
+          ) : null}
           <h1 className="text-5xl font-black text-white mb-3 tracking-tight drop-shadow-lg">
             {game.title}
           </h1>
@@ -635,8 +642,83 @@ function MobileGameSlide({ game, personalBest, leaderboard, navigate }) {
 }
 
 // ==================== Game Visuals (Reused from Original) ====================
+const CITY_CARD_PINS = [
+  { x: 40, y: 38, color: '#FFD84D', emoji: '🫖', crown: true, delay: 0 },
+  { x: 68, y: 27, color: '#FF8A5B', emoji: '🏰', delay: 0.5 },
+  { x: 22, y: 58, color: '#38D9FF', emoji: '🍛', delay: 1 },
+  { x: 76, y: 56, color: '#B7B0D9', emoji: '☕', delay: 1.5 },
+  { x: 54, y: 70, color: '#FF8A5B', emoji: '🌉', delay: 2 },
+]
+
+function CityClashVisual({ fullscreen }) {
+  const size = fullscreen ? 46 : 36
+  return (
+    <div className="relative h-full overflow-hidden" style={{ background: 'radial-gradient(120% 90% at 50% 35%, #2C1F68 0%, #140F2E 72%)' }}>
+      <style>{`
+        @keyframes ccvBob { 0%, 100% { transform: translateY(0) } 50% { transform: translateY(-7px) } }
+        @keyframes ccvPing { 0% { transform: scale(.4); opacity: .9 } 100% { transform: scale(2.8); opacity: 0 } }
+        @keyframes ccvDash { to { stroke-dashoffset: -30 } }
+        @media (prefers-reduced-motion: reduce) { .ccv-motion { animation: none !important } }
+      `}</style>
+      <svg className="absolute inset-0 h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs>
+          <pattern id="ccvGrid" width="8" height="8" patternUnits="userSpaceOnUse">
+            <path d="M8 0H0V8" fill="none" stroke="rgba(143,180,255,.09)" strokeWidth="0.4" />
+          </pattern>
+          <radialGradient id="ccvLake" cx="50%" cy="40%" r="60%">
+            <stop offset="0%" stopColor="#2A3FA8" />
+            <stop offset="100%" stopColor="#18246A" />
+          </radialGradient>
+        </defs>
+        <rect width="100" height="100" fill="url(#ccvGrid)" />
+        <path d="M6 20 C 30 30, 46 22, 62 34 S 92 44, 98 40" fill="none" stroke="#5A4AA8" strokeWidth="1.1" opacity="0.8" />
+        <path d="M10 82 C 28 66, 40 70, 52 56 S 70 30, 92 14" fill="none" stroke="#5A4AA8" strokeWidth="1.1" opacity="0.8" />
+        <path d="M2 50 H 98" fill="none" stroke="#342A69" strokeWidth="0.8" />
+        <path d="M30 2 C 34 30, 30 60, 36 98" fill="none" stroke="#342A69" strokeWidth="0.8" />
+        <path d="M46 44 C 50 36, 62 37, 63 45 C 64 53, 56 57, 51 55 C 46 54, 43 50, 46 44 Z" fill="url(#ccvLake)" stroke="#4C6BFF" strokeWidth="0.7" />
+        <ellipse cx="50" cy="50" rx="43" ry="36" fill="none" stroke="#FF9D74" strokeWidth="2.4" opacity="0.18" />
+        <ellipse className="ccv-motion" cx="50" cy="50" rx="43" ry="36" fill="none" stroke="#FF9D74" strokeWidth="0.9" strokeDasharray="4 2" style={{ animation: 'ccvDash 3s linear infinite' }} />
+        <path className="ccv-motion" d="M8 64 C 30 58, 52 62, 70 48 S 90 30, 98 26" fill="none" stroke="#38D9FF" strokeWidth="0.8" strokeDasharray="2 1.6" opacity="0.85" style={{ animation: 'ccvDash 4s linear infinite' }} />
+      </svg>
+      {CITY_CARD_PINS.map((pin) => (
+        <div
+          key={pin.emoji}
+          className="absolute"
+          style={{ left: `${pin.x}%`, top: `${pin.y}%`, width: size, height: size * 1.25, marginLeft: -size / 2, marginTop: -size }}
+        >
+          {pin.crown ? (
+            <span
+              className="ccv-motion absolute left-1/2 top-[70%] h-6 w-6 -translate-x-1/2 rounded-full border-2"
+              style={{ borderColor: pin.color, animation: 'ccvPing 2s ease-out infinite' }}
+            />
+          ) : null}
+          <div className="ccv-motion relative h-full w-full" style={{ animation: `ccvBob 2.6s ease-in-out ${pin.delay}s infinite` }}>
+            <div
+              className="absolute left-0 top-0 flex items-center justify-center"
+              style={{
+                width: size,
+                height: size,
+                borderRadius: '50% 50% 50% 6px',
+                transform: 'rotate(-45deg)',
+                border: '2.5px solid #16131F',
+                background: pin.color,
+                boxShadow: `3px 3px 0 rgba(22,19,31,.85), 0 0 18px ${pin.color}88`,
+              }}
+            >
+              <span style={{ transform: 'rotate(45deg)', fontSize: size * 0.48 }}>{pin.emoji}</span>
+            </div>
+            {pin.crown ? <span className="absolute -top-4 left-1/2 -translate-x-1/2" style={{ fontSize: size * 0.48 }}>👑</span> : null}
+          </div>
+        </div>
+      ))}
+    </div>
+  )
+}
+
 function GameVisual({ game, personalBest, fullscreen = false }) {
   const heightClass = fullscreen ? 'h-full' : 'h-full'
+
+  if (game.slug === 'city') return <CityClashVisual fullscreen={fullscreen} />
   
   if (game.slug === 'flappy') {
     return (

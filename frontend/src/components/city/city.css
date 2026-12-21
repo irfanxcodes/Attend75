@@ -1,0 +1,423 @@
+/* City Clash — "Hyderabad at night" game styles. Everything is scoped to .cc-. */
+
+.cc-root {
+  --cc-ink: #16131f;
+  --cc-night: #140f2e;
+  --cc-glass: rgba(22, 17, 48, 0.74);
+  --cc-line: rgba(255, 255, 255, 0.14);
+  --cc-coral: #ff916c;
+  --cc-gold: #ffd84d;
+  --cc-mint: #4ef0a0;
+  --cc-safe-top: env(safe-area-inset-top, 0px);
+  --cc-safe-bottom: env(safe-area-inset-bottom, 0px);
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--cc-night);
+  color: #f7f4ff;
+  font-family: 'Inter', system-ui, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cc-title {
+  font-family: 'Doto', monospace;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  background: linear-gradient(180deg, #fff6d6 0%, #ffd84d 45%, #ff916c 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 0 rgba(22, 19, 31, 0.6));
+}
+
+.cc-heading { font-family: 'Space Grotesk', system-ui, sans-serif; font-weight: 700; letter-spacing: -0.02em; }
+.cc-mono { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+
+.cc-glass {
+  background: var(--cc-glass);
+  -webkit-backdrop-filter: blur(16px) saturate(150%);
+  backdrop-filter: blur(16px) saturate(150%);
+  border: 1px solid var(--cc-line);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 12px 30px rgba(4, 2, 16, 0.45);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .cc-glass { background: rgba(24, 19, 52, 0.96); }
+}
+
+.cc-sticker {
+  border: 2px solid var(--cc-ink);
+  box-shadow: 3px 3px 0 var(--cc-ink);
+  transition: transform 140ms ease, box-shadow 140ms ease, filter 140ms ease;
+}
+.cc-sticker:active:not(:disabled) { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--cc-ink); }
+.cc-sticker:disabled { filter: saturate(0.5) brightness(0.85); }
+
+.cc-press { transition: transform 140ms ease; }
+.cc-press:active { transform: scale(0.95); }
+
+.cc-scroll { scrollbar-width: none; }
+.cc-scroll::-webkit-scrollbar { display: none; }
+
+/* ── Map container ─────────────────────────────────────────────────────── */
+.cc-map { position: absolute; inset: 0; }
+.cc-map .maplibregl-canvas { outline: none; }
+.cc-map .maplibregl-ctrl-bottom-left { bottom: calc(var(--cc-safe-bottom) + 84px); }
+.cc-map .maplibregl-ctrl-attrib {
+  background: rgba(20, 15, 46, 0.72) !important;
+  color: #a39dc8;
+  font-size: 9px;
+}
+.cc-map .maplibregl-ctrl-attrib a { color: #c9c3ec; }
+.cc-map .maplibregl-ctrl-attrib-button { filter: invert(0.85); }
+
+.cc-vignette {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(120% 70% at 50% 40%, transparent 55%, rgba(10, 6, 28, 0.55) 100%),
+    linear-gradient(180deg, rgba(14, 10, 34, 0.85) 0%, transparent 22%, transparent 72%, rgba(14, 10, 34, 0.9) 100%);
+}
+
+/* ── Place pins ────────────────────────────────────────────────────────── */
+.cc-pin {
+  --team: #b7b0d9;
+  --cat: #8fb4ff;
+  position: relative;
+  display: block;
+  width: 46px;
+  height: 56px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transform-origin: 50% 100%;
+  animation: ccDrop 560ms cubic-bezier(0.22, 1.5, 0.36, 1) backwards;
+  animation-delay: var(--cc-delay, 0ms);
+}
+.cc-pin:focus-visible { outline: none; }
+.cc-pin:focus-visible .cc-pin__body { box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--team); }
+
+.cc-pin__shadow {
+  position: absolute;
+  left: 50%;
+  bottom: -3px;
+  width: 22px;
+  height: 7px;
+  margin-left: -11px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.45);
+  filter: blur(2px);
+}
+
+.cc-pin__halo {
+  position: absolute;
+  left: 50%;
+  bottom: -9px;
+  width: 34px;
+  height: 14px;
+  margin-left: -17px;
+  border-radius: 50%;
+  border: 2px solid var(--team);
+  opacity: 0;
+}
+.cc-pin[data-state='mine'] .cc-pin__halo,
+.cc-pin[data-hot='true'] .cc-pin__halo { animation: ccHalo 1.8s ease-out infinite; }
+
+.cc-pin__body {
+  position: absolute;
+  left: 50%;
+  top: 2px;
+  width: 40px;
+  height: 40px;
+  margin-left: -20px;
+  border-radius: 50% 50% 50% 6px;
+  transform: rotate(-45deg);
+  border: 2.5px solid var(--cc-ink);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--team) 82%, white) 0%, var(--team) 60%, color-mix(in srgb, var(--team) 70%, black) 100%);
+  box-shadow: 3px 3px 0 rgba(22, 19, 31, 0.85), 0 0 18px color-mix(in srgb, var(--team) 55%, transparent);
+  transition: transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 220ms ease;
+}
+.cc-pin[data-state='open'] .cc-pin__body {
+  background: linear-gradient(135deg, #3a3170 0%, #261f52 100%);
+  border-color: rgba(255, 255, 255, 0.75);
+  box-shadow: 0 0 0 2px rgba(22, 19, 31, 0.7), 0 6px 14px rgba(0, 0, 0, 0.4);
+}
+.cc-pin[data-state='open'][data-visited='true'] .cc-pin__body { border-color: var(--cat); }
+.cc-pin[data-state='mine'] .cc-pin__body {
+  box-shadow: 3px 3px 0 rgba(22, 19, 31, 0.85), 0 0 26px rgba(255, 216, 77, 0.85);
+}
+
+.cc-pin__emoji {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: rotate(45deg);
+  font-size: 20px;
+  line-height: 1;
+  filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.35));
+}
+.cc-pin[data-state='open'][data-visited='false'] .cc-pin__emoji { opacity: 0.78; filter: grayscale(0.25) drop-shadow(0 1px 0 rgba(0, 0, 0, 0.35)); }
+
+.cc-pin__crown {
+  position: absolute;
+  left: 50%;
+  top: -13px;
+  margin-left: -10px;
+  font-size: 18px;
+  line-height: 1;
+  filter: drop-shadow(0 2px 0 rgba(22, 19, 31, 0.8));
+  animation: ccCrownBob 2.4s ease-in-out infinite;
+}
+
+.cc-pin__badge {
+  position: absolute;
+  right: -2px;
+  top: 0;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 9px;
+  border: 2px solid var(--cc-ink);
+  background: var(--cc-mint);
+  color: var(--cc-ink);
+  font: 800 10px/14px 'JetBrains Mono', monospace;
+  text-align: center;
+}
+
+.cc-pin__label {
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  margin-top: 6px;
+  transform: translateX(-50%) translateY(-4px) scale(0.92);
+  white-space: nowrap;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1.5px solid var(--cc-ink);
+  background: #fff7e8;
+  color: var(--cc-ink);
+  font: 800 10px/1.2 'Space Grotesk', system-ui, sans-serif;
+  box-shadow: 2px 2px 0 var(--cc-ink);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms ease, transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.cc-map[data-labels='on'] .cc-pin__label,
+.cc-pin[data-selected='true'] .cc-pin__label { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+
+.cc-pin[data-selected='true'] { z-index: 5; animation: ccSelectBob 1.6s ease-in-out infinite; }
+.cc-pin[data-selected='true'] .cc-pin__body { transform: rotate(-45deg) scale(1.22) translate(2px, -2px); }
+.cc-pin[data-dimmed='true'] { opacity: 0.32; filter: grayscale(0.6); }
+
+/* ── Clusters ──────────────────────────────────────────────────────────── */
+.cc-cluster {
+  position: relative;
+  width: 50px;
+  height: 50px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  background: conic-gradient(var(--cc-ring));
+  box-shadow: 0 0 0 2.5px var(--cc-ink), 3px 3px 0 2.5px var(--cc-ink), 0 0 24px rgba(143, 180, 255, 0.35);
+  animation: ccPop 420ms cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+  transition: transform 160ms ease;
+}
+.cc-cluster:active { transform: scale(0.92); }
+.cc-cluster__core {
+  position: absolute;
+  inset: 6px;
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 35% 30%, #3e3480, #1d1744);
+  color: #fff;
+}
+.cc-cluster__count { font: 900 15px/1 'Space Grotesk', system-ui, sans-serif; }
+.cc-cluster__label { margin-top: 1px; font: 700 7px/1 'JetBrains Mono', monospace; letter-spacing: 0.08em; color: #c7c0ea; }
+.cc-cluster[data-mine='true']::after {
+  content: '👑';
+  position: absolute;
+  top: -12px;
+  right: -6px;
+  font-size: 15px;
+  filter: drop-shadow(0 2px 0 rgba(22, 19, 31, 0.8));
+}
+
+/* ── User location ─────────────────────────────────────────────────────── */
+.cc-me {
+  position: relative;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #4ea3ff;
+  border: 3px solid #fff;
+  box-shadow: 0 0 0 2px rgba(22, 19, 31, 0.7), 0 0 16px rgba(78, 163, 255, 0.9);
+}
+.cc-me::before {
+  content: '';
+  position: absolute;
+  inset: -16px;
+  border-radius: 50%;
+  background: rgba(78, 163, 255, 0.25);
+  animation: ccPing 2s ease-out infinite;
+}
+
+/* ── Shockwave at a captured place ─────────────────────────────────────── */
+.cc-shock { position: relative; width: 0; height: 0; pointer-events: none; }
+.cc-shock span {
+  position: absolute;
+  left: -90px;
+  top: -90px;
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  border: 4px solid var(--team, #ffd84d);
+  opacity: 0;
+  animation: ccShock 1.5s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+}
+.cc-shock span:nth-child(2) { animation-delay: 180ms; }
+.cc-shock span:nth-child(3) { animation-delay: 360ms; }
+
+/* ── Radar while verifying a check-in ──────────────────────────────────── */
+.cc-radar {
+  position: relative;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  overflow: hidden;
+}
+.cc-radar::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: conic-gradient(from 0deg, transparent 0deg, currentColor 70deg, transparent 72deg);
+  opacity: 0.55;
+  animation: ccSpin 1.1s linear infinite;
+}
+.cc-radar::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  margin: -3px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* ── Battle meter ──────────────────────────────────────────────────────── */
+.cc-vs {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 2.5px solid var(--cc-ink);
+  background: radial-gradient(circle at 35% 30%, #fff3c4, #ffd84d 55%, #ff9a4d);
+  color: var(--cc-ink);
+  font: 900 13px/33px 'Space Grotesk', system-ui, sans-serif;
+  text-align: center;
+  box-shadow: 2px 2px 0 var(--cc-ink), 0 0 18px rgba(255, 216, 77, 0.6);
+  animation: ccVsPulse 2.2s ease-in-out infinite;
+}
+
+/* ── Passport stamps ───────────────────────────────────────────────────── */
+/* Postage stamp: paper with round perforations along the edges only. The
+   first layer tiles holes so their centres sit on the border; the second
+   fills the middle so no holes show inside. */
+.cc-stamp {
+  --stamp: #8fb4ff;
+  --paper: #fff8ec;
+  --hole: 4px;
+  position: relative;
+  padding: calc(2 * var(--hole));
+  border: 0;
+  color: var(--cc-ink);
+  background:
+    radial-gradient(var(--hole), #0000 97%, var(--paper)) round calc(-1.5 * var(--hole)) calc(-1.5 * var(--hole)) / calc(3 * var(--hole)) calc(3 * var(--hole)),
+    linear-gradient(var(--paper) 0 0) no-repeat 50% / calc(100% - 3 * var(--hole)) calc(100% - 3 * var(--hole));
+  transition: transform 180ms ease;
+}
+.cc-stamp:active { transform: scale(0.96) rotate(-1deg); }
+.cc-stamp__inner {
+  border: 2px dashed color-mix(in srgb, var(--stamp) 75%, #16131f);
+  border-radius: 6px;
+  padding: 8px 4px 6px;
+  background: color-mix(in srgb, var(--stamp) 22%, #fff8ec);
+}
+.cc-stamp[data-locked='true'] { --paper: #2a2350; color: #b9b3d8; }
+.cc-stamp[data-locked='true'] .cc-stamp__inner { border-color: rgba(255, 255, 255, 0.2); background: rgba(255, 255, 255, 0.04); }
+
+.cc-stamp-slam { animation: ccStampSlam 700ms cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+
+/* ── Celebration ───────────────────────────────────────────────────────── */
+.cc-confetti { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.cc-confetti i {
+  position: absolute;
+  top: -20px;
+  width: 9px;
+  height: 14px;
+  border-radius: 2px;
+  animation: ccConfetti var(--cc-fall, 2.6s) cubic-bezier(0.25, 0.6, 0.35, 1) var(--cc-wait, 0s) forwards;
+}
+
+.cc-rays {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 560px;
+  height: 560px;
+  margin: -280px 0 0 -280px;
+  background: repeating-conic-gradient(from 0deg, rgba(255, 216, 77, 0.22) 0deg 9deg, transparent 9deg 24deg);
+  -webkit-mask: radial-gradient(circle, #000 0%, transparent 68%);
+  mask: radial-gradient(circle, #000 0%, transparent 68%);
+  animation: ccSpin 14s linear infinite;
+}
+
+.cc-shimmer {
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.05));
+  background-size: 200% 100%;
+  animation: ccShimmer 1.4s ease-in-out infinite;
+}
+
+/* ── Keyframes ─────────────────────────────────────────────────────────── */
+@keyframes ccDrop {
+  0% { opacity: 0; transform: translateY(-36px) scale(0.6); }
+  60% { opacity: 1; transform: translateY(3px) scale(1.06, 0.94); }
+  100% { transform: none; }
+}
+@keyframes ccPop { from { opacity: 0; transform: scale(0.4); } to { opacity: 1; transform: none; } }
+@keyframes ccHalo {
+  0% { opacity: 0.9; transform: scale(0.6); }
+  100% { opacity: 0; transform: scale(2.4); }
+}
+@keyframes ccCrownBob { 0%, 100% { transform: translateY(0) rotate(-6deg); } 50% { transform: translateY(-3px) rotate(6deg); } }
+@keyframes ccSelectBob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -5px; } }
+@keyframes ccPing { 0% { opacity: 0.9; transform: scale(0.4); } 100% { opacity: 0; transform: scale(1.6); } }
+@keyframes ccShock { 0% { opacity: 1; transform: scale(0.1); } 100% { opacity: 0; transform: scale(1.6); } }
+@keyframes ccSpin { to { transform: rotate(360deg); } }
+@keyframes ccVsPulse { 0%, 100% { transform: scale(1) rotate(-4deg); } 50% { transform: scale(1.1) rotate(4deg); } }
+@keyframes ccStampSlam {
+  0% { opacity: 0; transform: scale(2.4) rotate(-24deg); filter: blur(4px); }
+  60% { opacity: 1; transform: scale(0.92) rotate(-10deg); filter: blur(0); }
+  100% { transform: scale(1) rotate(-8deg); }
+}
+@keyframes ccConfetti {
+  0% { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 1; }
+  100% { transform: translate3d(var(--cc-drift, 0px), 110vh, 0) rotate(var(--cc-spin, 720deg)); opacity: 0.85; }
+}
+@keyframes ccShimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+@keyframes ccFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .cc-pin, .cc-cluster, .cc-pin__crown, .cc-pin__halo, .cc-me::before, .cc-vs, .cc-rays,
+  .cc-confetti i, .cc-shock span, .cc-stamp-slam, .cc-shimmer { animation: none !important; }
+  .cc-confetti { display: none; }
+}

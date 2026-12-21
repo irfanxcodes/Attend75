@@ -45,6 +45,8 @@ from db.models.notes_solution_step import NotesSolutionStep
 
 # The Jewel Box
 from db.models.jewel_box import JewelBoxPiece, JewelBoxSettings
+# City Clash
+from db.models.city import CityPlayer, CityQuestClaim, CityVisit
 
 __all__ = [
     "AttendanceAlertState",
@@ -88,4 +90,8 @@ __all__ = [
     # The Jewel Box
     "JewelBoxPiece",
     "JewelBoxSettings",
+    # City Clash
+    "CityPlayer",
+    "CityQuestClaim",
+    "CityVisit",
 ]
