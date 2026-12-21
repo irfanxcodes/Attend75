@@ -92,7 +92,7 @@ def resolve_and_cache_subjects_for_student(
         student_program=student_program, student_sem=student_sem,
     )
     if notice and notice.cleaned_text:
-        resolved = _extract_subjects(attendance_rows, _build_abbr_lookup(notice.cleaned_text))
+        resolved = _extract_subjects(attendance_rows, _build_abbr_lookup(notice.cleaned_text, student_sem))
         if resolved:
             subjects = resolved
     if not subjects:

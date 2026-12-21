@@ -23,7 +23,7 @@ _timetable_cache: dict[int, dict] = {}  # notice_id -> {parsed_at, schedule}
 
 # Increment this whenever the parser or subject matching logic changes so stale
 # cache entries are dropped.
-_PARSER_VERSION = 13
+_PARSER_VERSION = 14
 
 _ROMAN_VALUES = {
     'I': 1, 'II': 2, 'III': 3, 'IV': 4, 'V': 5, 'VI': 6,
@@ -215,7 +215,7 @@ def get_personalized_timetable(token: str, semester_id: str | None = None) -> di
 
     # 3. Build abbr lookup from the matched notice's embedded subject table.
     #    This maps course codes/full names → short timetable abbrs.
-    abbr_lookup = _build_abbr_lookup(matched_notice.cleaned_text or "")
+    abbr_lookup = _build_abbr_lookup(matched_notice.cleaned_text or "", student_sem)
     logger.info("Timetable: notice=%d lookup_size=%d semester_id=%s",
                 matched_notice.notice_id, len(abbr_lookup), semester_id)
 
@@ -238,7 +238,7 @@ def get_personalized_timetable(token: str, semester_id: str | None = None) -> di
 
     # If the best notice changed, rebuild the lookup with the correct notice.
     if best_notice.notice_id != matched_notice.notice_id:
-        abbr_lookup = _build_abbr_lookup(best_notice.cleaned_text or "")
+        abbr_lookup = _build_abbr_lookup(best_notice.cleaned_text or "", student_sem)
         if abbr_lookup:
             resolved = _resolve_subjects(record, semester_id, abbr_lookup)
             if resolved:
@@ -306,12 +306,26 @@ def _build_student_classes(
     2. Only when fewer than half of the student's subjects matched, expand to
        every class in the student's section and semester. Expanding when
        matching mostly worked adds other groups' electives.
+       Expansion also needs two matched subjects (or the student's only one),
+       and never adds another student's language classes.
     3. Never guess a semester. If the notice has several semesters and the
-       student's semester is unknown, no section-wide expansion is done.
+       student's semester is unknown, the semester most of their subjects
+       appear in is used; if that is unclear, nothing is returned.
     """
     from collections import Counter
 
     own_abbrs = {s.get('abbr', '').upper() for s in student_subjects if s.get('abbr')}
+
+    # Sections A-M exist in every semester of a combined notice, so without a
+    # semester the student's codes could pull classes from several semesters.
+    # Use the semester their subjects point to; if they point nowhere or to
+    # two semesters equally, show nothing rather than a mixed timetable.
+    schedule_sems = {_semester_number(c.get('semester')) for c in schedule} - {None}
+    if student_sem is None and len(schedule_sems) > 1:
+        student_sem = _infer_student_semester(schedule, student_subjects)
+        if student_sem is None:
+            logger.info("Timetable: semester unknown in a multi-semester notice; not guessing")
+            return [], student_subjects
 
     my_classes, batch_disambiguation_applied = _match_student_classes_with_flag(schedule, student_subjects)
     my_classes = _filter_to_semester(my_classes, student_sem, own_abbrs)
@@ -334,22 +348,22 @@ def _build_student_classes(
     if batch_disambiguation_applied:
         return my_classes, student_subjects
 
-    # Semester to expand within: the student's own, else the one the matched
-    # classes agree on. Never fall back to the lowest/highest in the notice.
-    expand_sem = student_sem
-    if expand_sem is None and my_classes:
-        sem_counts = Counter(_semester_number(c.get('semester')) for c in my_classes)
-        sem_counts.pop(None, None)
-        if sem_counts:
-            expand_sem = sem_counts.most_common(1)[0][0]
-    schedule_sems = {_semester_number(c.get('semester')) for c in schedule} - {None}
-    if expand_sem is None and len(schedule_sems) > 1:
-        logger.info("Timetable: semester unknown in a multi-semester notice; not expanding")
+    # Expanding to the whole section needs evidence that the student is in
+    # that section this semester: at least two of their subjects matched (or
+    # their only subject). Stale subjects from an earlier semester match
+    # little or nothing and must not pull in a full section's timetable.
+    matched_courses = {c.get('course', '').upper() for c in my_classes}
+    if len(matched_courses) < min(2, len(own_abbrs)) or not matched_courses:
         return my_classes, student_subjects
+
+    expand_sem = student_sem
 
     # 2a. Infer the full subject set from the matched classes' section.
     if my_classes:
-        augmented = _infer_full_subjects_from_schedule(schedule, my_classes)
+        augmented = [
+            s for s in _infer_full_subjects_from_schedule(schedule, my_classes)
+            if not _is_language_course(s['abbr']) or s['abbr'].upper() in own_abbrs
+        ]
         if len(augmented) > len(student_subjects):
             aug_classes = _match_student_classes(schedule, augmented)
             aug_classes = _filter_to_semester(aug_classes, expand_sem, own_abbrs)
@@ -369,6 +383,13 @@ def _build_student_classes(
     ]
     confirmed = own_abbrs | {c.get('course', '').upper() for c in my_classes}
     section_classes = _filter_to_semester(section_classes, expand_sem, confirmed)
+    # A section's language classes belong to whoever chose that language;
+    # keep only the student's own.
+    section_classes = [
+        c for c in section_classes
+        if not _is_language_course(c.get('course', ''))
+        or c.get('course', '').upper() in confirmed
+    ]
 
     if len(section_classes) > len(my_classes):
         logger.info("Timetable: section fallback expanded %d → %d classes for section=%s sem=%s",
@@ -379,6 +400,29 @@ def _build_student_classes(
             for c in my_classes
         }.values())
     return my_classes, student_subjects
+
+
+def _infer_student_semester(schedule: list[dict], student_subjects: list[dict]) -> int | None:
+    """
+    The semester in which most of the student's subjects appear, or None when
+    none match or two semesters tie.
+    """
+    from collections import defaultdict
+    matched = _match_student_classes(schedule, student_subjects)
+    aliased = _resolve_abbr_aliases(schedule, student_subjects, matched, None)
+    if any(s.get("portal_abbr") for s in aliased):
+        matched = _match_student_classes(schedule, aliased)
+    per_sem: dict[int, set[str]] = defaultdict(set)
+    for c in matched:
+        n = _semester_number(c.get("semester"))
+        if n is not None:
+            per_sem[n].add(c.get("course", "").upper())
+    if not per_sem:
+        return None
+    ranked = sorted(per_sem.items(), key=lambda kv: len(kv[1]), reverse=True)
+    if len(ranked) > 1 and len(ranked[0][1]) == len(ranked[1][1]):
+        return None
+    return ranked[0][0]
 
 
 def _resolve_subjects(record, semester_id: str | None, abbr_lookup: dict[str, str]) -> list[dict]:
@@ -524,8 +568,10 @@ def _match_student_classes_with_flag(schedule: list[dict], student_subjects: lis
     batch_disambiguation_applied = False
     slot_groups: dict[tuple, list[dict]] = _defaultdict(list)
     for cls in my_classes:
+        # Same code and section in two semesters are different classes.
         slot_groups[(cls.get('day', ''), cls.get('time_sort', ''),
-                     cls.get('course_key', '').upper())].append(cls)
+                     cls.get('course_key', '').upper(),
+                     _semester_number(cls.get('semester')))].append(cls)
     if any(len(group) > 1 for group in slot_groups.values()):
         room_counts = _Counter(c.get('room', '') for c in my_classes if c.get('room'))
         my_classes = [
@@ -677,8 +723,8 @@ def _extract_subjects(attendance_rows: list[dict], abbr_lookup: dict[str, str] |
             # Try raw_abbr as a key, then the full subject name, then the course code
             resolved = (
                 abbr_lookup.get(abbr)
-                or abbr_lookup.get(str(item.get("subject", "")).strip().upper())
-                or abbr_lookup.get(str(item.get("code", "")).strip().upper())
+                or abbr_lookup.get(_lookup_key(item.get("subject")))
+                or abbr_lookup.get(_lookup_key(item.get("code")))
             )
             if resolved:
                 abbr = resolved
@@ -729,6 +775,35 @@ def _abbr_alias_matches(student_abbr: str, student_name: str, course: str) -> bo
     return len(c) >= 2 and len(initials) >= 2 and (c == initials or (len(c) >= 3 and c in initials))
 
 
+_LANGUAGE_LETTERS = {
+    "HINDI": "H", "TELUGU": "T", "SANSKRIT": "S", "SANSCKRIT": "S",
+    "KANNADA": "K", "MARATHI": "M", "MALAYALAM": "M",
+}
+
+
+def _is_language_course(course: str) -> bool:
+    """Timetable code of one specific language: IMLH, IMLS, IMLT, MLH, ..."""
+    return bool(re.fullmatch(r'I?ML[A-Z]', (course or '').upper()))
+
+
+def _is_generic_language(abbr: str, name: str) -> bool:
+    """Portal language subject that does not say which language ("IMIL", "... Language (SWAYAM)")."""
+    return abbr.upper() == "IMIL" or "MODERN INDIAN LANGUAGE" in (name or "").upper()
+
+
+def _language_candidates(name: str, pool: set[str]) -> list[str]:
+    """
+    Timetable language courses (IMLH, IMLS, IMLT, MLH, ...) the student's
+    language section offers. If the portal name names the language, only that
+    one is kept. The caller uses the result only when exactly one remains.
+    """
+    courses = sorted(c for c in pool if _is_language_course(c))
+    named = {letter for word, letter in _LANGUAGE_LETTERS.items() if word in (name or "").upper()}
+    if named:
+        courses = [c for c in courses if c[-1] in named]
+    return courses
+
+
 def _resolve_abbr_aliases(
     schedule: list[dict],
     student_subjects: list[dict],
@@ -741,6 +816,13 @@ def _resolve_abbr_aliases(
     when exactly one course fits, so a wrong elective is never pulled in.
     """
     matched_courses = {c.get("course", "").upper() for c in matched_classes}
+    # Aliases are guesses. Make them only when at least one subject matched
+    # exactly, which confirms the student's section and semester. Subjects
+    # from an earlier semester match nothing exactly, and a loose alias
+    # (portal "IPS" Political Science -> timetable "IPSY2" Psychology) would
+    # then show another course's classes.
+    if not matched_courses:
+        return student_subjects
     own_abbrs = {s.get("abbr", "").upper() for s in student_subjects}
     resolved = []
     taken: set[str] = set()
@@ -757,10 +839,13 @@ def _resolve_abbr_aliases(
             and (student_sem is None
                  or _semester_number(c.get("semester")) in (None, student_sem))
         } - matched_courses - own_abbrs - taken
-        candidates = sorted(
-            course for course in pool
-            if _abbr_alias_matches(abbr, subj.get("name", ""), course)
-        )
+        if _is_generic_language(abbr, subj.get("name", "")):
+            candidates = _language_candidates(subj.get("name", ""), pool)
+        else:
+            candidates = sorted(
+                course for course in pool
+                if _abbr_alias_matches(abbr, subj.get("name", ""), course)
+            )
         if len(candidates) == 1:
             taken.add(candidates[0])
             logger.info("Timetable: resolved portal abbr %s -> timetable course %s (section %s)",
@@ -771,34 +856,47 @@ def _resolve_abbr_aliases(
     return resolved
 
 
-def _build_abbr_lookup(notice_text: str) -> dict[str, str]:
+def _lookup_key(value) -> str:
+    """Normalise a course code or name for abbr_lookup ("Principles of  Economics")."""
+    return re.sub(r'\s+', ' ', str(value or "")).strip().rstrip('~').strip().upper()
+
+
+def _build_abbr_lookup(notice_text: str, student_sem: int | None = None) -> dict[str, str]:
     """
     Parse the subject lookup table embedded in timetable notice text.
 
-    The table has 5 columns: Semester | Sname (abbr) | Code | Course name | Program
-    Returns a dict mapping both code.upper() and name.upper() → abbr.upper()
-    so attendance data (which may have a subject code or full name) can be
-    resolved to the short timetable abbreviation.
-    """
-    lookup: dict[str, str] = {}
-    if "|" not in notice_text:
-        return lookup
+    Two layouts are published:
+      5 columns: Semester | Sname (abbr) | Code | Course name | Program
+      7 columns: Semester | Code | Course | Sname | Program | Stream | Course No
 
+    Returns a dict mapping both code and course name → abbr (uppercased) so
+    attendance data (which may have a subject code or full name) can be
+    resolved to the short timetable abbreviation. With student_sem, only that
+    semester's rows are used. A key that names different abbrs (programs
+    reuse course codes, e.g. SHAE407 is IMLH, IMLS and IMLT) is left out.
+    """
+    if "|" not in (notice_text or ""):
+        return {}
+
+    candidates: dict[str, set[str]] = {}
     for line in notice_text.split("\n"):
         if not line.startswith("|"):
             continue
         cells = [c.strip() for c in line.split("|")[1:-1]]
-        if len(cells) != 5:
+        if len(cells) == 5:
+            sem, abbr, code, name, _program = cells
+        elif len(cells) == 7:
+            sem, code, name, abbr, _program, _stream, _course_no = cells
+        else:
             continue
-        sem, abbr, code, name, _program = cells
-        if not sem.isdigit() or not abbr:
+        if not sem.isdigit() or not abbr or not re.fullmatch(r'[A-Za-z][A-Za-z0-9]{1,7}', abbr):
             continue
-        abbr_upper = abbr.strip().upper()
-        if code.strip():
-            lookup[code.strip().upper()] = abbr_upper
-        if name.strip():
-            lookup[name.strip().upper()] = abbr_upper
-    return lookup
+        if student_sem is not None and int(sem) != student_sem:
+            continue
+        for key in (_lookup_key(code), _lookup_key(name)):
+            if key:
+                candidates.setdefault(key, set()).add(abbr.upper())
+    return {key: next(iter(abbrs)) for key, abbrs in candidates.items() if len(abbrs) == 1}
 
 def _load_student_subjects_with_lookup(record, semester_id: str | None, abbr_lookup: dict[str, str]) -> list[dict]:
     """
@@ -893,12 +991,89 @@ def _find_any_timetable_notice(student_program: str | None = None,
     )
 
 
-def _schedule_excludes_semester(schedule: list[dict], student_sem: int | None) -> bool:
-    """True when the schedule lists semesters and the student's is not among them."""
+# A semester counts as covered by a notice only with this many class rows (or
+# every row, for a small notice). One or two rows with an unreadable Sem cell
+# must not make a notice look like it covers another semester.
+_MIN_SEMESTER_ROWS = 6
+
+
+def _covered_semesters(schedule: list[dict], title: str | None = None) -> set[int]:
+    """
+    Semester numbers a timetable notice is for.
+
+    Read from the schedule's Sem column. A semester named in the title counts
+    even with only a few rows. A schedule without a Sem column uses the title.
+    Returns an empty set when neither says (the notice is then not filtered
+    by semester).
+    """
+    from collections import Counter
+    from services.notice_classifier import title_semester_numbers
+    titled = title_semester_numbers(title or "")
+    counts = Counter(_semester_number(c.get('semester')) for c in schedule)
+    counts.pop(None, None)
+    if not counts:
+        return set(titled)
+    needed = min(_MIN_SEMESTER_ROWS, max(counts.values()))
+    return {sem for sem, n in counts.items() if n >= needed or sem in titled}
+
+
+def _schedule_excludes_semester(schedule: list[dict], student_sem: int | None,
+                                title: str | None = None) -> bool:
+    """True when the notice is for known semesters and the student's is not among them."""
     if student_sem is None:
         return False
-    sems = {_semester_number(c.get('semester')) for c in schedule} - {None}
+    sems = _covered_semesters(schedule, title)
     return bool(sems) and student_sem not in sems
+
+
+# (student program, title wording) for programs that share one combined
+# timetable notice, e.g. "BBA, B.Com, B.Sc (Psychology), BA(Economics) and
+# B.Sc (Economics) Semester-2 ... Time Table". The portal posts that notice
+# under one program only, so other programs are matched by the title.
+_PROGRAM_TITLE_PATTERNS = [
+    (re.compile(r'PSYCH'), re.compile(r'\bB\.?\s*SC\.?\s*\(?\s*PSYCH')),
+    (re.compile(r'ECONOMICS\s*&\s*DATA|ECO\s*&\s*DS'), re.compile(r'\bB\.?\s*SC\.?\s*\(?\s*ECO')),
+    (re.compile(r'^B\.?\s*A\.?\s*\(\s*ECO'), re.compile(r'\bB\.?\s*A\.?\s*\(\s*ECO')),
+    (re.compile(r'^BACHELOR OF COMMERCE$|^B\.?\s*COM\b'), re.compile(r'\bB\.?\s*COM\b')),
+    (re.compile(r'^BACHELOR OF BUSINESS ADMINISTRATION$|^BBA$'), re.compile(r'\bBBA\b(?![\s-]*LLB)')),
+]
+_ANY_PROGRAM_IN_TITLE = re.compile(
+    r'\b(?:BBA|B\.?\s*COM|BCA|B\.?\s*TECH|B\.?\s*SC|B\.?\s*A\s*\(|LLB|B\.?\s*ARCH|MBA|M\.?\s*TECH)')
+
+
+def _title_names_program(title: str | None, student_program: str | None) -> bool:
+    """True when the notice title names the student's program (shared-notice programs only)."""
+    program = re.sub(r'\s+', ' ', str(student_program or '')).strip().upper()
+    title_upper = (title or '').upper()
+    for program_re, title_re in _PROGRAM_TITLE_PATTERNS:
+        if program_re.search(program):
+            return bool(title_re.search(title_upper))
+    return False
+
+
+def _notice_serves_program(notice: Notice, student_program: str | None) -> bool:
+    """
+    Whether a notice can be the student's timetable.
+
+    Notices scraped from the student's own program portal (or before program
+    tracking) always qualify; another program's notice qualifies only when
+    its title names the student's program.
+    """
+    if not student_program or not notice.source_program:
+        return True
+    if notice.source_program == student_program:
+        return True
+    return _title_names_program(notice.title, student_program)
+
+
+def _is_class_timetable_title(title_upper: str) -> bool:
+    """Regular class timetable title (not exam, special, summer or remedial)."""
+    if not any(word in title_upper for word in ("TIMETABLE", "TIME TABLE", "TIME-TABLE")):
+        return False
+    blocked = ("EXAM TIMETABLE", "EXAM TIME TABLE", "EXAMINATION", "EXAM SCHEDULE",
+               "MIDTERM", "MID-TERM", "MID TERM",
+               "SPECIAL", "SUMMER", "REMEDIAL")
+    return not any(word in title_upper for word in blocked)
 
 
 def _find_latest_timetable_notice(
@@ -907,19 +1082,22 @@ def _find_latest_timetable_notice(
     student_program: str | None = None,
     student_sem: int | None = None,
 ) -> Notice | None:
-    """Find the most recent regular class timetable notice.
+    """Find the most recent regular class timetable notice for the student.
 
-    When student_sem is provided, notices whose schedule lists semesters but
-    not the student's one are only used as a last-resort fallback.
+    When student_sem is provided, a notice for other semesters is never
+    returned, and neither is a notice from an earlier term: once a newer
+    notice covers only semesters of the other parity (Sem 2/4/6/8 after
+    Sem 1/3/5/7), the term has changed and older notices are out of date.
 
     When student_subjects are provided, prefer the newest timetable notice that
-    actually matches the student's enrolled subjects.
+    actually matches the student's enrolled subjects in their semester.
 
     When roll_number is provided, student-uploaded notices are only considered
     if they belong to that specific student (source_program == roll_number).
 
-    When student_program is provided, notices from a different program's portal
-    scrape are skipped entirely — prevents BBA timetables showing to BCA/BTech
+    When student_program is provided, notices from another program's portal
+    are skipped unless the title names the student's program (combined
+    BBA/B.Com/B.Sc/BA notices). This keeps BBA timetables away from BCA/BTech
     students and vice versa.
     """
     with SessionLocal() as session:
@@ -949,6 +1127,13 @@ def _find_latest_timetable_notice(
         seen_ids = {n.notice_id for n in notices}
         notices += [n for n in base.limit(100).all() if n.notice_id not in seen_ids]
 
+        student_sections = {
+            s.get('section', '').upper()
+            for s in (student_subjects or []) if s.get('section')
+        }
+        own_abbrs = {s.get('abbr', '').upper() for s in (student_subjects or [])}
+        # Date of the newest notice for the other term (see docstring).
+        other_term_date = None
         fallback_candidate = None
         for notice in notices:
             title_upper = (notice.title or "").upper()
@@ -966,92 +1151,70 @@ def _find_latest_timetable_notice(
                 or (notice.source_program or "").strip().upper() != str(roll_number).strip().upper()
             ):
                 continue
-            # Program guard: skip notices scraped from a different program's portal.
-            # source_program=None means the notice pre-dates program tracking — allow it.
-            # Student-upload notices have source_program=roll_number, already handled above.
-            if (
-                not is_student_upload
-                and student_program
-                and notice.source_program
-                and notice.source_program != student_program
-            ):
+            if not is_student_upload and not _notice_serves_program(notice, student_program):
                 continue
-            # Must contain TIMETABLE or TIME TABLE (or be a student upload)
-            if not is_student_upload and "TIMETABLE" not in title_upper and "TIME TABLE" not in title_upper:
-                if fallback_candidate is None and notice.cleaned_text and len(notice.cleaned_text) > 100:
-                    schedule = _parse_notice_cached(notice)
-                    if schedule:
-                        fallback_candidate = notice
-                continue
-            # Skip exam timetables
-            if ("EXAM TIMETABLE" in title_upper or "EXAM SCHEDULE" in title_upper
-                    or "MIDTERM" in title_upper or "MID-TERM" in title_upper
-                    or "MID TERM" in title_upper):
-                continue
-            # Skip special/summer/remedial timetables
-            if "SPECIAL" in title_upper:
-                continue
-            if "SUMMER" in title_upper:
-                continue
-            if "REMEDIAL" in title_upper:
+            titled = is_student_upload or _is_class_timetable_title(title_upper)
+            if not titled and any(w in title_upper for w in ("TIMETABLE", "TIME TABLE", "TIME-TABLE")):
+                continue  # exam / special / summer / remedial timetable
+            if not notice.cleaned_text or len(notice.cleaned_text) <= 100:
+                continue  # PDF not processed yet, or no content
+            schedule = _parse_notice_cached(notice)
+            if not schedule:
                 continue
 
-            if student_subjects and notice.cleaned_text and len(notice.cleaned_text) > 100:
-                schedule = _parse_notice_cached(notice)
-                if not schedule:
-                    continue
+            covered = _covered_semesters(schedule, notice.title)
+            if student_sem is not None and covered and student_sem not in covered:
+                # A notice for other semesters only is never the student's
+                # timetable. If it is a regular timetable for the other term
+                # that names the student's program (or no program), every
+                # older notice belongs to the previous term.
+                other_term = all(sem % 2 != student_sem % 2 for sem in covered)
+                names_program = (_title_names_program(notice.title, student_program)
+                                 or not _ANY_PROGRAM_IN_TITLE.search(title_upper))
+                if titled and not is_student_upload and other_term and names_program and notice.portal_date:
+                    if other_term_date is None or notice.portal_date > other_term_date:
+                        other_term_date = notice.portal_date
+                continue
+            if (other_term_date is not None and notice.portal_date
+                    and notice.portal_date < other_term_date):
+                continue  # from an earlier term
 
-                # A notice for other semesters only (e.g. Sem 1 + 3 when the
-                # student is in Sem 5) is never the student's timetable.
-                if _schedule_excludes_semester(schedule, student_sem):
-                    if fallback_candidate is None:
-                        fallback_candidate = notice
-                    continue
-
-                # Primary: subject-based match
-                matched_classes = _match_student_classes(schedule, student_subjects)
-                matched_classes = _filter_to_semester(
-                    matched_classes, student_sem,
-                    {s.get('abbr', '').upper() for s in student_subjects},
-                )
-                if matched_classes:
-                    return notice
-
-                # Secondary: section-based match — the notice has entries for the
-                # student's section even if the abbreviations don't align yet.
-                # This ensures the latest timetable is always preferred over older ones.
-                student_sections = set(
-                    s.get('section', '').upper()
-                    for s in student_subjects if s.get('section')
-                )
-                if student_sections:
-                    has_section = any(
-                        _btech_section_matches(cls.get('section', ''), sec)
-                        for cls in schedule
-                        for sec in student_sections
-                    )
-                    if has_section:
-                        return notice
-
-                # No match for this notice — remember as fallback
+            if not titled:
+                # A schedule posted without "timetable" in its title is only
+                # used when no titled timetable fits.
                 if fallback_candidate is None:
                     fallback_candidate = notice
                 continue
 
-            # No subject matching requested — return this notice only if it has
-            # parseable content. Skip empty/unparseable notices so we don't
-            # return a blank notice as "latest".
-            if notice.cleaned_text and len(notice.cleaned_text) > 100:
-                schedule = _parse_notice_cached(notice)
-                if schedule and not _schedule_excludes_semester(schedule, student_sem):
+            if not student_subjects:
+                return notice
+
+            # Primary: subject-based match in the student's semester
+            matched_classes = _match_student_classes(schedule, student_subjects)
+            matched_classes = _filter_to_semester(matched_classes, student_sem, own_abbrs)
+            if matched_classes:
+                return notice
+
+            # Secondary: the notice has the student's section in their
+            # semester even if the abbreviations don't align yet. This keeps
+            # the latest timetable preferred over older ones.
+            if student_sections:
+                sem_rows = _filter_to_semester(schedule, student_sem, set())
+                if any(
+                    _btech_section_matches(cls.get('section', ''), sec)
+                    for cls in sem_rows
+                    for sec in student_sections
+                ):
                     return notice
-                if schedule and fallback_candidate is None:
-                    fallback_candidate = notice
-                # Has text but unparseable — try next notice
-                continue
-            # Empty cleaned_text — PDF not yet processed, skip and try next
+
+            # No match for this notice — remember as fallback
+            if fallback_candidate is None:
+                fallback_candidate = notice
 
         if fallback_candidate is not None:
+            if (other_term_date is not None and fallback_candidate.portal_date
+                    and fallback_candidate.portal_date < other_term_date):
+                return None
             return fallback_candidate
 
     return None
@@ -1114,6 +1277,30 @@ def _get_parsed_schedule(notice: Notice, record) -> list[dict] | None:
         return None
 
 
+def _fill_missing_semesters(classes: list[dict]) -> None:
+    """
+    Give a class with an unreadable Sem cell the semester its other rows have.
+
+    Uses the same COURSE-SECTION first, then the same course anywhere in the
+    notice. A value is filled only when those rows agree on one semester, so a
+    course taught in two semesters keeps its blank cell.
+    """
+    from collections import defaultdict
+    by_key: dict[str, set[int]] = defaultdict(set)
+    by_course: dict[str, set[int]] = defaultdict(set)
+    for c in classes:
+        n = _semester_number(c.get("semester"))
+        if n is not None:
+            by_key[c.get("course_key", "").upper()].add(n)
+            by_course[c.get("course", "").upper()].add(n)
+    for c in classes:
+        if _semester_number(c.get("semester")) is not None:
+            continue
+        sems = by_key.get(c.get("course_key", "").upper()) or by_course.get(c.get("course", "").upper())
+        if sems and len(sems) == 1:
+            c["semester"] = str(next(iter(sems)))
+
+
 def _parse_timetable_from_text(text: str) -> list[dict]:
     """
     Parse timetable from the stored ASCII-table text produced by notice_processor's
@@ -1160,6 +1347,8 @@ def _parse_timetable_from_text(text: str) -> list[dict]:
     ]
 
     course_pattern = re.compile(r'^([A-Z][A-Z0-9]{1,6})-([A-Z0-9]{1,4})$')
+    # Psychology codes are printed in mixed case ("Ipsy-M", "IPsy2-S").
+    mixed_case_course_pattern = re.compile(r'^([A-Z][A-Za-z0-9]{1,6})-([A-Z0-9]{1,4})$')
     ROOM_PREFIXES = {'BB', 'CR', 'LT', 'LH', 'CL', 'SH', 'FR'}
 
     # Start time (24h) of each PAGE_TIME_SLOTS entry
@@ -1219,30 +1408,44 @@ def _parse_timetable_from_text(text: str) -> list[dict]:
         return slots
 
     def _clean_sem(sem_raw: str) -> str:
-        """Extract a valid semester string (digit or Roman numeral) from a raw cell."""
-        if not sem_raw:
+        """
+        Extract the semester from a raw Sem cell.
+
+        Long faculty names overflow into the Sem cell in the PDF text, e.g.
+        "i L4ath" (…Madhav|i L|4|ath…), "DDY2" or "A6". The semester is then
+        the only number in the cell. A Roman numeral is accepted only as the
+        whole cell, so overflow text starting with "i" is never read as Sem I.
+        """
+        cell = (sem_raw or "").strip()
+        if not cell:
             return ""
-        digit_match = re.match(r'^(\d{1,2})', sem_raw)
-        roman_match = re.match(r'^(I{1,3}V?|IV|VI{0,3}|VIII?)(?:\b|$)', sem_raw, re.IGNORECASE)
+        digit_match = re.match(r'^(\d{1,2})\b', cell)
         if digit_match:
             return digit_match.group(1)
-        if roman_match:
-            return roman_match.group(1).upper()
-        return ""
+        if re.fullmatch(r'(?:VIII|VII|VI|IV|IX|V|III|II|I|X)', cell):
+            return cell
+        numbers = {n for n in re.findall(r'(?<!\d)(\d{1,2})(?!\d)', cell) if 1 <= int(n) <= 12}
+        return numbers.pop() if len(numbers) == 1 else ""
+
+    def _strip_overflow(cell: str) -> str:
+        """Drop lowercase letters that overflowed from the previous cell ("aDSP-I", "aCR-21")."""
+        return re.sub(r'^[a-z]{1,3}(?=[A-Z])', '', (cell or "").strip())
 
     def _extract_course(course_raw: str) -> tuple[str, str] | None:
         """
         Parse 'COURSE-SECTION' from a cell value.
         Returns (course, section) or None if it doesn't look like a class entry.
+        Mixed-case codes such as "Ipsy-M" or "SPsy-S" are returned uppercased.
         """
+        course_raw = _strip_overflow(course_raw)
         if not course_raw:
             return None
-        m = course_pattern.match(course_raw)
+        m = course_pattern.match(course_raw) or mixed_case_course_pattern.match(course_raw)
         if not m:
             m = re.search(r'\b([A-Z][A-Z0-9]{1,6})-([A-Z0-9]{1,4})\b', course_raw)
         if not m:
             return None
-        course, section = m.group(1), m.group(2)
+        course, section = m.group(1).upper(), m.group(2)
         # Reject room codes masquerading as course-section (BB-4, CR-17, etc.)
         if course in ROOM_PREFIXES and re.match(r'^\d+$', section):
             return None
@@ -1471,7 +1674,7 @@ def _parse_timetable_from_text(text: str) -> list[dict]:
             # Room codes: 1–4 alpha chars, hyphen, digits only.
             room = ""
             if data_cells:
-                last = data_cells[-1]
+                last = _strip_overflow(data_cells[-1])
                 if last and re.match(r'^[A-Z]{1,4}-\d+$', last):
                     room = last
                     data_cells = data_cells[:-1]
@@ -1510,6 +1713,7 @@ def _parse_timetable_from_text(text: str) -> list[dict]:
                 i += 3
 
         if all_classes:
+            _fill_missing_semesters(all_classes)
             logger.info("Timetable ASCII parser: extracted %d entries (bba_mode=%s)",
                         len(all_classes), in_bba_mode)
             return all_classes

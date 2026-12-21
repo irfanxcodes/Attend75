@@ -137,9 +137,8 @@ def get_timetable_candidates(token: str) -> list[dict]:
     """
     from db.models.notice import Notice
     from db.session import SessionLocal
-    from services.timetable_service import _parse_schedule_from_notice_text
+    from services.timetable_service import _notice_serves_program, _parse_schedule_from_notice_text
     from services.notice_service import get_student_program
-    from sqlalchemy import or_
 
     record = session_store.get(token)
     if record is None:
@@ -155,13 +154,6 @@ def get_timetable_candidates(token: str) -> list[dict]:
             .filter(Notice.title.isnot(None))
         )
 
-        # Filter by program — students should only see timetable notices
-        # from their own program's portal scrape, not other programs'.
-        if program:
-            query = query.filter(
-                or_(Notice.source_program == program, Notice.source_program == None)
-            )
-
         notices = (
             query
             .order_by(Notice.portal_date.desc(), Notice.notice_id.desc())
@@ -171,6 +163,10 @@ def get_timetable_candidates(token: str) -> list[dict]:
 
     candidates = []
     for notice in notices:
+        # Only the student's own program's notices, or a combined notice
+        # whose title names their program (e.g. "BBA, B.Com, B.Sc (Psychology) ...").
+        if not _notice_serves_program(notice, program):
+            continue
         title_upper = (notice.title or "").upper()
         if "TIMETABLE" not in title_upper and "TIME TABLE" not in title_upper:
             continue
@@ -218,7 +214,8 @@ def get_timetable_for_notice(token: str, notice_id: int, semester_id: str | None
         if not notice:
             return None
 
-    abbr_lookup = _build_abbr_lookup(notice.cleaned_text or "")
+    student_sem = _resolve_student_semester(record, semester_id)
+    abbr_lookup = _build_abbr_lookup(notice.cleaned_text or "", student_sem)
     student_subjects = _resolve_subjects(record, semester_id, abbr_lookup)
     if not student_subjects:
         student_subjects = record.cached_subjects or []
@@ -230,7 +227,6 @@ def get_timetable_for_notice(token: str, notice_id: int, semester_id: str | None
     # Same matching as the automatic timetable: the student's own subjects,
     # limited to their semester, with a section-wide fallback only when most
     # subjects could not be matched.
-    student_sem = _resolve_student_semester(record, semester_id)
     my_classes, student_subjects = _build_student_classes(schedule, student_subjects, student_sem)
 
     if not my_classes:
@@ -300,6 +296,22 @@ async def select_timetable(payload: TimetableSelectRequest):
         return JSONResponse(status_code=500, content={"status": "error", "message": "Unable to load timetable"})
 
 
+def _is_newer_notice(latest: dict, pinned_id: int) -> bool:
+    """Whether the automatic timetable's notice was published after the pinned notice."""
+    from datetime import date
+    from db.models.notice import Notice
+    from db.session import SessionLocal
+
+    with SessionLocal() as db_session:
+        pinned = db_session.query(Notice.portal_date).filter(Notice.notice_id == pinned_id).one_or_none()
+    if not pinned or not pinned.portal_date or not latest.get("noticeDate"):
+        return False
+    try:
+        return date.fromisoformat(str(latest["noticeDate"])[:10]) > pinned.portal_date
+    except ValueError:
+        return False
+
+
 @router.get("/timetable", response_model=ApiResponse)
 async def get_timetable(
     token: str = Query(..., description="Session token"),
@@ -313,8 +325,16 @@ async def get_timetable(
         record = session_store.get(token)
         pinned_id = getattr(record, "pinned_timetable_notice_id", None) if record else None
 
+        data = None
         if pinned_id:
-            data = await run_in_threadpool(get_timetable_for_notice, token, pinned_id, semester_id)
+            # A newer notice for the student's semester replaces the one they
+            # picked by hand, so a revised timetable is never hidden by a pin.
+            latest = await run_in_threadpool(get_personalized_timetable, token, semester_id)
+            if latest and latest.get("noticeId") != pinned_id and _is_newer_notice(latest, pinned_id):
+                record.pinned_timetable_notice_id = None
+                data = latest
+            else:
+                data = await run_in_threadpool(get_timetable_for_notice, token, pinned_id, semester_id)
         else:
             data = await run_in_threadpool(get_personalized_timetable, token, semester_id)
 
