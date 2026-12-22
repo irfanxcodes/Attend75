@@ -7,9 +7,30 @@ import DayDetailCard from '../components/history/DayDetailCard'
 import TimetableView from '../components/history/TimetableView'
 import GuestLoginPrompt, { useGuestPrompt } from '../components/common/GuestLoginPrompt'
 import useAppStore from '../hooks/useAppStore'
-import { fetchAttendanceHistory, fetchAttendanceStreak, fetchFacultyContacts, isSessionExpiredError, trackFeatureUsageEvent } from '../services/attendanceApi'
+import { fetchAttendanceHistory, fetchAttendanceStreak, fetchFacultyContacts, isPortalDownError, isSessionExpiredError, trackFeatureUsageEvent } from '../services/attendanceApi'
 import { DEMO_HISTORY } from '../constants/demoData'
 import { getLocalDateKey } from '../utils/date'
+import { isOfflineError, loadOfflineCopy, saveOfflineCopy } from '../services/offlineCache'
+import { formatTimeAgo } from '../services/sessionPersistence'
+
+// Days of attendance history last loaded online, for viewing with no
+// internet. Capped so the saved copy stays small.
+const HISTORY_COPY = 'attendanceHistory'
+const HISTORY_COPY_MAX_DAYS = 60
+
+function saveHistoryDay(owner, dateKey, entries) {
+  const days = { ...(loadOfflineCopy(HISTORY_COPY, owner)?.data || {}) }
+  days[dateKey] = { entries, savedAt: Date.now() }
+  const kept = Object.keys(days)
+    .sort((a, b) => days[b].savedAt - days[a].savedAt)
+    .slice(0, HISTORY_COPY_MAX_DAYS)
+  saveOfflineCopy(HISTORY_COPY, owner, Object.fromEntries(kept.map((key) => [key, days[key]])))
+}
+
+function loadHistoryDay(owner, dateKey) {
+  const day = loadOfflineCopy(HISTORY_COPY, owner)?.data?.[dateKey]
+  return day && Array.isArray(day.entries) ? day : null
+}
 
 const REASON_OPTIONS = [
   'Sick / Medical Reason',
@@ -191,6 +212,12 @@ function HistoryPage() {
   const [mailSendConfirmedKeys, setMailSendConfirmedKeys] = useState(() => new Set())
   // History and faculty results depend on program as well as semester
   const semesterCacheKey = `${session.selectedProgram || 'default'}:${session.selectedSemester || 'default'}`
+  const historyCopyOwner = {
+    rollNumber: user.rollNumber,
+    collegeId: session.collegeId,
+    selectedSemester: session.selectedSemester,
+    selectedProgram: session.selectedProgram,
+  }
   const userName = String(user.portalName || user.name || user.rollNumber || user.id || 'Student').trim()
   const rollNumber = String(user.rollNumber || user.id || '').trim()
   const canComposeWithCollegeEmail = isCollegeEmailEligible(user)
@@ -318,11 +345,25 @@ function HistoryPage() {
           },
         }
       })
+      saveHistoryDay(historyCopyOwner, dateKey, normalizedEntries)
     } catch (error) {
       if (isSessionExpiredError(error)) {
         actions.logout()
         window.localStorage.removeItem('attend75.selectedSemester')
         navigate('/login', { replace: true })
+        return
+      }
+      // No connection, or the portal is down: show this day as it was last
+      // loaded, if it was.
+      const offline = isOfflineError(error)
+      const savedDay = offline || isPortalDownError(error) ? loadHistoryDay(historyCopyOwner, dateKey) : null
+      if (savedDay) {
+        setHistoryBySemesterDate((current) => ({
+          ...current,
+          [semesterCacheKey]: { ...current[semesterCacheKey], [dateKey]: savedDay.entries },
+        }))
+        const reason = offline ? 'No connection' : 'The portal isn\'t responding'
+        setHistoryError(`${reason}. Showing this day as saved ${formatTimeAgo(savedDay.savedAt)}.`)
         return
       }
       setHistoryError(error.message)

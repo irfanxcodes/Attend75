@@ -17,7 +17,9 @@ export default defineConfig({
       includeAssets: ['favicon.svg', 'icons/*.png', '*.svg', '*.png'],
       manifest: false, // Use public/manifest.json directly
       injectManifest: {
-        globPatterns: ['**/*.{js,css,ico,png,svg,woff2}'],
+        // index.html is the offline app shell (see src/sw.js). Only the root
+        // file: the policy pages and GeoDash have their own HTML.
+        globPatterns: ['**/*.{js,css,ico,png,svg,woff2}', 'index.html'],
       },
     }),
   ],

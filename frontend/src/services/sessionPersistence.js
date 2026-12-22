@@ -12,6 +12,7 @@
  */
 
 import { DEFAULT_COLLEGE_ID, normalizeCollegeId, resolveCollegeCapabilities } from '../colleges/registry'
+import { clearOfflineCopies } from './offlineCache'
 
 const SESSION_KEY = 'attend75.persistedSession'
 const ATTENDANCE_CACHE_KEY = 'attend75.cachedAttendance'
@@ -268,6 +269,8 @@ export function clearAllCachedData() {
   } catch {
     // Ignore
   }
+  // Offline copies of the timetable, notices and attendance history
+  clearOfflineCopies()
 }
 
 /**

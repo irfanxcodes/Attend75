@@ -468,6 +468,20 @@ export async function fetchSessionStatus(token) {
   })
 }
 
+/**
+ * Whether the Attend75 server answers within `timeoutMs`. /health does not
+ * contact the college portal, so a slow portal still counts as reachable;
+ * only a missing or unusable connection (or our server being down) fails.
+ */
+export async function isApiReachable(timeoutMs = 4000) {
+  try {
+    const response = await fetchWithTimeout(`${API_BASE_URL}/health`, { cache: 'no-store' }, timeoutMs)
+    return response.ok
+  } catch {
+    return false
+  }
+}
+
 export async function revokeSession(token) {
   const cleanedToken = (token || '').trim()
   if (!cleanedToken) return { revoked: false }

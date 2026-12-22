@@ -8,7 +8,7 @@ import Splash from '../pages/Splash'
 const isRollNumber = (value, roll) => !value || String(value).trim().toUpperCase() === String(roll || '').trim().toUpperCase()
 import DashboardSkeleton from '../components/skeleton/DashboardSkeleton'
 import { parseAdminSession } from '../services/adminApi'
-import { fetchSessionStatus, loginWithFirebase } from '../services/attendanceApi'
+import { fetchAttendance, fetchSessionStatus, isApiReachable, loginWithFirebase } from '../services/attendanceApi'
 import { fetchRestoredCmrAttendance } from '../services/cmrAttendanceRefresh'
 import { subscribeToFirebaseAuthState } from '../services/firebaseAuth'
 import {
@@ -42,29 +42,54 @@ const ArcadeGamePage = lazy(() => import('../pages/ArcadeGamePage'))
 const Terms = lazy(() => import('../pages/Terms'))
 const Shop = lazy(() => import('../pages/Shop'))
 
+// How long to wait for the session check before opening the app with the
+// session saved on this device. The check scrapes the portal, so it can take
+// a few seconds online; with no usable connection it never answers.
+const SAVED_SESSION_WAIT_MS = 8000
+// After that, how long a quick check that our own server answers may take.
+// No answer means no usable internet.
+const CONNECTION_PROBE_TIMEOUT_MS = 4000
+// With internet but a slow college portal, keep waiting up to this long
+// (from app start) for real data before opening with the saved copy. In
+// production 99% of session checks finish in under 3s.
+const SLOW_PORTAL_MAX_WAIT_MS = 60000
+
 // Routes that open the dashboard show its skeleton instead of a text card,
 // so the dashboard fills in rather than switching from a loading screen.
 const DASHBOARD_PATHS = ['/loading', '/dashboard', '/app', '/app/dashboard']
 
-function RouteFallback({ message = 'Loading page...' }) {
+const SLOW_PORTAL_MESSAGE = 'Your college portal is slow right now. Still loading your latest attendance…'
+
+function RouteFallback({ message = 'Loading page...', notice = '' }) {
   const path = window.location.pathname.replace(/\/+$/, '') || '/'
-  if (DASHBOARD_PATHS.includes(path)) return <DashboardSkeleton />
+  if (DASHBOARD_PATHS.includes(path)) {
+    return (
+      <>
+        <DashboardSkeleton />
+        {notice ? (
+          <p role="status" className="fixed inset-x-4 bottom-24 z-50 mx-auto max-w-sm rounded-xl a75-card px-4 py-3 text-center text-xs font-medium text-[#F7F4FF]">
+            {notice}
+          </p>
+        ) : null}
+      </>
+    )
+  }
   return (
     <div className="a75-page-bg flex min-h-dvh items-center justify-center px-4 sm:px-6">
       <div className="w-full max-w-sm a75-card rounded-2xl p-5 text-center">
-        <p className="text-sm font-medium text-[#F7F4FF]">{message}</p>
+        <p role="status" className="text-sm font-medium text-[#F7F4FF]">{notice || message}</p>
       </div>
     </div>
   )
 }
 
-function ProtectedAppRoutes({ isAuthBootstrapComplete }) {
+function ProtectedAppRoutes({ isAuthBootstrapComplete, isPortalSlow = false }) {
   const {
     state: { user },
   } = useAppStore()
 
   if (!isAuthBootstrapComplete) {
-    return <RouteFallback message="Restoring session..." />
+    return <RouteFallback message="Restoring session..." notice={isPortalSlow ? SLOW_PORTAL_MESSAGE : ''} />
   }
 
   if (!user.isAuthenticated) {
@@ -77,13 +102,13 @@ function ProtectedAppRoutes({ isAuthBootstrapComplete }) {
 // Layout-less protected wrapper for full-screen pages (WorkspacePlayer, LessonPlayer).
 // These pages use fixed inset-0 and must NOT be nested inside AppLayout because
 // AppLayout's transition-[padding] creates a CSS stacking context that traps fixed children.
-function ProtectedFullScreen({ isAuthBootstrapComplete }) {
+function ProtectedFullScreen({ isAuthBootstrapComplete, isPortalSlow = false }) {
   const {
     state: { user },
   } = useAppStore()
 
   if (!isAuthBootstrapComplete) {
-    return <RouteFallback message="Restoring session..." />
+    return <RouteFallback message="Restoring session..." notice={isPortalSlow ? SLOW_PORTAL_MESSAGE : ''} />
   }
 
   if (!user.isAuthenticated) {
@@ -105,13 +130,13 @@ export function CapabilityRoute({ capability, children }) {
   return children
 }
 
-function PublicLoginRoute({ isAuthBootstrapComplete }) {
+function PublicLoginRoute({ isAuthBootstrapComplete, isPortalSlow = false }) {
   const {
     state: { user },
   } = useAppStore()
 
   if (!isAuthBootstrapComplete) {
-    return <RouteFallback message="Restoring session..." />
+    return <RouteFallback message="Restoring session..." notice={isPortalSlow ? SLOW_PORTAL_MESSAGE : ''} />
   }
 
   // Allow access to login even in demo mode (demo users should be able to login for real)
@@ -160,6 +185,8 @@ function AppRoutes() {
     actions,
   } = useAppStore()
   const [isAuthBootstrapComplete, setAuthBootstrapComplete] = useState(false)
+  // Internet works but the college portal is slow to answer the session check.
+  const [isPortalSlow, setIsPortalSlow] = useState(false)
 
   useEffect(() => {
     const handleStorage = (event) => {
@@ -207,40 +234,99 @@ function AppRoutes() {
     }
 
     let isActive = true
-    const bootstrapTimeoutId = window.setTimeout(() => {
-      if (isActive) {
-        setAuthBootstrapComplete(true)
-      }
-    }, 10000)
-
     // Fast path: try to restore a persisted guest session first
     const persistedSession = loadPersistedSession()
     const cleanupRef = { current: null }
+    let isSettled = false
 
-    if (persistedSession && persistedSession.token) {
+    // Open the app with the session and data saved on this device. Used when
+    // the server can't be reached, so a student without internet sees their
+    // last data instead of the login page. Any later request that finds the
+    // session expired still logs them out.
+    const restoreSavedSession = () => {
+      if (!isActive || isSettled) return
+      isSettled = true
+      actions.setAuthSession({
+        id: persistedSession.rollNumber,
+        name: persistedSession.name,
+        portalName: persistedSession.portalName,
+        rollNumber: persistedSession.rollNumber,
+        authProvider: persistedSession.authProvider,
+        collegeId: persistedSession.collegeId,
+        capabilities: persistedSession.capabilities,
+        token: persistedSession.token,
+        expiresAt: persistedSession.expiresAt,
+        semesters: persistedSession.semesters,
+        selectedSemester: persistedSession.selectedSemester,
+        programs: persistedSession.programs,
+        selectedProgram: persistedSession.selectedProgram,
+        programFull: persistedSession.programFull || null,
+        programSn: persistedSession.programSn || null,
+      })
+      // No saved attendance: show an empty dashboard rather than sample data.
+      const cachedAttendance = loadAttendanceSnapshot(persistedSession) || { subjects: [], feasibility: null }
+      actions.setAttendanceData(cachedAttendance, persistedSession, { restoredFromSnapshot: true })
+      setAuthBootstrapComplete(true)
+    }
+
+    const hasSavedSession = Boolean(persistedSession && persistedSession.token)
+    let slowPortalCapId = null
+    const bootstrapTimeoutId = window.setTimeout(async () => {
+      if (!isActive) return
+      if (!hasSavedSession || isSettled) {
+        setAuthBootstrapComplete(true)
+        return
+      }
+      // The session check hasn't answered. Find out why before using saved
+      // data: if our server answers, the internet works and only the college
+      // portal is slow, so keep waiting for real data. If it doesn't answer,
+      // the connection is unusable and the saved data is the best we have.
+      const online = await isApiReachable(CONNECTION_PROBE_TIMEOUT_MS)
+      if (!isActive || isSettled) return
+      if (!online) {
+        restoreSavedSession()
+        return
+      }
+      setIsPortalSlow(true)
+      // Don't wait forever on a portal that never answers.
+      slowPortalCapId = window.setTimeout(restoreSavedSession, SLOW_PORTAL_MAX_WAIT_MS - SAVED_SESSION_WAIT_MS)
+    }, hasSavedSession ? SAVED_SESSION_WAIT_MS : 10000)
+
+    if (hasSavedSession && typeof navigator !== 'undefined' && navigator.onLine === false) {
+      // No connection at all: don't wait for a request that can't succeed.
+      restoreSavedSession()
+    } else if (hasSavedSession) {
       // Validate the token with the server in the background
       fetchSessionStatus(persistedSession.token)
         .then(async ({ status, expiresAt, name: serverName, collegeId: serverCollegeId }) => {
-          if (!isActive) return
+          if (!isActive || isSettled) return
 
           if (status === 'linked' || status === 'unknown') {
-            // Session validation force-refreshes the portal. For CMR, read the
-            // refreshed attendance back before restoring an older local snapshot.
+            // Session validation force-refreshes the portal. Read the
+            // refreshed attendance back before opening, so a student with
+            // internet sees today's attendance, not the copy saved last time.
             const resolvedCollegeId = serverCollegeId || persistedSession.collegeId
             let freshCmrAttendance = null
-            if (status === 'linked' && resolvedCollegeId === 'cmr') {
+            if (status === 'linked') {
               try {
-                freshCmrAttendance = await fetchRestoredCmrAttendance({
-                  ...persistedSession,
-                  collegeId: resolvedCollegeId,
-                })
+                freshCmrAttendance = resolvedCollegeId === 'cmr'
+                  ? await fetchRestoredCmrAttendance({
+                    ...persistedSession,
+                    collegeId: resolvedCollegeId,
+                  })
+                  : await fetchAttendance({
+                    token: persistedSession.token,
+                    semesterId: persistedSession.selectedSemester,
+                    programId: persistedSession.selectedProgram,
+                  })
               } catch {
-                // Keep offline/session restoration available when DHONDI is busy.
+                // Keep offline/session restoration available when the portal is busy.
               }
-              if (!isActive) return
+              if (!isActive || isSettled) return
             }
+            isSettled = true
 
-            // Only reuse cached attendance when a fresh CMR response was not available.
+            // Only reuse cached attendance when a fresh response was not available.
             const cachedAttendance = freshCmrAttendance ? null : loadAttendanceSnapshot(persistedSession)
             const restoredSemester = freshCmrAttendance?.selectedSemester || persistedSession.selectedSemester
             const restoredProgram = freshCmrAttendance?.selectedProgram ?? persistedSession.selectedProgram
@@ -282,37 +368,14 @@ function AppRoutes() {
             setAuthBootstrapComplete(true)
           } else {
             // Token expired — clear and fall through to Firebase check
+            isSettled = true
             clearPersistedSession()
             startFirebaseBootstrap()
           }
         })
         .catch(() => {
-          if (!isActive) return
-          // Network error — still try to show cached data if it belongs to this session
-          const cachedAttendance = loadAttendanceSnapshot(persistedSession)
-          if (cachedAttendance && persistedSession.token) {
-            actions.setAuthSession({
-              id: persistedSession.rollNumber,
-              name: persistedSession.name,
-              portalName: persistedSession.portalName,
-              rollNumber: persistedSession.rollNumber,
-              authProvider: persistedSession.authProvider,
-              collegeId: persistedSession.collegeId,
-              capabilities: persistedSession.capabilities,
-              token: persistedSession.token,
-              expiresAt: persistedSession.expiresAt,
-              semesters: persistedSession.semesters,
-              selectedSemester: persistedSession.selectedSemester,
-              programs: persistedSession.programs,
-              selectedProgram: persistedSession.selectedProgram,
-              programFull: persistedSession.programFull || null,
-              programSn: persistedSession.programSn || null,
-            })
-            actions.setAttendanceData(cachedAttendance, persistedSession, { restoredFromSnapshot: true })
-            setAuthBootstrapComplete(true)
-          } else {
-            startFirebaseBootstrap()
-          }
+          // Network error or timeout: open with the data saved on this device.
+          restoreSavedSession()
         })
     } else {
       startFirebaseBootstrap()
@@ -367,6 +430,7 @@ function AppRoutes() {
     return () => {
       isActive = false
       window.clearTimeout(bootstrapTimeoutId)
+      window.clearTimeout(slowPortalCapId)
       if (cleanupRef.current) {
         cleanupRef.current()
       }
@@ -377,7 +441,7 @@ function AppRoutes() {
     <Suspense fallback={<RouteFallback />}>
       <Routes>
         <Route path="/" element={<Splash />} />
-        <Route path="/login" element={<PublicLoginRoute isAuthBootstrapComplete={isAuthBootstrapComplete} />} />
+        <Route path="/login" element={<PublicLoginRoute isAuthBootstrapComplete={isAuthBootstrapComplete} isPortalSlow={isPortalSlow} />} />
         <Route path="/terms" element={<Terms />} />
         <Route path="/bunk/login" element={<AdminPublicRoute />} />
         <Route path="/bunk" element={<AdminProtectedRoute />} />
@@ -389,14 +453,14 @@ function AppRoutes() {
         <Route path="/study" element={<StudyRedirectOrPublic />} />
         <Route path="/profile" element={<Navigate to="/app/profile" replace />} />
         {/* Full-screen routes — outside AppLayout to avoid stacking context from transition-[padding] */}
-        <Route element={<ProtectedFullScreen isAuthBootstrapComplete={isAuthBootstrapComplete} />}>
+        <Route element={<ProtectedFullScreen isAuthBootstrapComplete={isAuthBootstrapComplete} isPortalSlow={isPortalSlow} />}>
           <Route path="/app/study/:subjectId/:lessonId/play" element={<CapabilityRoute capability="studyTools"><LessonPlayer /></CapabilityRoute>} />
           <Route path="/app/study/:subjectId/:lessonId/workspace" element={<CapabilityRoute capability="studyTools"><WorkspacePlayer /></CapabilityRoute>} />
           <Route path="/app/study/:subjectId/:uploadId/adaptive" element={<CapabilityRoute capability="studyTools"><AdaptiveLesson /></CapabilityRoute>} />
         </Route>
 
         {/* Standard app routes — wrapped in AppLayout with sidebar + bottom nav */}
-        <Route path="/app" element={<ProtectedAppRoutes isAuthBootstrapComplete={isAuthBootstrapComplete} />}>
+        <Route path="/app" element={<ProtectedAppRoutes isAuthBootstrapComplete={isAuthBootstrapComplete} isPortalSlow={isPortalSlow} />}>
           <Route index element={<Navigate to="dashboard" replace />} />
           <Route path="dashboard" element={<Dashboard />} />
           <Route path="history" element={<CapabilityRoute capability="attendanceHistory"><History /></CapabilityRoute>} />

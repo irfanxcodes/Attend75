@@ -2,6 +2,7 @@ import { useEffect, useState, useRef } from 'react'
 import { Calendar, Clock, MapPin, User, X, ChevronRight, AlertCircle, RefreshCw, Search, ChevronDown } from 'lucide-react'
 import { fetchTimetable, fetchTimetableCandidates, selectTimetable, refreshNotices, uploadTimetablePdf, setTimetableSection, API_BASE_URL } from '../../services/noticesApi'
 import useAppStore from '../../hooks/useAppStore'
+import { loadOfflineCopy, removeOfflineCopy, saveOfflineCopy } from '../../services/offlineCache'
 
 const DAY_COLORS = {
   Monday: '#FF916C',
@@ -435,29 +436,35 @@ function TimetablePicker({ token, semesterId, onSelect, onDismiss, initialSectio
   )
 }
 // ── Main TimetableView ──────────────────────────────────────────────────────
-const TIMETABLE_STORAGE_KEY = 'attend75_timetable_cache'
+// The last timetable shown, kept on the device for this student and semester
+// so it opens instantly and still shows with no internet.
+const TIMETABLE_COPY = 'timetable'
 
-function saveTimetableToStorage(data) {
-  try { sessionStorage.setItem(TIMETABLE_STORAGE_KEY, JSON.stringify(data)) } catch {}
+function saveTimetableToStorage(owner, data) {
+  saveOfflineCopy(TIMETABLE_COPY, owner, data)
 }
-function loadTimetableFromStorage() {
-  try {
-    const raw = sessionStorage.getItem(TIMETABLE_STORAGE_KEY)
-    return raw ? JSON.parse(raw) : null
-  } catch { return null }
+function loadTimetableFromStorage(owner) {
+  return loadOfflineCopy(TIMETABLE_COPY, owner)?.data || null
 }
 function clearTimetableStorage() {
-  try { sessionStorage.removeItem(TIMETABLE_STORAGE_KEY) } catch {}
+  removeOfflineCopy(TIMETABLE_COPY)
 }
 
 function TimetableView({ token }) {
   const {
-    state: { session },
+    state: { session, user },
   } = useAppStore()
+  const copyOwner = {
+    rollNumber: user.rollNumber,
+    collegeId: session.collegeId,
+    selectedSemester: session.selectedSemester,
+    selectedProgram: session.selectedProgram,
+  }
 
-  // Seed state from sessionStorage so timetable survives nav away/back
-  const [timetable, setTimetable] = useState(() => loadTimetableFromStorage())
-  const [isLoading, setIsLoading] = useState(!loadTimetableFromStorage())
+  // Seed state from the saved copy so the timetable shows instantly, and
+  // with no internet
+  const [timetable, setTimetable] = useState(() => loadTimetableFromStorage(copyOwner))
+  const [isLoading, setIsLoading] = useState(() => !loadTimetableFromStorage(copyOwner))
   const [activeDay, setActiveDay] = useState(null)
   const [showPicker, setShowPicker] = useState(false)
   // When Wrong? is clicked on an uploaded timetable — show section picker directly
@@ -472,10 +479,11 @@ function TimetableView({ token }) {
       return
     }
 
-    const cached = loadTimetableFromStorage()
+    const cached = loadTimetableFromStorage(copyOwner)
 
     // Show cached data immediately (instant paint) but still hit the server
     if (cached && cached.schedule) {
+      setTimetable(cached)
       const today = new Date().toLocaleDateString('en-US', { weekday: 'long' })
       const days = Object.keys(cached.schedule)
       setActiveDay(prev => prev || (cached.schedule[today] ? today : days[0] || null))
@@ -490,7 +498,7 @@ function TimetableView({ token }) {
       .then((data) => {
         if (data && data.schedule) {
           setTimetable(data)
-          saveTimetableToStorage(data)
+          saveTimetableToStorage(copyOwner, data)
           const today = new Date().toLocaleDateString('en-US', { weekday: 'long' })
           const days = Object.keys(data.schedule)
           setActiveDay(prev => prev || (data.schedule[today] ? today : days[0] || null))
@@ -505,7 +513,7 @@ function TimetableView({ token }) {
         if (!cached || !cached.schedule) setTimetable(null)
       })
       .finally(() => setIsLoading(false))
-  }, [token, session.selectedSemester]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [token, session.selectedSemester, session.selectedProgram, user.rollNumber]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Wrong? button handler — if timetable was uploaded, show section picker with combos
   const handleWrong = async () => {
@@ -530,7 +538,7 @@ function TimetableView({ token }) {
     setShowPicker(false)
     setWrongPickerCombos(null)
     setTimetable(data)
-    saveTimetableToStorage(data)
+    saveTimetableToStorage(copyOwner, data)
     const today = new Date().toLocaleDateString('en-US', { weekday: 'long' })
     const days = Object.keys(data.schedule)
     setActiveDay(data.schedule[today] ? today : days[0] || null)

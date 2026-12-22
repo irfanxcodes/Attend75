@@ -19,6 +19,7 @@ import {
   isSessionExpired,
   refreshNotices,
 } from '../services/noticesApi'
+import { loadOfflineCopy, saveOfflineCopy } from '../services/offlineCache'
 
 const LIMIT = 8
 const GRAPH_PAPER = {
@@ -40,14 +41,27 @@ function StickerSkeleton() {
   )
 }
 
+// "3:10 pm" today, "21 Dec, 3:10 pm" for an older saved copy.
+function formatSyncedAt(date) {
+  const time = date.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })
+  if (date.toDateString() === new Date().toDateString()) return time
+  return `${date.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}, ${time}`
+}
+
+// The first page of notices last loaded online, shown instantly and with no
+// internet. Notices are per student, not per semester.
+const NOTICES_COPY = 'notices'
+
 function IcfaiNotices() {
-  const { state: { session } } = useAppStore()
+  const { state: { session, user } } = useAppStore()
   const token = session.token
   const [searchParams, setSearchParams] = useSearchParams()
+  const copyOwner = { rollNumber: user.rollNumber, collegeId: session.collegeId }
+  const [savedCopy] = useState(() => loadOfflineCopy(NOTICES_COPY, copyOwner))
 
-  const [notices, setNotices] = useState([])
-  const [total, setTotal] = useState(0)
-  const [offset, setOffset] = useState(0)
+  const [notices, setNotices] = useState(() => savedCopy?.data?.notices || [])
+  const [total, setTotal] = useState(() => savedCopy?.data?.total || 0)
+  const [offset, setOffset] = useState(() => savedCopy?.data?.notices?.length || 0)
   const [isLoading, setIsLoading] = useState(false)
   const [isRefreshing, setIsRefreshing] = useState(false)
   const [activeFilter, setActiveFilter] = useState('all')
@@ -55,7 +69,7 @@ function IcfaiNotices() {
   const [query, setQuery] = useState('')
   const [expandedNotice, setExpandedNotice] = useState(null)
   const [stats, setStats] = useState(null)
-  const [syncedAt, setSyncedAt] = useState(null)
+  const [syncedAt, setSyncedAt] = useState(() => (savedCopy?.savedAt ? new Date(savedCopy.savedAt) : null))
 
   const loadNotices = useCallback(async (resetOffset = false) => {
     if (!token) return
@@ -66,6 +80,7 @@ function IcfaiNotices() {
       if (resetOffset) {
         setNotices(data.notices || [])
         setOffset(LIMIT)
+        saveOfflineCopy(NOTICES_COPY, copyOwner, { notices: data.notices || [], total: data.total || 0 })
       } else {
         setNotices((prev) => [...prev, ...(data.notices || [])])
         setOffset(newOffset + LIMIT)
@@ -77,10 +92,11 @@ function IcfaiNotices() {
         setNotices([])
         setTotal(0)
       }
+      // Any other failure keeps what is on screen, including the saved copy.
     } finally {
       setIsLoading(false)
     }
-  }, [token, offset])
+  }, [token, offset]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (token) {
@@ -146,7 +162,7 @@ function IcfaiNotices() {
           <h1 className="font-['Space_Grotesk'] text-[26px] font-bold leading-none tracking-[-0.02em] text-[#F7F4FF]">Notices</h1>
           <p className="mt-1 text-[11px] text-[#CFC5E8]">
             {unreadCount > 0 ? `${unreadCount} new · ` : ''}
-            {syncedAt ? `Synced ${syncedAt.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })}` : 'College notice board'}
+            {syncedAt ? `Synced ${formatSyncedAt(syncedAt)}` : 'College notice board'}
           </p>
         </div>
         <div className="flex items-center gap-2">
