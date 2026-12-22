@@ -9,13 +9,14 @@ export const TEAM_COLORS = {
 
 export const COLLEGE_SHORT = { icfai: 'IBS', cmr: 'CMR' }
 
+// `ink` is a darker shade for stamps printed on the cream passport pages.
 export const CATEGORY_META = {
-  cafe: { label: 'Cafés', icon: '☕', color: '#FFB86B', from: '#FFC88A', to: '#FF7E5F' },
-  food: { label: 'Food trail', icon: '🍛', color: '#FF7D93', from: '#FF9DAE', to: '#E8506D' },
-  heritage: { label: 'Heritage', icon: '🏰', color: '#FFD45E', from: '#FFE38F', to: '#E9A93A' },
-  nature: { label: 'Lakes & parks', icon: '🌿', color: '#5EE6A8', from: '#8CF2C2', to: '#26B882' },
-  fun: { label: 'Fun & culture', icon: '🎡', color: '#8FB4FF', from: '#B3CBFF', to: '#5D86F2' },
-  trip: { label: 'Day trips', icon: '⛰️', color: '#C79BFF', from: '#DABDFF', to: '#9A63F0' },
+  cafe: { label: 'Cafés', icon: '☕', color: '#FFB86B', from: '#FFC88A', to: '#FF7E5F', ink: '#B4532A' },
+  food: { label: 'Food trail', icon: '🍛', color: '#FF7D93', from: '#FF9DAE', to: '#E8506D', ink: '#BE2F4C' },
+  heritage: { label: 'Heritage', icon: '🏰', color: '#FFD45E', from: '#FFE38F', to: '#E9A93A', ink: '#93650F' },
+  nature: { label: 'Lakes & parks', icon: '🌿', color: '#5EE6A8', from: '#8CF2C2', to: '#26B882', ink: '#1D7F55' },
+  fun: { label: 'Fun & culture', icon: '🎡', color: '#8FB4FF', from: '#B3CBFF', to: '#5D86F2', ink: '#3557BE' },
+  trip: { label: 'Day trips', icon: '⛰️', color: '#C79BFF', from: '#DABDFF', to: '#9A63F0', ink: '#7442C2' },
 }
 
 export const CATEGORY_ORDER = ['cafe', 'food', 'heritage', 'nature', 'fun', 'trip']

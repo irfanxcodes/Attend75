@@ -3,10 +3,23 @@ import maplibregl from 'maplibre-gl'
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { CITY_VIEW, INTRO_VIEW, MAP_BOUNDS, buildCityStyle } from './mapStyle'
-import { ClusterBubble, PlacePin } from './MapPins'
-import { pinState, teamColor } from './cityTheme'
+import { CampusBadge, ClusterBubble, PlacePin } from './MapPins'
+import { distanceMeters, pinState, teamColor } from './cityTheme'
+import { CAMPUS, CAMPUS_BOUNDS, CAMPUS_VIEW, TOWER_LNGLAT, campusBeam, campusGround, campusSolids, campusTrack, riseAt } from './campus3d'
 
 const SOURCE_ID = 'cc-places'
+const CAMPUS_SOURCE = 'cc-campus'
+const BEAM_SOURCE = 'cc-campus-beam'
+const CAMPUS_HIT_LAYERS = ['cc-campus-3d', 'cc-campus-ground']
+const CAMPUS_MIN_ZOOM = 12.5
+const CAMPUS_SOLIDS = campusSolids()
+const RISE_PLAN = CAMPUS_SOLIDS.features.map((feature) => [feature.id, feature.properties.delay])
+const SPIRE = CAMPUS_SOLIDS.features.reduce((top, feature) => (feature.properties.height > top.properties.height ? feature : top))
+const BEAM_DELAY = 900
+const RISE_TOTAL = Math.max(BEAM_DELAY, ...RISE_PLAN.map(([, delay]) => delay)) + 950
+// Ground metres per screen pixel at zoom 0 for the campus latitude (512 px tiles).
+const METRES_PER_PIXEL_Z0 = (40075016.686 * Math.cos((CAMPUS.center.lat * Math.PI) / 180)) / 512
+
 // Metres to pixels for Hyderabad's latitude (cos 17.4°), so zones match real radii.
 const zoneRadius = (scale = 1) => [
   'interpolate', ['exponential', 2], ['zoom'],
@@ -15,6 +28,8 @@ const zoneRadius = (scale = 1) => [
   16, ['*', ['get', 'radius'], 0.43873 * scale],
   20, ['*', ['get', 'radius'], 7.0198 * scale],
 ]
+
+const reducedMotion = () => typeof window !== 'undefined' && Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches)
 
 function toGeoJson(places, myCollegeId) {
   return {
@@ -33,8 +48,113 @@ function toGeoJson(places, myCollegeId) {
   }
 }
 
+/** The IBS campus: ground, boundary, running track, rising 3D buildings and a light beam. */
+function addCampusLayers(map) {
+  map.addSource('cc-campus-ground', { type: 'geojson', data: campusGround() })
+  map.addSource('cc-campus-track', { type: 'geojson', data: campusTrack() })
+  map.addSource(CAMPUS_SOURCE, { type: 'geojson', data: CAMPUS_SOLIDS })
+  map.addSource(BEAM_SOURCE, { type: 'geojson', data: campusBeam() })
+  const underLabels = map.getLayer('buildings-3d') ? 'buildings-3d' : undefined
+  const campusOnly = ['==', ['get', 'kind'], 'campus']
+  map.addLayer({
+    id: 'cc-campus-ground',
+    type: 'fill',
+    source: 'cc-campus-ground',
+    minzoom: 11,
+    paint: {
+      'fill-color': ['get', 'color'],
+      'fill-opacity': ['match', ['get', 'kind'], 'campus', 0.17, 0.9],
+    },
+  }, underLabels)
+  map.addLayer({
+    id: 'cc-campus-edge-glow',
+    type: 'line',
+    source: 'cc-campus-ground',
+    minzoom: 11,
+    filter: campusOnly,
+    paint: {
+      'line-color': '#FF8A5B',
+      'line-width': ['interpolate', ['linear'], ['zoom'], 11, 3, 16, 12],
+      'line-blur': ['interpolate', ['linear'], ['zoom'], 11, 2, 16, 9],
+      'line-opacity': 0.6,
+    },
+  }, underLabels)
+  map.addLayer({
+    id: 'cc-campus-edge',
+    type: 'line',
+    source: 'cc-campus-ground',
+    minzoom: 11,
+    filter: campusOnly,
+    layout: { 'line-join': 'round' },
+    paint: {
+      'line-color': '#FFC2A8',
+      'line-width': ['interpolate', ['linear'], ['zoom'], 11, 0.8, 16, 2.4],
+      'line-dasharray': [3, 2],
+    },
+  }, underLabels)
+  map.addLayer({
+    id: 'cc-campus-track',
+    type: 'line',
+    source: 'cc-campus-track',
+    minzoom: 13,
+    layout: { 'line-join': 'round' },
+    paint: {
+      'line-color': '#E0674A',
+      'line-width': ['interpolate', ['exponential', 2], ['zoom'], 13, 1, 17, 14],
+    },
+  }, underLabels)
+  const rise = ['coalesce', ['feature-state', 'rise'], 0]
+  map.addLayer({
+    id: 'cc-campus-3d',
+    type: 'fill-extrusion',
+    source: CAMPUS_SOURCE,
+    minzoom: CAMPUS_MIN_ZOOM,
+    paint: {
+      'fill-extrusion-color': ['get', 'color'],
+      'fill-extrusion-height': ['*', ['get', 'height'], rise],
+      'fill-extrusion-base': ['*', ['get', 'base'], rise],
+      'fill-extrusion-opacity': ['interpolate', ['linear'], ['zoom'], CAMPUS_MIN_ZOOM, 0, 13.4, 0.97],
+    },
+  })
+  for (const [kind, color, opacity] of [['glow', '#FFD84D', 0.2], ['core', '#FFF6D0', 0.6]]) {
+    map.addLayer({
+      id: `cc-campus-beam-${kind}`,
+      type: 'fill-extrusion',
+      source: BEAM_SOURCE,
+      minzoom: CAMPUS_MIN_ZOOM,
+      filter: ['==', ['get', 'kind'], kind],
+      paint: {
+        'fill-extrusion-color': color,
+        'fill-extrusion-base': ['*', ['get', 'base'], rise],
+        'fill-extrusion-height': ['*', ['get', 'height'], rise],
+        'fill-extrusion-opacity': opacity,
+        'fill-extrusion-vertical-gradient': false,
+      },
+    })
+  }
+}
+
+function applyRise(map, elapsed) {
+  for (const [id, delay] of RISE_PLAN) map.setFeatureState({ source: CAMPUS_SOURCE, id }, { rise: riseAt(elapsed, delay) })
+  const beam = riseAt(elapsed, BEAM_DELAY, 900)
+  map.setFeatureState({ source: BEAM_SOURCE, id: 1 }, { rise: beam })
+  map.setFeatureState({ source: BEAM_SOURCE, id: 2 }, { rise: beam })
+}
+
 const CityMap = forwardRef(function CityMap(
-  { places, myCollegeId, selectedId, filter = 'all', userLocation, hidden = false, onSelect, onReady, onFail, onBackgroundClick },
+  {
+    places,
+    myCollegeId,
+    selectedId,
+    filter = 'all',
+    userLocation,
+    hidden = false,
+    onSelect,
+    onReady,
+    onFail,
+    onBackgroundClick,
+    onCampusSelect,
+  },
   ref,
 ) {
   const containerRef = useRef(null)
@@ -42,17 +162,23 @@ const CityMap = forwardRef(function CityMap(
   const markersRef = useRef(new Map())
   const extraMarkersRef = useRef([])
   const userMarkerRef = useRef(null)
+  const campusMarkerRef = useRef(null)
+  const edgeRef = useRef(null)
+  const edgeKmRef = useRef(-1)
+  const edgeBlockedRef = useRef(false)
+  const campusRef = useRef({ state: 'flat', frame: 0, timer: 0, spire: 0, orbit: false })
   const frameRef = useRef(0)
   const lastKeysRef = useRef('')
-  const callbacksRef = useRef({ onSelect, onReady, onFail, onBackgroundClick })
+  const callbacksRef = useRef({ onSelect, onReady, onFail, onBackgroundClick, onCampusSelect })
   const [items, setItems] = useState([])
   const [labels, setLabels] = useState(false)
   const [loaded, setLoaded] = useState(false)
   const [introDrop, setIntroDrop] = useState(true)
+  const [campusEl, setCampusEl] = useState(null)
 
   useEffect(() => {
-    callbacksRef.current = { onSelect, onReady, onFail, onBackgroundClick }
-  }, [onSelect, onReady, onFail, onBackgroundClick])
+    callbacksRef.current = { onSelect, onReady, onFail, onBackgroundClick, onCampusSelect }
+  }, [onSelect, onReady, onFail, onBackgroundClick, onCampusSelect])
 
   const placesById = useMemo(() => Object.fromEntries(places.map((place) => [place.id, place])), [places])
   const visiblePlaces = useMemo(
@@ -119,6 +245,130 @@ const CityMap = forwardRef(function CityMap(
     })
   }, [syncMarkers])
 
+  // Keep the campus name tag riding on top of the clock tower as it rises and the camera tilts.
+  const updateCampusLift = useCallback(() => {
+    const map = mapRef.current
+    const marker = campusMarkerRef.current
+    if (!map || !marker) return
+    const { spire } = campusRef.current
+    const zoom = map.getZoom()
+    const lift = zoom < CAMPUS_MIN_ZOOM || spire <= 0
+      ? 0
+      : (SPIRE.properties.height * spire * Math.sin((map.getPitch() * Math.PI) / 180)) / (METRES_PER_PIXEL_Z0 / 2 ** zoom)
+    marker.setOffset([0, -Math.round(Math.min(260, lift))])
+  }, [])
+
+  // When the campus is off screen, pin a chip to the screen edge that points at it.
+  const updateEdge = useCallback(() => {
+    const map = mapRef.current
+    const el = edgeRef.current
+    if (!map || !el) return
+    const canvas = map.getCanvas()
+    const width = canvas.clientWidth
+    const height = canvas.clientHeight
+    const point = map.project(TOWER_LNGLAT)
+    const onScreen = map.getBounds().contains(TOWER_LNGLAT)
+      && point.x > 24 && point.x < width - 24 && point.y > 90 && point.y < height - 110
+    const show = !edgeBlockedRef.current && !onScreen && width > 0
+    if (el.dataset.show !== String(show)) el.dataset.show = String(show)
+    if (!show) return
+    // Use the ground direction, not the projection: points behind a tilted camera project mirrored.
+    const center = map.getCenter()
+    const east = (CAMPUS.center.lng - center.lng) * Math.cos((center.lat * Math.PI) / 180)
+    const north = CAMPUS.center.lat - center.lat
+    const angle = Math.atan2(east, north) - (map.getBearing() * Math.PI) / 180
+    const dx = Math.sin(angle)
+    const dy = -Math.cos(angle)
+    // Keep the chip, its arrow and its label clear of the header, the map buttons and the tab bar.
+    const left = 56
+    const right = width - 56
+    const top = 190
+    const bottom = Math.max(top + 40, height - 300)
+    const cx = (left + right) / 2
+    const cy = (top + bottom) / 2
+    const reach = Math.min(
+      Math.abs(dx) > 1e-6 ? ((dx > 0 ? right : left) - cx) / dx : Number.POSITIVE_INFINITY,
+      Math.abs(dy) > 1e-6 ? ((dy > 0 ? bottom : top) - cy) / dy : Number.POSITIVE_INFINITY,
+    )
+    el.style.transform = `translate(${Math.round(cx + dx * reach - 23)}px, ${Math.round(cy + dy * reach - 23)}px)`
+    el.style.setProperty('--cc-angle', `${angle.toFixed(3)}rad`)
+    const km = Math.round((distanceMeters(center, CAMPUS.center) || 0) / 1000)
+    if (km !== edgeKmRef.current) {
+      edgeKmRef.current = km
+      const label = el.querySelector('[data-km]')
+      if (label) label.textContent = `IBS · ${km} km`
+    }
+  }, [])
+
+  const flattenCampus = useCallback(() => {
+    const map = mapRef.current
+    const campus = campusRef.current
+    cancelAnimationFrame(campus.frame)
+    clearTimeout(campus.timer)
+    campus.state = 'flat'
+    campus.spire = 0
+    campus.orbit = false
+    if (map?.getSource(CAMPUS_SOURCE)) applyRise(map, -1)
+    updateCampusLift()
+  }, [updateCampusLift])
+
+  const startOrbit = useCallback(() => {
+    const map = mapRef.current
+    if (!map || reducedMotion()) return
+    map.easeTo({ bearing: map.getBearing() + 30, duration: 12000, easing: (t) => t })
+  }, [])
+
+  // Buildings spring up one after another, rippling out from the clock tower.
+  const raiseCampus = useCallback(() => {
+    const map = mapRef.current
+    const campus = campusRef.current
+    if (!map?.getSource(CAMPUS_SOURCE)) return
+    cancelAnimationFrame(campus.frame)
+    clearTimeout(campus.timer)
+    const finish = () => {
+      campus.state = 'up'
+      if (campus.orbit) {
+        campus.orbit = false
+        startOrbit()
+      }
+    }
+    if (reducedMotion()) {
+      applyRise(map, Number.POSITIVE_INFINITY)
+      campus.spire = 1
+      updateCampusLift()
+      finish()
+      return
+    }
+    campus.state = 'rising'
+    const start = performance.now()
+    const tick = (now) => {
+      const elapsed = now - start
+      applyRise(map, elapsed)
+      campus.spire = riseAt(elapsed, SPIRE.properties.delay)
+      updateCampusLift()
+      if (elapsed < RISE_TOTAL) campus.frame = requestAnimationFrame(tick)
+      else finish()
+    }
+    campus.frame = requestAnimationFrame(tick)
+  }, [startOrbit, updateCampusLift])
+
+  const checkCampus = useCallback(() => {
+    const map = mapRef.current
+    const campus = campusRef.current
+    if (!map?.getSource(CAMPUS_SOURCE)) return
+    const zoomedIn = map.getZoom() >= CAMPUS_MIN_ZOOM
+    const view = map.getBounds()
+    const [[west, south], [east, north]] = CAMPUS_BOUNDS
+    const anyInView = view.getWest() < east && view.getEast() > west && view.getSouth() < north && view.getNorth() > south
+    // Flatten only once no part of the campus can be seen, so it never vanishes mid-view.
+    if (!zoomedIn || !anyInView) {
+      if (campus.state !== 'flat') flattenCampus()
+      return
+    }
+    // Rebuild when the clock tower comes into view, so the rise is actually seen.
+    if (campus.state === 'flat' && view.contains(TOWER_LNGLAT)) raiseCampus()
+  }, [flattenCampus, raiseCampus])
+
   useEffect(() => {
     let map
     try {
@@ -142,6 +392,7 @@ const CityMap = forwardRef(function CityMap(
     map.touchZoomRotate.enableRotation()
 
     map.on('load', () => {
+      addCampusLayers(map)
       map.addSource(SOURCE_ID, {
         type: 'geojson',
         data: geojsonRef.current,
@@ -182,30 +433,63 @@ const CityMap = forwardRef(function CityMap(
           'circle-pitch-alignment': 'map',
         },
       })
+
+      // A ripple lying flat on the ground marks the campus from far away.
+      const pulse = document.createElement('div')
+      pulse.className = 'cc-campus-pulse'
+      pulse.innerHTML = '<span></span><span></span>'
+      extraMarkersRef.current.push(
+        new maplibregl.Marker({ element: pulse, pitchAlignment: 'map', rotationAlignment: 'map' }).setLngLat(TOWER_LNGLAT).addTo(map),
+      )
+      const badge = document.createElement('div')
+      badge.className = 'cc-marker cc-campus-marker'
+      campusMarkerRef.current = new maplibregl.Marker({ element: badge, anchor: 'bottom' }).setLngLat(TOWER_LNGLAT).addTo(map)
+      setCampusEl(badge)
+
       setLoaded(true)
       scheduleSync()
+      updateEdge()
       map.flyTo({ ...CITY_VIEW, duration: 2600, curve: 1.25, essential: true })
       callbacksRef.current.onReady?.()
     })
     map.on('render', scheduleSync)
     map.on('zoom', () => setLabels(map.getZoom() >= 13.6))
-    map.on('click', () => callbacksRef.current.onBackgroundClick?.())
+    map.on('move', () => {
+      if (campusRef.current.spire > 0) updateCampusLift()
+      updateEdge()
+    })
+    map.on('resize', updateEdge)
+    map.on('moveend', checkCampus)
+    map.on('click', (event) => {
+      // Pins, clusters and the campus tag handle their own taps.
+      if (event.originalEvent?.target?.closest?.('.cc-marker')) return
+      const onCampus = map.getLayer('cc-campus-ground')
+        && map.queryRenderedFeatures(event.point, { layers: CAMPUS_HIT_LAYERS }).length > 0
+      if (onCampus) callbacksRef.current.onCampusSelect?.()
+      else callbacksRef.current.onBackgroundClick?.()
+    })
     map.on('error', (event) => {
       const message = String(event?.error?.message || '')
       if (/webgl/i.test(message)) callbacksRef.current.onFail?.(event.error)
     })
 
     const markers = markersRef.current
+    const campus = campusRef.current
     return () => {
       cancelAnimationFrame(frameRef.current)
+      cancelAnimationFrame(campus.frame)
+      clearTimeout(campus.timer)
       markers.forEach(({ marker }) => marker.remove())
       markers.clear()
       extraMarkersRef.current.forEach((marker) => marker.remove())
+      extraMarkersRef.current = []
+      campusMarkerRef.current?.remove()
+      campusMarkerRef.current = null
       userMarkerRef.current?.remove()
       map.remove()
       mapRef.current = null
     }
-  }, [scheduleSync])
+  }, [checkCampus, scheduleSync, updateCampusLift, updateEdge])
 
   useEffect(() => {
     const source = mapRef.current?.getSource(SOURCE_ID)
@@ -213,6 +497,11 @@ const CityMap = forwardRef(function CityMap(
     source.setData(geojson)
     scheduleSync()
   }, [geojson, loaded, scheduleSync])
+
+  // Stop a slow camera orbit while another tab covers the map.
+  useEffect(() => {
+    if (hidden) mapRef.current?.stop()
+  }, [hidden])
 
   const hasItems = items.length > 0
   useEffect(() => {
@@ -226,6 +515,11 @@ const CityMap = forwardRef(function CityMap(
       el.style.zIndex = key === `p${selectedId}` ? '20' : ''
     })
   }, [items, selectedId])
+
+  useEffect(() => {
+    edgeBlockedRef.current = Boolean(selectedId)
+    updateEdge()
+  }, [selectedId, updateEdge])
 
   useEffect(() => {
     const map = mapRef.current
@@ -255,6 +549,22 @@ const CityMap = forwardRef(function CityMap(
         essential: true,
       })
     },
+    flyToCampus({ bottom = 0 } = {}) {
+      const map = mapRef.current
+      if (!map?.getSource(CAMPUS_SOURCE)) return
+      const campus = campusRef.current
+      // Already looking at the campus: glide into place and rebuild it right away.
+      const near = map.getZoom() >= CAMPUS_MIN_ZOOM && map.getBounds().contains(TOWER_LNGLAT)
+      const duration = reducedMotion() ? 0 : near ? 1300 : 2600
+      flattenCampus()
+      campus.state = 'flying'
+      campus.orbit = true
+      const view = { ...CAMPUS_VIEW, padding: { top: 110, bottom, left: 0, right: 0 }, duration, essential: true }
+      if (near) map.easeTo(view)
+      else map.flyTo({ ...view, curve: 1.42 })
+      // Start building while the camera is still settling so the two motions overlap.
+      campus.timer = setTimeout(raiseCampus, near ? 120 : Math.max(0, duration - 650))
+    },
     flyToUser(location) {
       const map = mapRef.current
       if (!map || !location) return
@@ -280,7 +590,7 @@ const CityMap = forwardRef(function CityMap(
         extraMarkersRef.current = extraMarkersRef.current.filter((m) => m !== marker)
       }, 2200)
     },
-  }), [])
+  }), [flattenCampus, raiseCampus])
 
   const openCluster = useCallback((item) => {
     const map = mapRef.current
@@ -300,6 +610,24 @@ const CityMap = forwardRef(function CityMap(
       // While another tab covers the map, hide it so phones stop compositing the canvas.
       style={{ position: 'absolute', inset: 0, visibility: hidden ? 'hidden' : 'visible' }}
     >
+      <button
+        ref={edgeRef}
+        type="button"
+        className="cc-campus-edge"
+        data-show="false"
+        onClick={(event) => {
+          event.stopPropagation()
+          callbacksRef.current.onCampusSelect?.()
+        }}
+        aria-label="Go to the IBS campus"
+      >
+        <span className="cc-campus-edge__arrow" aria-hidden="true" />
+        <span className="cc-campus-edge__icon" aria-hidden="true">🎓</span>
+        <small className="cc-campus-edge__km" data-km aria-hidden="true" />
+      </button>
+      {campusEl
+        ? createPortal(<CampusBadge home={myCollegeId === 'icfai'} onOpen={() => callbacksRef.current.onCampusSelect?.()} />, campusEl)
+        : null}
       {items.map((item, index) => {
         if (!item.el) return null
         if (item.isCluster) {

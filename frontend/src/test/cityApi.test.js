@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { checkInAtPlace, fetchCityState, saveExplorerAlias } from '../services/cityApi'
+import { checkInAtPlace, fetchCityState, normalizeCityState, saveExplorerAlias } from '../services/cityApi'
 
 afterEach(() => {
   vi.unstubAllGlobals()
@@ -41,6 +41,32 @@ describe('City Clash API', () => {
     expect(state.leaderboard.colleges[0]).toEqual({ collegeId: 'icfai', label: 'IBS / ICFAI', ruled: 4 })
     expect(state.lost[0]).toMatchObject({ placeId: 'paradise', newRuler: { alias: 'Neon Nawab' } })
     expect(state.rules.pause.active).toBe(true)
+  })
+
+  it('ranks explorers within each college, even from an older server', () => {
+    const state = normalizeCityState({
+      leaderboard: {
+        by_college: {
+          cmr: { label: 'CMR', players: [{ alias: 'Neon Nawab', college_id: 'cmr', is_me: false, rank: 1, ruled: 3, xp: 120, level: 2 }], me: null, total_explorers: 4, ruled: 5 },
+        },
+      },
+    })
+    expect(state.leaderboard.byCollege.cmr).toMatchObject({
+      collegeId: 'cmr', label: 'CMR', totalExplorers: 4, ruled: 5, me: null,
+      players: [{ alias: 'Neon Nawab', collegeId: 'cmr', rank: 1, ruled: 3, xp: 120 }],
+    })
+
+    const legacy = normalizeCityState({
+      leaderboard: {
+        players: [
+          { alias: 'Haleem Hunter', college_id: 'cmr', rank: 1, ruled: 2, xp: 90 },
+          { alias: 'Chai Rider', college_id: 'icfai', is_me: true, rank: 2, ruled: 1, xp: 80 },
+        ],
+        colleges: [{ college_id: 'icfai', label: 'IBS / ICFAI', ruled: 1 }, { college_id: 'cmr', label: 'CMR', ruled: 2 }],
+      },
+    })
+    expect(legacy.leaderboard.byCollege.icfai).toMatchObject({ totalExplorers: 1, ruled: 1, players: [{ alias: 'Chai Rider', rank: 1 }], me: { alias: 'Chai Rider', rank: 1 } })
+    expect(legacy.leaderboard.byCollege.cmr.players[0]).toMatchObject({ alias: 'Haleem Hunter', rank: 1 })
   })
 
   it('normalizes check-in outcomes and surfaces API errors', async () => {

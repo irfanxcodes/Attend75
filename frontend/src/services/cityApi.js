@@ -88,6 +88,32 @@ function normalizeLeaderRow(row) {
   }
 }
 
+function normalizeCollegeBoards(boards) {
+  return Object.fromEntries(Object.entries(boards).map(([collegeId, board]) => [collegeId, {
+    collegeId,
+    label: board.label || collegeId,
+    players: (board.players || []).map(normalizeLeaderRow),
+    me: board.me ? normalizeLeaderRow(board.me) : null,
+    totalExplorers: Number(board.total_explorers) || 0,
+    ruled: Number(board.ruled) || 0,
+  }]))
+}
+
+/** Older servers send one overall list; rank each college within it instead. */
+function deriveCollegeBoards(players, colleges) {
+  return Object.fromEntries(colleges.map(({ collegeId, label, ruled }) => {
+    const members = players.filter((row) => row.collegeId === collegeId).map((row, index) => ({ ...row, rank: index + 1 }))
+    return [collegeId, {
+      collegeId,
+      label: label || collegeId,
+      players: members,
+      me: members.find((row) => row.isMe) || null,
+      totalExplorers: members.length,
+      ruled,
+    }]
+  }))
+}
+
 export function normalizeCityState(data = {}) {
   const player = data.player
     ? {
@@ -107,14 +133,17 @@ export function normalizeCityState(data = {}) {
     : null
   const leaderboard = data.leaderboard || {}
   const rules = data.rules || {}
+  const players = (leaderboard.players || []).map(normalizeLeaderRow)
+  const colleges = (leaderboard.colleges || []).map((c) => ({ collegeId: c.college_id, label: c.label, ruled: Number(c.ruled) || 0 }))
   return {
     player,
     places: (data.places || []).map(normalizePlace),
     categories: data.categories || [],
     leaderboard: {
-      players: (leaderboard.players || []).map(normalizeLeaderRow),
+      players,
       me: leaderboard.me ? normalizeLeaderRow(leaderboard.me) : null,
-      colleges: (leaderboard.colleges || []).map((c) => ({ collegeId: c.college_id, label: c.label, ruled: Number(c.ruled) || 0 })),
+      colleges,
+      byCollege: leaderboard.by_college ? normalizeCollegeBoards(leaderboard.by_college) : deriveCollegeBoards(players, colleges),
       totalExplorers: Number(leaderboard.total_explorers) || 0,
     },
     quests: (data.quests || []).map((q) => ({

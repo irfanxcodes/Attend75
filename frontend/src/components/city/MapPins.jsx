@@ -36,6 +36,30 @@ export function PlacePin({ place, myCollegeId, selected, dimmed, delay = 0, onSe
   )
 }
 
+/** Floating name tag for the IBS campus. It rides on top of the clock tower in 3D. */
+export function CampusBadge({ home, onOpen }) {
+  return (
+    <button
+      type="button"
+      className="cc-campus"
+      onClick={(event) => {
+        event.stopPropagation()
+        onOpen()
+      }}
+      aria-label={home ? 'IBS Hyderabad, your home campus' : 'IBS Hyderabad campus'}
+    >
+      <span className="cc-campus__tag" aria-hidden="true">
+        <span className="cc-campus__icon">🎓</span>
+        <span className="cc-campus__text">
+          <b>IBS Hyderabad</b>
+          <small>{home ? 'Home campus' : 'IBS campus'}</small>
+        </span>
+      </span>
+      <span className="cc-campus__tail" aria-hidden="true" />
+    </button>
+  )
+}
+
 export function ClusterBubble({ count, mine = 0, ally = 0, rival = 0, myCollegeId, onOpen }) {
   const open = Math.max(0, count - mine - ally - rival)
   const allyColor = TEAM_COLORS[myCollegeId] || TEAM_COLORS.icfai

@@ -250,6 +250,79 @@
   filter: drop-shadow(0 2px 0 rgba(22, 19, 31, 0.8));
 }
 
+/* ── IBS campus ────────────────────────────────────────────────────────── */
+.cc-campus {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 0 2px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  animation: ccPop 480ms cubic-bezier(0.34, 1.56, 0.64, 1) 600ms backwards;
+}
+.cc-campus__tag {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 11px 5px 5px;
+  border-radius: 999px;
+  border: 2px solid var(--cc-ink);
+  background: linear-gradient(180deg, #fff3e2 0%, #ffd9c4 100%);
+  color: var(--cc-ink);
+  box-shadow: 3px 3px 0 var(--cc-ink), 0 0 24px rgba(255, 138, 91, 0.75);
+  white-space: nowrap;
+  animation: ccFloat 3.4s ease-in-out infinite;
+  transition: transform 160ms ease;
+}
+.cc-campus:active .cc-campus__tag { transform: scale(0.95); }
+.cc-campus__icon {
+  display: flex;
+  width: 30px;
+  height: 30px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 2px solid var(--cc-ink);
+  background: radial-gradient(circle at 35% 30%, #ffe8a3, #ff8a5b);
+  font-size: 16px;
+  line-height: 1;
+}
+.cc-campus__text { display: flex; flex-direction: column; align-items: flex-start; text-align: left; }
+.cc-campus__text b { font: 800 12.5px/1.1 'Space Grotesk', system-ui, sans-serif; letter-spacing: -0.01em; }
+.cc-campus__text small {
+  margin-top: 1px;
+  font: 800 8.5px/1 'JetBrains Mono', monospace;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #b2462a;
+}
+.cc-campus__tail {
+  width: 0;
+  height: 0;
+  margin-top: -1px;
+  border-left: 7px solid transparent;
+  border-right: 7px solid transparent;
+  border-top: 9px solid var(--cc-ink);
+}
+
+/* Lies flat on the ground (pitch-aligned marker), so the rings spread across the map. */
+.cc-campus-pulse { position: relative; width: 0; height: 0; pointer-events: none; }
+.cc-campus-pulse span {
+  position: absolute;
+  left: -70px;
+  top: -70px;
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 138, 91, 0.85);
+  box-shadow: 0 0 22px rgba(255, 138, 91, 0.55), inset 0 0 18px rgba(255, 138, 91, 0.4);
+  opacity: 0;
+  animation: ccCampusRing 3.2s ease-out infinite;
+}
+.cc-campus-pulse span:nth-child(2) { animation-delay: 1.6s; }
+
 /* ── User location ─────────────────────────────────────────────────────── */
 .cc-me {
   position: relative;
@@ -328,32 +401,265 @@
   animation: ccVsPulse 2.2s ease-in-out infinite;
 }
 
-/* ── Passport stamps ───────────────────────────────────────────────────── */
-/* Postage stamp: paper with round perforations along the edges only. The
-   first layer tiles holes so their centres sit on the border; the second
-   fills the middle so no holes show inside. */
-.cc-stamp {
-  --stamp: #8fb4ff;
-  --paper: #fff8ec;
-  --hole: 4px;
+/* ── Passport ──────────────────────────────────────────────────────────── */
+/* The booklet starts closed in the middle of the screen. Its cover swings
+   open on the spine (left edge) and the booklet settles at the top while the
+   holder page and the stamps print in. */
+.cc-booklet {
   position: relative;
-  padding: calc(2 * var(--hole));
+  perspective: 1400px;
+  transition: transform 760ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.cc-booklet[data-phase='closed'] { transform: translateY(16vh) scale(0.97); }
+
+.cc-cover {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  padding: 0;
   border: 0;
-  color: var(--cc-ink);
+  background: none;
+  cursor: pointer;
+  transform-origin: 0 50%;
+  transform-style: preserve-3d;
+  animation: ccCoverIn 420ms cubic-bezier(0.22, 1.3, 0.36, 1) both;
+}
+.cc-cover[data-phase='opening'] { animation: ccCoverOpen 950ms cubic-bezier(0.6, 0.02, 0.28, 1) forwards; }
+/* Fade the faces, not the cover: opacity on the cover itself would flatten its 3D. */
+.cc-cover[data-phase='opening'] .cc-cover__front,
+.cc-cover[data-phase='opening'] .cc-cover__back { animation: ccCoverFade 950ms linear forwards; }
+.cc-cover__front,
+.cc-cover__back {
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--cc-ink);
+  border-radius: 14px 24px 24px 14px;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+.cc-cover__front {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  overflow: hidden;
+  color: #f3cf7a;
   background:
-    radial-gradient(var(--hole), #0000 97%, var(--paper)) round calc(-1.5 * var(--hole)) calc(-1.5 * var(--hole)) / calc(3 * var(--hole)) calc(3 * var(--hole)),
-    linear-gradient(var(--paper) 0 0) no-repeat 50% / calc(100% - 3 * var(--hole)) calc(100% - 3 * var(--hole));
-  transition: transform 180ms ease;
+    radial-gradient(120% 90% at 28% 18%, rgba(255, 255, 255, 0.13), transparent 58%),
+    repeating-linear-gradient(45deg, rgba(0, 0, 0, 0.08) 0 2px, transparent 2px 5px),
+    linear-gradient(145deg, #74224b 0%, #4e1539 55%, #2c0e33 100%);
+  box-shadow: 4px 4px 0 var(--cc-ink), inset 14px 0 16px -12px rgba(0, 0, 0, 0.75);
 }
-.cc-stamp:active { transform: scale(0.96) rotate(-1deg); }
-.cc-stamp__inner {
-  border: 2px dashed color-mix(in srgb, var(--stamp) 75%, #16131f);
-  border-radius: 6px;
-  padding: 8px 4px 6px;
-  background: color-mix(in srgb, var(--stamp) 22%, #fff8ec);
+.cc-cover__frame {
+  position: absolute;
+  inset: 9px 10px 9px 16px;
+  border: 1.5px solid rgba(243, 207, 122, 0.45);
+  border-radius: 8px 16px 16px 8px;
 }
-.cc-stamp[data-locked='true'] { --paper: #2a2350; color: #b9b3d8; }
-.cc-stamp[data-locked='true'] .cc-stamp__inner { border-color: rgba(255, 255, 255, 0.2); background: rgba(255, 255, 255, 0.04); }
+.cc-cover__top { font: 800 8.5px/1 'JetBrains Mono', monospace; letter-spacing: 0.34em; text-transform: uppercase; opacity: 0.9; }
+.cc-cover__emblem { width: 62px; height: 62px; margin: 4px 0 2px; }
+.cc-cover__title {
+  padding-left: 0.32em;
+  font: 800 25px/1 'Space Grotesk', system-ui, sans-serif;
+  letter-spacing: 0.32em;
+  background: linear-gradient(180deg, #fff1c2 0%, #e9b44c 55%, #b9802a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.cc-cover__sub { font: 700 9px/1 'Space Grotesk', system-ui, sans-serif; letter-spacing: 0.24em; text-transform: uppercase; opacity: 0.85; }
+.cc-cover__chip { width: 26px; height: 16px; margin-top: 5px; opacity: 0.85; }
+.cc-cover__hint {
+  position: absolute;
+  right: 20px;
+  bottom: 14px;
+  font: 800 8px/1 'JetBrains Mono', monospace;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #ffd9a0;
+  animation: ccHint 1.2s ease-in-out infinite;
+}
+.cc-cover__back {
+  display: flex;
+  align-items: flex-end;
+  padding: 16px 18px;
+  transform: rotateY(180deg);
+  background:
+    repeating-radial-gradient(circle at 100% 0%, rgba(92, 29, 62, 0.08) 0 1px, transparent 1px 6px),
+    linear-gradient(160deg, #f6e3c4, #e9cfa6);
+  color: #7a4a5c;
+  font: 700 9px/1.4 'Space Grotesk', system-ui, sans-serif;
+  text-align: left;
+}
+
+.cc-datapage {
+  position: relative;
+  overflow: hidden;
+  padding: 14px 14px 0;
+  border: 2px solid var(--cc-ink);
+  border-radius: 14px 24px 24px 14px;
+  color: #2a1630;
+  background:
+    repeating-radial-gradient(circle at 0% 100%, rgba(181, 86, 42, 0.07) 0 1px, transparent 1px 7px),
+    repeating-radial-gradient(circle at 100% 0%, rgba(53, 87, 190, 0.06) 0 1px, transparent 1px 9px),
+    linear-gradient(150deg, #fff7e6 0%, #f7e6c6 100%);
+  box-shadow: 4px 4px 0 var(--cc-ink), inset 10px 0 14px -12px rgba(92, 29, 62, 0.5);
+}
+.cc-datapage__shade {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(20, 8, 30, 0.6), rgba(20, 8, 30, 0.12));
+  opacity: 0;
+}
+.cc-booklet[data-phase='closed'] .cc-datapage__shade { opacity: 1; }
+.cc-booklet:not([data-phase='closed']) .cc-datapage__shade { animation: ccShadeOut 900ms ease-out both; }
+
+.cc-seal { position: relative; width: 64px; height: 64px; flex-shrink: 0; margin: -4px -4px 0 0; }
+.cc-booklet:not([data-phase='closed']) .cc-seal__arc { animation: ccSealFill 1100ms cubic-bezier(0.22, 1, 0.36, 1) 450ms both; }
+
+.cc-photo {
+  position: relative;
+  display: flex;
+  width: 74px;
+  height: 90px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 2px solid #5c1d3e;
+  border-radius: 10px;
+  background:
+    repeating-linear-gradient(135deg, rgba(92, 29, 62, 0.06) 0 2px, transparent 2px 6px),
+    linear-gradient(160deg, #ffe9c9, #f1c995);
+}
+.cc-photo__holo {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 22%, rgba(255, 255, 255, 0.55) 36%, rgba(150, 220, 255, 0.35) 43%, rgba(255, 160, 230, 0.3) 50%, transparent 62%);
+  background-size: 260% 100%;
+  animation: ccHolo 3.8s ease-in-out infinite;
+}
+
+.cc-mrz {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin: 8px -14px 0;
+  padding: 7px 14px 9px;
+  overflow: hidden;
+  border-top: 1px dashed rgba(92, 29, 62, 0.28);
+  background: rgba(255, 255, 255, 0.45);
+  color: #3b2a40;
+  font: 600 10px/1.25 'JetBrains Mono', ui-monospace, monospace;
+  letter-spacing: 0.14em;
+  white-space: nowrap;
+}
+.cc-booklet:not([data-phase='closed']) .cc-mrz span { animation: ccType 820ms steps(26) 620ms both; }
+.cc-booklet:not([data-phase='closed']) .cc-mrz span + span { animation-delay: 900ms; }
+
+.cc-passport-pages { transition: opacity 420ms ease 300ms, transform 640ms cubic-bezier(0.22, 1, 0.36, 1) 300ms; }
+.cc-passport-pages[data-open='false'] { opacity: 0; transform: translateY(40px); pointer-events: none; }
+.cc-passport-pages[data-open='true'] .cc-fill { transform-origin: 0 50%; animation: ccGrow 900ms cubic-bezier(0.22, 1, 0.36, 1) 560ms both; }
+
+.cc-next { background: linear-gradient(135deg, rgba(255, 216, 77, 0.13), rgba(255, 138, 91, 0.08)); box-shadow: inset 0 0 0 1px rgba(255, 216, 77, 0.3); }
+
+/* Visa pages: cream paper with ruled lines and a faint category watermark. */
+.cc-visa {
+  --page-ink: #5c1d3e;
+  position: relative;
+  overflow: hidden;
+  padding: 12px 12px 14px;
+  border: 2px solid var(--cc-ink);
+  border-radius: 12px 20px 20px 12px;
+  background:
+    repeating-linear-gradient(0deg, rgba(92, 29, 62, 0.045) 0 1px, transparent 1px 22px),
+    repeating-radial-gradient(circle at 50% 120%, color-mix(in srgb, var(--page-ink) 8%, transparent) 0 1px, transparent 1px 8px),
+    linear-gradient(160deg, #fff8ea, #f5e5c8);
+  box-shadow: 3px 3px 0 var(--cc-ink), inset 9px 0 12px -10px rgba(92, 29, 62, 0.45);
+}
+.cc-visa__mark { position: absolute; right: -12px; bottom: -26px; font-size: 118px; line-height: 1; opacity: 0.07; pointer-events: none; }
+
+.cc-visa-slot {
+  position: relative;
+  display: block;
+  padding: 3px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transition: transform 160ms ease;
+}
+.cc-visa-slot:active { transform: scale(0.94); }
+.cc-visa-slot:focus-visible { outline: 2px solid #5c1d3e; outline-offset: 1px; border-radius: 14px; }
+
+/* An inked rubber stamp: double border, grainy ink and a small tilt. */
+.cc-ink {
+  --ink: #b23a48;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1;
+  padding: 6px 5px;
+  border: 2.5px solid var(--ink);
+  border-radius: 12px;
+  color: var(--ink);
+  text-align: center;
+  background:
+    radial-gradient(color-mix(in srgb, var(--ink) 16%, transparent) 0.8px, transparent 1.3px) 0 0 / 7px 7px,
+    color-mix(in srgb, var(--ink) 7%, transparent);
+  box-shadow: inset 0 0 0 2.5px #fbf0dc, inset 0 0 0 4px var(--ink);
+  transform: rotate(var(--tilt, 0deg));
+  opacity: 0.94;
+}
+.cc-ink[data-shape='round'] { border-radius: 42%; padding: 8px 9px; }
+.cc-ink[data-shape='soft'] { border-radius: 24px 8px 24px 8px; }
+.cc-ink__top { font: 800 7.5px/1 'JetBrains Mono', monospace; letter-spacing: 0.14em; }
+.cc-ink__emoji { margin: 3px 0 2px; font-size: 25px; line-height: 1; }
+.cc-ink__name {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font: 800 9px/1.15 'Space Grotesk', system-ui, sans-serif;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.cc-ink__count { margin-top: 2px; font: 800 7px/1 'JetBrains Mono', monospace; letter-spacing: 0.1em; opacity: 0.85; }
+.cc-ink__crown { position: absolute; top: -10px; right: -6px; font-size: 15px; transform: rotate(14deg); }
+
+.cc-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1;
+  padding: 6px 5px;
+  border: 1.5px dashed rgba(92, 29, 62, 0.3);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.35);
+  text-align: center;
+}
+/* Unvisited spots show the emoji as a faint silhouette, waiting to be inked. No filter, so long pages stay cheap to paint. */
+.cc-slot__emoji { font-size: 21px; line-height: 1; color: transparent; text-shadow: 0 0 0 rgba(92, 29, 62, 0.26); }
+.cc-slot__name {
+  display: -webkit-box;
+  margin-top: 4px;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: #7b6470;
+  font: 700 9px/1.15 'Space Grotesk', system-ui, sans-serif;
+}
+.cc-slot__xp { margin-top: 3px; font: 800 7px/1 'JetBrains Mono', monospace; letter-spacing: 0.06em; text-transform: uppercase; }
+
+.cc-passport-pages[data-open='false'] .cc-ink,
+.cc-passport-pages[data-open='false'] .cc-slot { opacity: 0; }
+.cc-passport-pages[data-open='true'] .cc-ink { animation: ccInk 460ms cubic-bezier(0.2, 1.5, 0.35, 1) var(--d, 0ms) both; }
+.cc-passport-pages[data-open='true'] .cc-slot { animation: ccSlotIn 380ms ease-out var(--d, 0ms) both; }
 
 .cc-stamp-slam { animation: ccStampSlam 700ms cubic-bezier(0.2, 1.4, 0.4, 1) both; }
 
@@ -387,7 +693,216 @@
   animation: ccShimmer 1.4s ease-in-out infinite;
 }
 
+/* Sparks fired from the centre of their parent on impact. */
+.cc-burst { position: absolute; left: 50%; top: 50%; width: 0; height: 0; pointer-events: none; }
+.cc-burst i {
+  position: absolute;
+  left: calc(var(--s) / -2);
+  top: calc(var(--s) / -2);
+  width: var(--s);
+  height: var(--s);
+  border-radius: 50%;
+  opacity: 0;
+  animation: ccSpark 850ms cubic-bezier(0.15, 0.8, 0.3, 1) var(--delay, 0ms) both;
+}
+.cc-burst i[data-shape='star'] {
+  border-radius: 0;
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  transform-origin: center;
+}
+
+/* Per-letter headline. Solid gold with a stacked "extruded" shadow: gradient text clipping
+   (background-clip: text) can fail to paint on individually animated letters in Chrome. */
+.cc-title-letters {
+  display: inline-flex;
+  font-family: 'Doto', monospace;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+}
+.cc-title-letters > span {
+  display: inline-block;
+  color: #ffe58a;
+  text-shadow: 0 2px 0 #ff916c, 0 4px 0 #b5562a, 0 7px 12px rgba(10, 6, 28, 0.55);
+}
+
+/* Ink ring that splashes out when a new stamp hits the page. */
+.cc-splash {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 168px;
+  height: 168px;
+  margin: -84px 0 0 -84px;
+  border-radius: 50%;
+  border: 8px solid var(--ink, #ff7e5f);
+  opacity: 0;
+  pointer-events: none;
+  animation: ccSplash 760ms cubic-bezier(0.2, 0.7, 0.3, 1) 420ms forwards;
+}
+
+/* The old ruler's name gets struck through. */
+.cc-strike {
+  background: linear-gradient(#ff7d93, #ff7d93) no-repeat 0 58% / 0 2px;
+  animation: ccStrike 420ms ease-out 1.2s forwards;
+}
+
+/* ── Place sheet ───────────────────────────────────────────────────────── */
+/* Light sweep across the header when the sheet opens. */
+.cc-sheet-shine {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.5) 50%, transparent 65%);
+  transform: translateX(-100%);
+  animation: ccSweep 1.1s cubic-bezier(0.4, 0, 0.2, 1) 0.35s both;
+}
+/* Check-in button: a glint runs across it and a ring pulses out, inviting the tap. */
+.cc-cta::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.7) 46%, transparent 62%);
+  transform: translateX(-120%);
+  animation: ccCtaSweep 2.8s ease-in-out 0.9s infinite;
+}
+.cc-cta-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+  pointer-events: none;
+  box-shadow: 0 0 0 2px #ffd84d, 0 0 22px rgba(255, 216, 77, 0.7);
+  opacity: 0;
+  animation: ccCtaRing 2.4s ease-out 0.9s infinite;
+}
+.cc-cta__pin { display: inline-block; animation: ccPinHop 2.4s ease-in-out 0.9s infinite; }
+
+/* ── Campus direction chip ─────────────────────────────────────────────── */
+/* Sits on the screen edge pointing at the campus whenever it is off screen. */
+.cc-campus-edge {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 3;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 220ms ease;
+  will-change: transform;
+}
+.cc-campus-edge[data-show='true'] { opacity: 1; pointer-events: auto; }
+.cc-campus-edge:active .cc-campus-edge__icon { transform: scale(0.92); }
+.cc-campus-edge__icon {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 2px solid var(--cc-ink);
+  background: radial-gradient(circle at 35% 30%, #ffe8a3, #ff8a5b);
+  box-shadow: 2px 2px 0 var(--cc-ink), 0 0 18px rgba(255, 138, 91, 0.7);
+  font-size: 20px;
+  line-height: 1;
+  transition: transform 140ms ease;
+}
+.cc-campus-edge__icon::after {
+  content: '';
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 138, 91, 0.8);
+  animation: ccPing 2.2s ease-out infinite;
+}
+.cc-campus-edge__arrow {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  transform: rotate(var(--cc-angle, 0rad));
+}
+.cc-campus-edge__arrow::before {
+  content: '';
+  position: absolute;
+  left: -7px;
+  top: -38px;
+  border-left: 7px solid transparent;
+  border-right: 7px solid transparent;
+  border-bottom: 11px solid #ff8a5b;
+}
+.cc-campus-edge__km {
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  margin-top: 5px;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  padding: 1px 6px;
+  border-radius: 999px;
+  border: 1.5px solid var(--cc-ink);
+  background: #fff3e2;
+  color: var(--cc-ink);
+  font: 800 9px/1.35 'JetBrains Mono', monospace;
+}
+
 /* ── Keyframes ─────────────────────────────────────────────────────────── */
+@keyframes ccCampusRing {
+  0% { opacity: 0.9; transform: scale(0.25); }
+  100% { opacity: 0; transform: scale(1.6); }
+}
+@keyframes ccCoverIn {
+  0% { opacity: 0; transform: translateY(30px) rotate(-3deg) scale(0.9); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes ccCoverOpen {
+  0% { transform: rotateY(0deg); }
+  18% { transform: rotateY(-14deg); }
+  100% { transform: rotateY(-180deg); }
+}
+@keyframes ccCoverFade { 0%, 72% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes ccHint { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
+@keyframes ccShadeOut { from { opacity: 1; } to { opacity: 0; } }
+@keyframes ccSealFill { from { stroke-dashoffset: 188.5; } }
+@keyframes ccHolo { 0% { background-position: 120% 0; } 100% { background-position: -120% 0; } }
+@keyframes ccType { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes ccGrow { from { transform: scaleX(0); } }
+@keyframes ccInk {
+  0% { opacity: 0; transform: rotate(var(--tilt, 0deg)) scale(1.9); }
+  55% { opacity: 1; transform: rotate(var(--tilt, 0deg)) scale(0.9); }
+  100% { opacity: 0.94; transform: rotate(var(--tilt, 0deg)) scale(1); }
+}
+@keyframes ccSlotIn { from { opacity: 0; transform: scale(0.85); } to { opacity: 1; transform: none; } }
+@keyframes ccSpark {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.2) rotate(0deg); }
+  8% { opacity: 1; }
+  70% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--x), var(--y)) scale(1) rotate(200deg); }
+}
+@keyframes ccSplash {
+  0% { opacity: 0.75; transform: scale(0.92); }
+  100% { opacity: 0; transform: scale(1.75); }
+}
+@keyframes ccStrike { to { background-size: 100% 2px; } }
+@keyframes ccSweep { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+@keyframes ccCtaSweep {
+  0% { transform: translateX(-120%); }
+  35%, 100% { transform: translateX(120%); }
+}
+@keyframes ccCtaRing {
+  0% { opacity: 0.85; transform: scale(1); }
+  60%, 100% { opacity: 0; transform: scale(1.07, 1.4); }
+}
+@keyframes ccPinHop {
+  0%, 30%, 100% { transform: translateY(0); }
+  12% { transform: translateY(-5px) rotate(-8deg); }
+  22% { transform: translateY(0) rotate(4deg); }
+}
 @keyframes ccDrop {
   0% { opacity: 0; transform: translateY(-36px) scale(0.6); }
   60% { opacity: 1; transform: translateY(3px) scale(1.06, 0.94); }
@@ -418,6 +933,12 @@
 
 @media (prefers-reduced-motion: reduce) {
   .cc-pin, .cc-cluster, .cc-pin__crown, .cc-pin__halo, .cc-me::before, .cc-vs, .cc-rays,
-  .cc-confetti i, .cc-shock span, .cc-stamp-slam, .cc-shimmer { animation: none !important; }
-  .cc-confetti { display: none; }
+  .cc-confetti i, .cc-shock span, .cc-stamp-slam, .cc-shimmer,
+  .cc-campus, .cc-campus__tag, .cc-campus-pulse span, .cc-campus-edge__icon::after,
+  .cc-cover, .cc-cover__hint, .cc-datapage__shade, .cc-seal__arc, .cc-photo__holo, .cc-mrz span,
+  .cc-ink, .cc-slot, .cc-fill, .cc-burst i, .cc-splash, .cc-strike,
+  .cc-sheet-shine, .cc-cta::after, .cc-cta-ring, .cc-cta__pin { animation: none !important; }
+  .cc-booklet, .cc-passport-pages { transition: none; }
+  .cc-confetti, .cc-burst, .cc-splash, .cc-campus-pulse, .cc-sheet-shine, .cc-cta-ring { display: none; }
+  .cc-strike { background-size: 100% 2px; }
 }

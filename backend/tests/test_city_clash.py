@@ -140,6 +140,23 @@ def test_most_visits_rules_ties_keep_the_ruler_and_nothing_expires(city):
     assert colleges == {"icfai": 0, "cmr": 1}
 
 
+def test_each_college_gets_its_own_ranking(city):
+    ibs_a, ibs_b, cmr_a = student("I1"), student("I2"), student("C1", college="cmr")
+    for who, alias in ((ibs_a, "Chai Rider"), (ibs_b, "Pixel Peacock"), (cmr_a, "Haleem Hunter")):
+        city.set_alias(who, alias, now=at(1, 8))
+    visit(city, cmr_a, "paradise", at(1, 9))
+    visit(city, cmr_a, "cafe-niloufer", at(1, 10))
+    visit(city, ibs_a, "concu", at(1, 9))
+    visit(city, ibs_b, "golconda-fort", at(1, 9))
+    visit(city, ibs_b, "charminar", at(1, 10))
+
+    board = city.get_state(ibs_a, now=at(2, 12))["leaderboard"]["by_college"]
+    assert [(p["alias"], p["rank"], p["ruled"]) for p in board["icfai"]["players"]] == [("Pixel Peacock", 1, 2), ("Chai Rider", 2, 1)]
+    assert board["icfai"]["me"]["rank"] == 2 and board["icfai"]["total_explorers"] == 2
+    assert [(p["alias"], p["rank"]) for p in board["cmr"]["players"]] == [("Haleem Hunter", 1)]
+    assert board["cmr"]["me"] is None and board["cmr"]["ruled"] == 2
+
+
 def test_other_players_visits_appear_after_the_privacy_delay(city):
     a, b = student("A1"), student("B1")
     city.set_alias(a, "Chai Rider", now=at(1, 9))

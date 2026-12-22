@@ -13,9 +13,10 @@ vi.mock('../services/cityApi', async () => {
 
 vi.mock('../components/city/CityMap', async () => {
   const React = await vi.importActual('react')
-  const MockMap = React.forwardRef(function MockMap({ places, onSelect }, ref) {
+  const MockMap = React.forwardRef(function MockMap({ places, onSelect, onCampusSelect }, ref) {
     React.useImperativeHandle(ref, () => ({
       flyToPlace: () => {},
+      flyToCampus: () => {},
       flyToUser: () => {},
       resetView: () => {},
       clearPadding: () => {},
@@ -24,6 +25,7 @@ vi.mock('../components/city/CityMap', async () => {
     return (
       <div data-testid="city-map">
         {places.map((place) => <button key={place.id} type="button" onClick={() => onSelect(place.id)}>pin {place.name}</button>)}
+        <button type="button" onClick={onCampusSelect}>open campus</button>
       </div>
     )
   })
@@ -75,6 +77,18 @@ function rawState({ player = true } = {}) {
       ],
       me: player ? { ...me, rank: 2, ruled: 1, xp: 140, level: 2 } : null,
       colleges: [{ college_id: 'icfai', label: 'IBS / ICFAI', ruled: 1 }, { college_id: 'cmr', label: 'CMR', ruled: 1 }],
+      by_college: {
+        icfai: {
+          label: 'IBS / ICFAI',
+          players: player
+            ? [{ ...me, rank: 1, ruled: 1, xp: 140, level: 2 }, { alias: 'Biryani Baron', college_id: 'icfai', is_me: false, rank: 2, ruled: 0, xp: 60, level: 1 }]
+            : [],
+          me: player ? { ...me, rank: 1, ruled: 1, xp: 140, level: 2 } : null,
+          total_explorers: player ? 2 : 0,
+          ruled: 1,
+        },
+        cmr: { label: 'CMR', players: [{ ...rival, rank: 1, ruled: 1, xp: 200, level: 2 }], me: null, total_explorers: 1, ruled: 1 },
+      },
       total_explorers: player ? 2 : 1,
     },
     quests: player
@@ -195,18 +209,50 @@ describe('City Clash', () => {
     expect(checkInAtPlace).not.toHaveBeenCalled()
   })
 
-  it('shows the passport and the college clash', async () => {
+  it('opens the passport and a top-two rivalry for each college', async () => {
     fetchCityState.mockResolvedValue(normalizeCityState(rawState()))
     renderGame()
 
     fireEvent.click(await screen.findByRole('button', { name: 'Passport' }))
     expect(await screen.findByText('HYDERABAD PASSPORT')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Open your passport' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Golconda Fort, not visited yet' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Paradise, visited 2 days' })).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: '2 of 3 stamps collected' })).toBeInTheDocument()
+    expect(screen.getByText('Golconda Fort', { selector: '.cc-heading' })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Open your passport' }))
+    expect(screen.queryByRole('button', { name: 'Open your passport' })).not.toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: 'Leaders' }))
-    expect(await screen.findByText('College clash')).toBeInTheDocument()
-    expect(screen.getByText('Dead even. Every visit counts!')).toBeInTheDocument()
-    expect(screen.getAllByText('Haleem Hunter').length).toBeGreaterThan(0)
+    expect(await screen.findByText('Top rivalry · IBS / ICFAI')).toBeInTheDocument()
+    expect(screen.getByText('You lead by 1 spot.')).toBeInTheDocument()
+    expect(screen.getAllByText('Biryani Baron').length).toBeGreaterThan(0)
+    expect(screen.queryByText('Haleem Hunter')).not.toBeInTheDocument()
+    expect(screen.queryByText('College clash')).not.toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('tab', { name: 'CMR' }))
+    expect(await screen.findByText('Top rivalry · CMR')).toBeInTheDocument()
+    expect(screen.getByText('Haleem Hunter holds #1. The #2 seat is open.')).toBeInTheDocument()
+  })
+
+  it('shows the IBS campus as home base and opens nearby spots', async () => {
+    fetchCityState.mockResolvedValue(normalizeCityState(rawState()))
+    renderGame()
+
+    fireEvent.click(await screen.findByRole('button', { name: 'open campus' }))
+    const sheet = await screen.findByRole('dialog', { name: 'IBS Hyderabad campus' })
+    expect(within(sheet).getByText('Your home campus')).toBeInTheDocument()
+    expect(within(sheet).getByText(/can.t be captured/)).toBeInTheDocument()
+    const spots = within(sheet).getAllByRole('button', { name: /km from campus$/ })
+    expect(spots.map((button) => button.getAttribute('aria-label'))).toEqual([
+      'Golconda Fort, 19.9 km from campus',
+      'Cafe Niloufer, 26.1 km from campus',
+      'Paradise, 28.6 km from campus',
+    ])
+    expect(screen.queryByRole('navigation', { name: 'City Clash' })).not.toBeInTheDocument()
+
+    fireEvent.click(spots[0])
+    expect(await screen.findByRole('dialog', { name: 'Golconda Fort' })).toBeInTheDocument()
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'IBS Hyderabad campus' })).not.toBeInTheDocument())
   })
 })

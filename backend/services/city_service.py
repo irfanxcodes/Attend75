@@ -522,10 +522,29 @@ def get_state(record, now: datetime | None = None) -> dict:
             {"college_id": cid, "label": label, "ruled": college_ruled.get(cid, 0)}
             for cid, label in COLLEGE_LABELS.items()
         ]
+
+        # Each college also gets its own ranking, numbered from 1 within that college.
+        by_college = {}
+        for cid, label in COLLEGE_LABELS.items():
+            members = [pid for pid in ranking if players[pid].college_id == cid]
+            college_rank = {pid: index + 1 for index, pid in enumerate(members)}
+
+            def college_row(pid: int, ranks: dict = college_rank) -> dict:
+                return {**leaderboard_row(pid), "rank": ranks[pid]}
+
+            by_college[cid] = {
+                "label": label,
+                "players": [college_row(pid) for pid in members[:LEADERBOARD_SIZE]],
+                "me": college_row(me.id) if me and me.id in college_rank else None,
+                "total_explorers": len(members),
+                "ruled": college_ruled.get(cid, 0),
+            }
+
         leaderboard = {
             "players": [leaderboard_row(pid) for pid in ranking[:LEADERBOARD_SIZE]],
             "me": leaderboard_row(me.id) if me and me.id in rank_of else None,
             "colleges": colleges,
+            "by_college": by_college,
             "total_explorers": len(ranking),
         }
 

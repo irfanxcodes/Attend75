@@ -7,6 +7,7 @@ import { AnimatePresence, MotionConfig, motion as Motion } from 'framer-motion'
 import { useNavigate } from 'react-router-dom'
 import useAppStore from '../../../hooks/useAppStore'
 import { checkInAtPlace, fetchCityState, saveExplorerAlias } from '../../../services/cityApi'
+import CampusSheet from '../../city/CampusSheet'
 import CaptureOverlay from '../../city/CaptureOverlay'
 import { FilterChips, LostAlert, MapControls, PlaceList, QuestPill, TabBar, TopBar } from '../../city/CityHud'
 import { LocationPrimer, ProfileSheet, QuestsSheet, RulesSheet } from '../../city/CitySheets'
@@ -20,6 +21,8 @@ import { TEAM_COLORS, levelForXp, teamColor } from '../../city/cityTheme'
 const CityMap = lazy(() => import('../../city/CityMap'))
 
 const CACHE_PREFIX = 'attend75.city.v1'
+// The campus sheet covers about this much of the screen; the camera keeps the campus above it.
+const CAMPUS_SHEET_SHARE = 0.4
 const LOCATION_OK_KEY = 'attend75.city.locationExplained'
 
 function cacheKey(collegeId, rollNumber) {
@@ -227,6 +230,25 @@ function CityClashGame() {
     mapRef.current?.clearPadding()
   }, [])
 
+  // The IBS campus: fly in, raise the 3D buildings and show the home-base sheet.
+  const openCampus = useCallback(() => {
+    setTab('map')
+    setSelectedId(null)
+    setCheckin({ placeId: null, phase: 'idle' })
+    setSheet('campus')
+    requestAnimationFrame(() => mapRef.current?.flyToCampus({ bottom: Math.round(window.innerHeight * CAMPUS_SHEET_SHARE) }))
+  }, [])
+
+  const closeCampus = useCallback(() => {
+    setSheet(null)
+    mapRef.current?.clearPadding()
+  }, [])
+
+  const handleBackgroundClick = useCallback(() => {
+    closePlace()
+    setSheet((current) => (current === 'campus' ? null : current))
+  }, [closePlace])
+
   const ensureLocationPrimer = () => new Promise((resolve) => {
     try {
       if (window.localStorage.getItem(LOCATION_OK_KEY) === '1') {
@@ -346,7 +368,8 @@ function CityClashGame() {
               userLocation={userLocation}
               hidden={tab !== 'map'}
               onSelect={openPlace}
-              onBackgroundClick={closePlace}
+              onBackgroundClick={handleBackgroundClick}
+              onCampusSelect={openCampus}
               onFail={() => setMapFailed(true)}
             />
           </Suspense>
@@ -366,11 +389,10 @@ function CityClashGame() {
               exit={{ opacity: 0, y: 16, transition: { duration: 0.15 } }}
               transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
             >
-              {tab === 'passport' ? <PassportView places={places} player={player} onOpenPlace={openPlace} /> : null}
+              {tab === 'passport' ? <PassportView places={places} player={player} userLocation={userLocation} onOpenPlace={openPlace} /> : null}
               {tab === 'leaders' ? (
                 <LeadersView
                   leaderboard={data.leaderboard}
-                  player={player}
                   myCollegeId={myCollegeId}
                   places={places}
                   onOpenPlace={openPlace}
@@ -393,7 +415,7 @@ function CityClashGame() {
 
         {tab === 'map' && player && !mapFailed && !selected ? <FilterChips value={filter} counts={counts} onChange={setFilter} /> : null}
 
-        {tab === 'map' && player && !selected && !mapFailed ? (
+        {tab === 'map' && player && !selected && !mapFailed && sheet !== 'campus' ? (
           <>
             <QuestPill quests={data.quests} onOpen={() => setSheet('quests')} />
             <MapControls
@@ -426,7 +448,7 @@ function CityClashGame() {
           </div>
         ) : null}
 
-        {selected ? null : <TabBar tab={tab} onChange={(next) => { setTab(next); if (next !== 'map') closePlace() }} />}
+        {selected || sheet === 'campus' ? null : <TabBar tab={tab} onChange={(next) => { setTab(next); if (next !== 'map') closePlace() }} />}
 
         <AnimatePresence>
           {selected ? (
@@ -476,6 +498,20 @@ function CityClashGame() {
           {sheet === 'quests' ? <QuestsSheet key="quests" quests={data?.quests || []} onClose={() => setSheet(null)} /> : null}
           {sheet === 'profile' && player ? <ProfileSheet key="profile" player={player} onRename={renameAlias} onClose={() => setSheet(null)} /> : null}
           {sheet === 'primer' ? <LocationPrimer key="primer" onAllow={() => answerPrimer(true)} onCancel={() => answerPrimer(false)} /> : null}
+          {sheet === 'campus' && data ? (
+            <CampusSheet
+              key="campus"
+              myCollegeId={myCollegeId}
+              board={data.leaderboard.byCollege?.icfai}
+              places={places}
+              onOpenPlace={(placeId) => {
+                setSheet(null)
+                openPlace(placeId)
+              }}
+              onReplay={() => mapRef.current?.flyToCampus({ bottom: Math.round(window.innerHeight * CAMPUS_SHEET_SHARE) })}
+              onClose={closeCampus}
+            />
+          ) : null}
         </AnimatePresence>
 
         <AnimatePresence>
