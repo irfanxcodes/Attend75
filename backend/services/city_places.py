@@ -1,9 +1,11 @@
 """City Clash places: the curated Hyderabad spots students can check in to.
 
-Every pin was matched against OpenStreetMap or Wikipedia coordinates. Spots a
-short walk apart are merged into one capture point, because phone GPS cannot
-reliably tell places about 50 m apart. Places of worship, pubs, colleges and
-offices are deliberately left out.
+Pins were matched against OpenStreetMap or Wikipedia coordinates. The spots
+around the IBS campus use the Google Maps pins students shared, because
+OpenStreetMap has no cafés mapped there yet. Spots a short walk apart are
+merged into one capture point, because phone GPS cannot reliably tell places
+about 50 m apart. Places of worship, pubs, colleges and offices are
+deliberately left out.
 
 Rarity follows distance from the main IBS campus in Donthanpally: the further
 the trip, the rarer the spot and the more XP a visit earns.
@@ -75,6 +77,21 @@ class Place:
 
 
 PLACES: tuple[Place, ...] = (
+    # ── Around the IBS campus ────────────────────────────────────────────────
+    # Shops opposite the gate stand 10-25 m apart, so each cluster is one spot.
+    # The two gate clusters are about 90 m apart; 40 m radii keep them separate.
+    Place("hive-pallavi", "Hive & Pallavi", "Opposite IBS gate", "cafe", "🐝",
+          17.41845, 78.21873, 40, "Hive's café and kitchen, plus chai and snacks at Pallavi, opposite the gate.",
+          ("Hive Cafe", "Hive Kitchen", "Pallavi Teas & Snacks")),
+    Place("kadhambas-kakas", "Kadhamba's & Kaka's", "Near IBS gate", "food", "🍛",
+          17.41848, 78.21787, 40, "Biryani, Chinese and family meals a minute's walk from the gate.",
+          ("Kadhamba's Kitchen", "Kaka's Restaurant")),
+    Place("bru-cafe-ibs", "Bru Cafe", "IBS campus", "cafe", "☕",
+          17.42088, 78.21693, 45, "A coffee stop inside the IBS campus."),
+    Place("maa-village", "Maa Village", "Donthanpally", "food", "🍲",
+          17.42222, 78.21083, 80, "Arabian and Chinese plates on Shankarpally Road, just west of campus."),
+    Place("kovfi-cafe-gelato", "KOVFI Cafe & Gelato", "Mokila", "cafe", "🍦",
+          17.43636, 78.17863, 80, "Coffee, breakfast and gelato on Mokila Road."),
     # ── Near campus ──────────────────────────────────────────────────────────
     Place("gandipet-lakefront", "Gandipet Lakefront", "Osman Sagar", "nature", "🌅",
           17.37597, 78.31691, 900, "Sunset drives along the Osman Sagar reservoir."),

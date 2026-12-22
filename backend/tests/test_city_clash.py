@@ -53,13 +53,36 @@ def place_state(svc, who, place_id, when):
     return next(p for p in state["places"] if p["id"] == place_id), state
 
 
-def test_catalog_has_48_curated_spots_and_no_campuses():
+def test_catalog_has_53_curated_spots_and_no_campuses():
     from services.city_places import PLACES
 
-    assert len(PLACES) == 48
+    assert len(PLACES) == 53
     assert {p.category for p in PLACES} == {"cafe", "food", "heritage", "nature", "fun", "trip"}
     assert not any("campus" in p.id or "college" in p.name.lower() for p in PLACES)
     assert {p.rarity for p in PLACES} == {"common", "rare", "epic", "legendary"}
+
+
+def test_spots_around_campus_are_common_and_never_overlap():
+    from services.city_places import PLACES_BY_ID, haversine_m
+
+    ids = ["hive-pallavi", "kadhambas-kakas", "bru-cafe-ibs", "maa-village", "kovfi-cafe-gelato"]
+    spots = [PLACES_BY_ID[place_id] for place_id in ids]
+    assert all(spot.rarity == "common" and spot.distance_from_campus_km < 5 for spot in spots)
+    assert "Pallavi Teas & Snacks" in PLACES_BY_ID["hive-pallavi"].includes
+    for index, a in enumerate(spots):
+        for b in spots[index + 1:]:
+            assert haversine_m(a.lat, a.lng, b.lat, b.lng) > a.radius_m + b.radius_m, (a.id, b.id)
+
+
+def test_the_two_gate_spots_are_told_apart(city):
+    from services.city_places import PLACES_BY_ID
+
+    me = student("G1")
+    city.set_alias(me, "Gate Regular", now=at(3, 9))
+    hive = PLACES_BY_ID["hive-pallavi"]
+    # With a good GPS fix, standing at the Hive is too far from Kadhamba's & Kaka's (about 90 m west).
+    assert city.check_in(me, "kadhambas-kakas", hive.lat, hive.lng, 10.0, now=at(3, 10))["outcome"] == "too_far"
+    assert visit(city, me, "kadhambas-kakas", at(3, 10, 5), accuracy=10.0)["outcome"] == "counted"
 
 
 def test_aliases_are_validated_unique_and_rename_limited(city):
@@ -255,7 +278,7 @@ def test_api_flow_and_errors(api, monkeypatch):
 
     assert api.post("/city/state", json={"token": "nope"}).status_code == 401
     state = api.post("/city/state", json={"token": "tok-a"}).json()["data"]
-    assert state["player"] is None and len(state["places"]) == 48
+    assert state["player"] is None and len(state["places"]) == 53
 
     spot = PLACES_BY_ID["ikea-hitec"]
     body = {"token": "tok-a", "place_id": "ikea-hitec", "latitude": spot.lat, "longitude": spot.lng, "accuracy": 10}
