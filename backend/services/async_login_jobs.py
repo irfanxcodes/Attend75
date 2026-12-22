@@ -246,7 +246,9 @@ class AsyncLoginJobManager:
                 if job.future is not None:
                     job.future.cancel()
                 token = str((job.data or {}).get("token") or "")
-                if token:
+                # Only sessions the app never received. A delivered login is
+                # the student's live session (saved, so it survives the restart).
+                if token and job.delivered_at is None:
                     session_store.revoke(token)
         self._executor.shutdown(wait=False, cancel_futures=True)
 

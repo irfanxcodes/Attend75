@@ -194,3 +194,22 @@ def test_key_check_detects_a_changed_key_and_changes_nothing(saved_db, monkeypat
     assert not credential_key_guard.can_save_passwords()
     with saved_db() as db:
         assert db.get(EncryptionKeyCheck, "credential").encrypted_value == stored
+
+
+def test_server_shutdown_keeps_delivered_logins(monkeypatch):
+    import time
+    from services import async_login_jobs as jobs_module
+    monkeypatch.setenv("LOGIN_MAX_WORKERS", "1")
+    monkeypatch.setenv("LOGIN_MAX_PENDING", "2")
+    revoked = []
+    monkeypatch.setattr(jobs_module.session_store, "revoke", revoked.append)
+    manager = jobs_module.AsyncLoginJobManager()
+    now = time.time()
+    delivered = jobs_module.LoginJob(job_id="delivered", created_at=now, updated_at=now,
+                                     status="success", data={"token": "student-token"})
+    delivered.delivered_at = now
+    unclaimed = jobs_module.LoginJob(job_id="unclaimed", created_at=now, updated_at=now,
+                                     status="success", data={"token": "never-received"})
+    manager._jobs.update({"delivered": delivered, "unclaimed": unclaimed})
+    manager.shutdown()
+    assert revoked == ["never-received"]
