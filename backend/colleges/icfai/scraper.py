@@ -2551,8 +2551,9 @@ class PortalScraper:
     def _safe_fetch_courses_map(self, semester_id: str | None) -> dict[str, int]:
         try:
             return self._fetch_courses_map(semester_id)
-        except Exception:
+        except Exception as exc:
             # Do not break attendance flow if Courses tab parsing fails.
+            self._logger.warning("Courses page fetch failed for semester %s: %s", semester_id, exc)
             return {}
 
     def _safe_fetch_courses_name_map(self, semester_id: str | None) -> dict[str, str]:
@@ -2564,6 +2565,12 @@ class PortalScraper:
     def _fetch_courses_map(self, semester_id: str | None) -> dict[str, int]:
         # Use the exact Academics -> Courses page as requested.
         courses_url = self._build_url("rc/cr.aspx")
+        # Like swatt.aspx, the Courses page loads the semester in the SemesterID
+        # cookie. A new semester's page may have no dropdown to switch with, so
+        # set the cookie first or the page lists another semester's courses and
+        # no subject gets its total sessions.
+        if str(semester_id or "").strip().isdigit():
+            self._set_portal_cookie("SemesterID", str(semester_id).strip())
 
         try:
             courses_response = self.session.get(
@@ -2885,6 +2892,11 @@ class PortalScraper:
             sessions = self._parse_int(str(item.get("sessions", "")))
             attended = self._parse_int(str(item.get("attended", "")))
             total_sessions = courses_map.get(code)
+            if total_sessions is None:
+                self._logger.warning(
+                    "No total sessions for %s (Courses page codes: %s)",
+                    code, sorted(courses_map)[:20],
+                )
 
             remaining_classes: int | None = None
             max_possible_percentage: float | None = None

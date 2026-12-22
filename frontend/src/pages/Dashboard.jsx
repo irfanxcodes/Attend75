@@ -67,8 +67,9 @@ function Dashboard() {
           totalClasses: acc.totalClasses + s.totalClasses,
           totalAttended: acc.totalAttended + s.attendedClasses,
           totalClassesLeft: acc.totalClassesLeft + (s.classesLeft || 0),
+          classesLeftKnown: acc.classesLeftKnown && s.classesLeft !== null && s.classesLeft !== undefined,
         }),
-        { totalClasses: 0, totalAttended: 0, totalClassesLeft: 0 },
+        { totalClasses: 0, totalAttended: 0, totalClassesLeft: 0, classesLeftKnown: true },
       ),
     [subjects],
   )
@@ -237,8 +238,8 @@ function Dashboard() {
   // Use current % vs target to decide: at/above target → canMiss, below → toAttend
   const mobileStats = []
   mobileStats.push({ label: 'Target', value: `${selectedTarget}%`, color: '#6CB4FF' })
-  mobileStats.push({ label: 'Attended', value: totals.totalAttended, color: '#4EF0A0' })
-  mobileStats.push({ label: 'Classes Left', value: totals.totalClassesLeft, color: '#F7F4FF' })
+  mobileStats.push({ label: 'Attended', value: `${totals.totalAttended}/${totals.totalClasses}`, color: '#4EF0A0' })
+  mobileStats.push({ label: 'Classes Left', value: totals.classesLeftKnown ? totals.totalClassesLeft : '—', color: '#F7F4FF' })
   if (overallPercentage >= selectedTarget) {
     mobileStats.push({ label: 'Can Miss', value: Math.max(0, prediction.canMiss), color: '#4EF0A0' })
   } else {
@@ -249,6 +250,8 @@ function Dashboard() {
   const maxPossiblePercentage = useMemo(() => {
     const attended = totals.totalAttended
     const conducted = totals.totalClasses
+    // Unknown remaining classes: don't block any target as unreachable
+    if (!totals.classesLeftKnown) return 100
     const left = totals.totalClassesLeft
     const finalConducted = conducted + left
     if (finalConducted <= 0) return 100

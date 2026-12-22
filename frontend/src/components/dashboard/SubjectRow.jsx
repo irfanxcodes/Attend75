@@ -63,12 +63,14 @@ function SubjectRow({ subject, selectedTarget, isDemo }) {
 
   const attended = Number(subject.attendedClasses) || 0
   const conducted = Number(subject.totalClasses) || 0
-  const left = Number(subject.classesLeft) || 0
+  // null when the portal has no planned total for this subject yet
+  const leftKnown = subject.classesLeft !== null && subject.classesLeft !== undefined
+  const left = leftKnown ? Number(subject.classesLeft) || 0 : 0
   const totalSessions = conducted + left
   const ratio = target / 100
   // Consecutive classes needed to reach the target: (a + x) / (c + x) = t
   const toAttend = conducted > 0
-    ? Math.min(left, Math.max(0, Math.ceil((ratio * conducted - attended) / (1 - ratio))))
+    ? Math.max(0, Math.min(leftKnown ? left : Infinity, Math.ceil((ratio * conducted - attended) / (1 - ratio))))
     : 0
   // Classes that can be skipped while still ending the semester at the target
   const canMiss = Math.max(0, Math.floor(attended + left - ratio * totalSessions))
@@ -148,7 +150,7 @@ function SubjectRow({ subject, selectedTarget, isDemo }) {
               <Motion.div variants={detailVariants} className="grid grid-cols-3 gap-1.5">
                 {[
                   { label: 'Attended', value: `${attended}/${conducted}`, color: '#F7F4FF' },
-                  { label: 'Left', value: left, color: '#F7F4FF' },
+                  { label: 'Left', value: leftKnown ? left : '—', color: '#F7F4FF' },
                   third,
                 ].map((item) => (
                   <div key={item.label} className="rounded-xl border border-white/10 bg-white/[0.06] px-2 py-1.5">

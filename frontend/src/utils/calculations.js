@@ -3,18 +3,25 @@ function safeNumber(value) {
   return Number.isFinite(numeric) ? numeric : 0
 }
 
+// Returns null when the planned total is unknown, so callers do not mistake
+// "unknown" for "no classes left" (which capped "to attend" at 0).
 function deriveClassesLeft(subject) {
-  const explicitRemaining = Number(subject.remainingClasses)
-  if (Number.isFinite(explicitRemaining)) {
-    return Math.max(0, explicitRemaining)
+  const { remainingClasses } = subject
+  if (remainingClasses !== null && remainingClasses !== undefined && remainingClasses !== '') {
+    const explicitRemaining = Number(remainingClasses)
+    if (Number.isFinite(explicitRemaining)) {
+      return Math.max(0, explicitRemaining)
+    }
   }
-
   const totalSessions = Number(subject.totalSessions)
   if (Number.isFinite(totalSessions) && totalSessions > 0) {
     return Math.max(0, totalSessions - safeNumber(subject.totalClasses))
   }
+  return null
+}
 
-  return 0
+function isKnown(value) {
+  return value !== null && value !== undefined && Number.isFinite(Number(value))
 }
 
 // Returns the unrounded percentage so safe/at-risk checks (percentage >= target) are exact.
@@ -52,15 +59,17 @@ export function calculateOverallAttendance(subjects = []) {
         attended: accumulator.attended + safeNumber(subject.attendedClasses),
         total: accumulator.total + safeNumber(subject.totalClasses),
         classesLeft: accumulator.classesLeft + safeNumber(subject.classesLeft),
+        classesLeftKnown: accumulator.classesLeftKnown && isKnown(subject.classesLeft),
       }
     },
-    { attended: 0, total: 0, classesLeft: 0 },
+    { attended: 0, total: 0, classesLeft: 0, classesLeftKnown: true },
   )
 
   return {
     attended: totals.attended,
     total: totals.total,
-    classesLeft: totals.classesLeft,
+    // null when any subject's planned total is unknown
+    classesLeft: totals.classesLeftKnown ? totals.classesLeft : null,
     percentage: calculateAttendancePercentage(totals.attended, totals.total),
   }
 }
@@ -68,9 +77,7 @@ export function calculateOverallAttendance(subjects = []) {
 export function calculateClassesToAttend(attendedClasses, totalClasses, targetPercentage, classesLeft = 0) {
   const attended = safeNumber(attendedClasses)
   const conducted = safeNumber(totalClasses)
-  const left = safeNumber(classesLeft)
   const target = safeNumber(targetPercentage) / 100
-
   if (target <= 0 || target >= 1) return 0
   if (conducted <= 0) return 0
 
@@ -83,8 +90,10 @@ export function calculateClassesToAttend(attendedClasses, totalClasses, targetPe
   // If already at or above target, no classes needed
   if (needed <= 0) return 0
 
-  // Cap at classesLeft — can't attend more than what remains
-  return Math.min(left, Math.ceil(needed))
+  // Cap at classesLeft (can't attend more than what remains). Skip the cap when
+  // the number of remaining classes is unknown.
+  if (!isKnown(classesLeft)) return Math.ceil(needed)
+  return Math.min(safeNumber(classesLeft), Math.ceil(needed))
 }
 
 export function calculateClassesCanMiss(attendedClasses, totalClasses, targetPercentage, classesLeft = 0) {

@@ -249,7 +249,11 @@ function normalizeAttendancePayload(data) {
         totalClasses,
         attendedClasses,
         totalSessions: Number(item.total_sessions) || null,
-        remainingClasses: Number(item.remaining_classes) || null,
+        // null = the portal gave no planned total for this subject (unknown, not 0)
+        remainingClasses:
+          item.remaining_classes === null || item.remaining_classes === undefined || item.remaining_classes === ''
+            ? null
+            : Number(item.remaining_classes),
         maxPossiblePercentage:
           item.max_possible_percentage === null || item.max_possible_percentage === undefined
             ? null
