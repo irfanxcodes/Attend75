@@ -38,6 +38,7 @@ def test_existing_login_aliases_still_default_to_icfai():
         "roll_number": "ROLL1",
         "password": "pw",
         "college_id": "icfai",
+        "keep_signed_in": False,
     }
 
 

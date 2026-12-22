@@ -58,6 +58,82 @@ def _run_with_session_lock(record, operation):
         return operation()
 
 
+# After a failed automatic portal login, wait this long before trying again,
+# so a busy portal isn't hit with a login (and captcha) on every request.
+_RELOGIN_RETRY_SECONDS = 60
+# Portal answers that mean the saved password itself is wrong.
+_PASSWORD_REJECTED_CODES = {"INCORRECT_PASSWORD", "INVALID_USERNAME"}
+
+
+def _relogin_with_session_password(record, encrypted_password: str) -> bool:
+    """
+    Log in to the portal again with the session's saved password.
+
+    Returns True when the portal accepted it, False when it rejected the
+    password (the saved password is then removed and the student logs in
+    once more). A failure that is not about the password (portal down,
+    captcha, timeouts) raises PortalNetworkError, so the student stays
+    signed in and the login is tried again later.
+    """
+    from services.credential_key_guard import credential_key_status
+
+    login_id = getattr(record, "portal_login_id", None) or record.roll_number
+    if time.time() < getattr(record, "portal_relogin_retry_after", 0.0):
+        raise PortalNetworkError(
+            "Portal login renewal is waiting before retrying",
+            code="PORTAL_RELOGIN_RETRY_LATER",
+            stage="SESSION_RENEWAL",
+            retriable=True,
+        )
+    try:
+        password = credential_crypto_service.decrypt(encrypted_password)
+    except Exception:
+        # The key in the server settings can't read it: never delete it.
+        _logger.error(
+            "[auth_service] Saved password for %s cannot be decrypted (key check: %s); left untouched",
+            record.roll_number, credential_key_status(),
+        )
+        return False
+
+    callback = getattr(record.scraper, "on_authenticated", None)
+    record.scraper.on_authenticated = None
+    try:
+        record.scraper.login(roll_number=login_id, password=password)
+    except PortalAuthenticationError as exc:
+        code = str(getattr(exc, "code", "") or "").upper()
+        if code in _PASSWORD_REJECTED_CODES:
+            _logger.info(
+                "[auth_service] Portal rejected the saved password for %s [%s]; asking for a new login",
+                record.roll_number, code,
+            )
+            session_store.forget_saved_password(record)
+            return False
+        record.portal_relogin_retry_after = time.time() + _RELOGIN_RETRY_SECONDS
+        raise PortalNetworkError(
+            f"Portal login renewal failed [{code or 'LOGIN_FAILED'}]",
+            code="PORTAL_RELOGIN_FAILED",
+            stage="SESSION_RENEWAL",
+            retriable=True,
+        ) from exc
+    except PortalNetworkError:
+        record.portal_relogin_retry_after = time.time() + _RELOGIN_RETRY_SECONDS
+        raise
+    except Exception as exc:
+        record.portal_relogin_retry_after = time.time() + _RELOGIN_RETRY_SECONDS
+        raise PortalNetworkError(
+            "Portal login renewal failed",
+            code="PORTAL_RELOGIN_FAILED",
+            stage="SESSION_RENEWAL",
+            retriable=True,
+        ) from exc
+    finally:
+        record.scraper.on_authenticated = callback
+    record.portal_relogin_retry_after = 0.0
+    session_store.save_portal_cookies(record)
+    _logger.info("[auth_service] Portal session renewed with the saved password for %s", record.roll_number)
+    return True
+
+
 def _try_refresh_portal_session(record):
     """
     Attempt to re-authenticate with the portal when session cookies have expired.
@@ -68,32 +144,16 @@ def _try_refresh_portal_session(record):
     - User clicks date/marks after being idle for 20+ minutes
     """
     college_id = getattr(record, "college_id", DEFAULT_COLLEGE_ID)
+    encrypted_password = getattr(record, "encrypted_portal_password", None)
+    if encrypted_password:
+        # "Keep me signed in" (any college), or CMR's in-memory session credential.
+        return _relogin_with_session_password(record, encrypted_password)
     if college_id == "cmr":
-        encrypted_password = getattr(record, "encrypted_portal_password", None)
-        login_id = getattr(record, "portal_login_id", None)
-        if not encrypted_password or not login_id:
-            _logger.warning(
-                "[auth_service] Cannot refresh CMR portal session for %s: session credential unavailable",
-                record.roll_number,
-            )
-            return False
-        try:
-            password = credential_crypto_service.decrypt(encrypted_password)
-            callback = getattr(record.scraper, "on_authenticated", None)
-            record.scraper.on_authenticated = None
-            try:
-                record.scraper.login(roll_number=login_id, password=password)
-            finally:
-                record.scraper.on_authenticated = callback
-            _logger.info("[auth_service] CMR portal session refreshed for %s", record.roll_number)
-            return True
-        except Exception as exc:
-            _logger.warning(
-                "[auth_service] CMR portal session refresh failed for %s: %s",
-                record.roll_number,
-                type(exc).__name__,
-            )
-            return False
+        _logger.warning(
+            "[auth_service] Cannot refresh CMR portal session for %s: session credential unavailable",
+            record.roll_number,
+        )
+        return False
 
     # ICFAI credentials are persisted only for linked accounts. Never look up
     # another college's credential by roll number.
@@ -115,15 +175,14 @@ def _try_refresh_portal_session(record):
                 )
                 return False
             
-            # Decrypt stored password. If it was saved with a key the server no
-            # longer has, mark it invalid so the student is asked to link again.
+            # Decrypt the stored password. If the server's key can't read it,
+            # the key in the settings changed: leave the row untouched so it
+            # works again once the right key is back (credential_key_guard).
             try:
                 password = credential_crypto_service.decrypt(credential.encrypted_password)
             except Exception:
-                credential.status = "invalid"
-                db_session.commit()
-                _logger.warning(
-                    "[auth_service] Stored password for %s cannot be decrypted; marked for re-link",
+                _logger.error(
+                    "[auth_service] Stored password for %s cannot be decrypted; left untouched",
                     record.roll_number,
                 )
                 return False
@@ -314,10 +373,13 @@ def login_user(
     cancel_event: threading.Event | None = None,
     on_authenticated=None,
     college_id: str | None = None,
+    keep_signed_in: bool = False,
 ) -> dict:
     """Run one portal login within the process-wide concurrency bound.
 
     on_authenticated, if given, is called once the portal accepts the credentials.
+    keep_signed_in keeps the session until logout and saves the portal
+    password, encrypted, so the portal login can be renewed automatically.
     """
     try:
         resolved_college_id = resolve_login_college_id(college_id)
@@ -342,6 +404,7 @@ def login_user(
             cancel_event,
             on_authenticated,
             resolved_college_id,
+            keep_signed_in,
         )
     finally:
         _login_concurrency.release()
@@ -354,6 +417,7 @@ def _login_user_impl(
     cancel_event: threading.Event | None = None,
     on_authenticated=None,
     college_id: str = DEFAULT_COLLEGE_ID,
+    keep_signed_in: bool = False,
 ) -> dict:
     started = time.perf_counter()
     data = None
@@ -491,13 +555,16 @@ def _login_user_impl(
 
         _raise_if_cancelled(cancel_event)
         encrypted_session_password = None
-        if college_id == "cmr":
+        # CMR always keeps it for this session (in memory) to renew DHONDI
+        # cookies. "Keep me signed in" also saves it with the session so the
+        # portal login can be renewed after a restart (session_store.create).
+        if college_id == "cmr" or keep_signed_in:
             try:
                 encrypted_session_password = credential_crypto_service.encrypt(password)
             except Exception:
                 # Login remains usable even if session renewal cannot be enabled.
                 _logger.warning(
-                    "Could not encrypt the process-local CMR session credential for %s",
+                    "Could not encrypt the session credential for %s",
                     canonical_roll,
                 )
         record = session_store.create(
@@ -513,6 +580,7 @@ def _login_user_impl(
             college_id=college_id,
             portal_login_id=roll_number,
             encrypted_portal_password=encrypted_session_password,
+            keep_signed_in=keep_signed_in,
         )
         if cancel_event is not None and cancel_event.is_set():
             session_store.revoke(record.token)

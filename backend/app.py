@@ -144,6 +144,15 @@ def _cors_origin_regex() -> str:
 @app.on_event("startup")
 async def startup_event() -> None:
     init_database()
+    # Confirm the password key is the one saved passwords were locked with
+    # (saving passwords is switched off if not), then drop expired sessions.
+    from services.credential_key_guard import check_credential_key
+    from services.app_session_persistence import delete_expired_sessions
+    key_status = check_credential_key()
+    expired_sessions = delete_expired_sessions()
+    logging.getLogger(__name__).info(
+        "Startup: credential key check=%s, removed %d expired saved sessions", key_status, expired_sessions,
+    )
     configured_workers = int(os.getenv("WEB_CONCURRENCY", "1") or "1")
     # Migrate legacy notices once and remove obsolete preview jobs.
     _prepare_notification_dispatch_marker()

@@ -2,7 +2,7 @@ import { formatSyncedAt, getFirstName, getInitials } from '../../utils/remembere
 
 const ATTENDANCE_TARGET = 75
 
-// Top of the login card for a returning student who chose "Remember login ID":
+// Top of the login card for a returning student who chose "Keep me signed in":
 // a greeting, their roll number with "Not you?", and their last known attendance.
 function WelcomeBackHeader({ loginId, profile, onNotYou }) {
   const firstName = getFirstName(profile?.name, loginId)

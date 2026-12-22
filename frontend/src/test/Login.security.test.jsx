@@ -99,12 +99,26 @@ describe('Login screen', () => {
     expect(screen.getByPlaceholderText('Enter your password')).toHaveValue('secret')
   })
 
-  it('uses a switch for "Remember login ID"', () => {
+  it('has a "Keep me signed in" switch that is on by default', () => {
     renderLogin()
-    const toggle = screen.getByRole('switch', { name: 'Remember login ID' })
-    expect(toggle).toHaveAttribute('aria-checked', 'false')
-    fireEvent.click(toggle)
+    const toggle = screen.getByRole('switch', { name: 'Keep me signed in' })
     expect(toggle).toHaveAttribute('aria-checked', 'true')
+    fireEvent.click(toggle)
+    expect(toggle).toHaveAttribute('aria-checked', 'false')
+  })
+
+  it.each([
+    ['sends keepSignedIn by default', false, true],
+    ['sends keepSignedIn off when the student turns it off', true, false],
+  ])('%s', async (_name, turnOff, expected) => {
+    loginMock.mockImplementation(() => new Promise(() => {}))
+    renderLogin()
+    if (turnOff) fireEvent.click(screen.getByRole('switch', { name: 'Keep me signed in' }))
+    fireEvent.change(screen.getByPlaceholderText('Roll number'), { target: { value: '25BBA0142' } })
+    fireEvent.change(screen.getByPlaceholderText('Enter your password'), { target: { value: 'secret' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Sign in' }))
+    await waitFor(() => expect(loginMock).toHaveBeenCalled())
+    expect(loginMock.mock.calls[0][0]).toMatchObject({ username: '25BBA0142', keepSignedIn: expected })
   })
 
   it('shows a welcome-back card with name and last attendance for a remembered student', () => {

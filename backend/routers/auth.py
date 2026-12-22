@@ -248,6 +248,7 @@ async def login_start(payload: LoginRequest, request: Request):
             ua,
             client_key,
             college_id=payload.college_id,
+            keep_signed_in=payload.keep_signed_in,
         )
     except LoginAdmissionError as exc:
         return JSONResponse(

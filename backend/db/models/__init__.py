@@ -47,6 +47,7 @@ from db.models.notes_solution_step import NotesSolutionStep
 from db.models.jewel_box import JewelBoxPiece, JewelBoxSettings
 # City Clash
 from db.models.city import CityPlayer, CityQuestClaim, CityVisit
+from db.models.app_session import AppSession, EncryptionKeyCheck
 
 __all__ = [
     "AttendanceAlertState",
@@ -94,4 +95,7 @@ __all__ = [
     "CityPlayer",
     "CityQuestClaim",
     "CityVisit",
+    # Saved Attend75 sessions
+    "AppSession",
+    "EncryptionKeyCheck",
 ]

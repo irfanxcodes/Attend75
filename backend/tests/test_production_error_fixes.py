@@ -18,13 +18,15 @@ def test_stored_fetch_status_fits_column():
         assert len(_stored_status(status)) <= 16
 
 
-def test_undecryptable_password_is_marked_for_relink(monkeypatch):
+def test_undecryptable_password_is_left_untouched(monkeypatch):
+    # A password the server's key can't read means the key changed; the saved
+    # password must survive so it works again once the right key is back.
     import services.background_fetcher as bf
     marked = []
     monkeypatch.setattr(bf, "_mark_credential_invalid", marked.append)
     result = bf.process_single_fetch("24FMUCHH000001", "not-a-valid-token")
     assert result["status"] == "invalid_credentials"
-    assert marked == ["24FMUCHH000001"]
+    assert marked == []
 
 
 # ── Encryption keys ─────────────────────────────────────────────────────────

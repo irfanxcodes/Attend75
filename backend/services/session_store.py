@@ -43,6 +43,14 @@ class SessionRecord:
     portal_notice_ids: set[int] | None = None
     portal_notices_checked_at: float = 0.0
     portal_notices_retry_after: float = 0.0
+    # "Keep me signed in": the session lasts until logout, extended on each
+    # use, and its encrypted portal password is saved with it so the portal
+    # login can be renewed after a server restart.
+    keep_signed_in: bool = False
+    # When the saved copy (services/app_session_persistence.py) was last updated.
+    saved_at: float = 0.0
+    # After a failed automatic portal login, don't retry before this time.
+    portal_relogin_retry_after: float = 0.0
 
 
 class SessionStore:
@@ -55,6 +63,20 @@ class SessionStore:
         # This is independent of authentication TTL - sessions remain valid for full TTL,
         # but only show in "active sessions" feed if accessed within this threshold.
         self._active_display_threshold_seconds = int(os.getenv("SESSION_ACTIVE_DISPLAY_HOURS", "10")) * 3600
+        # "Keep me signed in" sessions end only on logout; this is how long an
+        # unused one is kept before it is removed.
+        self._keep_signed_in_ttl_seconds = int(os.getenv("KEEP_SIGNED_IN_TTL_DAYS", "365")) * 86400
+        # How often a session's saved copy is refreshed (last use, expiry, cookies).
+        self._saved_refresh_seconds = int(os.getenv("SAVED_SESSION_REFRESH_SECONDS", "600"))
+
+    @staticmethod
+    def _persistence_enabled() -> bool:
+        return os.getenv("SESSION_PERSISTENCE_ENABLED", "true").strip().lower() not in {"0", "false", "no"}
+
+    @staticmethod
+    def _in_background(target, *args) -> None:
+        """Run a saved-session update off the request thread (and off the event loop)."""
+        threading.Thread(target=target, args=args, daemon=True).start()
 
     def _close_scraper(self, record: "SessionRecord") -> None:
         """Close the underlying requests.Session to release socket file descriptors."""
@@ -102,9 +124,11 @@ class SessionStore:
         college_id: str = DEFAULT_COLLEGE_ID,
         portal_login_id: str | None = None,
         encrypted_portal_password: str | None = None,
+        keep_signed_in: bool = False,
     ) -> SessionRecord:
         token = secrets.token_urlsafe(24)
         now = time.time()
+        ttl_seconds = self._keep_signed_in_ttl_seconds if keep_signed_in else self._session_ttl_seconds
         record = SessionRecord(
             token=token,
             roll_number=(roll_number or "").strip().upper(),
@@ -113,7 +137,7 @@ class SessionStore:
             scraper=scraper,
             created_at=now,
             last_accessed_at=now,
-            expires_at=now + self._session_ttl_seconds,
+            expires_at=now + ttl_seconds,
             college_id=normalize_college_id(college_id),
             portal_login_id=(portal_login_id or "").strip() or None,
             encrypted_portal_password=(encrypted_portal_password or "").strip() or None,
@@ -123,11 +147,24 @@ class SessionStore:
             program_sn=(program_sn or "").strip() or None,
             program_full=(program_full or "").strip() or None,
             selected_semester_label=(selected_semester_label or "").strip() or None,
+            keep_signed_in=bool(keep_signed_in),
+            saved_at=now,
         )
         with self._lock:
             self._prune_expired_locked(now)
             self._sessions[token] = record
             self._prune_overflow_locked()
+        if self._persistence_enabled():
+            from services import app_session_persistence
+            from services.credential_key_guard import can_save_passwords
+            # The password is saved only for "Keep me signed in", and only
+            # when the server's key is confirmed to be the right one.
+            password_to_save = (
+                record.encrypted_portal_password
+                if record.keep_signed_in and record.encrypted_portal_password and can_save_passwords()
+                else None
+            )
+            app_session_persistence.save_session(record, password_to_save)
         return record
 
     def get(self, token: str) -> SessionRecord | None:
@@ -135,15 +172,57 @@ class SessionStore:
         with self._lock:
             self._prune_expired_locked(now)
             record = self._sessions.get(token)
-            if record is not None:
-                record.last_accessed_at = now
-                record.event_count += 1
-            return record
+        if record is None and token and self._persistence_enabled():
+            # Not in memory, e.g. after a server restart: load the saved copy.
+            from services import app_session_persistence
+            restored = app_session_persistence.load_session(token, SessionRecord)
+            if restored is not None:
+                restored.saved_at = now
+                with self._lock:
+                    record = self._sessions.setdefault(token, restored)
+                    self._prune_overflow_locked()
+                if record is not restored:
+                    self._close_scraper(restored)
+        if record is None:
+            return None
+        refresh_saved_copy = False
+        with self._lock:
+            record.last_accessed_at = now
+            record.event_count += 1
+            if record.keep_signed_in:
+                record.expires_at = now + self._keep_signed_in_ttl_seconds
+            if now - record.saved_at >= self._saved_refresh_seconds:
+                record.saved_at = now
+                refresh_saved_copy = True
+        if refresh_saved_copy and self._persistence_enabled():
+            from services import app_session_persistence
+            self._in_background(app_session_persistence.refresh_session, record)
+        return record
+
+    def save_portal_cookies(self, record: SessionRecord) -> None:
+        """Save the session's current portal cookies, e.g. after the portal login was renewed."""
+        if not self._persistence_enabled():
+            return
+        from services import app_session_persistence
+        record.saved_at = time.time()
+        self._in_background(app_session_persistence.refresh_session, record)
+
+    def forget_saved_password(self, record: SessionRecord) -> None:
+        """Drop the session's portal password (the portal rejected it)."""
+        record.encrypted_portal_password = None
+        if self._persistence_enabled():
+            from services import app_session_persistence
+            app_session_persistence.forget_password(record.token)
 
     def revoke(self, token: str) -> bool:
         """Invalidate a token immediately and release its portal connection."""
+        cleaned = (token or "").strip()
         with self._lock:
-            record = self._sessions.pop((token or "").strip(), None)
+            record = self._sessions.pop(cleaned, None)
+        if cleaned and self._persistence_enabled():
+            # Logging out deletes the saved session and its saved password.
+            from services import app_session_persistence
+            app_session_persistence.delete_session(cleaned)
         if record is None:
             return False
         try:

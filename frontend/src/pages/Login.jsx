@@ -179,7 +179,9 @@ function Login() {
   const googleLinkingEnabled = college ? collegeSupports(college.capabilities, 'googleLinking') : false
   const [initialLoginId] = useState(() => loadRememberedLoginId(initialCollegeSelection.collegeId))
   const [form, setForm] = useState({ username: initialLoginId, password: '' })
-  const [rememberLoginId, setRememberLoginId] = useState(!!initialLoginId)
+  // "Keep me signed in": on by default. Keeps the session until logout and
+  // remembers the login ID on this device.
+  const [rememberLoginId, setRememberLoginId] = useState(true)
   // Returning student with a remembered ID: show the welcome-back card (password only).
   const [showWelcomeBack, setShowWelcomeBack] = useState(!!initialLoginId)
   const [rememberedProfile, setRememberedProfile] = useState(() => (
@@ -246,7 +248,7 @@ function Login() {
     setCollegeId(selected)
     setCanChangeCollege(true)
     setForm({ username: rememberedId, password: '' })
-    setRememberLoginId(Boolean(rememberedId))
+    setRememberLoginId(true)
     setShowWelcomeBack(Boolean(rememberedId))
     setRememberedProfile(rememberedId ? loadRememberedProfile(rememberedId, selected) : null)
     setFieldErrors(NO_FIELD_ERRORS)
@@ -318,7 +320,7 @@ function Login() {
       setShowLoadingSkeleton(false)
       startMessageCycle(CHECKING_MESSAGES)
       let skeletonShown = false
-      const session = await login({ ...form, collegeId }, {
+      const session = await login({ ...form, collegeId, keepSignedIn: rememberLoginId }, {
         signal: controller.signal,
         // The portal accepted the details: switch to the skeleton while attendance loads.
         onAuthenticated: () => {
@@ -589,7 +591,7 @@ function Login() {
 
           {showWelcomeBack ? null : (
             <div className="mt-3">
-              <RememberSwitch checked={rememberLoginId} onChange={handleRememberChange} label="Remember login ID" />
+              <RememberSwitch checked={rememberLoginId} onChange={handleRememberChange} label="Keep me signed in" />
             </div>
           )}
 

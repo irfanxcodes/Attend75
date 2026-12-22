@@ -1,4 +1,4 @@
-// On/off switch used for "Remember login ID".
+// On/off switch used for "Keep me signed in".
 
 function RememberSwitch({ checked, onChange, label }) {
   return (

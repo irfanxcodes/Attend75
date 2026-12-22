@@ -335,7 +335,14 @@ export async function login(credentials, { signal, onAuthenticated } = {}) {
       startResp = await fetchWithTimeout(`${API_BASE_URL}/login/start`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ roll_number: username, password, college_id: collegeId }),
+        body: JSON.stringify({
+          roll_number: username,
+          password,
+          college_id: collegeId,
+          // Stay signed in until logout; the server keeps the portal password
+          // encrypted to renew the portal login when the portal ends it.
+          keep_signed_in: credentials?.keepSignedIn !== false,
+        }),
       }, 10000, signal)
     } catch (error) {
       if (signal?.aborted) throw error

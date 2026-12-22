@@ -84,6 +84,7 @@ class AsyncLoginJobManager:
         user_agent: str,
         client_key: str,
         college_id: str | None = None,
+        keep_signed_in: bool = False,
     ) -> str:
         now = time.time()
         normalized_roll = (roll_number or "").strip().upper()
@@ -111,6 +112,7 @@ class AsyncLoginJobManager:
                     password,
                     user_agent,
                     normalized_college,
+                    bool(keep_signed_in),
                 )
                 job.future.add_done_callback(self._release_cancelled_slot)
             except Exception:
@@ -131,6 +133,7 @@ class AsyncLoginJobManager:
         password: str,
         user_agent: str,
         college_id: str,
+        keep_signed_in: bool = False,
     ) -> None:
         try:
             if job.cancel_event.is_set():
@@ -140,6 +143,7 @@ class AsyncLoginJobManager:
                 password,
                 user_agent,
                 college_id=college_id,
+                keep_signed_in=keep_signed_in,
                 cancel_event=job.cancel_event,
                 on_authenticated=lambda: self._set_stage(job, "authenticated"),
             )

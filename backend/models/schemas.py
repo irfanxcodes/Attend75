@@ -13,6 +13,10 @@ class LoginRequest(BaseModel):
         default=DEFAULT_COLLEGE_ID,
         description="College portal identifier; omitted legacy requests use ICFAI",
     )
+    keep_signed_in: bool = Field(
+        default=False,
+        description="Keep the session until logout and save the portal password, encrypted, to renew the portal login",
+    )
 
     @model_validator(mode="before")
     @classmethod

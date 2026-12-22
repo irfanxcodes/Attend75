@@ -113,12 +113,11 @@ def process_single_fetch(roll_number: str, encrypted_password: str) -> dict:
         password = credential_crypto_service.decrypt(encrypted_password)
         logger.debug("Background fetch: decrypted credentials for %s", roll_number)
     except Exception as exc:
-        # Retrying cannot help: the password was encrypted with a key the
-        # server no longer has. Mark it invalid so the student is asked to
-        # link their account again (Google login asks for the password).
-        logger.warning("Background fetch: stored password for %s cannot be decrypted (%s); marking for re-link",
-                       roll_number, exc)
-        _mark_credential_invalid(roll_number)
+        # The server's key can't read this password. That means the key in
+        # the server settings changed, so the saved password is left as it is
+        # and works again once the right key is back (credential_key_guard).
+        logger.error("Background fetch: stored password for %s cannot be decrypted (%s); left untouched",
+                     roll_number, exc)
         return {"status": "invalid_credentials", "error": "undecryptable stored password"}
 
     base_url, stage_prefix = get_scraper_config()

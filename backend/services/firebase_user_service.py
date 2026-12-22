@@ -64,10 +64,9 @@ def firebase_login(id_token: str) -> dict:
         try:
             portal_password = credential_crypto_service.decrypt(credential.encrypted_password)
         except CredentialCryptoError:
-            # Saved with an encryption key the server no longer has. The student
-            # re-enters their portal password once and it is saved again.
-            credential.status = "invalid"
-            session.commit()
+            # The server's key can't read this password. The saved row is left
+            # as it is (it works again once the right key is back); the student
+            # can enter their portal password now, which saves it again.
             return {
                 "linked": False,
                 "relink_required": True,

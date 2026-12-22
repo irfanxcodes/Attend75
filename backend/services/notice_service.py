@@ -108,9 +108,13 @@ def refresh_portal_notice_list(record, force: bool = False) -> bool:
         notices = scrape_notice_list(record.scraper)
         if not notices:
             # Usually an expired portal session: re-login when credentials are stored.
+            from colleges.contracts import PortalNetworkError
             from services.auth_service import _try_refresh_portal_session
-            if _try_refresh_portal_session(record):
-                notices = scrape_notice_list(record.scraper)
+            try:
+                if _try_refresh_portal_session(record):
+                    notices = scrape_notice_list(record.scraper)
+            except PortalNetworkError:
+                pass  # portal busy: keep the last known list, retry later
 
     if not notices:
         record.portal_notices_retry_after = time.time() + _PORTAL_LIST_RETRY_SECONDS

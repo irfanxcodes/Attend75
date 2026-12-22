@@ -78,7 +78,7 @@ def test_legacy_login_route_defaults_to_icfai_without_frontend_changes(monkeypat
     assert response.status_code == 202
     assert json.loads(response.body) == {"status": "pending", "job_id": "job-1"}
     assert captured["args"] == ("ROLL1", "secret", "", "127.0.0.1")
-    assert captured["kwargs"] == {"college_id": "icfai"}
+    assert captured["kwargs"] == {"college_id": "icfai", "keep_signed_in": False}
 
 
 def test_auth_service_routes_cmr_without_touching_icfai_tiers_or_registry(monkeypatch):

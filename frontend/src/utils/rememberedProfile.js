@@ -1,9 +1,9 @@
 import { DEFAULT_COLLEGE_ID } from '../colleges/registry'
 import { rememberedProfileKey } from '../colleges/selection'
 
-// What the login screen shows a returning student who chose "Remember login ID":
+// What the login screen shows a returning student who chose "Keep me signed in":
 // their name and the overall attendance from their last sign-in.
-// Stored only on this device, and only while "Remember login ID" is on.
+// Stored only on this device, and only while "Keep me signed in" is on.
 
 export function loadRememberedProfile(loginId, collegeId = DEFAULT_COLLEGE_ID) {
   try {
