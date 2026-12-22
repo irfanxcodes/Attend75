@@ -5,7 +5,7 @@ import { useNavigate } from 'react-router-dom'
 import GuestLoginPrompt from '../common/GuestLoginPrompt'
 import useAppStore from '../../hooks/useAppStore'
 import { collegeSupports } from '../../colleges/registry'
-import { formatPercentage } from '../../utils/calculations'
+import { calculateSubjectPlan, formatPercentage } from '../../utils/calculations'
 
 const SPRING = { type: 'spring', stiffness: 420, damping: 36 }
 const RING_R = 15
@@ -66,28 +66,25 @@ function SubjectRow({ subject, selectedTarget, isDemo }) {
   // null when the portal has no planned total for this subject yet
   const leftKnown = subject.classesLeft !== null && subject.classesLeft !== undefined
   const left = leftKnown ? Number(subject.classesLeft) || 0 : 0
-  const totalSessions = conducted + left
-  const ratio = target / 100
-  // Consecutive classes needed to reach the target: (a + x) / (c + x) = t
-  const toAttend = conducted > 0
-    ? Math.max(0, Math.min(leftKnown ? left : Infinity, Math.ceil((ratio * conducted - attended) / (1 - ratio))))
-    : 0
-  // Classes that can be skipped while still ending the semester at the target
-  const canMiss = Math.max(0, Math.floor(attended + left - ratio * totalSessions))
-  const maxPossible = subject.maxPossiblePercentage
+  // Semester-end numbers when classes left is known; running formulas when TBD
+  const plan = calculateSubjectPlan(subject, target)
+  const { toAttend, canMiss } = plan
   const isBelowTarget = percentage < target
-  const cannotReach = maxPossible !== null && maxPossible !== undefined && maxPossible < target
+  const maxPossible = plan.semesterEnd ? plan.maxPossible : subject.maxPossiblePercentage
+  const cannotReach = plan.semesterEnd
+    ? plan.cannotReach
+    : maxPossible !== null && maxPossible !== undefined && maxPossible < target
   const ifSkipNext = conducted + 1 > 0 ? (attended / (conducted + 1)) * 100 : 0
 
   const step = cannotReach
     ? { label: `Max ${maxPossible.toFixed(1)}%`, color: '#FF5B5B' }
-    : isBelowTarget
-      ? { label: `Attend ${toAttend}`, color }
-      : { label: `Can miss ${canMiss}`, color: '#4EF0A0' }
+    : plan.showCanMiss
+      ? { label: `Can miss ${canMiss}`, color: '#4EF0A0' }
+      : { label: `Attend ${toAttend}`, color }
 
   const third = cannotReach
     ? { label: 'Max', value: `${maxPossible.toFixed(1)}%`, color: '#FF5B5B' }
-    : canMiss > 0
+    : plan.showCanMiss
       ? { label: 'Can miss', value: canMiss, color: '#4EF0A0' }
       : { label: 'To attend', value: toAttend, color: '#FFB23E' }
 

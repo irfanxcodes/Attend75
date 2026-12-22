@@ -235,12 +235,12 @@ function Dashboard() {
         : `Need more classes for ${selectedTarget}%.`
 
   // Stats: show only the relevant prediction number — never both together
-  // Use current % vs target to decide: at/above target → canMiss, below → toAttend
+  // Semester-end view when classes left is known (see calculatePrediction)
   const mobileStats = []
   mobileStats.push({ label: 'Target', value: `${selectedTarget}%`, color: '#6CB4FF' })
   mobileStats.push({ label: 'Attended', value: `${totals.totalAttended}/${totals.totalClasses}`, color: '#4EF0A0' })
   mobileStats.push({ label: 'Classes Left', value: totals.classesLeftKnown ? totals.totalClassesLeft : '—', color: '#F7F4FF' })
-  if (overallPercentage >= selectedTarget) {
+  if (prediction.showCanMiss) {
     mobileStats.push({ label: 'Can Miss', value: Math.max(0, prediction.canMiss), color: '#4EF0A0' })
   } else {
     mobileStats.push({ label: 'To Attend', value: Math.max(0, prediction.toAttend), color: '#FFB23E' })
@@ -360,7 +360,7 @@ function Dashboard() {
               attached
               target={selectedTarget}
               onChange={actions.setSelectedTarget}
-              isAboveTarget={overallPercentage >= selectedTarget}
+              isAboveTarget={prediction.showCanMiss}
               canMiss={prediction.canMiss}
               toAttend={prediction.toAttend}
               maxPossible={maxPossiblePercentage}

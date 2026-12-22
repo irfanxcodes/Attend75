@@ -2064,13 +2064,19 @@ class PortalScraper:
                 # Section: the card has a stat box labelled "Section"
                 # (<div class="ad-card-stat-value">N</div><div class="ad-card-stat-label">Section</div>).
                 section = ""
+                # Classes left (planned) comes from data-classesleft, or the
+                # "Classes left" stat box. The portal shows "TBD" when unknown.
+                classes_left_raw = (card.get("data-classesleft") or "").strip()
                 for box in card.find_all("div", class_="ad-card-stat-box"):
                     label_div = box.find("div", class_="ad-card-stat-label")
                     value_div = box.find("div", class_="ad-card-stat-value")
-                    if (label_div and value_div
-                            and label_div.get_text(" ", strip=True).lower() in {"section", "sec", "sec."}):
+                    if not (label_div and value_div):
+                        continue
+                    label_text = label_div.get_text(" ", strip=True).lower()
+                    if label_text in {"section", "sec", "sec."} and not section:
                         section = value_div.get_text(" ", strip=True).upper()
-                        break
+                    elif label_text == "classes left" and not classes_left_raw:
+                        classes_left_raw = value_div.get_text(" ", strip=True)
 
                 # History link: "View class-by-class history" → swatt.aspx?Code=SUBJECTCODE
                 history_link_tag = card.find("a", href=True)
@@ -2091,9 +2097,9 @@ class PortalScraper:
                         "section": section,
                         "sessions": sessions_raw,
                         "attended": attended_raw,
+                        "classes_left": classes_left_raw,
                     }
                 )
-
             if attendance_items:
                 return {"attendance": attendance_items}
 
@@ -2891,7 +2897,14 @@ class PortalScraper:
             code = self._normalize_code(str(item.get("code", "")))
             sessions = self._parse_int(str(item.get("sessions", "")))
             attended = self._parse_int(str(item.get("attended", "")))
-            total_sessions = courses_map.get(code)
+            # Prefer the classes left shown on the attendance card itself; the
+            # Courses page often lists another semester's courses. Fall back to
+            # it only when the card has no number (e.g. "TBD").
+            card_left = self._parse_int(str(item.get("classes_left", "")))
+            if card_left is not None and sessions is not None:
+                total_sessions = sessions + max(card_left, 0)
+            else:
+                total_sessions = courses_map.get(code)
             if total_sessions is None:
                 self._logger.warning(
                     "No total sessions for %s (Courses page codes: %s)",

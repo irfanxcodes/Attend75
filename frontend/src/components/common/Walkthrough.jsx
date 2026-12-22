@@ -88,7 +88,8 @@ function Walkthrough({ onComplete }) {
       overall: attendance.overallPercentage,
       target: selectedTarget,
       canMiss: Math.max(0, prediction.canMiss || 0),
-      toAttend: Math.max(0, prediction.toAttend || 0),
+      // The walkthrough says "attend the next N to get back to target", the running number
+      toAttend: Math.max(0, prediction.recoveryToAttend || 0),
       riskiest: riskiest ? { name: riskiest.shortName || riskiest.name, percentage: riskiest.percentage } : null,
       isDesktop,
     })

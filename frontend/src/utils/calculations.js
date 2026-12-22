@@ -113,13 +113,77 @@ export function calculateClassesCanMiss(attendedClasses, totalClasses, targetPer
   return Math.max(0, canMiss)
 }
 
+// Semester-end plan for one subject. When the portal gives the classes left,
+// the numbers answer "what do I need by the end of the semester":
+//   needed   = target% of (conducted + left), rounded up
+//   toAttend = needed - attended (classes to attend out of the ones left)
+//   canMiss  = left - toAttend
+// When classes left is unknown (portal shows TBD), keep the running formulas:
+// toAttend = classes in a row to reach the target now, canMiss = skips now.
+export function calculateSubjectPlan(subject, targetPercentage = 75) {
+  const attended = safeNumber(subject.attendedClasses)
+  const conducted = safeNumber(subject.totalClasses)
+  const target = safeNumber(targetPercentage)
+
+  if (!isKnown(subject.classesLeft)) {
+    const percentage = calculateAttendancePercentage(attended, conducted)
+    return {
+      semesterEnd: false,
+      toAttend: calculateClassesToAttend(attended, conducted, target, null),
+      canMiss: calculateClassesCanMiss(attended, conducted, target, 0),
+      showCanMiss: percentage >= target,
+      cannotReach: false,
+      maxPossible: null,
+    }
+  }
+
+  const left = Math.max(0, safeNumber(subject.classesLeft))
+  const total = conducted + left
+  // Small epsilon so 75% of 48 stays exactly 36 despite floating point.
+  const needed = total > 0 ? Math.ceil((target * total) / 100 - 1e-9) : 0
+  const toAttend = Math.max(0, needed - attended)
+  const cannotReach = toAttend > left
+  const maxPossible = total > 0 ? ((attended + left) * 100) / total : null
+
+  return {
+    semesterEnd: true,
+    toAttend: cannotReach ? left : toAttend,
+    canMiss: cannotReach ? 0 : left - toAttend,
+    // Show "Can miss" unless every remaining class is needed.
+    showCanMiss: !cannotReach && left - toAttend > 0,
+    cannotReach,
+    maxPossible,
+  }
+}
+
 export function calculatePrediction(subjects = [], targetPercentage = 75) {
   const overall = calculateOverallAttendance(subjects)
+  // Classes in a row to reach the target now (used by the walkthrough copy).
+  const recoveryToAttend = calculateClassesToAttend(overall.attended, overall.total, targetPercentage, overall.classesLeft)
+
+  // Semester-end view only when every subject has a known classes-left value.
+  // Totals are per subject (the 75% rule applies to each subject), summed.
+  if (subjects.length > 0 && subjects.every((subject) => isKnown(subject.classesLeft))) {
+    const plans = subjects.map((subject) => calculateSubjectPlan(subject, targetPercentage))
+    const toAttend = plans.reduce((sum, plan) => sum + plan.toAttend, 0)
+    const canMiss = plans.reduce((sum, plan) => sum + plan.canMiss, 0)
+    return {
+      target: targetPercentage,
+      semesterEnd: true,
+      toAttend,
+      canMiss,
+      showCanMiss: canMiss > 0,
+      recoveryToAttend,
+    }
+  }
 
   return {
     target: targetPercentage,
-    toAttend: calculateClassesToAttend(overall.attended, overall.total, targetPercentage, overall.classesLeft),
+    semesterEnd: false,
+    toAttend: recoveryToAttend,
     canMiss: calculateClassesCanMiss(overall.attended, overall.total, targetPercentage, overall.classesLeft),
+    showCanMiss: overall.percentage >= targetPercentage,
+    recoveryToAttend,
   }
 }
 

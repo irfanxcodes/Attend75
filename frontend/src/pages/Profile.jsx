@@ -283,7 +283,7 @@ function Profile() {
         <div className="flex gap-2.5 px-0.5">
           <StatSticker label="OVERALL" value={`${overallPercentage.toFixed(1)}%`} tone={aboveTarget ? '#4EF0A0' : overallPercentage >= 60 ? '#FFB23E' : '#FF8A8A'} tilt={-1.5} />
           <StatSticker label="TARGET" value={`${selectedTarget}%`} tone="#FFFFFF" tilt={1} />
-          {aboveTarget
+          {prediction.showCanMiss
             ? <StatSticker label="CAN MISS" value={Math.max(0, prediction.canMiss)} tone="#8EC5FF" tilt={-0.5} />
             : <StatSticker label="TO ATTEND" value={Math.max(0, prediction.toAttend)} tone="#FFB45E" tilt={-0.5} />}
         </div>
