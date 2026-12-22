@@ -243,7 +243,7 @@ def _scraper(attendance_by_sem):
 
 
 def test_login_uses_previous_semester_when_newest_is_empty():
-    scraper, switched = _scraper({"10": [{"code": "SHGM417"}]})
+    scraper, switched = _scraper({"10": [{"code": "SHGM417", "sessions": "12"}]})
     out = scraper._prefer_previous_semester_with_attendance(
         {"attendance": [], "selected_semester": "11"}, "html-11", SEMESTERS, "11")
     assert out["selected_semester"] == "10"

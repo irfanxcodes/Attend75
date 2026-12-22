@@ -88,3 +88,11 @@ def test_cookie_switch_ignores_unknown_semester():
     scraper._build_attendance_payload(WITH_DROPDOWN)
     assert scraper._reload_attendance_for_semester_cookie(f"{BASE_URL}/AttendanceDashboard.aspx", "99") is None
     assert scraper.session.gets == []
+
+
+def test_zero_session_rows_do_not_count_as_attendance():
+    scraper = _scraper()
+    assert not scraper._has_recorded_sessions([])
+    assert not scraper._has_recorded_sessions(None)
+    assert not scraper._has_recorded_sessions([{"sessions": "0"}, {"sessions": ""}])
+    assert scraper._has_recorded_sessions([{"sessions": "0"}, {"sessions": "12"}])

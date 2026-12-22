@@ -649,7 +649,7 @@ class PortalScraper:
             # The portal adds the next semester weeks before its first class.
             # If the newest one has no attendance yet, show the previous one, so
             # the dashboard, timetable and notice targeting are not left empty.
-            if not payload.get("attendance"):
+            if not self._has_recorded_sessions(payload.get("attendance")):
                 payload = self._prefer_previous_semester_with_attendance(
                     payload, current_html, regular_sems or login_semesters, latest_sem_id,
                 )
@@ -2386,6 +2386,11 @@ class PortalScraper:
                 message_prefix="Unable to switch semester",
             ) from exc
 
+    def _has_recorded_sessions(self, items) -> bool:
+        """True when at least one subject has a held session. A new semester lists
+        its subjects with 0 sessions, which must not count as real attendance."""
+        return any((self._parse_int(str(item.get("sessions", ""))) or 0) > 0 for item in items or [])
+
     def _prefer_previous_semester_with_attendance(
         self, payload: dict, current_html: str, semesters: list[dict], newest_id: str,
     ) -> dict:
@@ -2411,7 +2416,7 @@ class PortalScraper:
         if not html:
             return payload
         previous_payload = self._build_attendance_payload(html)
-        if previous_payload.get("attendance"):
+        if self._has_recorded_sessions(previous_payload.get("attendance")):
             self._logger.info(
                 "Login: newest semester %s has no attendance yet; showing %s",
                 newest_id, previous["label"],
