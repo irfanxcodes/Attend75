@@ -124,6 +124,8 @@ def test_expired_portal_login_is_renewed_with_the_saved_password(saved_db, monke
     store, record = _restored(saved_db, monkeypatch)
     assert auth_service._try_refresh_portal_session(record) is True
     assert record.scraper.logins == [("24FMUCHH014059", "portal-pass")]
+    # Old cookies are cleared first, as a normal login starts clean
+    assert record.scraper.session.cookies.get("UserID") is None
     again = session_store_module.SessionStore().get(record.token)
     assert again.scraper.session.cookies.get("ASP.NET_SessionId") == "renewed-session"
 

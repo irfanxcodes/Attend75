@@ -97,6 +97,12 @@ def _relogin_with_session_password(record, encrypted_password: str) -> bool:
 
     callback = getattr(record.scraper, "on_authenticated", None)
     record.scraper.on_authenticated = None
+    # Start from a clean slate, as a normal login does. Old cookies can make
+    # the portal skip its login form (DHONDI shows the dashboard instead).
+    try:
+        record.scraper.session.cookies.clear()
+    except Exception:
+        pass
     try:
         record.scraper.login(roll_number=login_id, password=password)
     except PortalAuthenticationError as exc:
@@ -109,17 +115,23 @@ def _relogin_with_session_password(record, encrypted_password: str) -> bool:
             session_store.forget_saved_password(record)
             return False
         record.portal_relogin_retry_after = time.time() + _RELOGIN_RETRY_SECONDS
+        _logger.warning("[auth_service] Portal login renewal failed for %s [%s]; will retry",
+                        record.roll_number, code or "LOGIN_FAILED")
         raise PortalNetworkError(
             f"Portal login renewal failed [{code or 'LOGIN_FAILED'}]",
             code="PORTAL_RELOGIN_FAILED",
             stage="SESSION_RENEWAL",
             retriable=True,
         ) from exc
-    except PortalNetworkError:
+    except PortalNetworkError as exc:
         record.portal_relogin_retry_after = time.time() + _RELOGIN_RETRY_SECONDS
+        _logger.warning("[auth_service] Portal login renewal failed for %s [%s]; will retry",
+                        record.roll_number, getattr(exc, "code", None) or type(exc).__name__)
         raise
     except Exception as exc:
         record.portal_relogin_retry_after = time.time() + _RELOGIN_RETRY_SECONDS
+        _logger.warning("[auth_service] Portal login renewal failed for %s [%s]; will retry",
+                        record.roll_number, type(exc).__name__)
         raise PortalNetworkError(
             "Portal login renewal failed",
             code="PORTAL_RELOGIN_FAILED",
