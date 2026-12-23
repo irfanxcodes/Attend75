@@ -2,6 +2,7 @@ import { lazy } from 'react'
 import PacmanGame from './games/PacmanGame'
 
 const gameRegistry = {
+  // Order shown in the Arcade (City Clash first).
   city: {
     slug: 'city',
     title: 'City Clash',
@@ -12,6 +13,15 @@ const gameRegistry = {
     badge: 'New · Hyderabad',
     component: lazy(() => import('./games/CityClashGame')),
   },
+  higherorlower: {
+    slug: 'higherorlower',
+    title: 'Higher or Lower',
+    description: 'Guess which has more — countries, movies, Pokémon and more!',
+    thumbnail: '/assets/arcade/higherorlower-thumb.svg',
+    maxScore: 9999,
+    selfManaged: true, // owns its own top-bar, category picker, and game-over overlay
+    component: lazy(() => import('./games/HigherOrLowerGame')),
+  },
   flappy: {
     slug: 'flappy',
     title: 'Flappy Bird',
@@ -20,6 +30,15 @@ const gameRegistry = {
     maxScore: 999,
     selfManaged: true, // game handles its own UI (title, game-over, score, sound, pause)
     component: lazy(() => import('./games/FlappyGame')),
+  },
+  geodash: {
+    slug: 'geodash',
+    title: 'Geometry Dash',
+    description: 'Jump and fly through obstacles!',
+    thumbnail: '/assets/arcade/geodash-thumb.webp',
+    maxScore: 9999,
+    selfManaged: true, // game handles its own modal
+    component: lazy(() => import('./games/GeodashGame')),
   },
   pacman: {
     slug: 'pacman',
@@ -40,15 +59,6 @@ const gameRegistry = {
     selfManaged: true,
     component: lazy(() => import('./games/StackGame')),
   },
-  geodash: {
-    slug: 'geodash',
-    title: 'Geometry Dash',
-    description: 'Jump and fly through obstacles!',
-    thumbnail: '/assets/arcade/geodash-thumb.webp',
-    maxScore: 9999,
-    selfManaged: true, // game handles its own modal
-    component: lazy(() => import('./games/GeodashGame')),
-  },
   snake: {
     slug: 'snake',
     title: 'Snake',
@@ -57,15 +67,6 @@ const gameRegistry = {
     maxScore: 9999,
     selfManaged: true,
     component: lazy(() => import('./games/SnakeGame')),
-  },
-  higherorlower: {
-    slug: 'higherorlower',
-    title: 'Higher or Lower',
-    description: 'Guess which has more — countries, movies, Pokémon and more!',
-    thumbnail: '/assets/arcade/higherorlower-thumb.svg',
-    maxScore: 9999,
-    selfManaged: true, // owns its own top-bar, category picker, and game-over overlay
-    component: lazy(() => import('./games/HigherOrLowerGame')),
   },
 }
 
