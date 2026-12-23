@@ -13,8 +13,9 @@ const road = (classes) => ['all', LINES, ['match', ['get', 'class'], classes, tr
 const width = (stops) => ['interpolate', ['exponential', 1.5], ['zoom'], ...stops]
 
 export const MAP_BOUNDS = [[77.45, 16.9], [79.2, 17.9]]
-export const CITY_VIEW = { center: [78.405, 17.405], zoom: 10.7, pitch: 48, bearing: -12 }
-export const INTRO_VIEW = { center: [78.36, 17.38], zoom: 9.2, pitch: 0, bearing: 0 }
+// Open over IBS Hyderabad in Donthanpally, not the middle of the city.
+export const CAMPUS_REGION_VIEW = { center: [78.21822, 17.42221], zoom: 14.2, pitch: 52, bearing: -28 }
+export const INTRO_VIEW = { center: [78.24, 17.40], zoom: 10.2, pitch: 0, bearing: 0 }
 
 export function buildCityStyle() {
   return {

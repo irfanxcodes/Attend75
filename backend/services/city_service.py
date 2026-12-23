@@ -10,9 +10,10 @@ Privacy
 - Raw GPS coordinates are checked in memory and then discarded.
 - Other students only see an explorer alias and a college, never real names,
   roll numbers or visit times.
-- Other students' visits appear after a delay (default 60 minutes), so the map
-  can never reveal where somebody is right now. A student always sees their own
-  visits immediately.
+- Other students' visits appear on the map after a short delay (default 5 minutes),
+  so it can never reveal where somebody is right now. Leaderboards use live
+  aggregate totals, which contain no coordinates or visit times. A student always
+  sees their own visits immediately.
 """
 from __future__ import annotations
 
@@ -67,9 +68,9 @@ LEVEL_TITLES = (
 
 def public_delay() -> timedelta:
     try:
-        minutes = int(os.getenv("CITY_PUBLIC_DELAY_MINUTES", "60"))
+        minutes = int(os.getenv("CITY_PUBLIC_DELAY_MINUTES", "5"))
     except ValueError:
-        minutes = 60
+        minutes = 5
     return timedelta(minutes=max(0, minutes))
 
 
@@ -398,8 +399,14 @@ def get_state(record, now: datetime | None = None) -> dict:
         me = _find_player(db, college_id, roll)
         viewer_id = me.id if me else None
         standings = _standings(db, viewer_id, cutoff)
-        xp_totals = _xp_by_player(db, viewer_id, cutoff)
-        player_ids = {s.player_id for entries in standings.values() for s in entries} | set(xp_totals)
+        # The leaderboard is aggregate, so it can be live without revealing where
+        # anybody is right now. Map pins and lost-spot alerts keep the delay.
+        live_standings = _standings(db, None, now)
+        live_xp_totals = _xp_by_player(db, None, now)
+        player_ids = (
+            {s.player_id for entries in live_standings.values() for s in entries}
+            | set(live_xp_totals)
+        )
         if viewer_id:
             player_ids.add(viewer_id)
         players = {
@@ -429,13 +436,8 @@ def get_state(record, now: datetime | None = None) -> dict:
         for place in PLACES:
             entries = standings.get(place.id, [])
             ruler = entries[0] if entries else None
-            if ruler:
-                ruled_by[ruler.player_id] += 1
-                ruler_player = players.get(ruler.player_id)
-                if ruler_player:
-                    college_ruled[ruler_player.college_id] += 1
-                if ruler.player_id == viewer_id:
-                    my_ruled.append(place.id)
+            if ruler and ruler.player_id == viewer_id:
+                my_ruled.append(place.id)
             visits_here = mine_by_place.get(place.id, [])
             my_rank = next((index + 1 for index, s in enumerate(entries) if s.player_id == viewer_id), None)
             challengers = []
@@ -454,14 +456,26 @@ def get_state(record, now: datetime | None = None) -> dict:
                 "challengers": challengers,
             })
 
+        # Live, aggregate standings for the leaderboard. These are counts only,
+        # never coordinates, so they don't reveal where anybody is right now.
+        for place in PLACES:
+            entries = live_standings.get(place.id, [])
+            if not entries:
+                continue
+            ruler = entries[0]
+            ruled_by[ruler.player_id] += 1
+            ruler_player = players.get(ruler.player_id)
+            if ruler_player:
+                college_ruled[ruler_player.college_id] += 1
+
         ranking = sorted(
-            (pid for pid in players if xp_totals.get(pid, 0) > 0 or ruled_by.get(pid, 0) > 0),
-            key=lambda pid: (-ruled_by.get(pid, 0), -xp_totals.get(pid, 0), players[pid].alias_key),
+            (pid for pid in players if live_xp_totals.get(pid, 0) > 0 or ruled_by.get(pid, 0) > 0),
+            key=lambda pid: (-ruled_by.get(pid, 0), -live_xp_totals.get(pid, 0), players[pid].alias_key),
         )
         rank_of = {pid: index + 1 for index, pid in enumerate(ranking)}
 
         def leaderboard_row(pid: int) -> dict:
-            xp = xp_totals.get(pid, 0)
+            xp = live_xp_totals.get(pid, 0)
             return {
                 **_public_player(players[pid], viewer_id),
                 "rank": rank_of[pid],
@@ -492,14 +506,14 @@ def get_state(record, now: datetime | None = None) -> dict:
                 })
             seen_changed = sorted(seen) != sorted(my_ruled)
 
-            xp = xp_totals.get(me.id, 0)
+            xp = live_xp_totals.get(me.id, 0)
             alias_ready = (me.alias_changed_at + ALIAS_RENAME_COOLDOWN) if me.alias_changed_at else None
             player_payload = {
                 "alias": me.alias,
                 "college_id": me.college_id,
                 "xp": xp,
                 **level_for_xp(xp),
-                "ruled": len(my_ruled),
+                "ruled": ruled_by.get(me.id, 0),
                 "discovered": len(mine_by_place),
                 "total_visits": len(my_visits),
                 "rank": rank_of.get(me.id),

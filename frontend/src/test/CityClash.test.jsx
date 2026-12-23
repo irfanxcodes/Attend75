@@ -103,9 +103,9 @@ function rawState({ player = true } = {}) {
   }
 }
 
-function renderGame() {
+function renderGame(session = SESSION) {
   return render(
-    <AppStateProvider initialSession={SESSION}>
+    <AppStateProvider initialSession={session}>
       <MemoryRouter><CityClashGame /></MemoryRouter>
     </AppStateProvider>,
   )
@@ -209,7 +209,7 @@ describe('City Clash', () => {
     expect(checkInAtPlace).not.toHaveBeenCalled()
   })
 
-  it('opens the passport and a top-two rivalry for each college', async () => {
+  it('shows only the student’s own college leaderboard', async () => {
     fetchCityState.mockResolvedValue(normalizeCityState(rawState()))
     renderGame()
 
@@ -228,11 +228,20 @@ describe('City Clash', () => {
     expect(screen.getByText('You lead by 1 spot.')).toBeInTheDocument()
     expect(screen.getAllByText('Biryani Baron').length).toBeGreaterThan(0)
     expect(screen.queryByText('Haleem Hunter')).not.toBeInTheDocument()
-    expect(screen.queryByText('College clash')).not.toBeInTheDocument()
+    expect(screen.queryByRole('tab', { name: 'CMR' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Refresh leaderboard' })).toBeInTheDocument()
+  })
 
-    fireEvent.click(screen.getByRole('tab', { name: 'CMR' }))
+  it('shows CMR students only the CMR board, with no ICFAI option', async () => {
+    fetchCityState.mockResolvedValue(normalizeCityState(rawState()))
+    renderGame({ ...SESSION, collegeId: 'cmr' })
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Leaders' }))
     expect(await screen.findByText('Top rivalry · CMR')).toBeInTheDocument()
     expect(screen.getByText('Haleem Hunter holds #1. The #2 seat is open.')).toBeInTheDocument()
+    expect(screen.queryByText('Top rivalry · IBS / ICFAI')).not.toBeInTheDocument()
+    expect(screen.queryByRole('tab')).not.toBeInTheDocument()
+    expect(screen.queryByText(/IBS \/ ICFAI explorers/)).not.toBeInTheDocument()
   })
 
   it('shows the IBS campus as home base and opens nearby spots', async () => {

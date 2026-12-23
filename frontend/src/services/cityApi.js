@@ -157,7 +157,7 @@ export function normalizeCityState(data = {}) {
     })),
     lost: (data.lost || []).map((l) => ({ placeId: l.place_id, name: l.name, emoji: l.emoji, newRuler: normalizePerson(l.new_ruler) })),
     rules: {
-      publicDelayMinutes: Number(rules.public_delay_minutes) || 60,
+      publicDelayMinutes: rules.public_delay_minutes == null ? 5 : Math.max(0, Number(rules.public_delay_minutes) || 0),
       visitsPerDay: Number(rules.visits_per_day) || 1,
       dayStartsAt: rules.day_starts_at || null,
       pause: {

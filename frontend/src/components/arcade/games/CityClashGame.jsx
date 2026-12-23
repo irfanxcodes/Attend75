@@ -133,6 +133,8 @@ function CityClashGame() {
 
   const [data, setData] = useState(() => readCache(key))
   const [loadError, setLoadError] = useState('')
+  const [refreshing, setRefreshing] = useState(false)
+  const [leaderboardAt, setLeaderboardAt] = useState(null)
   const [tab, setTab] = useState('map')
   const [filter, setFilter] = useState('all')
   const [selectedId, setSelectedId] = useState(null)
@@ -146,17 +148,21 @@ function CityClashGame() {
   const [mapFailed, setMapFailed] = useState(false)
   const mapRef = useRef(null)
   const primerRef = useRef(null)
+  const refreshInFlight = useRef(false)
 
   const handleExpired = useCallback(() => {
     actions.logout()
     navigate('/login', { replace: true })
   }, [actions, navigate])
 
-  const refresh = useCallback(async () => {
-    if (!token) return null
+  const refresh = useCallback(async ({ background = false } = {}) => {
+    if (!token || refreshInFlight.current) return null
+    refreshInFlight.current = true
+    if (!background) setRefreshing(true)
     try {
       const next = await fetchCityState({ token })
       setData(next)
+      setLeaderboardAt(Date.now())
       setLoadError('')
       writeCache(key, next)
       if (next.lost.length) setLost((queue) => [...queue, ...next.lost])
@@ -168,13 +174,16 @@ function CityClashGame() {
       }
       setLoadError(error.message || "Couldn't load the city.")
       return null
+    } finally {
+      refreshInFlight.current = false
+      if (!background) setRefreshing(false)
     }
   }, [handleExpired, key, token])
 
   useEffect(() => {
-    void refresh()
+    void refresh({ background: true })
     const onVisible = () => {
-      if (document.visibilityState === 'visible') void refresh()
+      if (document.visibilityState === 'visible') void refresh({ background: true })
     }
     document.addEventListener('visibilitychange', onVisible)
     const timer = setInterval(onVisible, 120000)
@@ -183,6 +192,18 @@ function CityClashGame() {
       clearInterval(timer)
     }
   }, [refresh])
+
+  // While the leaderboard is open, keep it fresh instead of waiting for the
+  // two-minute city refresh. The server still hides other visits briefly.
+  useEffect(() => {
+    if (tab !== 'leaders') return undefined
+    const pull = () => {
+      if (document.visibilityState === 'visible') void refresh({ background: true })
+    }
+    pull()
+    const timer = setInterval(pull, 20000)
+    return () => clearInterval(timer)
+  }, [refresh, tab])
 
   useEffect(() => {
     if (!toast) return undefined
@@ -294,7 +315,7 @@ function CityClashGame() {
       setCheckin({ placeId: place.id, phase: 'idle' })
       setCelebration({ place, result, levelUp: after && after.level > before ? after : null })
       mapRef.current?.celebrate(place, result.tookOver ? TEAM_COLORS.me : teamColor({ ruler: result.rulerAfter }))
-      void refresh()
+      void refresh({ background: true })
     } catch (error) {
       if (error.status === 401) {
         handleExpired()
@@ -377,6 +398,10 @@ function CityClashGame() {
                   myCollegeId={myCollegeId}
                   places={places}
                   onOpenPlace={openPlace}
+                  onRefresh={() => { void refresh() }}
+                  refreshing={refreshing}
+                  updatedAt={leaderboardAt}
+                  publicDelayMinutes={data.rules?.publicDelayMinutes ?? 5}
                 />
               ) : null}
             </Motion.div>

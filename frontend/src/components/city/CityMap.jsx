@@ -2,7 +2,7 @@ import 'maplibre-gl/dist/maplibre-gl.css'
 import maplibregl from 'maplibre-gl'
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { CITY_VIEW, INTRO_VIEW, MAP_BOUNDS, buildCityStyle } from './mapStyle'
+import { CAMPUS_REGION_VIEW, INTRO_VIEW, MAP_BOUNDS, buildCityStyle } from './mapStyle'
 import { CampusBadge, ClusterBubble, PlacePin } from './MapPins'
 import { distanceMeters, pinState, teamColor } from './cityTheme'
 import { CAMPUS, CAMPUS_BOUNDS, CAMPUS_VIEW, TOWER_LNGLAT, campusBeam, campusGround, campusSolids, campusTrack, riseAt } from './campus3d'
@@ -449,7 +449,7 @@ const CityMap = forwardRef(function CityMap(
       setLoaded(true)
       scheduleSync()
       updateEdge()
-      map.flyTo({ ...CITY_VIEW, duration: 2600, curve: 1.25, essential: true })
+      map.flyTo({ ...CAMPUS_REGION_VIEW, duration: 2600, curve: 1.25, essential: true })
       callbacksRef.current.onReady?.()
     })
     map.on('render', scheduleSync)
@@ -571,7 +571,7 @@ const CityMap = forwardRef(function CityMap(
       map.flyTo({ center: [location.lng, location.lat], zoom: 14.2, pitch: 50, duration: 1400, essential: true })
     },
     resetView() {
-      mapRef.current?.flyTo({ ...CITY_VIEW, padding: { top: 0, bottom: 0, left: 0, right: 0 }, duration: 1500, essential: true })
+      mapRef.current?.flyTo({ ...CAMPUS_REGION_VIEW, padding: { top: 0, bottom: 0, left: 0, right: 0 }, duration: 1500, essential: true })
     },
     clearPadding() {
       mapRef.current?.easeTo({ padding: { top: 0, bottom: 0, left: 0, right: 0 }, duration: 500 })

@@ -180,6 +180,11 @@ def test_each_college_gets_its_own_ranking(city):
     assert board["cmr"]["me"] is None and board["cmr"]["ruled"] == 2
 
 
+def test_public_delay_defaults_to_five_minutes(city, monkeypatch):
+    monkeypatch.delenv("CITY_PUBLIC_DELAY_MINUTES", raising=False)
+    assert city.public_delay() == timedelta(minutes=5)
+
+
 def test_other_players_visits_appear_after_the_privacy_delay(city):
     a, b = student("A1"), student("B1")
     city.set_alias(a, "Chai Rider", now=at(1, 9))
@@ -191,9 +196,13 @@ def test_other_players_visits_appear_after_the_privacy_delay(city):
     # B sees their own takeover at once.
     spot_b, _ = place_state(city, b, "golconda-fort", at(3, 10, 5))
     assert spot_b["ruler"]["is_me"] is True
-    # A still sees the old picture for an hour, so nobody can be tracked live.
+    # A still sees the old map picture for an hour, so nobody can be tracked live.
     spot_a, _ = place_state(city, a, "golconda-fort", at(3, 10, 30))
     assert spot_a["ruler"]["alias"] == "Chai Rider"
+    # The aggregate leaderboard is live, so a friend's takeover shows at once.
+    _, state_a = place_state(city, a, "golconda-fort", at(3, 10, 30))
+    assert state_a["leaderboard"]["by_college"]["icfai"]["players"][0]["alias"] == "Haleem Hunter"
+    assert state_a["leaderboard"]["by_college"]["icfai"]["players"][0]["ruled"] == 1
     spot_a, _ = place_state(city, a, "golconda-fort", at(3, 11, 1))
     assert spot_a["ruler"]["alias"] == "Haleem Hunter"
 

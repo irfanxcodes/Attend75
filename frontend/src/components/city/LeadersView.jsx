@@ -1,12 +1,28 @@
-import { useState } from 'react'
-import { AnimatePresence, motion as Motion } from 'framer-motion'
+import { useEffect, useState } from 'react'
+import { motion as Motion } from 'framer-motion'
+import { RefreshCw } from 'lucide-react'
 import { TEAM_COLORS, collegeColor } from './cityTheme'
 import { CollegeChip, ExplorerAvatar } from './CitySheets'
 
-const COLLEGES = [
-  { id: 'icfai', label: 'IBS / ICFAI', icon: '🎓' },
-  { id: 'cmr', label: 'CMR', icon: '⚙️' },
-]
+const COLLEGE_META = {
+  icfai: { label: 'IBS / ICFAI', icon: '🎓' },
+  cmr: { label: 'CMR', icon: '⚙️' },
+}
+
+function formatDelay(minutes) {
+  if (minutes <= 0) return 'on the next refresh'
+  if (minutes < 60) return `within about ${minutes} min`
+  const hours = Math.round(minutes / 60)
+  return `within about ${hours === 1 ? 'an hour' : `${hours} hours`}`
+}
+
+function updatedLabel(updatedAt, now) {
+  if (!updatedAt) return 'Waiting for first sync'
+  const seconds = Math.max(0, Math.floor((now - updatedAt) / 1000))
+  if (seconds < 10) return 'Updated just now'
+  if (seconds < 60) return `Updated ${seconds}s ago`
+  return `Updated ${Math.floor(seconds / 60)}m ago`
+}
 
 function lean(first, second) {
   if (!second) return 'open'
@@ -164,9 +180,25 @@ function Row({ row, index }) {
   )
 }
 
-export default function LeadersView({ leaderboard, myCollegeId, places, onOpenPlace }) {
-  const [collegeId, setCollegeId] = useState(myCollegeId === 'cmr' ? 'cmr' : 'icfai')
-  const board = leaderboard.byCollege?.[collegeId] || { collegeId, label: COLLEGES.find((c) => c.id === collegeId)?.label, players: [], me: null, totalExplorers: 0, ruled: 0 }
+export default function LeadersView({
+  leaderboard,
+  myCollegeId,
+  places,
+  onOpenPlace,
+  onRefresh,
+  refreshing = false,
+  updatedAt = null,
+  publicDelayMinutes = 5,
+}) {
+  const [now, setNow] = useState(() => Date.now())
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 10000)
+    return () => clearInterval(timer)
+  }, [])
+
+  const collegeId = myCollegeId === 'cmr' ? 'cmr' : 'icfai'
+  const meta = COLLEGE_META[collegeId]
+  const board = leaderboard.byCollege?.[collegeId] || { collegeId, label: meta.label, players: [], me: null, totalExplorers: 0, ruled: 0 }
   const accent = collegeColor(collegeId)
   const rows = board.players
   const meInList = rows.some((row) => row.isMe)
@@ -174,78 +206,91 @@ export default function LeadersView({ leaderboard, myCollegeId, places, onOpenPl
     .filter((place) => place.contenders > 1)
     .sort((a, b) => b.contenders - a.contenders || (b.ruler?.visits || 0) - (a.ruler?.visits || 0))
     .slice(0, 4)
+  const stats = [
+    { label: 'Your rank', value: board.me?.rank ? `#${board.me.rank}` : '—' },
+    { label: 'Spots ruled', value: board.me?.ruled || 0 },
+    { label: 'Your XP', value: board.me?.xp || 0 },
+  ]
+  const delayMinutes = Math.max(0, Number(publicDelayMinutes) || 0)
 
   return (
     <div className="cc-scroll absolute inset-0 overflow-y-auto px-4 pb-[calc(110px+var(--cc-safe-bottom))] pt-[calc(118px+var(--cc-safe-top))]">
-      <div className="cc-glass relative mx-auto flex max-w-sm rounded-full p-1" role="tablist" aria-label="Choose a college">
-        <span
-          aria-hidden="true"
-          className="absolute bottom-1 left-1 top-1 rounded-full transition-transform duration-300 ease-[cubic-bezier(.34,1.4,.64,1)]"
-          style={{
-            width: 'calc((100% - 8px) / 2)',
-            transform: `translateX(${collegeId === 'cmr' ? 100 : 0}%)`,
-            background: `linear-gradient(180deg, ${accent}, ${accent}bb)`,
-            boxShadow: `0 0 16px ${accent}88`,
-          }}
-        />
-        {COLLEGES.map((college) => (
-          <button
-            key={college.id}
-            type="button"
-            role="tab"
-            aria-selected={collegeId === college.id}
-            onClick={() => setCollegeId(college.id)}
-            className={`relative flex flex-1 items-center justify-center gap-1.5 rounded-full py-2 text-[13px] font-black transition-colors ${collegeId === college.id ? 'text-[#16131F]' : 'text-[#D8D2F2]'}`}
+      <div className="cc-glass relative mx-auto max-w-sm rounded-[26px] p-4">
+        <div className="flex items-center gap-3">
+          <span
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border-2 border-[#16131F] text-[22px]"
+            style={{ background: `linear-gradient(135deg, ${accent}, ${accent}99)`, boxShadow: `0 0 18px ${accent}55` }}
+            aria-hidden="true"
           >
-            <span aria-hidden="true">{college.icon}</span>
-            {college.label}
-            {college.id === myCollegeId ? <span className="text-[9px] opacity-70">(you)</span> : null}
+            {meta.icon}
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="cc-heading truncate text-[17px] text-white">{board.label || meta.label}</p>
+            <p className="text-[10px] font-black uppercase tracking-[0.18em] text-[#A9A2CF]">Your college · Live board</p>
+          </div>
+          <button
+            type="button"
+            onClick={onRefresh}
+            disabled={refreshing}
+            aria-label="Refresh leaderboard"
+            className="cc-press flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white disabled:opacity-50"
+          >
+            <RefreshCw className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} strokeWidth={2.5} />
           </button>
-        ))}
+        </div>
+
+        <div className="mt-3 grid grid-cols-3 gap-2">
+          {stats.map((stat) => (
+            <div key={stat.label} className="rounded-2xl border border-white/10 bg-white/[0.06] px-2 py-2 text-center">
+              <p className="cc-heading text-[20px] leading-none text-white">{stat.value}</p>
+              <p className="mt-1 text-[9.5px] font-bold uppercase tracking-wider text-[#A9A2CF]">{stat.label}</p>
+            </div>
+          ))}
+        </div>
+        <p className="mt-2.5 flex items-center justify-center gap-1.5 text-[10px] font-semibold text-[#A9A2CF]">
+          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#4EF0A0]" aria-hidden="true" />
+          {refreshing ? 'Refreshing…' : updatedLabel(updatedAt, now)} · auto-refresh 20s
+        </p>
       </div>
 
-      <AnimatePresence mode="wait">
-        <Motion.div
-          key={collegeId}
-          initial={{ opacity: 0, x: collegeId === 'cmr' ? 30 : -30 }}
-          animate={{ opacity: 1, x: 0 }}
-          exit={{ opacity: 0, x: collegeId === 'cmr' ? -30 : 30, transition: { duration: 0.15 } }}
-          transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-        >
-          <div className="mt-4"><Rivalry board={board} accent={accent} /></div>
+      <Motion.div
+        initial={{ opacity: 0, y: 16 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ type: 'spring', stiffness: 300, damping: 30 }}
+      >
+        <div className="mt-4"><Rivalry board={board} accent={accent} /></div>
 
-          <div className="mt-6 flex items-end justify-between">
-            <h3 className="cc-heading text-[18px] text-white">{board.label} explorers</h3>
-            <span className="text-[11px] text-[#A9A2CF]">{board.totalExplorers} {board.totalExplorers === 1 ? 'explorer' : 'explorers'} · 👑 {board.ruled}</span>
+        <div className="mt-6 flex items-end justify-between">
+          <h3 className="cc-heading text-[18px] text-white">{board.label} explorers</h3>
+          <span className="text-[11px] text-[#A9A2CF]">{board.totalExplorers} {board.totalExplorers === 1 ? 'explorer' : 'explorers'} · 👑 {board.ruled}</span>
+        </div>
+
+        {rows.length ? (
+          <>
+            <Podium rows={rows} />
+            <ol className="mt-3 space-y-1.5">
+              {rows.slice(3).map((row, index) => <Row key={`${row.alias}-${row.rank}`} row={row} index={index} />)}
+            </ol>
+            {board.me && !meInList ? (
+              <div className="mt-3">
+                <p className="mb-1.5 text-[10px] font-black uppercase tracking-[0.2em] text-[#A9A2CF]">Your rank</p>
+                <ol><Row row={board.me} index={0} /></ol>
+              </div>
+            ) : null}
+          </>
+        ) : (
+          <div className="mt-4 rounded-3xl border border-dashed border-white/20 bg-white/[0.04] px-5 py-8 text-center">
+            <p className="text-[38px]" aria-hidden="true">🏙️</p>
+            <p className="cc-heading mt-2 text-[17px] text-white">No rulers here yet</p>
+            <p className="mt-1 text-[12.5px] text-[#B9B2DC]">Check in anywhere to claim the first territory.</p>
           </div>
-
-          {rows.length ? (
-            <>
-              <Podium rows={rows} />
-              <ol className="mt-3 space-y-1.5">
-                {rows.slice(3).map((row, index) => <Row key={`${row.alias}-${row.rank}`} row={row} index={index} />)}
-              </ol>
-              {board.me && !meInList ? (
-                <div className="mt-3">
-                  <p className="mb-1.5 text-[10px] font-black uppercase tracking-[0.2em] text-[#A9A2CF]">Your rank</p>
-                  <ol><Row row={board.me} index={0} /></ol>
-                </div>
-              ) : null}
-            </>
-          ) : (
-            <div className="mt-4 rounded-3xl border border-dashed border-white/20 bg-white/[0.04] px-5 py-8 text-center">
-              <p className="text-[38px]" aria-hidden="true">🏙️</p>
-              <p className="cc-heading mt-2 text-[17px] text-white">No rulers here yet</p>
-              <p className="mt-1 text-[12.5px] text-[#B9B2DC]">Check in anywhere to claim the first throne.</p>
-            </div>
-          )}
-        </Motion.div>
-      </AnimatePresence>
+        )}
+      </Motion.div>
 
       {contested.length ? (
         <section className="mt-6">
-          <h3 className="cc-heading text-[18px] text-white">🔥 Hot spots</h3>
-          <p className="text-[11.5px] text-[#A9A2CF]">The most fought-over places right now.</p>
+          <h3 className="cc-heading text-[18px] text-white">⚔ Battlegrounds</h3>
+          <p className="text-[11.5px] text-[#A9A2CF]">Tap a contested spot to challenge its ruler.</p>
           <div className="mt-2.5 grid grid-cols-2 gap-2">
             {contested.map((place) => (
               <button
@@ -264,7 +309,7 @@ export default function LeadersView({ leaderboard, myCollegeId, places, onOpenPl
       ) : null}
 
       <p className="mt-6 text-center text-[11px] leading-relaxed text-[#8F88B8]">
-        Names are explorer aliases, never real names. Check-ins show up for others about an hour later.
+        Names are explorer aliases, never real names. Leaderboard totals update live; on the map, other explorers&apos; visits appear {formatDelay(delayMinutes)}.
       </p>
     </div>
   )

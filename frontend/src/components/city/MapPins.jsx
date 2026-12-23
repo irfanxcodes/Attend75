@@ -2,16 +2,21 @@ import { CATEGORY_META, TEAM_COLORS, pinState, teamColor, visitsToTakeOver } fro
 
 export function PlacePin({ place, myCollegeId, selected, dimmed, delay = 0, onSelect }) {
   const state = pinState(place, myCollegeId)
-  const hot = state !== 'mine' && place.ruler && visitsToTakeOver(place) === 1
   const ruler = place.ruler
-  const label = ruler
-    ? `${place.name}, ruled by ${ruler.isMe ? 'you' : ruler.alias} with ${ruler.visits} ${ruler.visits === 1 ? 'visit' : 'visits'}`
+  const ruled = Boolean(ruler)
+  const hot = state !== 'mine' && ruled && visitsToTakeOver(place) === 1
+  const away = visitsToTakeOver(place)
+  const label = ruled
+    ? `${place.name}, ${ruler.isMe ? 'your territory' : `ruled by ${ruler.alias}`}, ${ruler.visits} ${ruler.visits === 1 ? 'visit' : 'visits'}${
+      ruler.isMe ? '' : `, ${away} ${away === 1 ? 'visit' : 'visits'} to take over`
+    }`
     : `${place.name}, unclaimed`
   return (
     <button
       type="button"
       className="cc-pin"
       data-state={state}
+      data-ruled={ruled ? 'true' : 'false'}
       data-selected={selected ? 'true' : 'false'}
       data-visited={place.myVisits > 0 ? 'true' : 'false'}
       data-hot={hot ? 'true' : 'false'}
@@ -29,7 +34,21 @@ export function PlacePin({ place, myCollegeId, selected, dimmed, delay = 0, onSe
       <span className="cc-pin__body" aria-hidden="true">
         <span className="cc-pin__emoji">{place.emoji}</span>
       </span>
-      {state === 'mine' ? <span className="cc-pin__crown" aria-hidden="true">👑</span> : null}
+      {ruled ? (
+        <span className="cc-pin__territory" aria-hidden="true">
+          <span className="cc-pin__flag">{state === 'rival' ? '⚔' : '⚑'}</span>
+          <span className="cc-pin__owner">
+            <b>{state === 'mine' ? 'Your turf' : ruler.alias}</b>
+            <small>
+              {state === 'mine'
+                ? `${ruler.visits} ${ruler.visits === 1 ? 'visit' : 'visits'} · Defend`
+                : state === 'ally'
+                  ? `${ruler.visits} ${ruler.visits === 1 ? 'visit' : 'visits'} · Ally`
+                  : `${away} ${away === 1 ? 'visit' : 'visits'} to take`}
+            </small>
+          </span>
+        </span>
+      ) : null}
       {place.visitedToday ? <span className="cc-pin__badge" aria-hidden="true">✓</span> : null}
       <span className="cc-pin__label" aria-hidden="true">{place.name}</span>
     </button>

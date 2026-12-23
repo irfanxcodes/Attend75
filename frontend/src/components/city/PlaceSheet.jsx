@@ -66,7 +66,19 @@ function CheckInButton({ place, checkin, paused, onCheckIn }) {
           <>🌙 Paused until 5 AM</>
         ) : (
           <>
-            <span aria-hidden="true" className="cc-cta__pin">📍</span> Check in here
+            {place.ruler && !place.ruler.isMe ? (
+              <>
+                <span aria-hidden="true">⚔</span> Battle · Check in here
+              </>
+            ) : place.ruler?.isMe ? (
+              <>
+                <span aria-hidden="true">🛡</span> Defend · Check in here
+              </>
+            ) : (
+              <>
+                <span aria-hidden="true" className="cc-cta__pin">📍</span> Check in here
+              </>
+            )}
             <span className="cc-mono rounded-full bg-[#16131F] px-2 py-0.5 text-[11px] text-[#FFD84D]">+{reward} XP</span>
           </>
         )}
