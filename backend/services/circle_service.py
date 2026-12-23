@@ -90,6 +90,14 @@ def _same_class(viewer: StudentRegistry | None, other: StudentRegistry) -> bool:
 
 
 # ── Status and access ───────────────────────────────────────────────────────
+def _access_is_news(member) -> bool:
+    """Access was granted after the student last saw the "unlocked" notice."""
+    if member is None or member.access_status != "approved":
+        return False
+    seen = member.access_seen_at
+    return seen is None or (member.decided_at is not None and seen < member.decided_at)
+
+
 def get_status(roll: str) -> dict:
     with SessionLocal() as session:
         member = session.get(CircleMember, roll)
@@ -98,9 +106,22 @@ def get_status(roll: str) -> dict:
         ).count()
         return {
             "access": member.access_status if member else "none",
+            # True once after an admin grants or approves access, until the
+            # app shows the "Friend Circle unlocked" notice (mark_access_seen).
+            "accessGranted": _access_is_news(member),
             "incomingRequests": pending_in,
             "priceInr": CIRCLE_PRICE_INR,
         }
+
+
+def mark_access_seen(roll: str) -> dict:
+    """The student has seen the "Friend Circle unlocked" notice."""
+    with SessionLocal() as session:
+        member = session.get(CircleMember, roll)
+        if member is not None and member.access_status == "approved":
+            member.access_seen_at = datetime.utcnow()
+            session.commit()
+    return get_status(roll)
 
 
 def request_access(roll: str, payer_name: str, utr_reference: str | None) -> dict:

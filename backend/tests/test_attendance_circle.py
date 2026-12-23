@@ -519,3 +519,41 @@ def test_deleting_an_account_removes_them_from_friend_circle(circle, monkeypatch
         assert s.get(CircleMember, "B") is None
         assert s.get(CircleMember, "A") is not None                       # other students untouched
         assert s.query(CircleFriendship).count() == 0
+
+
+# ── "Friend Circle unlocked" notice ──────────────────────────────────────────
+
+def test_admin_grant_is_news_until_the_student_sees_it(circle):
+    assert circle.get_status("A")["accessGranted"] is False
+    circle.admin_grant("A")
+    assert circle.get_status("A")["accessGranted"] is True
+    assert circle.get_status("A")["accessGranted"] is True   # still news until seen
+    assert circle.mark_access_seen("A")["accessGranted"] is False
+    assert circle.get_status("A")["accessGranted"] is False
+
+
+def test_approving_a_request_is_news_and_a_rejection_is_not(circle):
+    circle.request_access("B", "Bilal Payer", "UTR1")
+    assert circle.get_status("B")["accessGranted"] is False   # pending
+    circle.admin_decide("B", "rejected")
+    assert circle.get_status("B")["accessGranted"] is False
+    circle.admin_decide("B", "approved")
+    assert circle.get_status("B")["accessGranted"] is True
+
+
+def test_access_granted_again_after_being_removed_is_news_again(circle):
+    import time
+    circle.admin_grant("E")
+    circle.mark_access_seen("E")
+    circle.admin_decide("E", "rejected")
+    time.sleep(0.01)
+    circle.admin_decide("E", "approved")
+    assert circle.get_status("E")["accessGranted"] is True
+
+
+def test_seeing_the_notice_without_access_changes_nothing(circle):
+    from db.models.circle import CircleMember
+    circle.request_access("C", "Chitra Payer", None)
+    circle.mark_access_seen("C")
+    with circle.SessionLocal() as s:
+        assert s.get(CircleMember, "C").access_seen_at is None

@@ -54,6 +54,12 @@ async def status(token: str = Query(...)):
     return await _run(token, "get_status")
 
 
+@router.post("/access-seen", response_model=ApiResponse)
+async def access_seen(payload: dict):
+    """The app showed the "Friend Circle unlocked" notice."""
+    return await _run(payload.get("token"), "mark_access_seen")
+
+
 @router.post("/request-access", response_model=ApiResponse)
 async def request_access(payload: dict):
     return await _run(

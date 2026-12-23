@@ -9,6 +9,7 @@ import {
   discoverClassmates,
   getCircle,
   getCircleStatus,
+  markCircleAccessSeen,
   removeFriend,
   requestCircleAccess,
   respondToRequest,
@@ -390,6 +391,12 @@ export default function Circle() {
       setError(err.message)
     }
   }, [token])
+
+  // The page unlocking is the news itself, so the app-wide "Friend Circle
+  // unlocked" notice (CircleAccessNotice) isn't shown again afterwards.
+  useEffect(() => {
+    if (token && status?.accessGranted) markCircleAccessSeen({ token }).catch(() => {})
+  }, [token, status?.accessGranted])
 
   useEffect(() => {
     if (!token) return undefined

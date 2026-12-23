@@ -17,6 +17,9 @@ class CircleMember(Base):
     utr_reference: Mapped[str | None] = mapped_column(String(100), nullable=True)
     requested_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=datetime.utcnow)
     decided_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    # When the student saw the "you have access" notice in the app. A grant
+    # after this time (decided_at later) is news and is shown on next open.
+    access_seen_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
 
 
 class CircleFriendship(Base):

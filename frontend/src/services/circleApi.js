@@ -29,6 +29,8 @@ const post = (path, body) =>
 const get = (path, params) => request(`${path}?${new URLSearchParams(params)}`)
 
 export const getCircleStatus = ({ token }) => get('/circle/status', { token })
+// The student saw the "Friend Circle unlocked" notice (or the page unlock itself).
+export const markCircleAccessSeen = ({ token }) => post('/circle/access-seen', { token })
 export const requestCircleAccess = ({ token, payerName, utrReference }) =>
   post('/circle/request-access', { token, payer_name: payerName, utr_reference: utrReference || null })
 export const discoverClassmates = ({ token, q = '' }) => get('/circle/discover', { token, q }).then((d) => d.people)

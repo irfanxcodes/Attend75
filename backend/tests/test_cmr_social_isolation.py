@@ -226,3 +226,27 @@ def test_arcade_router_uses_cmr_tables_for_cmr_token(social_db, monkeypatch):
     with social_db.Session() as session:
         assert session.query(CmrGameScore).count() == 1
         assert session.query(GameScore).count() == 0
+
+
+def test_cmr_access_notice_is_separate_from_icfai(social_db):
+    social_db.circle.request_access("24CMR0001", "Asha Payer", "CMR-UTR")
+    social_db.circle.admin_decide("24CMR0001", "approved")
+    assert social_db.circle.get_status("24CMR0001")["accessGranted"] is True
+    assert social_db.circle.mark_access_seen("24CMR0001")["accessGranted"] is False
+    with social_db.Session() as session:
+        assert session.query(CircleMember).count() == 0   # nothing written to ICFAI
+
+
+def test_circle_router_marks_access_seen_for_the_session_college(social_db, monkeypatch):
+    from routers import circle as circle_router
+    social_db.circle.request_access("24CMR0002", "Bilal Payer", None)
+    social_db.circle.admin_decide("24CMR0002", "approved")
+    record = SimpleNamespace(roll_number="24CMR0002", college_id="cmr")
+    monkeypatch.setattr(circle_router.session_store, "get", lambda token: record if token == "cmr-token" else None)
+    app = FastAPI()
+    app.include_router(circle_router.router)
+    client = TestClient(app)
+    assert client.get("/circle/status", params={"token": "cmr-token"}).json()["data"]["accessGranted"] is True
+    response = client.post("/circle/access-seen", json={"token": "cmr-token"})
+    assert response.status_code == 200 and response.json()["data"]["accessGranted"] is False
+    assert client.post("/circle/access-seen", json={"token": "nope"}).status_code == 401

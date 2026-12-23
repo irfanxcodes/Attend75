@@ -3,6 +3,7 @@ import { Outlet, useLocation } from 'react-router-dom'
 import BottomNav from './BottomNav'
 import DesktopNav from './DesktopNav'
 import GuestBanner from '../common/GuestBanner'
+import CircleAccessNotice from '../circle/CircleAccessNotice'
 import CircleEdgeTab from '../circle/CircleEdgeTab'
 import DashboardSkeleton from '../skeleton/DashboardSkeleton'
 import useMediaQuery, { DESKTOP_QUERY } from '../../hooks/useMediaQuery'
@@ -39,6 +40,7 @@ function AppLayout() {
         </Suspense>
       </main>
       <CircleEdgeTab />
+      <CircleAccessNotice />
       {!hideNav && !isDesktop ? <BottomNav /> : null}
     </div>
   )
