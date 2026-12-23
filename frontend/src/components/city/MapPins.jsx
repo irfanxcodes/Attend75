@@ -31,24 +31,26 @@ export function PlacePin({ place, myCollegeId, selected, dimmed, delay = 0, onSe
     >
       <span className="cc-pin__shadow" aria-hidden="true" />
       <span className="cc-pin__halo" aria-hidden="true" />
-      <span className="cc-pin__body" aria-hidden="true">
-        <span className="cc-pin__emoji">{place.emoji}</span>
-      </span>
       {ruled ? (
-        <span className="cc-pin__territory" aria-hidden="true">
-          <span className="cc-pin__flag">{state === 'rival' ? '⚔' : '⚑'}</span>
-          <span className="cc-pin__owner">
-            <b>{state === 'mine' ? 'Your turf' : ruler.alias}</b>
+        <span className="cc-flag" aria-hidden="true">
+          <span className="cc-flag__pole" />
+          <span className="cc-flag__pennant" />
+          <span className="cc-flag__tag">
+            <b>{ruler.alias}</b>
             <small>
               {state === 'mine'
-                ? `${ruler.visits} ${ruler.visits === 1 ? 'visit' : 'visits'} · Defend`
+                ? `Your turf · ${ruler.visits} ${ruler.visits === 1 ? 'visit' : 'visits'}`
                 : state === 'ally'
-                  ? `${ruler.visits} ${ruler.visits === 1 ? 'visit' : 'visits'} · Ally`
+                  ? `Ally · ${ruler.visits} ${ruler.visits === 1 ? 'visit' : 'visits'}`
                   : `${away} ${away === 1 ? 'visit' : 'visits'} to take`}
             </small>
           </span>
         </span>
-      ) : null}
+      ) : (
+        <span className="cc-pin__body" aria-hidden="true">
+          <span className="cc-pin__emoji">{place.emoji}</span>
+        </span>
+      )}
       {place.visitedToday ? <span className="cc-pin__badge" aria-hidden="true">✓</span> : null}
       <span className="cc-pin__label" aria-hidden="true">{place.name}</span>
     </button>

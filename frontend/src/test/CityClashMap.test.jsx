@@ -25,15 +25,17 @@ describe('City Clash map', () => {
     expect(CAMPUS_REGION_VIEW.zoom).toBeGreaterThan(13)
   })
 
-  it('marks a claimed spot as your turf with a flag instead of a crown', () => {
-    renderPin({
+  it('replaces the emoji pointer with the ruler’s flag and username', () => {
+    const { container } = renderPin({
       ...basePlace,
       myVisits: 4,
       ruler: { alias: 'Chai Rider', collegeId: 'icfai', isMe: true, visits: 4 },
     })
-    expect(screen.getByText('Your turf')).toBeInTheDocument()
-    expect(screen.getByText('4 visits · Defend')).toBeInTheDocument()
+    expect(screen.getByText('Chai Rider')).toBeInTheDocument()
+    expect(screen.getByText('Your turf · 4 visits')).toBeInTheDocument()
     expect(screen.queryByText('👑')).not.toBeInTheDocument()
+    expect(container.querySelector('.cc-pin__body')).toBeNull()
+    expect(container.querySelector('.cc-flag__pennant')).not.toBeNull()
     expect(screen.getByRole('button', { name: /your territory, 4 visits/ })).toBeInTheDocument()
   })
 

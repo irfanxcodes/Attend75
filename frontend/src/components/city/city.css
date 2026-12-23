@@ -163,64 +163,69 @@
 }
 .cc-pin[data-state='open'][data-visited='false'] .cc-pin__emoji { opacity: 0.78; filter: grayscale(0.25) drop-shadow(0 1px 0 rgba(0, 0, 0, 0.35)); }
 
-.cc-pin__territory {
+.cc-flag {
   position: absolute;
-  left: 50%;
-  top: -24px;
+  inset: 0;
   z-index: 2;
-  display: flex;
-  align-items: flex-start;
-  gap: 4px;
-  transform: translateX(-50%);
   pointer-events: none;
 }
-.cc-pin__flag {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 25px;
-  height: 25px;
+.cc-flag__pole {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 4px;
+  height: 48px;
+  margin-left: -2px;
+  border: 1.5px solid var(--cc-ink);
+  border-radius: 3px;
+  background: linear-gradient(90deg, #8a6a4a, #f2d39a 45%, #8a6a4a);
+  box-shadow: 1px 1px 0 var(--cc-ink);
+}
+.cc-flag__pennant {
+  position: absolute;
+  left: calc(50% + 1px);
+  top: 2px;
+  width: 32px;
+  height: 23px;
   border: 2px solid var(--cc-ink);
-  border-radius: 9px 9px 9px 2px;
   background: var(--team);
-  color: var(--cc-ink);
-  font-size: 13px;
-  line-height: 1;
-  box-shadow: 2px 2px 0 var(--cc-ink), 0 0 14px color-mix(in srgb, var(--team) 60%, transparent);
+  clip-path: polygon(0 0, 100% 0, 78% 50%, 100% 100%, 0 100%);
+  filter: drop-shadow(2px 2px 0 var(--cc-ink));
+  transform-origin: 0 50%;
   animation: ccFlagWave 2.2s ease-in-out infinite;
 }
-.cc-pin[data-state='rival'] .cc-pin__flag { animation: ccVsPulse 1.2s ease-in-out infinite; }
-.cc-pin__owner {
+.cc-pin[data-state='rival'] .cc-flag__pennant { animation: ccVsPulse 1.2s ease-in-out infinite; }
+.cc-flag__tag {
+  position: absolute;
+  left: 50%;
+  top: -25px;
   display: block;
   min-width: max-content;
-  padding: 3px 7px;
+  max-width: 150px;
+  padding: 3px 8px;
   border: 1.5px solid var(--team);
   border-radius: 9px;
-  background: rgba(22, 19, 31, 0.94);
+  background: rgba(22, 19, 31, 0.95);
   box-shadow: 2px 2px 0 rgba(22, 19, 31, 0.85);
-  opacity: 0;
-  transform: translateX(-5px);
-  transition: opacity 180ms ease, transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  text-align: center;
+  transform: translateX(-50%);
 }
-.cc-pin__owner b {
+.cc-flag__tag b {
   display: block;
-  max-width: 124px;
+  max-width: 132px;
   overflow: hidden;
   color: #fff;
   font: 800 10px/1.15 'Space Grotesk', system-ui, sans-serif;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
-.cc-pin__owner small {
+.cc-flag__tag small {
   display: block;
   margin-top: 1px;
   color: var(--team);
   font: 800 8.5px/1.2 'JetBrains Mono', monospace;
   white-space: nowrap;
 }
-.cc-map[data-labels='on'] .cc-pin__owner,
-.cc-pin[data-selected='true'] .cc-pin__owner,
-.cc-pin:focus-visible .cc-pin__owner { opacity: 1; transform: none; }
 
 .cc-pin__badge {
   position: absolute;
@@ -981,7 +986,7 @@
 @keyframes ccFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .cc-pin, .cc-cluster, .cc-pin__flag, .cc-pin__halo, .cc-me::before, .cc-vs, .cc-rays,
+  .cc-pin, .cc-cluster, .cc-flag__pennant, .cc-pin__halo, .cc-me::before, .cc-vs, .cc-rays,
   .cc-confetti i, .cc-shock span, .cc-stamp-slam, .cc-shimmer,
   .cc-campus, .cc-campus__tag, .cc-campus-pulse span, .cc-campus-edge__icon::after,
   .cc-cover, .cc-cover__hint, .cc-datapage__shade, .cc-seal__arc, .cc-photo__holo, .cc-mrz span,
