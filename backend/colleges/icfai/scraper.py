@@ -786,9 +786,20 @@ class PortalScraper:
                     headers={"Referer": self._build_url("Index.aspx")},
                 )
                 fallback_response.raise_for_status()
-                if self._contains_attendance_table(self._decode_response_if_needed(fallback_response.text)) or self._contains_attendance_cards(self._decode_response_if_needed(fallback_response.text)):
+                fallback_html = self._decode_response_if_needed(fallback_response.text)
+                # With an expired portal session the new dashboard still answers
+                # 200 with an empty shell (no cards, an empty semester list), so
+                # it can't tell "expired" from "no attendance yet". The old page
+                # redirects to the login page instead; that is the signal.
+                if (self._looks_like_login_page(fallback_html)
+                        or self._is_unfollowed_login_redirect(fallback_response, fallback_html)):
+                    raise PortalAuthenticationError(
+                        "Portal redirected to the login page while loading attendance (session expired)",
+                        code="SESSION_EXPIRED",
+                    )
+                if self._contains_attendance_table(fallback_html) or self._contains_attendance_cards(fallback_html):
                     attendance_url = fallback_url
-                    html = self._decode_response_if_needed(fallback_response.text)
+                    html = fallback_html
             except requests.RequestException:
                 pass  # stick with AttendanceDashboard response
 
@@ -1830,10 +1841,14 @@ class PortalScraper:
         return has_auth
 
     def _portal_session_still_valid(self) -> bool:
-        """True if the attendance dashboard still loads without a login redirect."""
+        """
+        True if the old attendance page still loads without a login redirect.
+        AttendanceDashboard.aspx can't be used: with an expired session it
+        answers 200 with an empty shell instead of redirecting.
+        """
         try:
             response = self.session.get(
-                self._build_url("AttendanceDashboard.aspx"),
+                self._build_url("CommonS.aspx?qs=ap"),
                 timeout=self.request_timeout,
                 headers={"Referer": self._build_url("Index.aspx")},
             )

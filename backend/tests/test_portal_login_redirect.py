@@ -1,8 +1,10 @@
 """
-An expired ICFAI portal session answers with a short "Object moved to
-%2fsz%2fLogin.aspx" page (the proxy doesn't follow the redirect). Attendance
-must treat it as an expired session, so the portal login is renewed, and never
-as a page with no attendance rows (the app showed 0%).
+An expired ICFAI portal session, as the live portal answers it:
+- AttendanceDashboard.aspx: 200 with an empty shell (no cards, no semesters),
+- CommonS.aspx?qs=ap: a short "Object moved to %2fsz%2fLogin.aspx" page that
+  the proxy doesn't follow.
+Attendance must treat this as an expired session, so the portal login is
+renewed, and never as a page with no attendance rows (the app showed 0%).
 """
 import logging
 
@@ -19,6 +21,15 @@ OBJECT_MOVED = (
 )
 
 
+# What the new dashboard serves when the session is gone: the page frame,
+# an empty semester dropdown, no attendance cards.
+EMPTY_DASHBOARD = (
+    '<html><head><title>Attendance Dashboard</title></head><body>'
+    '<form action="AttendanceDashboard.aspx"><input type="hidden" name="__VIEWSTATE" value="vs"/>'
+    '<select name="ddlSem"></select></form></body></html>'
+)
+
+
 class _Response:
     def __init__(self, text, status_code=302):
         self.text = text
@@ -32,18 +43,21 @@ class _Response:
 
 
 class _ExpiredSession:
-    def __init__(self):
+    def __init__(self, dashboard_redirects=False):
         self.cookies = RequestsCookieJar()
         self.headers = {}
+        self.dashboard_redirects = dashboard_redirects
 
-    def get(self, *_args, **_kwargs):
+    def get(self, url, *_args, **_kwargs):
+        if "AttendanceDashboard" in url and not self.dashboard_redirects:
+            return _Response(EMPTY_DASHBOARD, status_code=200)
         return _Response(OBJECT_MOVED)
 
     def post(self, *_args, **_kwargs):
         return _Response(OBJECT_MOVED)
 
 
-def _scraper():
+def _scraper(dashboard_redirects=False):
     scraper = PortalScraper.__new__(PortalScraper)
     scraper._logger = logging.getLogger("test.login_redirect")
     scraper._cookie_manager = None
@@ -51,17 +65,18 @@ def _scraper():
     scraper._api_gateway_base = None
     scraper.base_url = BASE_URL
     scraper.request_timeout = 5
-    scraper.session = _ExpiredSession()
+    scraper.session = _ExpiredSession(dashboard_redirects)
     scraper._known_semesters = []
     scraper._attendance_cache = {}
     scraper._attendance_cache_ttl_seconds = 20
     return scraper
 
 
+@pytest.mark.parametrize("dashboard_redirects", [False, True])
 @pytest.mark.parametrize("semester_id", [None, "12"])
-def test_attendance_on_login_redirect_is_an_expired_session(semester_id):
+def test_expired_portal_session_raises_instead_of_empty_attendance(semester_id, dashboard_redirects):
     with pytest.raises(PortalAuthenticationError) as raised:
-        _scraper().fetch_attendance_for_semester(semester_id=semester_id, force_refresh=True)
+        _scraper(dashboard_redirects).fetch_attendance_for_semester(semester_id=semester_id, force_refresh=True)
     assert raised.value.code == "SESSION_EXPIRED"
 
 
