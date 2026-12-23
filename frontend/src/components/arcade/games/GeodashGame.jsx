@@ -7,7 +7,7 @@ import { Trophy } from 'lucide-react'
  * The iframe posts messages back to us; we handle game-over UI in React
  * so it matches the app style and the game stays paused until Play Again.
  */
-function GeodashGame({ onGameEnd, onScoreUpdate, isActive }) {
+function GeodashGame({ onGameEnd, onScoreUpdate, isActive, submission = null }) {
   const navigate    = useRef(useNavigate()).current
   const iframeRef   = useRef(null)
   const endCalledRef = useRef(false)
@@ -17,8 +17,9 @@ function GeodashGame({ onGameEnd, onScoreUpdate, isActive }) {
   const [runCoins,     setRunCoins]     = useState(0)
   const [best,         setBest]         = useState(0)
   const [submitting,   setSubmitting]   = useState(false)
-  const [subResult,    setSubResult]    = useState(null)
 
+  // The saved best for this account once the run is saved; this visit's best until then.
+  const shownBest = Math.max(best, submission?.personal_best || 0)
   const onGameEndRef     = useRef(onGameEnd)
   const onScoreUpdateRef = useRef(onScoreUpdate)
   useEffect(() => { onGameEndRef.current     = onGameEnd     }, [onGameEnd])
@@ -35,7 +36,7 @@ function GeodashGame({ onGameEnd, onScoreUpdate, isActive }) {
 
     if (type === 'GEODASH_PLAYING') {
       setGameStatus('playing')
-      setScore(0); setRunCoins(0); setSubResult(null)
+      setScore(0); setRunCoins(0)
       endCalledRef.current = false
     }
 
@@ -69,7 +70,7 @@ function GeodashGame({ onGameEnd, onScoreUpdate, isActive }) {
   useEffect(() => {
     if (isActive && !prevActiveRef.current) {
       setBest(0); setScore(0); setRunCoins(0)
-      setGameStatus('idle'); setSubResult(null)
+      setGameStatus('idle')
       endCalledRef.current = false
       onScoreUpdateRef.current(0, 0)
       if (iframeRef.current) iframeRef.current.src = iframeRef.current.src
@@ -80,7 +81,7 @@ function GeodashGame({ onGameEnd, onScoreUpdate, isActive }) {
   // Tell iframe to restart (Play Again from our modal)
   const handlePlayAgain = useCallback(() => {
     setGameStatus('playing')
-    setScore(0); setRunCoins(0); setSubResult(null)
+    setScore(0); setRunCoins(0)
     endCalledRef.current = false
     sendCmd('GEODASH_RESTART')
     onScoreUpdateRef.current(0, 0)
@@ -179,14 +180,14 @@ function GeodashGame({ onGameEnd, onScoreUpdate, isActive }) {
                 {/* Best */}
                 <div>
                   <div className="text-xs font-bold text-white/60 uppercase tracking-wider mb-2">BEST</div>
-                  <div className="text-5xl font-black text-white leading-none">{best}</div>
+                  <div className="text-5xl font-black text-white leading-none">{shownBest}</div>
                 </div>
 
                 {/* Rank */}
                 <div>
                   <div className="text-xs font-bold text-white/60 uppercase tracking-wider mb-2">RANK</div>
                   <div className="text-5xl font-black leading-none" style={{ color: '#ffd23f' }}>
-                    {subResult ? `#${subResult.rank}` : '#217'}
+                    {submission ? `#${submission.rank}` : '—'}
                   </div>
                 </div>
               </div>
@@ -197,7 +198,7 @@ function GeodashGame({ onGameEnd, onScoreUpdate, isActive }) {
                   <div 
                     className="absolute top-0 left-0 h-full transition-all duration-300"
                     style={{ 
-                      width: `${best > 0 ? Math.min((score / best) * 100, 100) : 0}%`,
+                      width: `${shownBest > 0 ? Math.min((score / shownBest) * 100, 100) : 0}%`,
                       background: '#545d7a'
                     }}
                   />
@@ -205,7 +206,7 @@ function GeodashGame({ onGameEnd, onScoreUpdate, isActive }) {
                   <div 
                     className="absolute transition-all duration-300"
                     style={{ 
-                      left: `${best > 0 ? Math.min((score / best) * 100, 100) : 0}%`,
+                      left: `${shownBest > 0 ? Math.min((score / shownBest) * 100, 100) : 0}%`,
                       top: '50%',
                       transform: 'translate(-50%, -50%)',
                       width: '18px',

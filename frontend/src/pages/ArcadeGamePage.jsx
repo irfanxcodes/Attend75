@@ -132,7 +132,7 @@ function ArcadeGamePage() {
 
   return (
     <GameLayout gameSlug={gameSlug}>
-      {({ onGameEnd, onScoreUpdate, onRestart, onBack, isActive, initialScore }) => (
+      {({ onGameEnd, onScoreUpdate, onBack, isActive, initialScore, submission }) => (
         <Suspense fallback={<CountdownLoader gameTitle={game.title} />}>
           <GameComponent
             onGameEnd={onGameEnd}
@@ -140,6 +140,7 @@ function ArcadeGamePage() {
             onBack={onBack}
             isActive={isActive}
             initialScore={initialScore}
+            submission={submission}
           />
         </Suspense>
       )}

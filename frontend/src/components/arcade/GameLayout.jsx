@@ -7,46 +7,66 @@ import { fetchActiveAdvertisement } from '../../services/advertisementApi'
 import useAppStore from '../../hooks/useAppStore'
 
 // --- Offline score queue (localStorage) ---
+// Scores that could not be sent (no connection, expired login) wait here and
+// are sent the next time a game opens. Each one remembers whose it was, so a
+// shared phone never sends one student's score under another's login.
 const QUEUE_KEY = 'attend75.arcade.scoreQueue'
+const QUEUE_LIMIT = 25
+const QUEUE_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000
 const scoreQueueKey = (collegeId) => collegeId === 'cmr' ? `${QUEUE_KEY}:cmr` : QUEUE_KEY
 
-function getScoreQueue(collegeId) {
+const isScoredGame = (slug) => Boolean(gameRegistry[slug]) && gameRegistry[slug].leaderboard !== false
+
+function isQueueable(item) {
+  return Boolean(item)
+    && typeof item.rollNumber === 'string' && item.rollNumber !== ''
+    && isScoredGame(item.gameSlug)
+    && Number.isInteger(item.score) && item.score > 0
+    && Date.now() - Number(item.timestamp || 0) < QUEUE_MAX_AGE_MS
+}
+
+function readQueue(collegeId) {
   try {
-    return JSON.parse(localStorage.getItem(scoreQueueKey(collegeId)) || '[]')
+    const items = JSON.parse(localStorage.getItem(scoreQueueKey(collegeId)) || '[]')
+    // Items from older versions (no owner, wrong fields, removed games) can never
+    // be sent correctly, so they are dropped here instead of being retried forever.
+    return Array.isArray(items) ? items.filter(isQueueable) : []
   } catch { return [] }
 }
 
-function saveToQueue(collegeId, gameSlug, score) {
+function writeQueue(collegeId, items) {
   try {
-    const queue = getScoreQueue(collegeId)
-    queue.push({ gameSlug, score, timestamp: Date.now() })
-    localStorage.setItem(scoreQueueKey(collegeId), JSON.stringify(queue))
+    if (items.length) localStorage.setItem(scoreQueueKey(collegeId), JSON.stringify(items.slice(-QUEUE_LIMIT)))
+    else localStorage.removeItem(scoreQueueKey(collegeId))
   } catch { /* ignore storage errors */ }
 }
 
-function clearQueue(collegeId) {
-  try { localStorage.removeItem(scoreQueueKey(collegeId)) } catch { /* ignore */ }
+function queueScore(collegeId, rollNumber, gameSlug, score) {
+  const item = { gameSlug, score, rollNumber, timestamp: Date.now() }
+  if (!isQueueable(item)) return
+  writeQueue(collegeId, [...readQueue(collegeId), item])
 }
 
-async function flushQueue(token, collegeId) {
-  if (!token) return
-  const queue = getScoreQueue(collegeId)
-  if (!queue.length) return
+// Worth trying again later: no connection, expired login, busy or failing server.
+// Anything else (an impossible score, an unknown game) would fail every time.
+const isRetryable = (error) => !error?.status || error.status === 401 || error.status === 429 || error.status >= 500
 
-  const remaining = []
+async function flushQueue(token, collegeId, rollNumber) {
+  if (!token || !rollNumber) return
+  const queue = readQueue(collegeId)
+  const keep = []
   for (const item of queue) {
+    if (item.rollNumber !== rollNumber) {
+      keep.push(item) // another student's score on this device: wait for their login
+      continue
+    }
     try {
       await submitScore(token, item.gameSlug, item.score)
-    } catch {
-      remaining.push(item)
+    } catch (error) {
+      if (isRetryable(error)) keep.push(item)
     }
   }
-
-  if (remaining.length) {
-    try { localStorage.setItem(scoreQueueKey(collegeId), JSON.stringify(remaining)) } catch { /* ignore */ }
-  } else {
-    clearQueue(collegeId)
-  }
+  writeQueue(collegeId, keep)
 }
 
 /**
@@ -64,6 +84,7 @@ function GameLayout({ gameSlug, children }) {
   const { state } = useAppStore()
   const token = state.session.token
   const collegeId = state.session.collegeId
+  const rollNumber = String(state.user?.rollNumber || '').trim().toUpperCase()
 
   const game = gameRegistry[gameSlug]
   const gameTitle = game?.title ?? 'Game'
@@ -94,18 +115,27 @@ function GameLayout({ gameSlug, children }) {
   const adCountdownRef = useRef(null)
   const videoRef = useRef(null)
 
-  // Track whether we've already submitted for the current session
-  const hasSubmittedRef = useRef(false)
+  // True from the moment a run ends until the next run starts, so one run is
+  // submitted once even if a game reports its end twice.
+  const runEndedRef = useRef(false)
 
   // --- Callbacks ---
   const handleScoreUpdate = useCallback((score, coins = 0) => {
+    // Self-managed games show their own game-over screen and restart runs
+    // themselves, so "Play again" never reaches this layout. Their next run
+    // reports a score (a reset to 0 or its first point), which starts a new
+    // run here; without this only the first run of each visit was submitted.
+    if (runEndedRef.current && selfManaged) {
+      runEndedRef.current = false
+      setSubmissionResult(null)
+    }
     setCurrentScore(score)
     setCurrentCoins(coins)
-  }, [])
+  }, [selfManaged])
 
   const handleGameEnd = useCallback(async (finalScore, finalCoins = 0) => {
-    if (hasSubmittedRef.current) return
-    hasSubmittedRef.current = true
+    if (runEndedRef.current) return
+    runEndedRef.current = true
 
     setCurrentScore(finalScore)
     setCurrentCoins(finalCoins)
@@ -129,29 +159,14 @@ function GameLayout({ gameSlug, children }) {
       const result = await submitScore(token, gameSlug, finalScore)
       setSubmissionResult(result)
     } catch (err) {
-      // On 401: session expired — queue for retry once the user logs back in.
-      if (err.status === 401) {
-        saveToQueue(collegeId, gameSlug, finalScore)
-        setSubmissionResult(null)
-        setIsSubmitting(false)
-        return
-      }
-
-      // 422 = validation error (score rejected by server rules) — queuing is pointless,
-      // it will be rejected again on retry. Just silently drop it and show nothing.
-      if (err.status === 422) {
-        setSubmissionResult(null)
-        setIsSubmitting(false)
-        return
-      }
-
-      // Network/server error — queue for offline retry so the score is not lost.
-      saveToQueue(gameSlug, finalScore)
       setSubmissionResult(null)
+      // No connection, expired login or a server problem: keep the score and
+      // send it later. A score the server rejected would be rejected again.
+      if (isRetryable(err)) queueScore(collegeId, rollNumber, gameSlug, finalScore)
     } finally {
       setIsSubmitting(false)
     }
-  }, [token, collegeId, gameSlug])
+  }, [token, collegeId, rollNumber, gameSlug])
 
   const handleRestart = useCallback((startScore = 0) => {
     const score = typeof startScore === 'number' ? startScore : 0
@@ -162,7 +177,7 @@ function GameLayout({ gameSlug, children }) {
     setIsSubmitting(false)
     setAdWatched(false)
     setResumeScore(score)
-    hasSubmittedRef.current = false
+    runEndedRef.current = false
   }, [])
 
   const handleViewLeaderboard = useCallback(() => {
@@ -212,10 +227,10 @@ function GameLayout({ gameSlug, children }) {
     }
   }, [adWatched, handleRestart, resumeScore, gameSlug])
 
-  // Flush any offline-queued scores on mount
+  // Send this student's waiting scores when a game opens
   useEffect(() => {
-    flushQueue(token, collegeId)
-  }, [token, collegeId])
+    flushQueue(token, collegeId, rollNumber)
+  }, [token, collegeId, rollNumber])
 
   // --- Render ---
   return (
@@ -277,6 +292,9 @@ function GameLayout({ gameSlug, children }) {
                 onBack: () => navigate('/app/arcade'),
                 isActive: !isGameOver,
                 initialScore: resumeScore,
+                // The saved result of the last run ({ personal_best, rank }), or null
+                // while it is being saved. Self-managed games show it themselves.
+                submission: submissionResult,
               })
             : children}
         </div>

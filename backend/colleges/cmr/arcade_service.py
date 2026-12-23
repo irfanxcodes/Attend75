@@ -1,77 +1,55 @@
-"""CMR-only Arcade scores and leaderboards."""
+"""CMR-only Arcade scores and leaderboards.
+
+CMR scores are stored by roll number, so each student is already one player.
+The ordering, tie and saving rules are the same as ICFAI's
+(services/arcade_ranking.py and services/score_validator.py).
+"""
 
 from __future__ import annotations
 
-import hashlib
 from datetime import datetime, timedelta, timezone
 
-from sqlalchemy import func
+from sqlalchemy import and_, func
 from sqlalchemy.orm import Session
 
 from colleges.cmr.models import CmrGameScore, CmrStudentRegistry
-from services.score_validator import (
-    DUPLICATE_WINDOW_SECONDS,
-    GAME_MAX_SCORES,
-    HOURLY_RATE_LIMIT,
-    REGISTERED_GAMES,
-    ScoreValidationError,
-)
+from services.arcade_ranking import LEADERBOARD_SIZE, Standing, board_entry, clean_name, merge_standings
+from services.score_validator import DUPLICATE_WINDOW_SECONDS, check_score_value, should_save
+
+COLLEGE_ID = "cmr"
 
 
-def _player_id(roll_number: str) -> str:
-    return "cmr-" + hashlib.sha256(roll_number.encode("utf-8")).hexdigest()[:16]
+def _roll(roll_number: str) -> str:
+    return (roll_number or "").strip().upper()
 
 
-def _validate_score(roll_number: str, game_name: str, score: int, session: Session) -> None:
-    if game_name not in REGISTERED_GAMES:
-        raise ScoreValidationError(404, "GAME_NOT_FOUND", f"Game '{game_name}' is not registered.")
-    if score <= 0:
-        raise ScoreValidationError(422, "INVALID_SCORE", "Score must be a positive integer.")
-    maximum = GAME_MAX_SCORES.get(game_name)
-    if maximum is not None and score > maximum:
-        raise ScoreValidationError(
-            422,
-            "SCORE_TOO_HIGH",
-            f"Score {score} exceeds the maximum allowed ({maximum}) for '{game_name}'.",
-        )
-
-    duplicate_cutoff = datetime.utcnow() - timedelta(seconds=DUPLICATE_WINDOW_SECONDS)
-    duplicate = session.query(func.count(CmrGameScore.id)).filter(
-        CmrGameScore.roll_number == roll_number,
-        CmrGameScore.game_name == game_name,
-        CmrGameScore.created_at >= duplicate_cutoff,
-    ).scalar()
-    if duplicate:
-        raise ScoreValidationError(
-            429,
-            "DUPLICATE_SUBMISSION",
-            "A score was already submitted within the last 5 seconds. Please wait.",
-        )
-
-    hourly_cutoff = datetime.utcnow() - timedelta(hours=1)
-    hourly = session.query(func.count(CmrGameScore.id)).filter(
-        CmrGameScore.roll_number == roll_number,
-        CmrGameScore.game_name == game_name,
-        CmrGameScore.created_at >= hourly_cutoff,
-    ).scalar()
-    if hourly and hourly >= HOURLY_RATE_LIMIT:
-        raise ScoreValidationError(
-            429,
-            "RATE_LIMIT_EXCEEDED",
-            f"Rate limit exceeded. Maximum {HOURLY_RATE_LIMIT} submissions per hour.",
-        )
-
-
-def _rank(roll_number: str, game_name: str, best_score: int, session: Session) -> int:
+def _standings(game_name: str, session: Session) -> list[Standing]:
     bests = session.query(
-        CmrGameScore.roll_number,
-        func.max(CmrGameScore.score).label("best_score"),
+        CmrGameScore.roll_number.label("roll_number"),
+        func.max(CmrGameScore.score).label("best"),
     ).filter(CmrGameScore.game_name == game_name).group_by(CmrGameScore.roll_number).subquery()
-    higher = session.query(func.count(bests.c.roll_number)).filter(
-        bests.c.best_score > best_score,
-        bests.c.roll_number != roll_number,
-    ).scalar()
-    return int(higher or 0) + 1
+    rows = session.query(bests.c.roll_number, bests.c.best, func.min(CmrGameScore.created_at)).join(
+        CmrGameScore,
+        and_(
+            CmrGameScore.roll_number == bests.c.roll_number,
+            CmrGameScore.score == bests.c.best,
+            CmrGameScore.game_name == game_name,
+        ),
+    ).group_by(bests.c.roll_number, bests.c.best).all()
+    return merge_standings(rows)
+
+
+def _names(rolls: list[str], session: Session) -> dict[str, str | None]:
+    if not rolls:
+        return {}
+    rows = session.query(CmrStudentRegistry.roll_number, CmrStudentRegistry.display_name).filter(
+        CmrStudentRegistry.roll_number.in_(rolls),
+    ).all()
+    return {roll: clean_name(name, roll) for roll, name in rows}
+
+
+def _mine(roll: str, ordered: list[Standing]) -> tuple[int, Standing] | None:
+    return next(((i, s) for i, s in enumerate(ordered, start=1) if s.player == roll), None)
 
 
 def submit_score(
@@ -81,89 +59,64 @@ def submit_score(
     score: int,
     session: Session,
 ) -> dict:
-    roll = roll_number.strip().upper()
+    check_score_value(game_name, score)
+    roll = _roll(roll_number)
+    now = datetime.now(timezone.utc)
     student = session.get(CmrStudentRegistry, roll)
     if student is None:
         student = CmrStudentRegistry(
             roll_number=roll,
-            display_name=(display_name or roll).strip(),
-            first_seen_at=datetime.utcnow(),
-            last_seen_at=datetime.utcnow(),
+            display_name=clean_name(display_name, roll) or roll,
+            first_seen_at=now.replace(tzinfo=None),
+            last_seen_at=now.replace(tzinfo=None),
         )
         session.add(student)
         session.flush()
-    _validate_score(roll, game_name, score, session)
-    session.add(CmrGameScore(
-        roll_number=roll,
-        game_name=game_name,
-        score=score,
-        created_at=datetime.now(timezone.utc),
-    ))
-    session.flush()
-    personal_best = session.query(func.max(CmrGameScore.score)).filter(
+
+    mine = session.query(CmrGameScore).filter(
         CmrGameScore.roll_number == roll,
         CmrGameScore.game_name == game_name,
-    ).scalar()
-    return {
-        "score": score,
-        "personal_best": personal_best,
-        "rank": _rank(roll, game_name, personal_best, session),
-    }
+    )
+    best = mine.with_entities(func.max(CmrGameScore.score)).scalar()
+    # cmr_game_scores.created_at has no time zone; it holds UTC.
+    since_dup = (now - timedelta(seconds=DUPLICATE_WINDOW_SECONDS)).replace(tzinfo=None)
+    since_hour = (now - timedelta(hours=1)).replace(tzinfo=None)
+    sent_just_now = mine.filter(
+        CmrGameScore.score == score,
+        CmrGameScore.created_at >= since_dup,
+    ).first() is not None
+    runs_last_hour = mine.filter(CmrGameScore.created_at >= since_hour).count()
+
+    saved = should_save(score, best, sent_just_now, runs_last_hour)
+    if saved:
+        session.add(CmrGameScore(
+            roll_number=roll,
+            game_name=game_name,
+            score=score,
+            created_at=now.replace(tzinfo=None),
+        ))
+        session.flush()
+
+    rank, standing = _mine(roll, _standings(game_name, session))
+    return {"score": score, "personal_best": standing.best, "rank": rank, "saved": saved}
 
 
 def get_leaderboard(game_name: str, session: Session, roll_number: str | None = None) -> dict:
-    bests = session.query(
-        CmrGameScore.roll_number,
-        func.max(CmrGameScore.score).label("best_score"),
-    ).filter(CmrGameScore.game_name == game_name).group_by(CmrGameScore.roll_number).subquery()
-    rows = session.query(
-        bests.c.roll_number,
-        bests.c.best_score,
-        CmrStudentRegistry.display_name,
-    ).join(
-        CmrStudentRegistry,
-        CmrStudentRegistry.roll_number == bests.c.roll_number,
-    ).order_by(bests.c.best_score.desc()).limit(50).all()
-
-    entries = [
-        {
-            "rank": index,
-            "username": row.display_name or "Anonymous",
-            "score": row.best_score,
-            "user_id": _player_id(row.roll_number),
-        }
-        for index, row in enumerate(rows, start=1)
-    ]
-
-    user_entry = None
-    roll = str(roll_number or "").strip().upper()
-    if roll:
-        best = session.query(func.max(CmrGameScore.score)).filter(
-            CmrGameScore.roll_number == roll,
-            CmrGameScore.game_name == game_name,
-        ).scalar()
-        if best is not None:
-            student = session.get(CmrStudentRegistry, roll)
-            user_entry = {
-                "rank": _rank(roll, game_name, best, session),
-                "username": (student.display_name if student else None) or "Anonymous",
-                "score": best,
-                "user_id": _player_id(roll),
-            }
-
+    ordered = _standings(game_name, session)
+    top = ordered[:LEADERBOARD_SIZE]
+    roll = _roll(roll_number or "")
+    mine = _mine(roll, ordered) if roll else None
+    names = _names([s.player for s in top] + ([mine[1].player] if mine else []), session)
     return {
-        "entries": entries,
-        "user_entry": user_entry,
+        "entries": [board_entry(COLLEGE_ID, rank, s, names.get(s.player)) for rank, s in enumerate(top, start=1)],
+        "user_entry": board_entry(COLLEGE_ID, mine[0], mine[1], names.get(mine[1].player)) if mine else None,
         "metadata": {"college_id": "cmr"},
     }
 
 
 def get_personal_best(roll_number: str, game_name: str, session: Session) -> dict | None:
-    roll = roll_number.strip().upper()
-    best = session.query(func.max(CmrGameScore.score)).filter(
-        CmrGameScore.roll_number == roll,
-        CmrGameScore.game_name == game_name,
-    ).scalar()
-    if best is None:
+    result = _mine(_roll(roll_number), _standings(game_name, session))
+    if result is None:
         return None
-    return {"score": best, "rank": _rank(roll, game_name, best, session)}
+    rank, standing = result
+    return {"score": standing.best, "rank": rank}
