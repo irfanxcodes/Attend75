@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import gameRegistry from '../components/arcade/gameRegistry'
+import CityClashIntro from '../components/arcade/CityClashIntro'
 import useAppStore from '../hooks/useAppStore'
 import { getLeaderboard, getPersonalBest } from '../services/arcadeApi'
 
@@ -449,12 +450,20 @@ function MobileVerticalFeed({ games, initialIndex = 0, personalBests, leaderboar
               key={game.slug} 
               className="h-screen snap-start flex flex-col relative"
             >
+              {game.slug === 'city' ? (
+                <CityClashIntro
+                  game={game}
+                  onBack={() => navigate('/app')}
+                  onPlay={() => { rememberGame(game.slug); navigate(`/app/arcade/${game.slug}`) }}
+                />
+              ) : (
               <MobileGameSlide 
                 game={game}
                 personalBest={personalBest}
                 leaderboard={leaderboard}
                 navigate={navigate}
               />
+              )}
             </div>
           )
         })}

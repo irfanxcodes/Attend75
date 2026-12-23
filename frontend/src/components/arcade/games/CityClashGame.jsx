@@ -16,33 +16,14 @@ import Onboarding from '../../city/Onboarding'
 import PassportView from '../../city/PassportView'
 import PlaceSheet from '../../city/PlaceSheet'
 import { TEAM_COLORS, levelForXp, teamColor } from '../../city/cityTheme'
+import { cacheKey, readCache, writeCache } from '../../city/cityCache'
 
 // MapLibre is large; keep it in its own chunk so the HUD paints immediately.
 const CityMap = lazy(() => import('../../city/CityMap'))
 
-const CACHE_PREFIX = 'attend75.city.v1'
 // The campus sheet covers about this much of the screen; the camera keeps the campus above it.
 const CAMPUS_SHEET_SHARE = 0.4
 const LOCATION_OK_KEY = 'attend75.city.locationExplained'
-
-function cacheKey(collegeId, rollNumber) {
-  return `${CACHE_PREFIX}:${collegeId}:${String(rollNumber || '').toUpperCase()}`
-}
-
-function readCache(key) {
-  try {
-    const raw = window.localStorage.getItem(key)
-    return raw ? JSON.parse(raw) : null
-  } catch {
-    return null
-  }
-}
-
-function writeCache(key, data) {
-  try {
-    window.localStorage.setItem(key, JSON.stringify({ ...data, lost: [] }))
-  } catch { /* storage full or disabled */ }
-}
 
 /** Watch GPS for up to 9 s and keep the most accurate fix, finishing early once it is good. */
 function readPosition() {
