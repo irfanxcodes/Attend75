@@ -180,9 +180,10 @@ def test_each_college_gets_its_own_ranking(city):
     assert board["cmr"]["me"] is None and board["cmr"]["ruled"] == 2
 
 
-def test_public_delay_defaults_to_five_minutes(city, monkeypatch):
+def test_public_delay_defaults_to_five_seconds(city, monkeypatch):
+    monkeypatch.delenv("CITY_PUBLIC_DELAY_SECONDS", raising=False)
     monkeypatch.delenv("CITY_PUBLIC_DELAY_MINUTES", raising=False)
-    assert city.public_delay() == timedelta(minutes=5)
+    assert city.public_delay() == timedelta(seconds=5)
 
 
 def test_other_players_visits_appear_after_the_privacy_delay(city):

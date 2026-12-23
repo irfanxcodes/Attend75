@@ -67,11 +67,16 @@ LEVEL_TITLES = (
 
 
 def public_delay() -> timedelta:
+    """How long other students' map visits stay hidden (5 seconds by default)."""
     try:
-        minutes = int(os.getenv("CITY_PUBLIC_DELAY_MINUTES", "5"))
+        if "CITY_PUBLIC_DELAY_SECONDS" in os.environ:
+            return timedelta(seconds=max(0, int(os.environ["CITY_PUBLIC_DELAY_SECONDS"])))
+        # Older deployments may still use the minutes setting.
+        if "CITY_PUBLIC_DELAY_MINUTES" in os.environ:
+            return timedelta(minutes=max(0, int(os.environ["CITY_PUBLIC_DELAY_MINUTES"])))
     except ValueError:
-        minutes = 5
-    return timedelta(minutes=max(0, minutes))
+        pass
+    return timedelta(seconds=5)
 
 
 def is_enabled() -> bool:
@@ -576,6 +581,7 @@ def get_state(record, now: datetime | None = None) -> dict:
             "quests": quests_payload,
             "lost": lost,
             "rules": {
+                "public_delay_seconds": int(public_delay().total_seconds()),
                 "public_delay_minutes": int(public_delay().total_seconds() // 60),
                 "visits_per_day": 1,
                 "day_starts_at": _iso(next_day_start(now)),

@@ -9,8 +9,10 @@ const COLLEGE_META = {
   cmr: { label: 'CMR', icon: '⚙️' },
 }
 
-function formatDelay(minutes) {
-  if (minutes <= 0) return 'on the next refresh'
+function formatDelay(seconds) {
+  if (seconds <= 0) return 'instantly'
+  if (seconds < 60) return `within about ${Math.round(seconds)} sec`
+  const minutes = Math.round(seconds / 60)
   if (minutes < 60) return `within about ${minutes} min`
   const hours = Math.round(minutes / 60)
   return `within about ${hours === 1 ? 'an hour' : `${hours} hours`}`
@@ -188,7 +190,7 @@ export default function LeadersView({
   onRefresh,
   refreshing = false,
   updatedAt = null,
-  publicDelayMinutes = 5,
+  publicDelaySeconds = 5,
 }) {
   const [now, setNow] = useState(() => Date.now())
   useEffect(() => {
@@ -211,7 +213,7 @@ export default function LeadersView({
     { label: 'Spots ruled', value: board.me?.ruled || 0 },
     { label: 'Your XP', value: board.me?.xp || 0 },
   ]
-  const delayMinutes = Math.max(0, Number(publicDelayMinutes) || 0)
+  const delaySeconds = Math.max(0, Number(publicDelaySeconds) || 0)
 
   return (
     <div className="cc-scroll absolute inset-0 overflow-y-auto px-4 pb-[calc(110px+var(--cc-safe-bottom))] pt-[calc(118px+var(--cc-safe-top))]">
@@ -309,7 +311,7 @@ export default function LeadersView({
       ) : null}
 
       <p className="mt-6 text-center text-[11px] leading-relaxed text-[#8F88B8]">
-        Names are explorer aliases, never real names. Leaderboard totals update live; on the map, other explorers&apos; visits appear {formatDelay(delayMinutes)}.
+        Names are explorer aliases, never real names. Leaderboard totals update live; on the map, other explorers&apos; visits appear {formatDelay(delaySeconds)}.
       </p>
     </div>
   )

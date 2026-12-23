@@ -135,6 +135,10 @@ export function normalizeCityState(data = {}) {
   const rules = data.rules || {}
   const players = (leaderboard.players || []).map(normalizeLeaderRow)
   const colleges = (leaderboard.colleges || []).map((c) => ({ collegeId: c.college_id, label: c.label, ruled: Number(c.ruled) || 0 }))
+  const publicDelayMinutes = rules.public_delay_minutes == null ? 0 : Math.max(0, Number(rules.public_delay_minutes) || 0)
+  const publicDelaySeconds = rules.public_delay_seconds == null
+    ? (rules.public_delay_minutes == null ? 5 : publicDelayMinutes * 60)
+    : Math.max(0, Number(rules.public_delay_seconds) || 0)
   return {
     player,
     places: (data.places || []).map(normalizePlace),
@@ -157,7 +161,8 @@ export function normalizeCityState(data = {}) {
     })),
     lost: (data.lost || []).map((l) => ({ placeId: l.place_id, name: l.name, emoji: l.emoji, newRuler: normalizePerson(l.new_ruler) })),
     rules: {
-      publicDelayMinutes: rules.public_delay_minutes == null ? 5 : Math.max(0, Number(rules.public_delay_minutes) || 0),
+      publicDelaySeconds,
+      publicDelayMinutes,
       visitsPerDay: Number(rules.visits_per_day) || 1,
       dayStartsAt: rules.day_starts_at || null,
       pause: {

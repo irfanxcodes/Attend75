@@ -186,23 +186,13 @@ function CityClashGame() {
       if (document.visibilityState === 'visible') void refresh({ background: true })
     }
     document.addEventListener('visibilitychange', onVisible)
-    const timer = setInterval(onVisible, 120000)
+    // Map claims should feel live; the leaderboard uses a gentler 20s poll.
+    const interval = tab === 'map' ? 5000 : tab === 'leaders' ? 20000 : 60000
+    const timer = setInterval(onVisible, interval)
     return () => {
       document.removeEventListener('visibilitychange', onVisible)
       clearInterval(timer)
     }
-  }, [refresh])
-
-  // While the leaderboard is open, keep it fresh instead of waiting for the
-  // two-minute city refresh. The server still hides other visits briefly.
-  useEffect(() => {
-    if (tab !== 'leaders') return undefined
-    const pull = () => {
-      if (document.visibilityState === 'visible') void refresh({ background: true })
-    }
-    pull()
-    const timer = setInterval(pull, 20000)
-    return () => clearInterval(timer)
   }, [refresh, tab])
 
   useEffect(() => {
@@ -401,7 +391,7 @@ function CityClashGame() {
                   onRefresh={() => { void refresh() }}
                   refreshing={refreshing}
                   updatedAt={leaderboardAt}
-                  publicDelayMinutes={data.rules?.publicDelayMinutes ?? 5}
+                  publicDelaySeconds={data.rules?.publicDelaySeconds ?? 5}
                 />
               ) : null}
             </Motion.div>
