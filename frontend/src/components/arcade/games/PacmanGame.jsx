@@ -1,5 +1,6 @@
 import '@fontsource/doto/900.css'
 import { useEffect, useRef, useState } from 'react'
+import { afterLifeLost, afterMazeCleared, newGame } from './pacmanRounds'
 
 const T = 24, W = 28, H = 31
 
@@ -38,7 +39,6 @@ const LAYOUT = [
 ]
 
 const DIRS = [[0,-1],[-1,0],[0,1],[1,0]]
-const COL = ['#ff3b3b','#ff9be8','#3be8ff','#ffb347']
 const CORNERS = [[25,1],[2,1],[25,29],[2,29]]
 
 function PacmanGame({ onGameEnd, onScoreUpdate, isActive, initialScore = 0 }) {
@@ -132,29 +132,9 @@ function PacmanGame({ onGameEnd, onScoreUpdate, isActive, initialScore = 0 }) {
     }
   }
 
+  // A brand new game: 3 lives, level 1 and the starting score.
   const resetGame = () => {
-    const { M, D, left } = buildMaze()
-    
-    stateRef.current = {
-      M, D, left,
-      score: initialScore,
-      lives: 3,
-      level: 1,
-      pac: { tx: 13, ty: 23, dx: -1, dy: 0, p: 0, qx: -1, qy: 0, ang: Math.PI },
-      ghosts: [
-        { id: 0, col: COL[0], tx: 13, ty: 11, dx: -1, dy: 0, p: 0, mode: 'normal', wait: 0 },
-        { id: 1, col: COL[1], tx: 13, ty: 14, dx: 0, dy: 0, p: 0, mode: 'wait', wait: 1.5 },
-        { id: 2, col: COL[2], tx: 11, ty: 14, dx: 0, dy: 0, p: 0, mode: 'wait', wait: 4 },
-        { id: 3, col: COL[3], tx: 16, ty: 14, dx: 0, dy: 0, p: 0, mode: 'wait', wait: 7 }
-      ],
-      pw: 0,
-      pwMax: 6,
-      modeT: 0,
-      combo: 0,
-      anim: 0,
-      stT: 0,
-      pops: []
-    }
+    stateRef.current = newGame(buildMaze(), initialScore)
 
     setScore(initialScore)
     setLives(3)
@@ -162,6 +142,22 @@ function PacmanGame({ onGameEnd, onScoreUpdate, isActive, initialScore = 0 }) {
     setPowerPercent(0)
     // Start immediately. The previous 1.8-second READY timer made a loaded
     // game feel stuck and could leave the animation loop on stale state.
+    changeGameState('play')
+  }
+
+  // Pac-Man lost a life but has more: the maze, score and level carry on.
+  const continueAfterLife = () => {
+    stateRef.current = afterLifeLost(stateRef.current)
+    setPowerPercent(0)
+    changeGameState('play')
+  }
+
+  // The maze is clear: new dots and the next level, keeping score and lives.
+  const startNextLevel = () => {
+    const next = afterMazeCleared(stateRef.current, buildMaze())
+    stateRef.current = next
+    setLevel(next.level)
+    setPowerPercent(0)
     changeGameState('play')
   }
 
@@ -376,7 +372,7 @@ function PacmanGame({ onGameEnd, onScoreUpdate, isActive, initialScore = 0 }) {
           changeGameState('over')
           onGameEnd(st.score)
         } else {
-          resetGame()
+          continueAfterLife()
         }
       }
       return
@@ -410,13 +406,6 @@ function PacmanGame({ onGameEnd, onScoreUpdate, isActive, initialScore = 0 }) {
     st.pops.forEach(p => p.t -= dt)
     st.pops = st.pops.filter(p => p.t > 0)
 
-    if (st.left <= 0 && gameStateRef.current === 'play') {
-      st.level++
-      setLevel(st.level)
-      buildMaze()
-      resetGame()
-    }
-
     // Keep the hot animation loop off React/localStorage once the best is set.
     if (st.score > bestRef.current) {
       bestRef.current = st.score
@@ -425,6 +414,8 @@ function PacmanGame({ onGameEnd, onScoreUpdate, isActive, initialScore = 0 }) {
         localStorage.setItem('pm_best', st.score)
       } catch { /* localStorage unavailable */ }
     }
+
+    if (st.left <= 0 && gameStateRef.current === 'play') startNextLevel()
   }
 
   const drawGhost = (ctx, o, anim) => {
@@ -704,7 +695,7 @@ function PacmanGame({ onGameEnd, onScoreUpdate, isActive, initialScore = 0 }) {
 
       {/* Power and Lives Bar */}
       <div className="flex items-center gap-3 mx-4 mb-2 h-6">
-        <div className="flex gap-2 min-w-[76px]">
+        <div className="flex gap-2 min-w-[76px]" role="img" aria-label={`${Math.max(lives, 0)} lives left`}>
           {[...Array(Math.max(lives, 0))].map((_, i) => (
             <div 
               key={i}
