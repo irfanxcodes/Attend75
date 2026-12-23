@@ -1860,7 +1860,24 @@ class PortalScraper:
         location = str(getattr(response, "headers", {}).get("Location") or "")
         return "login.aspx" in unquote(f"{location} {(html or '')[:2000]}").lower()
 
+    @staticmethod
+    def _is_login_redirect_body(html: str) -> bool:
+        """
+        The portal's reply to an expired session: a short "Object moved to
+        %2fsz%2fLogin.aspx" page. Through the Lambda/API Gateway proxy the
+        redirect is not followed, so this body is what arrives instead of the
+        login form. Read as a normal page, it has no attendance rows, and the
+        app showed 0% instead of renewing the portal login.
+        """
+        from urllib.parse import unquote
+        head = (html or "")[:2000]
+        if len(html or "") > 2000 or "object moved" not in head.lower():
+            return False
+        return "login.aspx" in unquote(head).lower()
+
     def _looks_like_login_page(self, html: str) -> bool:
+        if self._is_login_redirect_body(html):
+            return True
         soup = BeautifulSoup(html, "html.parser")
 
         login_input = soup.find("input", {"name": "txtLogin"})
