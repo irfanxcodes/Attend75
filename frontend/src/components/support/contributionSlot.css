@@ -1,0 +1,415 @@
+/* Dashboard contribution slot. Card 1 is the contribution card (SupportCard,
+   unchanged). Cards 2 and 3 invite club events and messages. The slot moves
+   to the next card every 5 seconds. Cards 2 and 3 take one of three looks,
+   a different one each day (see contributionSlotData.js). */
+
+/* The window. Its padding leaves room for the contribution card's outer
+   shadows, and the negative margins cancel it out, so the page layout is the
+   same as before. The padding overlaps the neighbouring dashboard cards, so
+   only the cards themselves take taps. */
+.cs-view {
+  display: grid;
+  margin: -12px -16px -22px;
+  overflow: hidden;
+  pointer-events: none;
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* All three slides share one grid cell, so the slot is as tall as the tallest
+   card and never changes height while it slides. */
+.cs-slide {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 12px 16px 22px;
+}
+.cs-slide > * {
+  pointer-events: auto;
+}
+
+/* Cards out of view hold their looping animations. */
+.cs-slide[data-off] *,
+.cs-slide[data-off] *::before,
+.cs-slide[data-off] *::after {
+  animation-play-state: paused !important;
+}
+
+/* ---------- Dots ---------- */
+.cs-dots {
+  display: flex;
+  justify-content: center;
+  margin-top: 6px;
+}
+.cs-dot {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 16px;
+  border-radius: 99px;
+  -webkit-tap-highlight-color: transparent;
+}
+.cs-dot:focus-visible {
+  outline: 2px solid #ffd84d;
+  outline-offset: 1px;
+}
+.cs-dot i {
+  display: block;
+  width: 6px;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.28);
+  transition: width 300ms ease, background-color 300ms ease;
+}
+.cs-dot[aria-current='true'] i {
+  width: 20px;
+  background: rgba(255, 255, 255, 0.2);
+}
+/* The current dot fills up while its card waits to move on. */
+.cs-dot b {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #ffd84d;
+  transform: scaleX(0);
+  transform-origin: left;
+  animation: cs-fill var(--cs-hold, 5000ms) linear var(--cs-delay, 0ms) forwards;
+  animation-play-state: var(--cs-play, running);
+}
+.cs-dot b[data-still] {
+  animation: none;
+  transform: none;
+}
+@keyframes cs-fill {
+  to { transform: scaleX(1); }
+}
+
+/* ---------- Shared card parts ---------- */
+.cs-card {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 24px;
+  text-align: left;
+  transition: transform 150ms ease;
+}
+.cs-card:active {
+  transform: scale(0.985);
+}
+.cs-card:focus-visible {
+  outline: 3px solid #ffd84d;
+  outline-offset: 3px;
+}
+.cs-sys {
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+.cs-lab {
+  display: block;
+  font: 900 9px/1 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* ---------- Look 1: ticket family (sibling of the gold donation ticket) ---------- */
+.cs-tix {
+  -webkit-mask: radial-gradient(circle 11px at calc(100% - 160px) 0, #0000 97%, #000) top / 100% 51% no-repeat,
+    radial-gradient(circle 11px at calc(100% - 160px) 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
+  mask: radial-gradient(circle 11px at calc(100% - 160px) 0, #0000 97%, #000) top / 100% 51% no-repeat,
+    radial-gradient(circle 11px at calc(100% - 160px) 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
+}
+.cs-tix-coral {
+  background: linear-gradient(135deg, #ff9b6e, #ff7a45);
+  color: #2a0f06;
+}
+.cs-tix-lilac {
+  background: #c9b6ff;
+  color: #1f1240;
+}
+.cs-tix-left {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  min-width: 0;
+  padding: 12px 16px;
+}
+/* One line looks exactly like the gold ticket's label; if it wraps, the
+   lines stay close together. */
+.cs-tix-lab {
+  display: block;
+  padding: 8px 0 2.5px;
+  font-size: 9px;
+  line-height: 13.5px;
+}
+.cs-tix-title {
+  font-size: clamp(15px, 4.4vw, 17px);
+}
+.cs-tix-dash {
+  display: flex;
+  flex: none;
+  justify-content: center;
+  width: 16px;
+}
+.cs-tix-dash i {
+  height: 100%;
+  border-left: 2px dashed currentColor;
+  opacity: 0.3;
+}
+.cs-tix-right {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 160px;
+}
+.cs-ring {
+  position: absolute;
+  width: 140px;
+  height: 140px;
+  animation: cs-spin 16s linear infinite;
+}
+.cs-badge {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 104px;
+  height: 104px;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  background: #fff8f0;
+}
+.cs-badge-plus {
+  font: 300 50px/0.9 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+.cs-badge-emoji {
+  font-size: 38px;
+  line-height: 1;
+}
+.cs-badge small {
+  margin-top: 3px;
+  font: 900 9px/1 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  letter-spacing: 0.14em;
+}
+.cs-slide:not([data-off]) .cs-badge {
+  animation: cs-pop 520ms cubic-bezier(0.34, 1.56, 0.64, 1) 380ms both;
+}
+
+/* ---------- Look 2: this space is yours ---------- */
+.cs-space {
+  padding: 7px;
+  background: repeating-linear-gradient(135deg, var(--c) 0 11px, #16131f 11px 22px);
+}
+.cs-space-yellow { --c: #ffd84d; }
+.cs-space-pink { --c: #ff9dc4; background: repeating-linear-gradient(135deg, #ff8fc0 0 11px, #16131f 11px 22px); }
+.cs-space-in {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  padding: 11px 14px;
+  border-radius: 17px;
+  background: #16131f;
+  color: #fff;
+}
+.cs-space .cs-lab {
+  color: var(--c);
+  opacity: 0.85;
+}
+.cs-space-title {
+  display: block;
+  margin-top: 7px;
+  color: var(--c);
+  font: 900 clamp(17px, 5.4vw, 20px) / 1 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+}
+.cs-space-text {
+  display: block;
+  margin-top: 5px;
+  margin-bottom: 9px;
+  color: #d8d2f2;
+  font-size: 10.5px;
+  line-height: 1.4;
+}
+.cs-space-btn {
+  align-self: flex-start;
+  background: var(--c);
+  color: #16131f;
+}
+.cs-space-btn,
+.cs-board-btn {
+  line-height: 1;
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+.cs-space-btn i {
+  display: inline-block;
+  font-style: normal;
+  animation: cs-nudge 1.2s ease-in-out infinite;
+}
+.cs-space-tag {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  padding: 4px 8px;
+  border: 2px dashed var(--c);
+  border-radius: 8px;
+  color: var(--c);
+  font: 900 10px/1 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  letter-spacing: 0.14em;
+  transform: rotate(7deg);
+}
+.cs-slide:not([data-off]) .cs-space-tag {
+  animation: cs-tag 480ms cubic-bezier(0.34, 1.56, 0.64, 1) 380ms both;
+}
+@media (max-width: 340px) {
+  .cs-space-tag { display: none; }
+}
+/* Very narrow phones: a smaller stub, so the text column keeps some room. */
+@media (max-width: 349px) {
+  .cs-tix {
+    -webkit-mask: radial-gradient(circle 11px at calc(100% - 128px) 0, #0000 97%, #000) top / 100% 51% no-repeat,
+      radial-gradient(circle 11px at calc(100% - 128px) 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
+    mask: radial-gradient(circle 11px at calc(100% - 128px) 0, #0000 97%, #000) top / 100% 51% no-repeat,
+      radial-gradient(circle 11px at calc(100% - 128px) 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
+  }
+  .cs-tix-left { padding: 12px 12px 12px 14px; }
+  .cs-tix-right { width: 128px; }
+  .cs-ring { width: 116px; height: 116px; }
+  .cs-badge { width: 86px; height: 86px; }
+  .cs-badge-plus { font-size: 40px; }
+  .cs-badge-emoji { font-size: 30px; }
+}
+
+/* ---------- Look 3: sticker notice board ---------- */
+.cs-board {
+  flex-direction: column;
+  justify-content: center;
+  padding: 13px 16px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: #2b2456 radial-gradient(rgba(255, 255, 255, 0.08) 1.2px, transparent 1.3px) 0 0 / 14px 14px;
+  color: #fff;
+}
+.cs-board-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.cs-note {
+  position: relative;
+  display: block;
+  flex: 0 1 248px;
+  min-width: 0;
+  padding: 8px 10px 9px;
+  border: 2.5px solid #16131f;
+  border-radius: 6px;
+  background: var(--note);
+  box-shadow: 3px 3px 0 #16131f;
+  color: #16131f;
+  transform: rotate(var(--r, -1.5deg));
+  transform-origin: 50% 0;
+  animation: cs-sway 6s ease-in-out infinite;
+}
+.cs-note::before {
+  content: '';
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  width: 11px;
+  height: 11px;
+  margin-left: -5px;
+  border: 2px solid #16131f;
+  border-radius: 50%;
+  background: #ff5d7a;
+}
+.cs-note .cs-lab {
+  margin-bottom: 5px;
+  font-size: 8.5px;
+  opacity: 0.65;
+}
+.cs-note-title {
+  display: block;
+  font: 800 13.5px/1.2 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+.cs-note-text {
+  display: block;
+  margin-top: 3px;
+  font: 700 10px/1.3 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  opacity: 0.7;
+}
+.cs-stamp {
+  display: grid;
+  flex: none;
+  place-items: center;
+  align-content: center;
+  width: 62px;
+  height: 62px;
+  border: 3px solid var(--c);
+  border-radius: 50%;
+  color: var(--c);
+  font: 900 10px/1.1 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  letter-spacing: 0.08em;
+  text-align: center;
+  transform: rotate(12deg);
+}
+.cs-slide:not([data-off]) .cs-stamp {
+  animation: cs-stamp 420ms cubic-bezier(0.2, 0.9, 0.3, 1.2) 420ms both;
+}
+.cs-board-btn {
+  align-self: flex-start;
+  border: 2px solid #16131f;
+  background: #ffd84d;
+  box-shadow: 2px 2px 0 #16131f;
+  color: #16131f;
+}
+
+/* ---------- Motion ---------- */
+@keyframes cs-spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes cs-pop {
+  from { transform: scale(0.6); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+@keyframes cs-tag {
+  from { transform: rotate(-16deg) scale(1.5); opacity: 0; }
+  to { transform: rotate(7deg) scale(1); opacity: 1; }
+}
+@keyframes cs-stamp {
+  from { transform: rotate(-8deg) scale(1.7); opacity: 0; }
+  to { transform: rotate(12deg) scale(1); opacity: 1; }
+}
+@keyframes cs-nudge {
+  50% { transform: translateX(3px); }
+}
+@keyframes cs-sway {
+  0%, 100% { transform: rotate(var(--r, -1.5deg)); }
+  50% { transform: rotate(calc(var(--r, -1.5deg) * -0.4)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cs-card,
+  .cs-dot i { transition: none; }
+  .cs-card:active { transform: none; }
+  .cs-ring,
+  .cs-note,
+  .cs-space-btn i,
+  .cs-slide:not([data-off]) .cs-badge,
+  .cs-slide:not([data-off]) .cs-space-tag,
+  .cs-slide:not([data-off]) .cs-stamp { animation: none; }
+  .cs-dot b { animation: none; transform: none; }
+}

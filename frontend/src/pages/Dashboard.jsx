@@ -18,7 +18,7 @@ import StaleDataBadge from '../components/common/StaleDataBadge'
 import { collegeSupports } from '../colleges/registry'
 import ArcadeBanner from '../components/arcade/ArcadeBanner'
 import ShopBanner from '../components/shop/ShopBanner'
-import SupportCard from '../components/support/SupportCard'
+import ContributionSlot from '../components/support/ContributionSlot'
 import { fetchActiveAdvertisement } from '../services/advertisementApi'
 
 const AD_MEDIA_BASE = import.meta.env.DEV
@@ -273,8 +273,8 @@ function Dashboard() {
           <div className="rounded-lg border border-[#FF5B5B]/40 bg-[#FF5B5B]/15 px-3 py-1.5 text-[11px] text-[#F7F4FF]">{ui.error}</div>
         ) : null}
 
-        {/* Support card — daily-rotating contribution card */}
-        <SupportCard />
+        {/* Contribution slot: the daily contribution card, then club events and messages, 5 s each */}
+        <ContributionSlot />
 
         {/* Quick stats banner — replaced by ad banner when an active ad exists */}
         {activeAd ? (
