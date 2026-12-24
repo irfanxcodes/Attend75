@@ -2,8 +2,10 @@ import 'maplibre-gl/dist/maplibre-gl.css'
 import maplibregl from 'maplibre-gl'
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { CAMPUS_REGION_VIEW, INTRO_VIEW, MAP_BOUNDS, buildCityStyle } from './mapStyle'
+import { CAMPUS_REGION_VIEW, INTRO_VIEW, MAP_BOUNDS, MAP_SOURCE, buildCityStyle } from './mapStyle'
+import { addMapImage, addMapImages, treePoints } from './mapArt'
 import { CampusBadge, ClusterBubble, PlacePin } from './MapPins'
+import MoonSky from './MoonSky'
 import { distanceMeters, pinState, teamColor } from './cityTheme'
 import { CAMPUS, CAMPUS_BOUNDS, CAMPUS_VIEW, TOWER_LNGLAT, campusBeam, campusGround, campusSolids, campusTrack, riseAt } from './campus3d'
 
@@ -11,6 +13,10 @@ const SOURCE_ID = 'cc-places'
 const CAMPUS_SOURCE = 'cc-campus'
 const BEAM_SOURCE = 'cc-campus-beam'
 const CAMPUS_HIT_LAYERS = ['cc-campus-3d', 'cc-campus-ground']
+const TREE_SOURCE = 'cc-trees'
+const TREE_MIN_ZOOM = 12.5
+// Parks and woods get trees; farmland stays open.
+const GREEN_LAYERS = [['park', null], ['landcover', ['wood', 'grass', 'scrub']]]
 const CAMPUS_MIN_ZOOM = 12.5
 const CAMPUS_SOLIDS = campusSolids()
 const RISE_PLAN = CAMPUS_SOLIDS.features.map((feature) => [feature.id, feature.properties.delay])
@@ -28,6 +34,38 @@ const zoneRadius = (scale = 1) => [
   16, ['*', ['get', 'radius'], 0.43873 * scale],
   20, ['*', ['get', 'radius'], 7.0198 * scale],
 ]
+
+function greenFeatures(map) {
+  const features = []
+  for (const [sourceLayer, classes] of GREEN_LAYERS) {
+    for (const feature of map.querySourceFeatures(MAP_SOURCE, { sourceLayer })) {
+      if (!classes || classes.includes(feature.properties?.class)) features.push(feature)
+    }
+  }
+  return features
+}
+
+/** Upright cartoon trees standing in the parks; they face the camera at any tilt. */
+function addTreeLayer(map) {
+  map.addSource(TREE_SOURCE, { type: 'geojson', data: { type: 'FeatureCollection', features: [] } })
+  map.addLayer({
+    id: 'cc-trees',
+    type: 'symbol',
+    source: TREE_SOURCE,
+    minzoom: TREE_MIN_ZOOM,
+    layout: {
+      'icon-image': ['get', 'icon'],
+      'icon-anchor': 'bottom',
+      'icon-allow-overlap': true,
+      'icon-ignore-placement': true,
+      'icon-pitch-alignment': 'viewport',
+      'icon-rotation-alignment': 'viewport',
+      'symbol-z-order': 'viewport-y',
+      'icon-size': ['interpolate', ['linear'], ['zoom'], TREE_MIN_ZOOM, 0.4, 14, 0.62, 15.5, 0.9, 17, 1.2],
+    },
+    paint: { 'icon-opacity': ['interpolate', ['linear'], ['zoom'], TREE_MIN_ZOOM, 0, TREE_MIN_ZOOM + 0.5, 1] },
+  }, map.getLayer('water-name') ? 'water-name' : undefined)
+}
 
 const reducedMotion = () => typeof window !== 'undefined' && Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches)
 
@@ -175,6 +213,8 @@ const CityMap = forwardRef(function CityMap(
   const [loaded, setLoaded] = useState(false)
   const [introDrop, setIntroDrop] = useState(true)
   const [campusEl, setCampusEl] = useState(null)
+  const [skyEl, setSkyEl] = useState(null)
+  const treesKeyRef = useRef('')
 
   useEffect(() => {
     callbacksRef.current = { onSelect, onReady, onFail, onBackgroundClick, onCampusSelect }
@@ -300,6 +340,25 @@ const CityMap = forwardRef(function CityMap(
     }
   }, [])
 
+  // Plant trees in the parks around the current view (plus a margin), once the tiles are in.
+  const refreshTrees = useCallback(() => {
+    const map = mapRef.current
+    const source = map?.getSource(TREE_SOURCE)
+    if (!source || map.getZoom() < TREE_MIN_ZOOM) return
+    const view = map.getBounds()
+    const west = view.getWest()
+    const east = view.getEast()
+    const south = view.getSouth()
+    const north = view.getNorth()
+    const padX = (east - west) * 0.25
+    const padY = (north - south) * 0.25
+    const bounds = [[west - padX, south - padY], [east + padX, north + padY]]
+    const key = [Math.round(map.getZoom()), ...bounds.flat().map((value) => value.toFixed(3))].join(',')
+    if (key === treesKeyRef.current) return
+    treesKeyRef.current = key
+    source.setData(treePoints(greenFeatures(map), bounds, { exclude: [CAMPUS_BOUNDS] }))
+  }, [])
+
   const flattenCampus = useCallback(() => {
     const map = mapRef.current
     const campus = campusRef.current
@@ -388,11 +447,19 @@ const CityMap = forwardRef(function CityMap(
       return undefined
     }
     mapRef.current = map
+    map.on('styleimagemissing', (event) => addMapImage(map, event.id))
     map.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-left')
     map.touchZoomRotate.enableRotation()
 
     map.on('load', () => {
+      addMapImages(map)
+      // The sky sits right above the map canvas, under every marker added after it.
+      const sky = document.createElement('div')
+      sky.className = 'cc-sky'
+      map.getCanvas().after(sky)
+      setSkyEl(sky)
       addCampusLayers(map)
+      addTreeLayer(map)
       map.addSource(SOURCE_ID, {
         type: 'geojson',
         data: geojsonRef.current,
@@ -460,6 +527,7 @@ const CityMap = forwardRef(function CityMap(
     })
     map.on('resize', updateEdge)
     map.on('moveend', checkCampus)
+    map.on('idle', refreshTrees)
     map.on('click', (event) => {
       // Pins, clusters and the campus tag handle their own taps.
       if (event.originalEvent?.target?.closest?.('.cc-marker')) return
@@ -489,7 +557,7 @@ const CityMap = forwardRef(function CityMap(
       map.remove()
       mapRef.current = null
     }
-  }, [checkCampus, scheduleSync, updateCampusLift, updateEdge])
+  }, [checkCampus, refreshTrees, scheduleSync, updateCampusLift, updateEdge])
 
   useEffect(() => {
     const source = mapRef.current?.getSource(SOURCE_ID)
@@ -528,7 +596,11 @@ const CityMap = forwardRef(function CityMap(
       const el = document.createElement('div')
       el.className = 'cc-me'
       el.setAttribute('aria-label', 'You are here')
-      userMarkerRef.current = new maplibregl.Marker({ element: el }).setLngLat([userLocation.lng, userLocation.lat]).addTo(map)
+      el.innerHTML = '<span class="cc-me__ring"></span><span class="cc-me__body">🧑‍🎓</span>'
+      // Feet on the spot: the middle of the ring marks where you are.
+      userMarkerRef.current = new maplibregl.Marker({ element: el, anchor: 'bottom', offset: [0, 7] })
+        .setLngLat([userLocation.lng, userLocation.lat])
+        .addTo(map)
     } else {
       userMarkerRef.current.setLngLat([userLocation.lng, userLocation.lat])
     }
@@ -610,6 +682,9 @@ const CityMap = forwardRef(function CityMap(
       // While another tab covers the map, hide it so phones stop compositing the canvas.
       style={{ position: 'absolute', inset: 0, visibility: hidden ? 'hidden' : 'visible' }}
     >
+      {/* Rounded game lettering for the flags and name plates on the pins. */}
+      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&display=swap" />
+      {skyEl ? createPortal(<MoonSky />, skyEl) : null}
       <button
         ref={edgeRef}
         type="button"

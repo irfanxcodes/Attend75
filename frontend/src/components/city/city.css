@@ -80,14 +80,15 @@
     linear-gradient(180deg, rgba(14, 10, 34, 0.85) 0%, transparent 22%, transparent 72%, rgba(14, 10, 34, 0.9) 100%);
 }
 
-/* ── Place pins ────────────────────────────────────────────────────────── */
+/* ── Place pins: Moonlit Quest towers (ruled) and gems (open) ─────────────── */
 .cc-pin {
   --team: #b7b0d9;
   --cat: #8fb4ff;
+  --cc-outline: #17143a;
   position: relative;
   display: block;
   width: 46px;
-  height: 56px;
+  height: 66px;
   padding: 0;
   border: 0;
   background: none;
@@ -97,27 +98,38 @@
   animation-delay: var(--cc-delay, 0ms);
 }
 .cc-pin:focus-visible { outline: none; }
-.cc-pin:focus-visible .cc-pin__body { box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--team); }
+.cc-pin:focus-visible .cc-pin__art { outline: 3px solid #fff; outline-offset: 3px; border-radius: 14px; }
 
-.cc-pin__shadow {
+.cc-pin__art {
+  position: absolute;
+  inset: 0;
+  display: block;
+  transform-origin: 50% 100%;
+  transition: transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.cc-pin__art svg { display: block; width: 46px; height: 66px; overflow: visible; }
+
+/* Light pooling on the ground under the piece. */
+.cc-pin__glow {
   position: absolute;
   left: 50%;
-  bottom: -3px;
-  width: 22px;
-  height: 7px;
-  margin-left: -11px;
+  bottom: 2px;
+  width: 62px;
+  height: 22px;
+  margin-left: -31px;
   border-radius: 50%;
-  background: rgba(0, 0, 0, 0.45);
-  filter: blur(2px);
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--team) 55%, transparent), transparent);
 }
+.cc-pin[data-state='open'] .cc-pin__glow { background: radial-gradient(closest-side, color-mix(in srgb, var(--cat) 45%, transparent), transparent); }
+.cc-pin[data-state='mine'] .cc-pin__glow { width: 78px; height: 28px; margin-left: -39px; bottom: -1px; }
 
 .cc-pin__halo {
   position: absolute;
   left: 50%;
-  bottom: -9px;
-  width: 34px;
+  bottom: 3px;
+  width: 40px;
   height: 14px;
-  margin-left: -17px;
+  margin-left: -20px;
   border-radius: 50%;
   border: 2px solid var(--team);
   opacity: 0;
@@ -126,42 +138,56 @@
 .cc-pin[data-state='mine'] .cc-pin__halo,
 .cc-pin[data-hot='true'] .cc-pin__halo { animation: ccHalo 1.8s ease-out infinite; }
 
-.cc-pin__body {
-  position: absolute;
-  left: 50%;
-  top: 2px;
-  width: 40px;
-  height: 40px;
-  margin-left: -20px;
-  border-radius: 50% 50% 50% 6px;
-  transform: rotate(-45deg);
-  border: 2.5px solid var(--cc-ink);
-  background: linear-gradient(135deg, color-mix(in srgb, var(--team) 82%, white) 0%, var(--team) 60%, color-mix(in srgb, var(--team) 70%, black) 100%);
-  box-shadow: 3px 3px 0 rgba(22, 19, 31, 0.85), 0 0 18px color-mix(in srgb, var(--team) 55%, transparent);
-  transition: transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 220ms ease;
-}
-.cc-pin[data-state='open'] .cc-pin__body {
-  background: linear-gradient(135deg, #3a3170 0%, #261f52 100%);
-  border-color: rgba(255, 255, 255, 0.75);
-  box-shadow: 0 0 0 2px rgba(22, 19, 31, 0.7), 0 6px 14px rgba(0, 0, 0, 0.4);
-}
-.cc-pin[data-state='open'][data-visited='true'] .cc-pin__body { border-color: var(--cat); }
-.cc-pin[data-state='mine'] .cc-pin__body {
-  box-shadow: 3px 3px 0 rgba(22, 19, 31, 0.85), 0 0 26px rgba(255, 216, 77, 0.85);
-}
+.cc-art__shadow { fill: rgba(8, 6, 30, 0.45); }
+.cc-art__stone-side { fill: #3b3a78; stroke: var(--cc-outline); stroke-width: 2.5; stroke-linejoin: round; }
+.cc-art__stone { fill: #5b5a9e; stroke: var(--cc-outline); stroke-width: 2.5; }
 
+.cc-tower__body { fill: var(--team); stroke: var(--cc-outline); stroke-width: 2.5; stroke-linejoin: round; }
+.cc-tower__shade { fill: color-mix(in srgb, var(--team) 60%, black); opacity: 0.55; }
+.cc-tower__shine { fill: #fff; opacity: 0.4; }
+.cc-tower__window { fill: #ffe9a0; }
+.cc-tower__top { fill: color-mix(in srgb, var(--team) 70%, white); stroke: var(--cc-outline); stroke-width: 2.5; stroke-linejoin: round; }
+.cc-tower__top-shade { fill: color-mix(in srgb, var(--team) 60%, black); opacity: 0.45; }
+.cc-tower__door { fill: #ffd36b; }
+.cc-tower__emblem { fill: #fffdf4; stroke: var(--cc-outline); stroke-width: 2; }
+.cc-flag__pole { stroke: var(--cc-outline); stroke-width: 2.2; stroke-linecap: round; }
+.cc-flag__pennant {
+  fill: var(--team);
+  stroke: var(--cc-outline);
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+  transform-box: fill-box;
+  transform-origin: 0 50%;
+  animation: ccFlagWave 2.2s ease-in-out infinite;
+}
+.cc-pin[data-state='rival'] .cc-flag__pennant { animation: ccVsPulse 1.2s ease-in-out infinite; }
+.cc-pin[data-state='mine'] .cc-tower { filter: drop-shadow(0 0 8px rgba(255, 216, 77, 0.55)); }
+
+.cc-gem__pool { fill: var(--cat); opacity: 0.9; }
+.cc-gem__stone { transform-box: fill-box; transform-origin: 50% 50%; animation: ccGemFloat 3.2s ease-in-out infinite; }
+.cc-gem__face { fill: var(--cat); stroke: var(--cc-outline); stroke-width: 2.5; stroke-linejoin: round; }
+.cc-gem__light { fill: #fff; opacity: 0.6; }
+.cc-gem__dark { fill: color-mix(in srgb, var(--cat) 65%, black); opacity: 0.6; }
+.cc-gem__lower { fill: color-mix(in srgb, var(--cat) 80%, black); opacity: 0.35; }
+.cc-gem__cuts { fill: none; stroke: var(--cc-outline); stroke-width: 1.25; stroke-linejoin: round; opacity: 0.7; }
+.cc-gem__badge { fill: #fffdf4; stroke: var(--cc-outline); stroke-width: 2; }
+.cc-pin[data-state='open'][data-visited='false'] .cc-gem__face { fill: color-mix(in srgb, var(--cat) 72%, #8f8ac4); }
+
+/* The category emoji sits on the tower's round emblem or the gem's badge. */
 .cc-pin__emoji {
   position: absolute;
-  inset: 0;
+  left: 23px;
+  top: 36px;
+  width: 0;
+  height: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  transform: rotate(45deg);
-  font-size: 20px;
+  font-size: 11px;
   line-height: 1;
-  filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.35));
 }
-.cc-pin[data-state='open'][data-visited='false'] .cc-pin__emoji { opacity: 0.78; filter: grayscale(0.25) drop-shadow(0 1px 0 rgba(0, 0, 0, 0.35)); }
+.cc-pin__body .cc-pin__emoji { left: 33.8px; top: 15.8px; font-size: 10px; }
+.cc-pin[data-state='open'][data-visited='false'] .cc-pin__emoji { opacity: 0.8; filter: grayscale(0.25); }
 
 .cc-flag {
   position: absolute;
@@ -169,44 +195,18 @@
   z-index: 2;
   pointer-events: none;
 }
-.cc-flag__pole {
-  position: absolute;
-  left: 50%;
-  bottom: 0;
-  width: 4px;
-  height: 48px;
-  margin-left: -2px;
-  border: 1.5px solid var(--cc-ink);
-  border-radius: 3px;
-  background: linear-gradient(90deg, #8a6a4a, #f2d39a 45%, #8a6a4a);
-  box-shadow: 1px 1px 0 var(--cc-ink);
-}
-.cc-flag__pennant {
-  position: absolute;
-  left: calc(50% + 1px);
-  top: 2px;
-  width: 32px;
-  height: 23px;
-  border: 2px solid var(--cc-ink);
-  background: var(--team);
-  clip-path: polygon(0 0, 100% 0, 78% 50%, 100% 100%, 0 100%);
-  filter: drop-shadow(2px 2px 0 var(--cc-ink));
-  transform-origin: 0 50%;
-  animation: ccFlagWave 2.2s ease-in-out infinite;
-}
-.cc-pin[data-state='rival'] .cc-flag__pennant { animation: ccVsPulse 1.2s ease-in-out infinite; }
 .cc-flag__tag {
   position: absolute;
   left: 50%;
-  top: -25px;
+  bottom: calc(100% + 2px);
   display: block;
   min-width: max-content;
   max-width: 150px;
-  padding: 3px 8px;
-  border: 1.5px solid var(--team);
-  border-radius: 9px;
-  background: rgba(22, 19, 31, 0.95);
-  box-shadow: 2px 2px 0 rgba(22, 19, 31, 0.85);
+  padding: 3px 9px 4px;
+  border: 2.5px solid var(--cc-outline);
+  border-radius: 10px;
+  background: var(--team);
+  box-shadow: 0 3px 0 var(--cc-outline), 0 0 16px color-mix(in srgb, var(--team) 60%, transparent);
   text-align: center;
   transform: translateX(-50%);
 }
@@ -214,23 +214,25 @@
   display: block;
   max-width: 132px;
   overflow: hidden;
-  color: #fff;
-  font: 800 10px/1.15 'Space Grotesk', system-ui, sans-serif;
+  color: var(--cc-outline);
+  font: 400 13px/1.05 'Lilita One', 'Space Grotesk', system-ui, sans-serif;
+  letter-spacing: 0.02em;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
 .cc-flag__tag small {
   display: block;
   margin-top: 1px;
-  color: var(--team);
+  color: color-mix(in srgb, var(--cc-outline) 80%, var(--team));
   font: 800 8.5px/1.2 'JetBrains Mono', monospace;
   white-space: nowrap;
 }
 
 .cc-pin__badge {
   position: absolute;
-  right: -2px;
-  top: 0;
+  right: -4px;
+  top: 16px;
+  z-index: 3;
   min-width: 18px;
   height: 18px;
   padding: 0 4px;
@@ -246,16 +248,17 @@
   position: absolute;
   left: 50%;
   top: 100%;
-  margin-top: 6px;
+  margin-top: 1px;
   transform: translateX(-50%) translateY(-4px) scale(0.92);
   white-space: nowrap;
-  padding: 3px 8px;
-  border-radius: 999px;
-  border: 1.5px solid var(--cc-ink);
-  background: #fff7e8;
-  color: var(--cc-ink);
-  font: 800 10px/1.2 'Space Grotesk', system-ui, sans-serif;
-  box-shadow: 2px 2px 0 var(--cc-ink);
+  padding: 2px 8px 3px;
+  border-radius: 8px;
+  border: 2px solid var(--cc-outline);
+  background: #2e2a6b;
+  color: #ede9ff;
+  font: 400 12px/1.2 'Lilita One', 'Space Grotesk', system-ui, sans-serif;
+  letter-spacing: 0.02em;
+  box-shadow: 0 2px 0 var(--cc-outline);
   opacity: 0;
   pointer-events: none;
   transition: opacity 180ms ease, transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -264,7 +267,7 @@
 .cc-pin[data-selected='true'] .cc-pin__label { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
 
 .cc-pin[data-selected='true'] { z-index: 5; animation: ccSelectBob 1.6s ease-in-out infinite; }
-.cc-pin[data-selected='true'] .cc-pin__body { transform: rotate(-45deg) scale(1.22) translate(2px, -2px); }
+.cc-pin[data-selected='true'] .cc-pin__art { transform: scale(1.15); }
 .cc-pin[data-dimmed='true'] { opacity: 0.32; filter: grayscale(0.6); }
 
 /* ── Clusters ──────────────────────────────────────────────────────────── */
@@ -377,23 +380,82 @@
 }
 .cc-campus-pulse span:nth-child(2) { animation-delay: 1.6s; }
 
-/* ── User location ─────────────────────────────────────────────────────── */
+/* ── User location: your student standing on a glowing ring ──────────────── */
 .cc-me {
   position: relative;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: #4ea3ff;
-  border: 3px solid #fff;
-  box-shadow: 0 0 0 2px rgba(22, 19, 31, 0.7), 0 0 16px rgba(78, 163, 255, 0.9);
+  width: 44px;
+  height: 50px;
 }
-.cc-me::before {
+.cc-me__ring {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 40px;
+  height: 14px;
+  margin-left: -20px;
+  border-radius: 50%;
+  background: rgba(255, 216, 77, 0.3);
+  border: 3px solid #ffd84d;
+  box-shadow: 0 0 18px 4px rgba(255, 216, 77, 0.6);
+}
+.cc-me__ring::after {
   content: '';
   position: absolute;
-  inset: -16px;
+  inset: -4px;
   border-radius: 50%;
-  background: rgba(78, 163, 255, 0.25);
+  border: 2px solid rgba(255, 216, 77, 0.85);
   animation: ccPing 2s ease-out infinite;
+}
+.cc-me__body {
+  position: absolute;
+  left: 50%;
+  bottom: 5px;
+  transform: translateX(-50%);
+  font-size: 32px;
+  line-height: 1;
+  filter: drop-shadow(0 3px 0 rgba(23, 20, 58, 0.5));
+}
+
+/* ── Moonlit sky: above the map, below every pin ───────────────────────── */
+.cc-sky { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.cc-sky__inner { position: absolute; inset: 0; }
+.cc-star {
+  position: absolute;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 6px #fff;
+  animation: ccTwinkle 2.4s ease-in-out infinite;
+}
+.cc-moon {
+  position: absolute;
+  right: 22px;
+  top: calc(150px + var(--cc-safe-top));
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 35%, #fffbe8, #f5e7b0 60%, #e8d48c);
+  box-shadow: 0 0 40px 12px rgba(255, 236, 170, 0.4), 0 0 120px 40px rgba(170, 150, 255, 0.22);
+}
+.cc-moon i { position: absolute; border-radius: 50%; background: rgba(200, 180, 110, 0.45); }
+.cc-cloud {
+  position: absolute;
+  display: block;
+  will-change: transform;
+  animation: ccCloudDrift 160s linear infinite;
+}
+.cc-cloud__art { display: block; width: 100%; height: auto; }
+.cc-cloud__shade { fill: #3f3a8e; }
+.cc-cloud__main { fill: #5f58b8; }
+.cc-cloud__hi { fill: #a79fff; opacity: 0.9; }
+.cc-firefly {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #fff4b8;
+  box-shadow: 0 0 10px 4px rgba(255, 220, 110, 0.75);
+  opacity: 0;
+  animation: ccFirefly 6.5s ease-in-out infinite;
 }
 
 /* ── Shockwave at a captured place ─────────────────────────────────────── */
@@ -984,9 +1046,19 @@
 }
 @keyframes ccShimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
 @keyframes ccFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@keyframes ccGemFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+@keyframes ccTwinkle { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
+@keyframes ccCloudDrift { from { transform: translateX(-80vw); } to { transform: translateX(80vw); } }
+@keyframes ccFirefly {
+  0%, 100% { opacity: 0; transform: translate(0, 0); }
+  20% { opacity: 1; }
+  50% { opacity: 0.7; transform: translate(14px, -18px); }
+  80% { opacity: 1; transform: translate(-8px, -6px); }
+}
 
 @media (prefers-reduced-motion: reduce) {
-  .cc-pin, .cc-cluster, .cc-flag__pennant, .cc-pin__halo, .cc-me::before, .cc-vs, .cc-rays,
+  .cc-pin, .cc-cluster, .cc-flag__pennant, .cc-gem__stone, .cc-pin__halo, .cc-me__ring::after, .cc-vs, .cc-rays,
+  .cc-star, .cc-cloud, .cc-firefly,
   .cc-confetti i, .cc-shock span, .cc-stamp-slam, .cc-shimmer,
   .cc-campus, .cc-campus__tag, .cc-campus-pulse span, .cc-campus-edge__icon::after,
   .cc-cover, .cc-cover__hint, .cc-datapage__shade, .cc-seal__arc, .cc-photo__holo, .cc-mrz span,
@@ -995,4 +1067,5 @@
   .cc-booklet, .cc-passport-pages { transition: none; }
   .cc-confetti, .cc-burst, .cc-splash, .cc-campus-pulse, .cc-sheet-shine, .cc-cta-ring { display: none; }
   .cc-strike { background-size: 100% 2px; }
+  .cc-firefly { opacity: 0.8; }
 }
