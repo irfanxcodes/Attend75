@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import useAppStore from '../../hooks/useAppStore'
-import useCircleWaiting from '../../hooks/useCircleWaiting'
+import { useCircleStatus } from '../../hooks/useCircleWaiting'
 import { collegeSupports } from '../../colleges/registry'
+import CircleRequestToast from './CircleRequestToast'
 
 // Pages where the tab would get in the way.
 const HIDDEN_ON = ['/app/circle', '/app/arcade', '/app/shop']
@@ -64,6 +65,7 @@ function useIsScrolling(enabled) {
  * A yellow bookmark ribbon on the right edge of the app. It tells every
  * student, free or paid, that Friend Circle exists, and shows a coral stamp
  * with a count when someone has sent them a request. Tapping it opens the page.
+ * A new request also slides in a top banner (CircleRequestToast).
  */
 export default function CircleEdgeTab() {
   const { state: { session, user } } = useAppStore()
@@ -74,12 +76,20 @@ export default function CircleEdgeTab() {
   const { pathname } = useLocation()
   const hidden = HIDDEN_ON.some((path) => pathname.startsWith(path))
   const isShown = Boolean(token) && !hidden && !isDemo && isCircleEnabled
-  const waiting = useCircleWaiting(token, pathname, isCircleEnabled && !hidden && !isDemo)
+  const { waiting, latestRequest } = useCircleStatus(token, pathname, isCircleEnabled && !hidden && !isDemo)
   const isScrolling = useIsScrolling(isShown)
 
   if (!isShown) return null
 
   return (
+    <>
+    <CircleRequestToast
+      latestRequest={latestRequest}
+      waiting={waiting}
+      collegeId={session?.collegeId}
+      rollNumber={user?.rollNumber}
+      onOpen={() => navigate('/app/circle')}
+    />
     <button
       type="button"
       onClick={() => navigate('/app/circle')}
@@ -117,5 +127,6 @@ export default function CircleEdgeTab() {
         </span>
       </span>
     </button>
+    </>
   )
 }

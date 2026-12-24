@@ -102,6 +102,20 @@ def _access_is_news(member) -> bool:
     return seen is None or (member.decided_at is not None and seen < member.decided_at)
 
 
+def _latest_request(session, roll: str) -> dict | None:
+    newest = session.query(CmrCircleFriendship).filter(
+        CmrCircleFriendship.addressee == roll,
+        CmrCircleFriendship.status == "pending",
+    ).order_by(CmrCircleFriendship.created_at.desc(), CmrCircleFriendship.id.desc()).first()
+    if newest is None:
+        return None
+    return {
+        "rollNumber": newest.requester,
+        "name": _display_name(session.get(CmrStudentRegistry, newest.requester)),
+        "sentAt": newest.created_at.isoformat(timespec="milliseconds") + "Z",
+    }
+
+
 def get_status(roll: str) -> dict:
     with SessionLocal() as session:
         member = session.get(CmrCircleMember, roll)
@@ -115,6 +129,9 @@ def get_status(roll: str) -> dict:
             # app shows the "Friend Circle unlocked" notice (mark_access_seen).
             "accessGranted": _access_is_news(member),
             "incomingRequests": incoming,
+            # Newest request waiting for this student, for the in-app "X wants
+            # to add you" banner. The app shows it once per new sentAt.
+            "latestRequest": _latest_request(session, roll) if incoming else None,
             "priceInr": CIRCLE_PRICE_INR,
         }
 

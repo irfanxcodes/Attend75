@@ -557,3 +557,24 @@ def test_seeing_the_notice_without_access_changes_nothing(circle):
     circle.mark_access_seen("C")
     with circle.SessionLocal() as s:
         assert s.get(CircleMember, "C").access_seen_at is None
+
+
+# ── "X wants to add you" banner ──────────────────────────────────────────────
+
+def test_status_names_the_newest_waiting_request(circle):
+    import time
+    assert circle.get_status("B")["latestRequest"] is None
+    _unlock(circle, "A")
+    _unlock(circle, "E")
+    circle.send_request("A", "B")
+    first = circle.get_status("B")["latestRequest"]
+    assert first["name"] == "Asha" and first["rollNumber"] == "A" and first["sentAt"].endswith("Z")
+    time.sleep(0.01)
+    circle.send_request("E", "B")
+    newest = circle.get_status("B")
+    assert newest["incomingRequests"] == 2 and newest["latestRequest"]["name"] == "Esha"
+    assert newest["latestRequest"]["sentAt"] > first["sentAt"]
+    circle.respond("B", "E", accept=True)
+    assert circle.get_status("B")["latestRequest"]["name"] == "Asha"
+    circle.respond("B", "A", accept=False)
+    assert circle.get_status("B")["latestRequest"] is None

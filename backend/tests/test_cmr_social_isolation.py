@@ -250,3 +250,12 @@ def test_circle_router_marks_access_seen_for_the_session_college(social_db, monk
     response = client.post("/circle/access-seen", json={"token": "cmr-token"})
     assert response.status_code == 200 and response.json()["data"]["accessGranted"] is False
     assert client.post("/circle/access-seen", json={"token": "nope"}).status_code == 401
+
+
+def test_cmr_status_names_the_newest_waiting_request(social_db):
+    social_db.circle.request_access("24CMR0001", "Asha Payer", None)
+    social_db.circle.admin_decide("24CMR0001", "approved")
+    assert social_db.circle.get_status("24CMR0002")["latestRequest"] is None
+    social_db.circle.send_request("24CMR0001", "24CMR0002")
+    latest = social_db.circle.get_status("24CMR0002")["latestRequest"]
+    assert latest["name"] == "Asha" and latest["rollNumber"] == "24CMR0001"
