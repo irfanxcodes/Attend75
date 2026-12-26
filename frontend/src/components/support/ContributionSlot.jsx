@@ -4,7 +4,9 @@
  *   1. The contribution card (SupportCard, unchanged)
  *   2. Club events invite
  *   3. Messages invite (signed or anonymous)
- * Cards 2 and 3 open a form that sends the post to the Attend75 team.
+ * Cards 2 and 3 show the club event and the message the admin approved, or
+ * an invite when there is none. Tapping one opens it in full, or the form to
+ * send one (it waits for the admin before it shows).
  *
  * It holds still while a finger, the mouse or keyboard focus is on it, while
  * a sheet is open, while it is off screen or the app is in the background,
@@ -17,7 +19,8 @@ import useMediaQuery from '../../hooks/useMediaQuery'
 import SupportCard from './SupportCard'
 import SlotPostSheet from './SlotPostSheet'
 import { SlotInviteCard } from './SlotInviteCards'
-import { HOLD_MS, SLIDE_MS, getSlotLookForToday } from './contributionSlotData'
+import { HOLD_MS, SLIDE_MS, getSlotLookForToday, isStillShowing } from './contributionSlotData'
+import useLivePosts from './useLivePosts'
 import './contributionSlot.css'
 
 const EASE = 'cubic-bezier(0.65, 0, 0.35, 1)'
@@ -26,7 +29,6 @@ const COUNT = NAMES.length
 
 const StillSupportCard = memo(SupportCard)
 const StillInviteCard = memo(SlotInviteCard)
-
 // Where slide i sits while slide `current` shows: 0 in view, 1 to the right, -1 to the left.
 function sideOf(i, current) {
   const d = (i - current + COUNT) % COUNT
@@ -88,6 +90,12 @@ export default function ContributionSlot() {
   const [focused, setFocused] = useState(false)
   const [modalOpen, setModalOpen] = useState(false)
   const [sheet, setSheet] = useState(null)
+  const live = useLivePosts()
+  // An event comes down at its show-until time even if the page stays open;
+  // the slot re-renders on every move, so this is checked every few seconds.
+  const posts = { event: isStillShowing(live.event) ? live.event : null, message: live.message }
+  const postsRef = useRef(posts)
+  useLayoutEffect(() => { postsRef.current = posts })
 
   const rootRef = useRef(null)
   const viewRef = useRef(null)
@@ -281,7 +289,8 @@ export default function ContributionSlot() {
     if (event.key === 'ArrowLeft') { event.preventDefault(); go(indexRef.current - 1) }
   }
 
-  const openSheet = useCallback((kind) => setSheet(kind), [])
+  const openSheet = useCallback((kind) => setSheet({ kind, mode: postsRef.current[kind] ? 'detail' : 'form' }), [])
+  const writePost = useCallback((kind) => setSheet({ kind, mode: 'form' }), [])
   const closeSheet = useCallback(() => {
     setSheet(null)
     setHovered(false)
@@ -338,8 +347,8 @@ export default function ContributionSlot() {
                 data-off={off ? '' : undefined}
               >
                 {i === 0 ? <div><StillSupportCard /></div> : null}
-                {i === 1 ? <StillInviteCard kind="event" look={look} onOpen={openSheet} /> : null}
-                {i === 2 ? <StillInviteCard kind="message" look={look} onOpen={openSheet} /> : null}
+                {i === 1 ? <StillInviteCard kind="event" look={look} post={posts.event} onOpen={openSheet} /> : null}
+                {i === 2 ? <StillInviteCard kind="message" look={look} post={posts.message} onOpen={openSheet} /> : null}
               </div>
             )
           })}
@@ -367,7 +376,13 @@ export default function ContributionSlot() {
           ))}
         </div>
       </div>
-      <SlotPostSheet kind={sheet} onClose={closeSheet} />
+      <SlotPostSheet
+        kind={sheet?.kind ?? null}
+        mode={sheet?.mode}
+        post={sheet ? posts[sheet.kind] : null}
+        onClose={closeSheet}
+        onWrite={writePost}
+      />
     </section>
   )
 }

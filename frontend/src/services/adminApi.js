@@ -276,3 +276,21 @@ export async function replyToAdminFeedback(sessionToken, feedbackId, message) {
     body: JSON.stringify({ message }),
   })
 }
+
+// ── Dashboard posts (club events and messages on the dashboard slot) ──────
+/** { pending, live, past, counts } for one college. Nothing shows to students until approved. */
+export async function fetchAdminDashboardPosts(sessionToken, collegeId = 'icfai') {
+  return requestAdminJson(`${API_BASE_URL}/admin/dashboard-posts?${collegeQuery(collegeId)}`, {
+    method: 'GET',
+    headers: authHeaders(sessionToken),
+  })
+}
+
+/** action: "approve" (show it, replacing the one shown now), "reject" or "remove". */
+export async function decideAdminDashboardPost(sessionToken, postId, action, collegeId = 'icfai') {
+  if (!['approve', 'reject', 'remove'].includes(action)) throw new AdminApiError('Unknown action.')
+  return requestAdminJson(`${API_BASE_URL}/admin/dashboard-posts/${encodeURIComponent(postId)}/${action}?${collegeQuery(collegeId)}`, {
+    method: 'POST',
+    headers: authHeaders(sessionToken),
+  })
+}

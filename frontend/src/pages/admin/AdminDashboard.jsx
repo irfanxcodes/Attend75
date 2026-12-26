@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import {
   clearAdminSession,
   fetchAdminAnalytics,
+  fetchAdminDashboardPosts,
   fetchAdminFeedbackLog,
   fetchAdminOverview,
   getCircleRequests,
@@ -132,10 +133,26 @@ function AdminDashboard() {
     return () => window.removeEventListener('keydown', closeOnEscape)
   }, [isSidebarOpen])
 
+  // Dashboard posts (club events and messages) waiting for approval on the
+  // Feedback page. Refreshed every 30s, and right after a decision.
+  const [postsWaiting, setPostsWaiting] = useState(0)
+  const refreshPostsWaiting = useCallback(() => {
+    if (!sessionToken) return
+    Promise.resolve()
+      .then(() => fetchAdminDashboardPosts(sessionToken, collegeId))
+      .then((result) => setPostsWaiting(result?.counts?.pending || 0))
+      .catch(() => {})
+  }, [sessionToken, collegeId])
+  useEffect(() => {
+    if (!sessionToken) return undefined
+    refreshPostsWaiting()
+    const timer = setInterval(refreshPostsWaiting, 30_000)
+    return () => clearInterval(timer)
+  }, [sessionToken, refreshPostsWaiting])
   // The sidebar badge is meant to read as "needs triage": the true unread
   // count across the whole table, not the length of whatever page the
-  // feedback list happens to have loaded.
-  const feedbackCount = feedbackUnreadCount
+  // feedback list happens to have loaded, plus dashboard posts to approve.
+  const feedbackCount = feedbackUnreadCount + postsWaiting
 
   // Friend Circle payments waiting for a manual check. Refreshed every 30s so
   // the badge shows up without reloading the console.
@@ -263,6 +280,8 @@ function AdminDashboard() {
               unreadCount={feedbackUnreadCount}
               onRefresh={fetchAllData}
               isLoading={isLoading}
+              collegeId={collegeId}
+              onPostsChange={refreshPostsWaiting}
             />
           ) : activeSection === 'premium-analytics' ? (
             <PremiumAnalyticsPage />

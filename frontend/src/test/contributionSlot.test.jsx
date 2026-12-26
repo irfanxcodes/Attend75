@@ -1,13 +1,14 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { MotionGlobalConfig } from 'framer-motion'
+import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const store = vi.hoisted(() => ({ user: null, session: null }))
 vi.mock('../hooks/useAppStore', () => ({
   default: () => ({ state: { session: store.session, user: store.user } }),
 }))
-const api = vi.hoisted(() => ({ submitFeedback: vi.fn() }))
-vi.mock('../services/attendanceApi', () => api)
+const api = vi.hoisted(() => ({ fetchLivePosts: vi.fn(), sendDashboardPost: vi.fn() }))
+vi.mock('../services/dashboardPostsApi', () => api)
 
 // The real contribution card calls the support API; this stand-in only needs
 // a button and the thank-you sheet it opens.
@@ -29,12 +30,13 @@ vi.mock('../components/support/SupportCard', async () => {
 
 import ContributionSlot from '../components/support/ContributionSlot'
 import { SlotInviteCard } from '../components/support/SlotInviteCards'
+import { resetLivePostsCache } from '../components/support/useLivePosts'
 import {
   HOLD_MS,
   SLIDE_MS,
   SLOT_LOOKS,
-  buildEventPost,
-  buildMessagePost,
+  eventProblem,
+  formatTimeSlot,
   getSlotLookForDay,
 } from '../components/support/contributionSlotData'
 
@@ -75,8 +77,13 @@ beforeEach(() => {
   vi.setSystemTime(new Date(DAY * 20000 + 3600000))
   store.user = { rollNumber: '24FMUCHH014040', name: 'Shaik Sameer', portalName: 'SHAIK SAMEER', authProvider: 'portal' }
   store.session = { token: 'tok' }
-  api.submitFeedback.mockReset()
-  api.submitFeedback.mockResolvedValue({ status: 'success' })
+  resetLivePostsCache()
+  // By default nothing is live and the fetch never settles, so the tests
+  // that do not care about posts see the invite cards.
+  api.fetchLivePosts.mockReset()
+  api.fetchLivePosts.mockReturnValue(new Promise(() => {}))
+  api.sendDashboardPost.mockReset()
+  api.sendDashboardPost.mockResolvedValue({ id: 1, status: 'pending' })
   document.documentElement.classList.remove('a75-touring')
 })
 afterEach(() => {
@@ -264,78 +271,210 @@ describe('ContributionSlot', () => {
   })
 })
 
-describe('posting from cards 2 and 3', () => {
-  function openCard(name) {
-    render(<ContributionSlot />)
-    fireEvent.click(screen.getByRole('button', { name: 'Show ' + (name === 'event' ? 'club events' : 'messages') }))
-    fireEvent.click(screen.getByRole('button', { name: name === 'event' ? 'Add your club event' : 'Write a message, signed or anonymous' }))
-    return screen.getByRole('dialog')
-  }
+// Day 20000 is Fri 4 Oct 2024 (see beforeEach); the event is the next day.
+const EVENT = {
+  id: 7,
+  kind: 'event',
+  club: 'Music Club',
+  title: 'Open Mic Night',
+  date: '2024-10-05',
+  startTime: '17:00',
+  endTime: '19:30',
+  place: 'Seminar Hall',
+  details: 'Bring your guitar.',
+  showUntil: new Date(DAY * 20001 + 20 * 3600000).toISOString(),
+}
+const MESSAGE = { id: 9, kind: 'message', text: 'The library AC is great now', anonymous: true, name: null, postedAt: null }
 
-  it('sends a club event to the team with the sender\'s name, and holds the slot meanwhile', async () => {
-    const dialog = openCard('event')
+function showCard(name) {
+  fireEvent.click(screen.getByRole('button', { name: 'Show ' + (name === 'event' ? 'club events' : 'messages') }))
+}
+
+function openForm(name) {
+  render(<ContributionSlot />)
+  showCard(name)
+  fireEvent.click(screen.getByRole('button', { name: name === 'event' ? 'Add your club event' : 'Write a message, signed or anonymous' }))
+  return screen.getByRole('dialog')
+}
+
+function fillEvent(dialog, overrides = {}) {
+  const values = { club: 'Music Club', title: 'Open Mic Night', date: '2024-10-05', from: '17:00', to: '19:30', where: 'Seminar Hall', ...overrides }
+  fireEvent.change(within(dialog).getByPlaceholderText('Your Club'), { target: { value: values.club } })
+  fireEvent.change(within(dialog).getByPlaceholderText('e.g. Pitch Night'), { target: { value: values.title } })
+  fireEvent.change(within(dialog).getByLabelText('Date'), { target: { value: values.date } })
+  fireEvent.change(within(dialog).getByLabelText('From'), { target: { value: values.from } })
+  fireEvent.change(within(dialog).getByLabelText(/^To/), { target: { value: values.to } })
+  fireEvent.change(within(dialog).getByPlaceholderText('e.g. Seminar Hall'), { target: { value: values.where } })
+}
+
+describe('sending a club event or a message for approval', () => {
+  it('asks for the club, date, time slot and how long it shows, then sends it for approval', async () => {
+    const dialog = openForm('event')
     expect(within(dialog).getByText('Add your club event')).toBeInTheDocument()
+    expect(within(dialog).getByText(/checks it first\. Once approved, it shows on every student/)).toBeInTheDocument()
+    // The slot holds while the form is open.
     wait(30000)
     expect(shownIndex()).toBe(1)
 
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Send event' }))
-    expect(within(dialog).getByRole('alert')).toHaveTextContent('Add the club, the event and when it is.')
-    expect(api.submitFeedback).not.toHaveBeenCalled()
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Send for approval' }))
+    expect(within(dialog).getByRole('alert')).toHaveTextContent('Add the club name.')
+    expect(api.sendDashboardPost).not.toHaveBeenCalled()
 
-    fireEvent.change(within(dialog).getByPlaceholderText('e.g. E-Cell'), { target: { value: '  E-Cell ' } })
-    fireEvent.change(within(dialog).getByPlaceholderText('e.g. Pitch Night'), { target: { value: 'Pitch Night' } })
-    fireEvent.change(within(dialog).getByPlaceholderText('Fri 26 Dec, 5 PM'), { target: { value: 'Fri 5 PM' } })
-    fireEvent.change(within(dialog).getByPlaceholderText('Seminar Hall'), { target: { value: 'Hall B' } })
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Send event' }))
+    fillEvent(dialog)
+    // By default it shows until the event ends.
+    expect(within(dialog).getByText('Shows until Sat 5 Oct, 7:30 PM once approved.')).toBeInTheDocument()
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Send for approval' }))
     await flush()
 
-    expect(api.submitFeedback).toHaveBeenCalledWith(
-      '[Club event] E-Cell · Pitch Night · When: Fri 5 PM · Where: Hall B · Roll: 24FMUCHH014040',
-      'SHAIK SAMEER',
-      'tok',
-    )
-    expect(screen.getByRole('dialog')).toHaveTextContent('Sent. Thank you!')
+    expect(api.sendDashboardPost).toHaveBeenCalledWith('tok', 'event', {
+      club: 'Music Club',
+      title: 'Open Mic Night',
+      date: '2024-10-05',
+      startTime: '17:00',
+      endTime: '19:30',
+      place: 'Seminar Hall',
+      details: null,
+      showUntil: new Date('2024-10-05T19:30').toISOString(),
+    })
+    expect(screen.getByRole('dialog')).toHaveTextContent('Sent for approval')
+  })
+
+  it('lets the student pick their own show-until time', async () => {
+    const dialog = openForm('event')
+    fillEvent(dialog, { to: '' })
+    fireEvent.click(within(dialog).getByLabelText('Pick a time'))
+    const until = within(dialog).getByLabelText('Show it until', { selector: 'input' })
+    // Prefilled with the end of the event day, since there is no end time.
+    expect(until).toHaveValue('2024-10-05T23:59')
+    fireEvent.change(until, { target: { value: '2024-10-05T12:00' } })
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Send for approval' }))
+    await flush()
+    expect(api.sendDashboardPost).toHaveBeenCalledWith('tok', 'event', expect.objectContaining({
+      endTime: null,
+      showUntil: new Date('2024-10-05T12:00').toISOString(),
+    }))
+  })
+
+  it('checks the time slot and the show-until time', () => {
+    const base = { club: 'A', title: 'B', date: '2024-10-05', startTime: '17:00', endTime: '', untilMode: 'end', until: '' }
+    const now = new Date('2024-10-04T10:00').getTime()
+    expect(eventProblem(base, now)).toBeNull()
+    expect(eventProblem({ ...base, date: '2024-10-03' }, now)).toBe('The event date has already passed.')
+    expect(eventProblem({ ...base, startTime: '' }, now)).toBe('Add the start time.')
+    expect(eventProblem({ ...base, endTime: '16:00' }, now)).toBe('The end time should be after the start time.')
+    expect(eventProblem({ ...base, date: '2024-10-04', endTime: '09:00', startTime: '08:00' }, now)).toBe('This event has already ended.')
+    expect(eventProblem({ ...base, untilMode: 'pick', until: '2024-10-04T09:00' }, now)).toBe('The show-until time should be later than now.')
+    expect(eventProblem({ ...base, untilMode: 'pick', until: '2025-01-01T09:00' }, now)).toBe('It can show for at most 60 days.')
+    // 60 days ahead, until late that day, is fine; a day later is not.
+    expect(eventProblem({ ...base, date: '2024-12-03', untilMode: 'pick', until: '2024-12-03T23:59' }, now)).toBeNull()
+    expect(eventProblem({ ...base, date: '2024-12-04' }, now)).toBe('Events can be at most 60 days away.')
+    expect(formatTimeSlot('11:00', '13:30')).toBe('11 AM – 1:30 PM')
+    expect(formatTimeSlot('17:00', '19:30')).toBe('5–7:30 PM')
+    expect(formatTimeSlot('09:15', '')).toBe('9:15 AM')
   })
 
   it('sends an anonymous message without a name', async () => {
-    const dialog = openCard('message')
+    const dialog = openForm('message')
     fireEvent.click(within(dialog).getByLabelText('Anonymous'))
-    expect(within(dialog).getByText('Your name is not sent with this message.')).toBeInTheDocument()
-    fireEvent.change(within(dialog).getByPlaceholderText("Say what's on your mind"), { target: { value: 'The library AC is great now' } })
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Send message' }))
+    expect(within(dialog).getByText("Your name won't be shown or saved with this message.")).toBeInTheDocument()
+    fireEvent.change(within(dialog).getByPlaceholderText("Say what's on your mind"), { target: { value: '  The library AC is great now ' } })
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Send for approval' }))
     await flush()
-    expect(api.submitFeedback).toHaveBeenCalledWith('[Anonymous message] The library AC is great now', null, 'tok')
+    expect(api.sendDashboardPost).toHaveBeenCalledWith('tok', 'message', { text: 'The library AC is great now', anonymous: true })
   })
 
-  it('sends a signed message with the name, and shows the error if sending fails', async () => {
-    api.submitFeedback.mockRejectedValueOnce(new Error('Unable to save feedback'))
-    const dialog = openCard('message')
-    expect(within(dialog).getByText('Sent as SHAIK SAMEER.')).toBeInTheDocument()
+  it('sends a signed message, and shows the error if sending fails', async () => {
+    api.sendDashboardPost.mockRejectedValueOnce(new Error('You have 3 posts waiting for the team.'))
+    const dialog = openForm('message')
+    expect(within(dialog).getByText('Shown as SHAIK SAMEER.')).toBeInTheDocument()
     fireEvent.change(within(dialog).getByPlaceholderText("Say what's on your mind"), { target: { value: 'Hello' } })
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Send message' }))
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Send for approval' }))
     await flush()
-    expect(within(dialog).getByRole('alert')).toHaveTextContent('Unable to save feedback')
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Send message' }))
+    expect(within(dialog).getByRole('alert')).toHaveTextContent('You have 3 posts waiting for the team.')
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Send for approval' }))
     await flush()
-    expect(api.submitFeedback).toHaveBeenLastCalledWith('[Message] Hello', 'SHAIK SAMEER', 'tok')
+    expect(api.sendDashboardPost).toHaveBeenLastCalledWith('tok', 'message', { text: 'Hello', anonymous: false })
   })
 
-  it('sends demo posts without a token or roll number', async () => {
+  it('asks guests to log in instead of posting', () => {
     store.user = { rollNumber: 'DEMO123', name: 'Guest', authProvider: 'demo' }
-    const dialog = openCard('event')
-    fireEvent.change(within(dialog).getByPlaceholderText('e.g. E-Cell'), { target: { value: 'Music Club' } })
-    fireEvent.change(within(dialog).getByPlaceholderText('e.g. Pitch Night'), { target: { value: 'Open mic' } })
-    fireEvent.change(within(dialog).getByPlaceholderText('Fri 26 Dec, 5 PM'), { target: { value: 'Today' } })
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Send event' }))
-    await flush()
-    expect(api.submitFeedback).toHaveBeenCalledWith('[Club event] Music Club · Open mic · When: Today', 'Guest', null)
+    render(
+      <MemoryRouter initialEntries={['/app/dashboard']}>
+        <Routes>
+          <Route path="/app/dashboard" element={<ContributionSlot />} />
+          <Route path="/login" element={<p>Login page</p>} />
+        </Routes>
+      </MemoryRouter>,
+    )
+    showCard('event')
+    fireEvent.click(screen.getByRole('button', { name: 'Add your club event' }))
+    const dialog = screen.getByRole('dialog')
+    expect(dialog).toHaveTextContent('Log in to add your club event')
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Log in' }))
+    expect(screen.getByText('Login page')).toBeInTheDocument()
+    expect(api.sendDashboardPost).not.toHaveBeenCalled()
+    expect(api.fetchLivePosts).toHaveBeenCalledWith({ token: null, collegeId: 'icfai' })
   })
 })
 
-describe('post text', () => {
-  it('keeps each field on one line and within its limit', () => {
-    const text = buildEventPost({ club: 'A\n\nB', title: 'x'.repeat(200), when: ' now ', where: '', details: '' }, '')
-    expect(text).toBe(`[Club event] A B · ${'x'.repeat(80)} · When: now`)
-    expect(buildMessagePost({ text: ' hi ', anonymous: false })).toBe('[Message] hi')
+describe('approved posts on the cards', () => {
+  async function renderWith(posts) {
+    api.fetchLivePosts.mockResolvedValue(posts)
+    render(<ContributionSlot />)
+    await flush()
+  }
+
+  it('shows the approved event and message instead of the invites', async () => {
+    await renderWith({ event: EVENT, message: MESSAGE })
+    expect(api.fetchLivePosts).toHaveBeenCalledWith({ token: 'tok', collegeId: 'icfai' })
+    const event = screen.getByRole('button', { name: /^Club event: Open Mic Night, Music Club, Sat 5 Oct · 5–7:30 PM/, hidden: true })
+    expect(event).toHaveAttribute('data-live')
+    expect(event).toHaveTextContent('Open Mic Night')
+    const message = screen.getByRole('button', { name: 'Anonymous message: The library AC is great now', hidden: true })
+    expect(message).toHaveTextContent('The library AC is great now')
+    expect(screen.queryByRole('button', { name: 'Add your club event', hidden: true })).toBeNull()
+  })
+
+  it('opens the event in full, with a way to add your own', async () => {
+    await renderWith({ event: EVENT, message: null })
+    showCard('event')
+    fireEvent.click(screen.getByRole('button', { name: /^Club event: Open Mic Night/ }))
+    await flush()
+    const dialog = screen.getByRole('dialog')
+    for (const text of ['Music Club', 'Open Mic Night', 'Sat 5 Oct', '5–7:30 PM', 'Seminar Hall', 'Bring your guitar.']) {
+      expect(dialog).toHaveTextContent(text)
+    }
+    fireEvent.click(within(dialog).getByRole('button', { name: '+ Add your club event' }))
+    expect(within(screen.getByRole('dialog')).getByPlaceholderText('Your Club')).toBeInTheDocument()
+  })
+
+  it('opens an anonymous message without a name', async () => {
+    await renderWith({ event: null, message: MESSAGE })
+    showCard('message')
+    fireEvent.click(screen.getByRole('button', { name: /^Anonymous message:/ }))
+    await flush()
+    const dialog = screen.getByRole('dialog')
+    expect(dialog).toHaveTextContent('Anonymous note')
+    expect(dialog).toHaveTextContent('The library AC is great now')
+  })
+
+  it('goes back to the invite once the event is past its show-until time', async () => {
+    await renderWith({ event: { ...EVENT, showUntil: new Date(DAY * 20000 + 1800000).toISOString() }, message: null })
+    expect(screen.getByRole('button', { name: 'Add your club event', hidden: true })).not.toHaveAttribute('data-live')
+  })
+
+  it('renders an approved event and message in every look', () => {
+    for (const look of SLOT_LOOKS) {
+      const { unmount } = render(
+        <>
+          <SlotInviteCard kind="event" look={look} post={EVENT} />
+          <SlotInviteCard kind="message" look={look} post={{ ...MESSAGE, anonymous: false, name: 'SHAIK SAMEER' }} />
+        </>,
+      )
+      expect(screen.getByRole('button', { name: /^Club event: Open Mic Night/ })).toHaveTextContent('Open Mic Night')
+      const message = screen.getByRole('button', { name: 'Message from SHAIK SAMEER: The library AC is great now' })
+      expect(message).toHaveTextContent('SHAIK SAMEER')
+      unmount()
+    }
   })
 })

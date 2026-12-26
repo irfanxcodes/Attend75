@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { parseAdminSession, replyToAdminFeedback, updateAdminFeedbackStatus } from '../../services/adminApi'
+import DashboardPostsPanel from './DashboardPostsPanel'
 
 function computeTimeAgo(timestamp) {
   if (!timestamp) return ''
@@ -31,7 +32,7 @@ function getInitials(name) {
 
 const avatarColors = ['#FF5B5B', '#FF916C', '#6CB4FF', '#4EF0A0', '#A78BFA', '#FFB23E', '#F472B6', '#34D399']
 
-function FeedbackPage({ feedback: initialFeedback, totalCount, unreadCount: unreadCountProp, onRefresh, isLoading }) {
+function FeedbackPage({ feedback: initialFeedback, totalCount, unreadCount: unreadCountProp, onRefresh, isLoading, collegeId = 'icfai', onPostsChange }) {
   const [items, setItems] = useState(initialFeedback || [])
   const [filter, setFilter] = useState('all')
   const [updatingId, setUpdatingId] = useState(null)
@@ -145,6 +146,9 @@ function FeedbackPage({ feedback: initialFeedback, totalCount, unreadCount: unre
           ))}
         </div>
       </div>
+
+      {/* Club events and messages for the dashboard, waiting for approval */}
+      <DashboardPostsPanel collegeId={collegeId} onChange={onPostsChange} />
 
       {/* KPI Row */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">

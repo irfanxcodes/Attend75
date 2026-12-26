@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 const api = vi.hoisted(() => ({
   clearAdminSession: vi.fn(),
   fetchAdminAnalytics: vi.fn(),
+  fetchAdminDashboardPosts: vi.fn(),
   fetchAdminFeedbackLog: vi.fn(),
   fetchAdminOverview: vi.fn(),
   getCircleRequests: vi.fn(),
@@ -38,6 +39,7 @@ describe('admin college switch', () => {
     api.fetchAdminOverview.mockImplementation(async (_token, collegeId) => overviewFor(collegeId))
     api.fetchAdminAnalytics.mockImplementation(async (_token, collegeId) => ({ collegeId }))
     api.fetchAdminFeedbackLog.mockResolvedValue({ items: [], totalCount: 0, unreadCount: 0 })
+    api.fetchAdminDashboardPosts.mockResolvedValue({ pending: [], live: [], past: [], counts: { pending: 0, live: 0 } })
     api.getCircleRequests.mockImplementation(async (_status, _q, collegeId) => ({ requests: collegeId === 'cmr' ? [{}, {}] : [] }))
     window.localStorage.clear()
   })
@@ -60,6 +62,7 @@ describe('admin college switch', () => {
     expect(api.fetchAdminOverview).toHaveBeenLastCalledWith('admin-token', 'cmr')
     expect(api.fetchAdminAnalytics).toHaveBeenLastCalledWith('admin-token', 'cmr')
     expect(api.fetchAdminFeedbackLog).toHaveBeenLastCalledWith('admin-token', expect.objectContaining({ collegeId: 'cmr' }))
+    expect(api.fetchAdminDashboardPosts).toHaveBeenLastCalledWith('admin-token', 'cmr')
     expect(screen.getByText('CMR Engineering College')).toBeTruthy()
     expect(window.localStorage.getItem('attend75.admin.college')).toBe('cmr')
   })

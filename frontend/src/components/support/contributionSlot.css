@@ -200,6 +200,21 @@
   font: 900 9px/1 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   letter-spacing: 0.14em;
 }
+.cs-tix-quote {
+  font-size: clamp(14px, 4vw, 15.5px);
+  font-weight: 700;
+  line-height: 1.25;
+}
+/* An approved event's date on the ticket stub. */
+.cs-badge-date small {
+  margin: 0;
+  font: 900 9.5px/1 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  letter-spacing: 0.16em;
+}
+.cs-badge-date b {
+  margin: 3px 0 2px;
+  font: 700 40px/1 Georgia, serif;
+}
 .cs-slide:not([data-off]) .cs-badge {
   animation: cs-pop 520ms cubic-bezier(0.34, 1.56, 0.64, 1) 380ms both;
 }
@@ -273,6 +288,34 @@
 }
 .cs-slide:not([data-off]) .cs-space-tag {
   animation: cs-tag 480ms cubic-bezier(0.34, 1.56, 0.64, 1) 380ms both;
+}
+/* On a live post the tag sits at the bottom, clear of the post's own text. */
+.cs-space-tag-live {
+  top: auto;
+  bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.cs-space-tag-live::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: cs-blink 1.6s ease-in-out infinite;
+}
+.cs-space-title-live {
+  font-size: clamp(15px, 4.6vw, 18px);
+  line-height: 1.08;
+}
+.cs-space-quote {
+  margin-top: 7px;
+  margin-bottom: 9px;
+  color: #fff;
+  font-size: 13.5px;
+  font-weight: 800;
+  line-height: 1.3;
 }
 @media (max-width: 340px) {
   .cs-space-tag { display: none; }
@@ -366,6 +409,11 @@
   text-align: center;
   transform: rotate(12deg);
 }
+.cs-stamp-date span:first-child {
+  font-size: 20px;
+  line-height: 1;
+  letter-spacing: 0;
+}
 .cs-slide:not([data-off]) .cs-stamp {
   animation: cs-stamp 420ms cubic-bezier(0.2, 0.9, 0.3, 1.2) 420ms both;
 }
@@ -376,6 +424,20 @@
   box-shadow: 2px 2px 0 #16131f;
   color: #16131f;
 }
+
+/* Long text from a post: cut at a fixed number of lines. These come after
+   the look rules above, so they win over their `display: block`. */
+.cs-clamp-1,
+.cs-clamp-2,
+.cs-clamp-3 {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.cs-clamp-1 { -webkit-line-clamp: 1; line-clamp: 1; }
+.cs-clamp-2 { -webkit-line-clamp: 2; line-clamp: 2; }
+.cs-clamp-3 { -webkit-line-clamp: 3; line-clamp: 3; }
 
 /* ---------- Motion ---------- */
 @keyframes cs-spin {
@@ -393,6 +455,9 @@
   from { transform: rotate(-8deg) scale(1.7); opacity: 0; }
   to { transform: rotate(12deg) scale(1); opacity: 1; }
 }
+@keyframes cs-blink {
+  50% { opacity: 0.25; }
+}
 @keyframes cs-nudge {
   50% { transform: translateX(3px); }
 }
@@ -407,6 +472,7 @@
   .cs-card:active { transform: none; }
   .cs-ring,
   .cs-note,
+  .cs-space-tag-live::before,
   .cs-space-btn i,
   .cs-slide:not([data-off]) .cs-badge,
   .cs-slide:not([data-off]) .cs-space-tag,
