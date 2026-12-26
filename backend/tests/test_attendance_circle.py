@@ -372,7 +372,7 @@ def test_opening_the_dashboard_saves_attendance_for_friends_through_the_real_fet
     monkeypatch.setattr(auth_service.session_store, "get", lambda token: record)
     monkeypatch.setattr(auth_service, "_run_with_session_lock", lambda rec, fn: fn())
     monkeypatch.setattr(auth_service, "_run_with_portal_session_refresh", lambda rec, fn, operation_name=None: fn())
-    monkeypatch.setattr(auth_service, "_run_with_network_retry", lambda fn: fn())
+    monkeypatch.setattr(auth_service, "_run_with_network_retry", lambda fn, **_: fn())
     monkeypatch.setattr(auth_service, "_resolve_semester_usage_context", lambda payload, sid: ("10", "Semester - V"))
     monkeypatch.setattr(auth_service, "_resolve_semester_label", lambda payload: "Semester - V")
     monkeypatch.setattr(auth_service, "observe_scrape", lambda **kw: None)

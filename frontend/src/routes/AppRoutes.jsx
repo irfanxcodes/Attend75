@@ -8,7 +8,7 @@ import Splash from '../pages/Splash'
 const isRollNumber = (value, roll) => !value || String(value).trim().toUpperCase() === String(roll || '').trim().toUpperCase()
 import DashboardSkeleton from '../components/skeleton/DashboardSkeleton'
 import { parseAdminSession } from '../services/adminApi'
-import { fetchAttendance, fetchSessionStatus, isApiReachable, loginWithFirebase } from '../services/attendanceApi'
+import { fetchAttendance, fetchPortalHealth, fetchSessionStatus, loginWithFirebase } from '../services/attendanceApi'
 import { fetchRestoredCmrAttendance } from '../services/cmrAttendanceRefresh'
 import { subscribeToFirebaseAuthState } from '../services/firebaseAuth'
 import {
@@ -47,8 +47,11 @@ const Shop = lazy(() => import('../pages/Shop'))
 // a few seconds online; with no usable connection it never answers.
 const SAVED_SESSION_WAIT_MS = 8000
 // After that, how long a quick check that our own server answers may take.
-// No answer means no usable internet.
+// No answer means no usable internet. The same check says whether students'
+// requests just found the college portal unreachable.
 const CONNECTION_PROBE_TIMEOUT_MS = 4000
+// While waiting on a slow portal, ask again this often whether it is down.
+const PORTAL_HEALTH_POLL_MS = 4000
 // With internet but a slow college portal, keep waiting up to this long
 // (from app start) for real data before opening with the saved copy. In
 // production 99% of session checks finish in under 3s.
@@ -59,6 +62,15 @@ const SLOW_PORTAL_MAX_WAIT_MS = 60000
 const DASHBOARD_PATHS = ['/loading', '/dashboard', '/app', '/app/dashboard']
 
 const SLOW_PORTAL_MESSAGE = 'Your college portal is slow right now. Still loading your latest attendance…'
+// Shown on the dashboard after opening with the copy saved on this device.
+const PORTAL_DOWN_NOTICE = 'Your college portal is down right now. Showing your last saved attendance.'
+const PORTAL_DOWN_NO_COPY_NOTICE = "Your college portal is down right now. Your attendance will show once it's back."
+const PORTAL_TOO_SLOW_NOTICE = 'Your college portal is too slow right now. Showing your last saved attendance.'
+
+function portalNotice(reason, hasSavedAttendance) {
+  if (reason === 'portal-down') return hasSavedAttendance ? PORTAL_DOWN_NOTICE : PORTAL_DOWN_NO_COPY_NOTICE
+  return hasSavedAttendance ? PORTAL_TOO_SLOW_NOTICE : ''
+}
 
 function RouteFallback({ message = 'Loading page...', notice = '' }) {
   const path = window.location.pathname.replace(/\/+$/, '') || '/'
@@ -243,7 +255,9 @@ function AppRoutes() {
     // the server can't be reached, so a student without internet sees their
     // last data instead of the login page. Any later request that finds the
     // session expired still logs them out.
-    const restoreSavedSession = () => {
+    // `reason` is 'portal-down' or 'portal-slow' when the portal, not the
+    // internet, is the problem; the dashboard then says why the data is old.
+    const restoreSavedSession = (reason = null) => {
       if (!isActive || isSettled) return
       isSettled = true
       actions.setAuthSession({
@@ -264,13 +278,26 @@ function AppRoutes() {
         programSn: persistedSession.programSn || null,
       })
       // No saved attendance: show an empty dashboard rather than sample data.
-      const cachedAttendance = loadAttendanceSnapshot(persistedSession) || { subjects: [], feasibility: null }
+      const savedAttendance = loadAttendanceSnapshot(persistedSession)
+      const cachedAttendance = savedAttendance || { subjects: [], feasibility: null }
       actions.setAttendanceData(cachedAttendance, persistedSession, { restoredFromSnapshot: true })
+      if (reason) actions.setError(portalNotice(reason, Boolean(savedAttendance)))
       setAuthBootstrapComplete(true)
     }
 
     const hasSavedSession = Boolean(persistedSession && persistedSession.token)
     let slowPortalCapId = null
+    let portalPollId = null
+    const collegeId = persistedSession?.collegeId
+    // Keep asking whether the portal is down while the session check waits.
+    const pollPortalHealth = () => {
+      portalPollId = window.setTimeout(async () => {
+        const { portalStatus } = await fetchPortalHealth(collegeId, CONNECTION_PROBE_TIMEOUT_MS)
+        if (!isActive || isSettled) return
+        if (portalStatus === 'down') restoreSavedSession('portal-down')
+        else pollPortalHealth()
+      }, PORTAL_HEALTH_POLL_MS)
+    }
     const bootstrapTimeoutId = window.setTimeout(async () => {
       if (!isActive) return
       if (!hasSavedSession || isSettled) {
@@ -278,18 +305,24 @@ function AppRoutes() {
         return
       }
       // The session check hasn't answered. Find out why before using saved
-      // data: if our server answers, the internet works and only the college
-      // portal is slow, so keep waiting for real data. If it doesn't answer,
-      // the connection is unusable and the saved data is the best we have.
-      const online = await isApiReachable(CONNECTION_PROBE_TIMEOUT_MS)
+      // data. If our server doesn't answer, the connection is unusable and the
+      // saved data is the best we have. If it says the college portal can't be
+      // reached, waiting won't help either. Otherwise the portal is only slow,
+      // so keep waiting for real data.
+      const { reachable, portalStatus } = await fetchPortalHealth(collegeId, CONNECTION_PROBE_TIMEOUT_MS)
       if (!isActive || isSettled) return
-      if (!online) {
+      if (!reachable) {
         restoreSavedSession()
         return
       }
+      if (portalStatus === 'down') {
+        restoreSavedSession('portal-down')
+        return
+      }
       setIsPortalSlow(true)
+      pollPortalHealth()
       // Don't wait forever on a portal that never answers.
-      slowPortalCapId = window.setTimeout(restoreSavedSession, SLOW_PORTAL_MAX_WAIT_MS - SAVED_SESSION_WAIT_MS)
+      slowPortalCapId = window.setTimeout(() => restoreSavedSession('portal-slow'), SLOW_PORTAL_MAX_WAIT_MS - SAVED_SESSION_WAIT_MS)
     }, hasSavedSession ? SAVED_SESSION_WAIT_MS : 10000)
 
     if (hasSavedSession && typeof navigator !== 'undefined' && navigator.onLine === false) {
@@ -298,7 +331,7 @@ function AppRoutes() {
     } else if (hasSavedSession) {
       // Validate the token with the server in the background
       fetchSessionStatus(persistedSession.token)
-        .then(async ({ status, expiresAt, name: serverName, collegeId: serverCollegeId }) => {
+        .then(async ({ status, portalStatus, expiresAt, name: serverName, collegeId: serverCollegeId }) => {
           if (!isActive || isSettled) return
 
           if (status === 'linked' || status === 'unknown') {
@@ -363,6 +396,9 @@ function AppRoutes() {
               actions.setAttendanceData(freshCmrAttendance.attendanceData, restoredSession)
             } else if (cachedAttendance) {
               actions.setAttendanceData(cachedAttendance, persistedSession, { restoredFromSnapshot: true })
+            }
+            if (status === 'unknown' && portalStatus === 'down') {
+              actions.setError(portalNotice('portal-down', Boolean(cachedAttendance)))
             }
 
             setAuthBootstrapComplete(true)
@@ -431,6 +467,7 @@ function AppRoutes() {
       isActive = false
       window.clearTimeout(bootstrapTimeoutId)
       window.clearTimeout(slowPortalCapId)
+      window.clearTimeout(portalPollId)
       if (cleanupRef.current) {
         cleanupRef.current()
       }

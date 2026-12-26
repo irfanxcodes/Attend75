@@ -7,6 +7,8 @@ from fastapi.responses import JSONResponse
 
 from models.schemas import ApiResponse, AttendanceHistoryRequest, AttendanceRequest, FeatureUsageEventRequest, LoginRequest, MidExamRequest, RatingRequest, SessionStatusRequest
 from scrapers.portal_scraper import PortalAuthenticationError, PortalNetworkError
+from colleges.registry import normalize_college_id
+from services import portal_health
 from services.auth_service import (
     calculate_attendance_streak,
     fetch_attendance_for_semester,
@@ -23,6 +25,25 @@ from services.auth_service import (
 
 router = APIRouter(tags=["auth"])
 logger = logging.getLogger(__name__)
+
+
+@router.get("/portal/health")
+async def portal_health_status(college: str | None = None):
+    """What our server last saw of the college portal, from real student
+    traffic. Answers at once and never contacts the portal, so the app can ask
+    while a slow session check is still running."""
+    try:
+        college_id = normalize_college_id(college)
+    except ValueError:
+        return JSONResponse(
+            status_code=400,
+            content={"status": "error", "error_code": "INVALID_COLLEGE", "message": "The selected college is not recognized."},
+        )
+    return JSONResponse(
+        content={"status": "success", "message": "Portal health", "data": {"college_id": college_id, **portal_health.status(college_id)}},
+        headers={"Cache-Control": "no-store"},
+    )
+
 
 
 @router.get("/portal-status")

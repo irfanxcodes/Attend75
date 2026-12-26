@@ -17,6 +17,7 @@ _logger = logging.getLogger(__name__)
 from services.feature_usage_event_service import get_user_mails_sent_count, record_feature_usage_event
 from services.feature_usage_metrics import observe_history_open, observe_marks_open, observe_sync_attendance
 from services.scraper_metrics import observe_scrape
+from services import portal_health
 from services.session_store import session_store
 from services.student_registry_service import get_known_display_name, refresh_student_snapshot, register_student_login
 from services.crypto_service import credential_crypto_service
@@ -301,7 +302,12 @@ def _prefetch_marks_after_login(record, semester_id: str | None) -> None:
         return
 
 
-def _run_with_network_retry(operation):
+# A portal that can't be reached at all gets one retry (through the next
+# proxy) instead of the full count: each try waits out a ~10 s connect timeout.
+_UNREACHABLE_RETRY_ATTEMPTS = 2
+
+
+def _run_with_network_retry(operation, on_unreachable=None):
     attempts = _portal_operation_retry_attempts()
     backoff = _portal_operation_retry_backoff_seconds()
     last_error = None
@@ -313,7 +319,10 @@ def _run_with_network_retry(operation):
             last_error = exc
             if not getattr(exc, "retriable", True):
                 raise
-            if attempt >= attempts:
+            unreachable = portal_health.is_unreachable_error(exc)
+            if unreachable and on_unreachable is not None:
+                on_unreachable()
+            if attempt >= attempts or (unreachable and attempt >= _UNREACHABLE_RETRY_ATTEMPTS):
                 raise
             _logger.warning(
                 "[retry] Network error on attempt %d/%d [%s] — retrying with next proxy/worker",
@@ -720,11 +729,14 @@ def fetch_attendance_for_semester(token: str, semester_id: str | None, program_i
                         semester_id=semester_id,
                         program_id=program_id,
                         force_refresh=force_refresh,
-                    )
+                    ),
+                    on_unreachable=lambda: portal_health.record_unreachable(record.college_id),
                 ),
                 operation_name="fetch_attendance_for_semester"
             )
         )
+        if force_refresh:
+            portal_health.record_ok(record.college_id)
         observe_scrape(success=True, duration_ms=(time.perf_counter() - started) * 1000)
         resolved_id, resolved_label = _resolve_semester_usage_context(payload, semester_id)
         observe_sync_attendance(semester_id=resolved_id, semester_label=resolved_label, college_id=getattr(record, "college_id", None))
@@ -1007,19 +1019,35 @@ def get_session_status(token: str) -> dict:
     if record is None:
         return {"session_status": "expired"}
 
+    # Another request just found the portal unreachable: say so at once
+    # rather than making this student wait out the same timeouts.
+    if portal_health.is_down(record.college_id):
+        return {
+            "session_status": "unknown",
+            "portal_status": "down",
+            "college_id": record.college_id,
+            **_name_payload(record),
+            **session_store.expiry_payload(record),
+        }
+
     started = time.perf_counter()
     try:
         _run_with_session_lock(
             record,
             lambda: _run_with_portal_session_refresh(
                 record,
-                lambda: _run_with_network_retry(lambda: record.scraper.fetch_attendance_for_semester(force_refresh=True)),
+                lambda: _run_with_network_retry(
+                    lambda: record.scraper.fetch_attendance_for_semester(force_refresh=True),
+                    on_unreachable=lambda: portal_health.record_unreachable(record.college_id),
+                ),
                 operation_name="get_session_status",
             ),
         )
+        portal_health.record_ok(record.college_id)
         observe_scrape(success=True, duration_ms=(time.perf_counter() - started) * 1000)
         return {
             "session_status": "linked",
+            "portal_status": "up",
             "college_id": record.college_id,
             **_name_payload(record),
             **session_store.expiry_payload(record),
@@ -1030,6 +1058,7 @@ def get_session_status(token: str) -> dict:
                        failure_stage=getattr(exc, "stage", None), retriable=getattr(exc, "retriable", None))
         return {
             "session_status": "unknown",
+            "portal_status": "down" if portal_health.is_unreachable_error(exc) else "unknown",
             "college_id": record.college_id,
             **_name_payload(record),
             **session_store.expiry_payload(record),

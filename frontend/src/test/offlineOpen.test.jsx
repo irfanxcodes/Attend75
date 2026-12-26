@@ -3,7 +3,7 @@ import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import AppRoutes from '../routes/AppRoutes'
 import { AppStateProvider, useAppState } from '../store/AppStateProvider'
-import { fetchAttendance, fetchSessionStatus, isApiReachable } from '../services/attendanceApi'
+import { fetchAttendance, fetchPortalHealth, fetchSessionStatus } from '../services/attendanceApi'
 import {
   clearOfflineCopies,
   isOfflineError,
@@ -15,7 +15,7 @@ import { clearAllCachedData } from '../services/sessionPersistence'
 vi.mock('../services/attendanceApi', () => ({
   fetchAttendance: vi.fn(),
   fetchSessionStatus: vi.fn(),
-  isApiReachable: vi.fn(),
+  fetchPortalHealth: vi.fn(),
   loginWithFirebase: vi.fn(),
   revokeSession: vi.fn(),
 }))
@@ -26,8 +26,13 @@ vi.mock('../services/firebaseAuth', () => ({
 vi.mock('../services/cmrAttendanceRefresh', () => ({ fetchRestoredCmrAttendance: vi.fn() }))
 
 function SubjectNames() {
-  const { attendance } = useAppState()
-  return <div>{attendance.subjects.map((s) => s.name).join(', ') || 'no subjects'}</div>
+  const { attendance, ui } = useAppState()
+  return (
+    <>
+      <div>{attendance.subjects.map((s) => s.name).join(', ') || 'no subjects'}</div>
+      {ui.error ? <p role="alert">{ui.error}</p> : null}
+    </>
+  )
 }
 vi.mock('../components/layout/AppLayout', () => ({ default: () => <div>app opened<SubjectNames /></div> }))
 vi.mock('../pages/Login', () => ({ default: () => <div>login page</div> }))
@@ -99,7 +104,7 @@ describe('opening the app without internet', () => {
   it('opens with the saved session when the check hangs and the server is unreachable', async () => {
     saveSessionWithAttendance()
     fetchSessionStatus.mockReturnValue(new Promise(() => {}))
-    isApiReachable.mockResolvedValue(false)
+    fetchPortalHealth.mockResolvedValue({ reachable: false, portalStatus: 'unknown' })
     vi.useFakeTimers({ shouldAdvanceTime: true })
     try {
       renderApp()
@@ -115,7 +120,7 @@ describe('opening the app without internet', () => {
     saveSessionWithAttendance()
     let answerSessionCheck
     fetchSessionStatus.mockReturnValue(new Promise((resolve) => { answerSessionCheck = resolve }))
-    isApiReachable.mockResolvedValue(true)
+    fetchPortalHealth.mockResolvedValue({ reachable: true, portalStatus: 'unknown' })
     fetchAttendance.mockResolvedValue({
       attendanceData: { subjects: [{ id: 'bs', name: 'Fresh Strategy', totalClasses: 25, attendedClasses: 21 }] },
       selectedSemester: '12',
@@ -139,7 +144,7 @@ describe('opening the app without internet', () => {
   it('opens with the saved copy if a slow portal never answers', async () => {
     saveSessionWithAttendance()
     fetchSessionStatus.mockReturnValue(new Promise(() => {}))
-    isApiReachable.mockResolvedValue(true)
+    fetchPortalHealth.mockResolvedValue({ reachable: true, portalStatus: 'unknown' })
     vi.useFakeTimers({ shouldAdvanceTime: true })
     try {
       renderApp()
@@ -148,9 +153,64 @@ describe('opening the app without internet', () => {
       await vi.advanceTimersByTimeAsync(2000)
       expect(await screen.findByText('app opened')).toBeInTheDocument()
       expect(screen.getByText('Business Strategy')).toBeInTheDocument()
+      expect(screen.getByRole('alert')).toHaveTextContent('too slow right now. Showing your last saved attendance')
     } finally {
       vi.useRealTimers()
     }
+  })
+
+  it("opens with the saved copy and says so when the college portal can't be reached", async () => {
+    saveSessionWithAttendance()
+    fetchSessionStatus.mockReturnValue(new Promise(() => {}))
+    fetchPortalHealth.mockResolvedValue({ reachable: true, portalStatus: 'down' })
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    try {
+      renderApp()
+      await vi.advanceTimersByTimeAsync(8000)
+      expect(await screen.findByText('app opened')).toBeInTheDocument()
+      expect(screen.getByText('Business Strategy')).toBeInTheDocument()
+      expect(screen.getByRole('alert')).toHaveTextContent('Your college portal is down right now. Showing your last saved attendance.')
+      expect(screen.queryByText(/college portal is slow/i)).not.toBeInTheDocument()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('stops waiting as soon as the portal is found unreachable', async () => {
+    saveSessionWithAttendance()
+    fetchSessionStatus.mockReturnValue(new Promise(() => {}))
+    fetchPortalHealth
+      .mockResolvedValueOnce({ reachable: true, portalStatus: 'unknown' })
+      .mockResolvedValue({ reachable: true, portalStatus: 'down' })
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    try {
+      renderApp()
+      await vi.advanceTimersByTimeAsync(9000)
+      expect(await screen.findByText(/college portal is slow/i)).toBeInTheDocument()
+      await vi.advanceTimersByTimeAsync(4500)
+      expect(await screen.findByText('app opened')).toBeInTheDocument()
+      expect(screen.getByRole('alert')).toHaveTextContent('college portal is down right now')
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('says the portal is down when the session check reports it', async () => {
+    saveSessionWithAttendance()
+    fetchSessionStatus.mockResolvedValue({ status: 'unknown', portalStatus: 'down', expiresAt: null, collegeId: 'icfai' })
+    renderApp()
+    expect(await screen.findByText('app opened')).toBeInTheDocument()
+    expect(screen.getByText('Business Strategy')).toBeInTheDocument()
+    expect(screen.getByRole('alert')).toHaveTextContent('Your college portal is down right now. Showing your last saved attendance.')
+    expect(fetchAttendance).not.toHaveBeenCalled()
+  })
+
+  it('says attendance will show later when the portal is down and nothing was saved', async () => {
+    window.localStorage.setItem('attend75.persistedSession', JSON.stringify(SAVED_SESSION))
+    fetchSessionStatus.mockResolvedValue({ status: 'unknown', portalStatus: 'down', expiresAt: null, collegeId: 'icfai' })
+    renderApp()
+    expect(await screen.findByText('app opened')).toBeInTheDocument()
+    expect(screen.getByRole('alert')).toHaveTextContent("Your attendance will show once it's back.")
   })
 
   it('shows fresh attendance, not the saved copy, when online', async () => {
@@ -166,6 +226,7 @@ describe('opening the app without internet', () => {
     renderApp()
     expect(await screen.findByText('Fresh Strategy')).toBeInTheDocument()
     expect(fetchAttendance).toHaveBeenCalledWith({ token: 'saved-token', semesterId: '12', programId: null })
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 
   it('opens without sample data when no attendance was saved', async () => {

@@ -96,8 +96,15 @@ async function fetchWithTimeout(url, options = {}, timeoutMs = 10000, callerSign
   }
 }
 
+// The college portal's own site can't be reached ("This site can't be
+// reached" in a browser), so nothing on our side can load fresh data.
+export const PORTAL_DOWN_MESSAGE = 'Your college portal is down right now. Try again in a little while.'
+
 function buildFriendlyMessage(endpoint, code, fallbackMessage) {
   const normalizedCode = (code || '').trim().toUpperCase()
+  if (normalizedCode === 'PORTAL_DOWN' || normalizedCode === 'PORTAL_OFFLINE') {
+    return PORTAL_DOWN_MESSAGE
+  }
 
   // Portal down/unreachable — same message regardless of endpoint
   if (normalizedCode === 'PORTAL_UNREACHABLE') {
@@ -300,7 +307,8 @@ export function isSessionExpiredError(error) {
 export function isPortalDownError(error) {
   if (!error) return false
   const code = (error?.code || '').toUpperCase()
-  return code === 'PORTAL_UNREACHABLE' || code === 'PORTAL_TIMEOUT' || code === 'DATA_FETCH_FAILED' || code === 'NETWORK_ERROR'
+  return code === 'PORTAL_UNREACHABLE' || code === 'PORTAL_TIMEOUT' || code === 'PORTAL_DOWN' || code === 'PORTAL_OFFLINE'
+    || code === 'DATA_FETCH_FAILED' || code === 'NETWORK_ERROR'
 }
 
 export function isFirebaseAuthError(error) {
@@ -468,6 +476,8 @@ export async function fetchSessionStatus(token) {
     const data = await parseApiResponse(response, 'session-status')
     return {
       status: data?.session_status || 'unknown',
+      // 'down' when the college portal itself can't be reached.
+      portalStatus: data?.portal_status || 'unknown',
       expiresAt: data?.session_expires_at || null,
       name: data?.student_name || null,
       collegeId: normalizeCollegeId(data?.college_id || DEFAULT_COLLEGE_ID),
@@ -486,6 +496,33 @@ export async function isApiReachable(timeoutMs = 4000) {
     return response.ok
   } catch {
     return false
+  }
+}
+
+/**
+ * What our server last saw of the college portal, without contacting it:
+ * { reachable, portalStatus }. `reachable` is false when our own server
+ * doesn't answer (no usable internet). `portalStatus` is 'down' when
+ * students' requests just found the portal unreachable, else 'up' or 'unknown'.
+ */
+export async function fetchPortalHealth(collegeId, timeoutMs = 4000) {
+  const college = encodeURIComponent(normalizeCollegeId(collegeId || DEFAULT_COLLEGE_ID))
+  let response
+  try {
+    response = await fetchWithTimeout(`${API_BASE_URL}/portal/health?college=${college}`, { cache: 'no-store' }, timeoutMs)
+  } catch {
+    return { reachable: false, portalStatus: 'unknown' }
+  }
+  // Our server answered but can't say (an older server without this check).
+  if (response.status === 400 || response.status === 404) return { reachable: true, portalStatus: 'unknown' }
+  // Our server itself is failing, like /health failing before.
+  if (!response.ok) return { reachable: false, portalStatus: 'unknown' }
+  try {
+    const body = await response.json()
+    const status = body?.data?.portal_status
+    return { reachable: true, portalStatus: status === 'down' || status === 'up' ? status : 'unknown' }
+  } catch {
+    return { reachable: true, portalStatus: 'unknown' }
   }
 }
 

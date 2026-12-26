@@ -162,7 +162,7 @@ def test_session_check_stays_signed_in_when_the_portal_is_down(saved_db, monkeyp
 
     record.scraper.fetch_attendance_for_semester = portal_says_expired
     record.scraper.login_error = PortalNetworkError("portal down", code="PORTAL_UNREACHABLE")
-    monkeypatch.setattr(auth_service, "_run_with_network_retry", lambda op: op())
+    monkeypatch.setattr(auth_service, "_run_with_network_retry", lambda op, **_: op())
     result = auth_service.get_session_status(record.token)
     assert result["session_status"] == "unknown"
     assert store.get(record.token) is not None

@@ -24,6 +24,32 @@ def _student_name_from_cookie(raw_value: str, roll_number: str) -> str | None:
         return None
     return name
 
+
+# The Lambda proxy gives up on a portal connection after about 10 s and answers
+# with its own coded error instead of a portal page. That reply after a full
+# connect wait is the "This site can't be reached" case: the portal is down,
+# not slow, so retrying through another proxy will not help.
+_PROXY_CONNECT_WAIT_SECONDS = 8.0
+
+
+def _proxy_could_not_reach_portal(response) -> bool:
+    if response is None or int(getattr(response, "status_code", 0) or 0) < 500:
+        return False
+    elapsed = getattr(response, "elapsed", None)
+    if elapsed is None or elapsed.total_seconds() < _PROXY_CONNECT_WAIT_SECONDS:
+        return False
+    try:
+        body = response.json()
+    except Exception:
+        return False
+    return (
+        isinstance(body, dict)
+        and body.get("contract_version") == 1
+        and body.get("success") is False
+        and body.get("code") == "INTERNAL_ERROR"
+    )
+
+
 class PortalScraper:
     def __init__(self, session: requests.Session | None = None, base_url: str | None = None, db_session = None):
         # Called once the portal has accepted the credentials, before the slower
@@ -3469,6 +3495,15 @@ class PortalScraper:
             status_code = int(getattr(getattr(exc, "response", None), "status_code", 0) or 0)
             is_retriable = status_code >= 500 or status_code == 0
             code_suffix = f"HTTP_{status_code}" if status_code else "HTTP_ERROR"
+
+            if _proxy_could_not_reach_portal(getattr(exc, "response", None)):
+                return PortalNetworkError(
+                    f"{message_prefix}: college portal is not responding (the proxy could not connect)",
+                    code=f"{upper_stage}_PORTAL_DOWN",
+                    stage=upper_stage,
+                    retriable=True,
+                    http_status=502,
+                )
 
             # 502 from Lambda during POST_LOGIN_NAVIGATION means a Lambda timeout
             # (Lambda returns 502 when it times out). Treat this as a timeout,
