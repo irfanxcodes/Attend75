@@ -82,6 +82,7 @@ def init_database() -> None:
     from db.models import advertisement  # noqa: F401
     from db.models import jewel_box  # noqa: F401
     from db.models import city  # noqa: F401
+    from db.models import dashboard_post  # noqa: F401
     from db.models import study_compilation  # noqa: F401
     from db.models import portal_session  # noqa: F401
     from db.models import app_session  # noqa: F401
