@@ -37,7 +37,8 @@ export const getCircleStatus = ({ token }) => get('/circle/status', { token })
 export const markCircleAccessSeen = ({ token }) => post('/circle/access-seen', { token })
 export const requestCircleAccess = ({ token, payerName, utrReference }) =>
   post('/circle/request-access', { token, payer_name: payerName, utr_reference: utrReference || null })
-// [{ id, name, relation: 'none' | 'requested' | 'incoming' | 'friends', classmate }]
+// [{ id, name, relation: 'none' | 'requested' | 'incoming' | 'friends',
+//    group: 'batch' (same program and year, IBS) | 'class' (same section, CMR) | null }]
 export const discoverPeople = ({ token, q = '' }) => get('/circle/discover', { token, q }).then((d) => d.people)
 export const getCircle = ({ token }) => get('/circle/friends', { token })
 export const getCircleRequests = ({ token }) => get('/circle/requests', { token }).then((d) => d.requests)

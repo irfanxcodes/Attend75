@@ -22,6 +22,11 @@ const UPI_ID = '7780615656@ybl'
 // roll number (as did search results before ids).
 const personRef = (person) => (person.id ? { personId: person.id } : { rollNumber: person.rollNumber })
 
+// How a search result is related to you: "batch" is the same program and year
+// (IBS), "class" the same section (CMR). Older servers only sent `classmate`.
+const GROUP_LABEL = { batch: 'Your batch', class: 'Your class' }
+const groupLabel = (person) => GROUP_LABEL[person.group] || (person.group === undefined && person.classmate ? 'Your class' : null)
+
 function attendanceTone(percent) {
   if (percent == null) return { bg: '#3A3550', fg: '#CFC5E8' }
   if (percent >= 75) return { bg: '#4EF0A0', fg: INK }
@@ -344,7 +349,7 @@ function DiscoverTab({ token, collegeId, canSend, setError, onChanged, onAccept,
           className="min-w-0 flex-1 bg-transparent text-[14px] text-[#F7F4FF] outline-none placeholder:text-[#CFC5E8]/60" />
       </div>
       {!ready ? (
-        <p className="px-1 text-[12px] text-[#CFC5E8]">Type at least 2 letters to search everyone at your college. Your classmates show first.</p>
+        <p className="px-1 text-[12px] text-[#CFC5E8]">Type at least 2 letters to search everyone at your college.</p>
       ) : people === null ? <Spinner /> : people.length === 0 ? (
         <p className="px-1 text-[13px] text-[#CFC5E8]">Nobody with that name has used Attend75 yet.</p>
       ) : (
@@ -355,7 +360,7 @@ function DiscoverTab({ token, collegeId, canSend, setError, onChanged, onAccept,
               <Avatar name={p.name} />
               <div className="min-w-0 flex-1">
                 <p className="truncate font-['Space_Grotesk'] text-[14px] font-bold">{p.name}</p>
-                {p.classmate ? <p className="text-[11px] font-semibold opacity-60">Your class</p> : null}
+                {groupLabel(p) ? <p className="text-[11px] font-semibold opacity-60">{groupLabel(p)}</p> : null}
               </div>
               {p.relation === 'none' ? (
                 <button type="button" onClick={() => add(p)}

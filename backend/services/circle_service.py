@@ -4,7 +4,8 @@ Friend Circle: student search, friend requests, and paid circles.
 Rules:
 - Anyone can search every student at their college by name. Search shows
   names only, never attendance or roll numbers (results carry an opaque id,
-  see circle_ids), and classmates come first.
+  see circle_ids). Students of the same program and year ("your batch") come
+  first.
 - Sending a request and viewing the circle need paid access. A free student
   who is asked can accept or decline without paying.
 - The person asked decides. Attendance is visible only between accepted friends,
@@ -89,11 +90,29 @@ def _pair(session, a: str, b: str) -> CircleFriendship | None:
     ).first()
 
 
-def _same_class(viewer: StudentRegistry | None, other: StudentRegistry) -> bool:
+_JOINED = re.compile(r"^(\d{2})")
+
+
+def _joining_year(roll) -> str | None:
+    """'24FMUCHH014040' -> '24'. IBS roll numbers start with the year the student joined."""
+    match = _JOINED.match(str(roll or "").strip())
+    return match.group(1) if match else None
+
+
+def _same_batch(viewer, other) -> bool:
+    """
+    Same program and the same year of joining. The saved semester is not used:
+    it changes only when a student logs in, so for anyone who has not opened
+    the app since the term changed it is a term behind. Roll numbers that do
+    not start with a year fall back to comparing the saved semester.
+    """
     if viewer is None or not viewer.program or viewer.program != other.program:
         return False
-    mine, theirs = semester_number(viewer.current_semester), semester_number(other.current_semester)
-    return mine is not None and mine == theirs
+    mine, theirs = _joining_year(viewer.roll_number), _joining_year(other.roll_number)
+    if mine and theirs:
+        return mine == theirs
+    a, b = semester_number(viewer.current_semester), semester_number(other.current_semester)
+    return a is not None and a == b
 
 
 # ── Status and access ───────────────────────────────────────────────────────
@@ -192,8 +211,9 @@ def _match_rank(name: str, q: str) -> int:
 def discover(roll: str, query: str | None) -> list[dict]:
     """
     Search everyone at the college by name. Free for everyone; names only.
-    Classmates come first, then names that start with the search. A student
-    with no name on file shows up, by roll number, only for their classmates.
+    Your batch (same program, same year of joining) comes first, then names
+    that start with the search. A student with no name on file shows up, by
+    roll number, only for their batch.
     """
     q = (query or "").strip().lower()
     if len(q) < MIN_SEARCH_CHARS:
@@ -223,23 +243,26 @@ def discover(roll: str, query: str | None) -> list[dict]:
             pairs[pair.addressee if pair.requester == roll else pair.requester] = pair
         ranked = []
         for other in candidates:
-            classmate = _same_class(me, other)
+            group = "batch" if _same_batch(me, other) else None
             name = _real_name(other)
-            if name is None and not classmate:
+            if name is None and group is None:
                 continue
             name = name or other.roll_number
             if q not in name.lower():
                 continue
-            ranked.append(((not classmate, _match_rank(name, q), name.lower()), other.roll_number, name, classmate))
+            ranked.append(((group is None, _match_rank(name, q), name.lower()), other.roll_number, name, group))
         ranked.sort()
         return [
             {
                 "id": person_id(COLLEGE_ID, other_roll),
                 "name": name,
                 "relation": _relation(pairs.get(other_roll), roll),
-                "classmate": classmate,
+                # "batch": same program and year. `classmate` is kept for app
+                # versions from before `group`.
+                "group": group,
+                "classmate": group is not None,
             }
-            for _, other_roll, name, classmate in ranked[:DISCOVER_LIMIT]
+            for _, other_roll, name, group in ranked[:DISCOVER_LIMIT]
         ]
 
 

@@ -87,8 +87,9 @@ def test_cmr_friend_circle_is_separate_and_open_to_all_of_cmr(social_db):
 
     assert [person["name"] for person in circle.discover("24CMR0001", "bil")] == ["Bilal"]
     # Chitra is in another section: found too, after classmates.
+    assert circle.discover("24CMR0001", "bil")[0]["group"] == "class"
     chitra = circle.discover("24CMR0001", "chi")
-    assert [(p["name"], p["classmate"]) for p in chitra] == [("Chitra", False)]
+    assert [(p["name"], p["group"], p["classmate"]) for p in chitra] == [("Chitra", None, False)]
     assert roll_from_person_id("cmr", chitra[0]["id"]) == "24CMR0003"
     assert roll_from_person_id("icfai", chitra[0]["id"]) is None
     # The ICFAI student with the same roll number never shows up at CMR.
@@ -107,6 +108,15 @@ def test_cmr_friend_circle_is_separate_and_open_to_all_of_cmr(social_db):
         assert session.query(CmrCircleFriendship).count() == 1
         assert session.query(CircleMember).count() == 0
         assert session.query(CircleFriendship).count() == 0
+
+
+def test_cmr_your_class_is_the_section_even_when_a_saved_semester_is_old(social_db):
+    with social_db.Session() as session:
+        # Bilal last logged in a term ago; his section is the same as Asha's.
+        session.get(CmrStudentRegistry, "24CMR0002").current_semester = "III Year I Semester"
+        session.commit()
+    found = social_db.circle.discover("24CMR0001", "bil")
+    assert [(p["name"], p["group"]) for p in found] == [("Bilal", "class")]
 
 
 def test_cmr_arcade_has_a_separate_leaderboard_and_scores(social_db):

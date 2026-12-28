@@ -94,7 +94,7 @@ def test_search_is_free_names_only_and_open_to_the_whole_college(circle):
     assert circle.discover("A", "il")[0]["classmate"] is True
     # Names only: no attendance, and an opaque id instead of the roll number.
     everyone = circle.discover("A", "il") + chitra + dev
-    assert all(set(f) == {"id", "name", "relation", "classmate"} for f in everyone)
+    assert all(set(f) == {"id", "name", "relation", "group", "classmate"} for f in everyone)
     assert [roll_from_person_id("icfai", f["id"]) for f in everyone] == ["B", "C", "D"]
     assert found == []
 
@@ -123,6 +123,33 @@ def test_search_lists_classmates_first_then_names_that_start_with_it(circle):
         ("Nisha Shah", False),                   # a later word starts with it
         ("Ayesha", False),                       # inside a word
     ]
+
+
+def test_your_batch_uses_the_year_in_the_roll_number_not_the_saved_semester(circle):
+    """
+    The bug: "Your class" compared the semester saved at each student's last
+    login, so batchmates who had not opened the app since the new term were
+    left out. The year in the roll number does not go out of date.
+    """
+    _add_students(circle, [
+        ("24FMUCHH014059", "Ibran Ansari", BBA, "Semester - VI"),        # logged in this term
+        ("24FMUCHH011111", "Mohammed Sameer", BBA, "Semester - V"),      # last seen a term ago
+        ("24FMUCHH011112", "Mohammed Sameer Khan", BBA, "Semester - VI"),
+        ("24FMUCHH011113", "Mohammed Sameeruddin", BBA, "RRG - III"),     # a re-registration term
+        ("24FMUCHH011114", "Mohammed Sameer Ali", BBA, None),             # no semester saved
+        ("23FMUCHH000999", "Mohammed Sameer Pasha", BBA, "Semester - VI"),  # a senior, last seen in their Semester VI
+        ("24BCAHH0003333", "Mohammed Sameer Rao", "BCA", "Semester - VI"),  # same year, other program
+    ])
+    found = circle.discover("24FMUCHH014059", "mohammed sameer")
+    assert [(f["name"], f["group"]) for f in found] == [
+        ("Mohammed Sameer", "batch"),
+        ("Mohammed Sameer Ali", "batch"),
+        ("Mohammed Sameer Khan", "batch"),
+        ("Mohammed Sameeruddin", "batch"),
+        ("Mohammed Sameer Pasha", None),
+        ("Mohammed Sameer Rao", None),
+    ]
+    assert [f["classmate"] for f in found] == [True, True, True, True, False, False]
 
 
 def test_search_returns_at_most_twenty_and_treats_symbols_as_text(circle):

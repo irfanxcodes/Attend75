@@ -105,21 +105,34 @@ describe('Friend Circle', () => {
     expect(api.sendFriendRequest).not.toHaveBeenCalled()
   })
 
-  it('searches everyone at the college and marks classmates', async () => {
+  it('searches everyone at the college and marks your batch', async () => {
     api.getCircleStatus.mockResolvedValue(status('approved'))
     api.getCircle.mockResolvedValue(overview({ locked: false, incoming: [] }))
     api.discoverPeople.mockResolvedValue([
-      { id: 'p_1', name: 'Sana Rao', relation: 'none', classmate: true },
-      { id: 'p_2', name: 'Sana Ali', relation: 'none', classmate: false },
+      { id: 'p_1', name: 'Sana Rao', relation: 'none', group: 'batch', classmate: true },
+      { id: 'p_2', name: 'Sana Ali', relation: 'none', group: null, classmate: false },
     ])
     renderPage()
-    expect(await screen.findByText('Type at least 2 letters to search everyone at your college. Your classmates show first.')).toBeTruthy()
+    expect(await screen.findByText('Type at least 2 letters to search everyone at your college.')).toBeTruthy()
     fireEvent.change(screen.getByPlaceholderText('Search anyone by name'), { target: { value: 'sana' } })
     expect(await screen.findByText('Sana Ali')).toBeTruthy()
     expect(screen.getByText('PEOPLE')).toBeTruthy()
-    expect(screen.getAllByText('Your class')).toHaveLength(1)
-    expect(screen.getByText('Sana Rao').parentElement.textContent).toContain('Your class')
-    expect(screen.getByText('Sana Ali').parentElement.textContent).not.toContain('Your class')
+    expect(screen.getAllByText('Your batch')).toHaveLength(1)
+    expect(screen.getByText('Sana Rao').parentElement.textContent).toContain('Your batch')
+    expect(screen.getByText('Sana Ali').parentElement.textContent).toBe('Sana Ali')
+    expect(screen.queryByText('Your class')).toBeNull()
+  })
+  it('marks your class at CMR, and reads the older classmate flag', async () => {
+    api.getCircleStatus.mockResolvedValue(status('approved'))
+    api.getCircle.mockResolvedValue(overview({ locked: false, incoming: [] }))
+    api.discoverPeople.mockResolvedValue([
+      { id: 'p_1', name: 'Ravi Teja', relation: 'none', group: 'class', classmate: true },
+      { id: 'p_2', name: 'Ravi Kumar', relation: 'none', classmate: true },
+    ])
+    renderPage()
+    fireEvent.change(await screen.findByPlaceholderText('Search anyone by name'), { target: { value: 'ravi' } })
+    expect(await screen.findByText('Ravi Kumar')).toBeTruthy()
+    expect(screen.getAllByText('Your class')).toHaveLength(2)
   })
   it('says when nobody with that name has used Attend75', async () => {
     api.getCircleStatus.mockResolvedValue(status('none'))

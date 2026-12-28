@@ -6,7 +6,6 @@ row is queried by this module.
 
 from __future__ import annotations
 
-import re
 from datetime import datetime, timedelta
 
 from sqlalchemy import func, or_
@@ -23,24 +22,12 @@ MIN_SEARCH_CHARS = 2
 MAX_PENDING_SENT = 20
 SEND_LOCKED_MESSAGE = "Unlock Friend Circle to send friend requests."
 _MAX_NAME = 80
-_ROMAN = {"I": 1, "II": 2, "III": 3, "IV": 4, "V": 5, "VI": 6, "VII": 7, "VIII": 8, "IX": 9, "X": 10}
 
 
 class CmrCircleError(Exception):
     def __init__(self, message: str, status_code: int = 400):
         super().__init__(message)
         self.status_code = status_code
-
-
-def _semester_number(label: str | None) -> int | None:
-    text = re.sub(r"(?i)semester|sem|year", "", str(label or "")).strip(" -.")
-    numbers = re.findall(r"\d+", text)
-    if numbers:
-        return int(numbers[-1])
-    for token in reversed(text.upper().split()):
-        if token in _ROMAN:
-            return _ROMAN[token]
-    return None
 
 
 def _real_name(student) -> str | None:
@@ -54,16 +41,18 @@ def _display_name(student: CmrStudentRegistry | None) -> str:
     return _real_name(student) or student.roll_number
 
 
-def _same_class(viewer: CmrStudentRegistry | None, other: CmrStudentRegistry) -> bool:
+def _same_class(viewer: CmrStudentRegistry | None, other) -> bool:
+    """
+    Same program and section. CMR sections name the branch, batch and letter
+    ("CSE [2024-2028]-E"), so they are enough on their own. The saved semester
+    is not used: it changes only when a student logs in, so for anyone who has
+    not opened the app since the term changed it is a term behind.
+    """
     if viewer is None:
         return False
     if not viewer.program or viewer.program != other.program:
         return False
-    if not viewer.section or viewer.section != other.section:
-        return False
-    mine = _semester_number(viewer.current_semester)
-    theirs = _semester_number(other.current_semester)
-    return mine is not None and mine == theirs
+    return bool(viewer.section) and viewer.section == other.section
 
 
 def _is_approved(session, roll: str) -> bool:
@@ -186,9 +175,9 @@ def _match_rank(name: str, q: str) -> int:
 def discover(roll: str, query: str | None) -> list[dict]:
     """
     Search everyone at CMR by name; names only, never roll numbers or
-    attendance. Classmates come first, then names that start with the search.
-    A student with no name on file shows up, by roll number, only for their
-    classmates.
+    attendance. Your class (same section) comes first, then names that start
+    with the search. A student with no name on file shows up, by roll number,
+    only for their class.
     """
     q = (query or "").strip().lower()
     if len(q) < MIN_SEARCH_CHARS:
@@ -219,23 +208,26 @@ def discover(roll: str, query: str | None) -> list[dict]:
             pairs[other] = pair
         ranked = []
         for other in candidates:
-            classmate = _same_class(viewer, other)
+            group = "class" if _same_class(viewer, other) else None
             name = _real_name(other)
-            if name is None and not classmate:
+            if name is None and group is None:
                 continue
             name = name or other.roll_number
             if q not in name.lower():
                 continue
-            ranked.append(((not classmate, _match_rank(name, q), name.lower()), other.roll_number, name, classmate))
+            ranked.append(((group is None, _match_rank(name, q), name.lower()), other.roll_number, name, group))
         ranked.sort()
         return [
             {
                 "id": person_id(COLLEGE_ID, other_roll),
                 "name": name,
                 "relation": _relation(pairs.get(other_roll), roll),
-                "classmate": classmate,
+                # "class": same section. `classmate` is kept for app versions
+                # from before `group`.
+                "group": group,
+                "classmate": group is not None,
             }
-            for _, other_roll, name, classmate in ranked[:DISCOVER_LIMIT]
+            for _, other_roll, name, group in ranked[:DISCOVER_LIMIT]
         ]
 
 
