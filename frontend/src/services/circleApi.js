@@ -1,5 +1,9 @@
 /**
  * Friend Circle API client.
+ *
+ * Search covers everyone at the student's college. Its results name people by
+ * an opaque `id`, never a roll number; send that id back as `personId`. The
+ * friends and requests lists still use `rollNumber`.
  */
 const configuredApiBaseUrl = String(import.meta.env.VITE_API_BASE_URL || '').trim()
 
@@ -33,9 +37,13 @@ export const getCircleStatus = ({ token }) => get('/circle/status', { token })
 export const markCircleAccessSeen = ({ token }) => post('/circle/access-seen', { token })
 export const requestCircleAccess = ({ token, payerName, utrReference }) =>
   post('/circle/request-access', { token, payer_name: payerName, utr_reference: utrReference || null })
-export const discoverClassmates = ({ token, q = '' }) => get('/circle/discover', { token, q }).then((d) => d.people)
+// [{ id, name, relation: 'none' | 'requested' | 'incoming' | 'friends', classmate }]
+export const discoverPeople = ({ token, q = '' }) => get('/circle/discover', { token, q }).then((d) => d.people)
 export const getCircle = ({ token }) => get('/circle/friends', { token })
 export const getCircleRequests = ({ token }) => get('/circle/requests', { token }).then((d) => d.requests)
-export const sendFriendRequest = ({ token, rollNumber }) => post('/circle/friend-request', { token, roll_number: rollNumber })
-export const respondToRequest = ({ token, rollNumber, accept }) => post('/circle/respond', { token, roll_number: rollNumber, accept })
+// Pass `personId` for someone found in search, or `rollNumber` from the friends and requests lists.
+export const sendFriendRequest = ({ token, personId, rollNumber }) =>
+  post('/circle/friend-request', { token, person_id: personId, roll_number: rollNumber })
+export const respondToRequest = ({ token, rollNumber, personId, accept }) =>
+  post('/circle/respond', { token, roll_number: rollNumber, person_id: personId, accept })
 export const removeFriend = ({ token, rollNumber }) => post('/circle/remove', { token, roll_number: rollNumber })

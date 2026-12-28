@@ -1,9 +1,10 @@
 """
-Friend Circle: classmate search, friend requests, and paid circles.
+Friend Circle: student search, friend requests, and paid circles.
 
 Rules:
-- Anyone can search classmates by name. Search shows names only, never
-  attendance, and is limited to the viewer's own program and semester.
+- Anyone can search every student at their college by name. Search shows
+  names only, never attendance or roll numbers (results carry an opaque id,
+  see circle_ids), and classmates come first.
 - Sending a request and viewing the circle need paid access. A free student
   who is asked can accept or decline without paying.
 - The person asked decides. Attendance is visible only between accepted friends,
@@ -15,14 +16,16 @@ import logging
 import re
 from datetime import datetime
 
-from sqlalchemy import or_
+from sqlalchemy import func, or_
 
 from db.models.circle import CircleFriendship, CircleMember
 from db.models.student_registry import StudentRegistry
 from db.session import SessionLocal
+from services.circle_ids import person_id, resolve_person
 
 logger = logging.getLogger(__name__)
 
+COLLEGE_ID = "icfai"
 CIRCLE_PRICE_INR = 49  # shown on the paywall; change here to reprice
 DISCOVER_LIMIT = 20
 MIN_SEARCH_CHARS = 2
@@ -49,10 +52,14 @@ def semester_number(label: str | None) -> int | None:
     return _ROMAN.get(text.upper())
 
 
+def _real_name(row) -> str | None:
+    name = (row.display_name or "").strip()
+    return name if name and name.upper() != row.roll_number.strip().upper() else None
+
+
 def _display_name(row: StudentRegistry) -> str:
     """The student's real name, or their roll number when we have no name on file."""
-    name = (row.display_name or "").strip()
-    return name if name and name.upper() != row.roll_number.strip().upper() else row.roll_number
+    return _real_name(row) or row.roll_number
 
 
 def _is_approved(session, roll: str) -> bool:
@@ -174,18 +181,39 @@ def _relation(pair: CircleFriendship | None, roll: str) -> str:
     return "requested" if pair.requester == roll else "incoming"
 
 
+def _match_rank(name: str, q: str) -> int:
+    """0: the name starts with the search, 1: a later word does, 2: it is inside a word."""
+    lower = name.lower()
+    if lower.startswith(q):
+        return 0
+    return 1 if any(word.startswith(q) for word in lower.split()) else 2
+
+
 def discover(roll: str, query: str | None) -> list[dict]:
-    """Search classmates by name. Free for everyone; names only."""
+    """
+    Search everyone at the college by name. Free for everyone; names only.
+    Classmates come first, then names that start with the search. A student
+    with no name on file shows up, by roll number, only for their classmates.
+    """
     q = (query or "").strip().lower()
     if len(q) < MIN_SEARCH_CHARS:
         return []
     with SessionLocal() as session:
         me = session.get(StudentRegistry, roll)
-        if me is None or not me.program:
+        if me is None:
             return []
-        candidates = session.query(StudentRegistry).filter(
-            StudentRegistry.program == me.program,
+        # Only the columns needed, filtered in SQL: the college has thousands of students.
+        candidates = session.query(
+            StudentRegistry.roll_number,
+            StudentRegistry.display_name,
+            StudentRegistry.program,
+            StudentRegistry.current_semester,
+        ).filter(
             StudentRegistry.roll_number != roll,
+            or_(
+                func.lower(StudentRegistry.display_name).contains(q, autoescape=True),
+                func.lower(StudentRegistry.roll_number).contains(q, autoescape=True),
+            ),
         ).all()
         # One query for all of this student's pairs, instead of one per match.
         pairs = {}
@@ -193,33 +221,45 @@ def discover(roll: str, query: str | None) -> list[dict]:
             or_(CircleFriendship.requester == roll, CircleFriendship.addressee == roll)
         ):
             pairs[pair.addressee if pair.requester == roll else pair.requester] = pair
-        results = []
+        ranked = []
         for other in candidates:
-            if not _same_class(me, other):
+            classmate = _same_class(me, other)
+            name = _real_name(other)
+            if name is None and not classmate:
                 continue
-            name = _display_name(other)
+            name = name or other.roll_number
             if q not in name.lower():
                 continue
-            relation = _relation(pairs.get(other.roll_number), roll)
-            results.append({"rollNumber": other.roll_number, "name": name, "relation": relation})
-        results.sort(key=lambda r: r["name"].lower())
-        return results[:DISCOVER_LIMIT]
+            ranked.append(((not classmate, _match_rank(name, q), name.lower()), other.roll_number, name, classmate))
+        ranked.sort()
+        return [
+            {
+                "id": person_id(COLLEGE_ID, other_roll),
+                "name": name,
+                "relation": _relation(pairs.get(other_roll), roll),
+                "classmate": classmate,
+            }
+            for _, other_roll, name, classmate in ranked[:DISCOVER_LIMIT]
+        ]
 
 
 def send_request(roll: str, target: str) -> dict:
     """
-    Ask a classmate to join your circle. Needs paid access. Notifies them by push.
-    Answering a request someone already sent you is accepting, so it is free.
+    Ask anyone at the college to join your circle. Needs paid access. Notifies
+    them by push. `target` is a search id or a roll number. Answering a request
+    someone already sent you is accepting, so it is free.
     """
-    target = (target or "").strip()
+    target = resolve_person(COLLEGE_ID, target)
     if not target or target.lower() == roll.lower():
-        raise CircleError("Pick a classmate to add.")
+        raise CircleError("Pick someone to add.")
     notify_name = None
     with SessionLocal() as session:
         me = session.get(StudentRegistry, roll)
         other = session.get(StudentRegistry, target)
-        if other is None or not _same_class(me, other):
-            raise CircleError("That classmate is not available.", 404)
+        if me is None:
+            raise CircleError("Your profile is not set up yet. Log in again.", 404)
+        if other is None:
+            raise CircleError("That student is not available.", 404)
         pair = _pair(session, roll, target)
         if pair is not None:
             if pair.status == "accepted":
@@ -273,6 +313,7 @@ def _notify_request(addressee: str, requester: str, requester_name: str) -> None
 
 
 def respond(roll: str, requester: str, accept: bool) -> dict:
+    requester = resolve_person(COLLEGE_ID, requester)
     with SessionLocal() as session:
         pair = session.query(CircleFriendship).filter(
             CircleFriendship.requester == requester,
@@ -290,6 +331,7 @@ def respond(roll: str, requester: str, accept: bool) -> dict:
 
 
 def remove_friend(roll: str, other: str) -> dict:
+    other = resolve_person(COLLEGE_ID, other)
     with SessionLocal() as session:
         pair = _pair(session, roll, other)
         if pair is not None and pair.status == "accepted":

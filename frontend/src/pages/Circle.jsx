@@ -6,7 +6,7 @@ import { INK, SectionTitle } from '../components/profile/ProfileStickers'
 import useAppStore from '../hooks/useAppStore'
 import { isStale, timeAgo } from '../utils/timeAgo'
 import {
-  discoverClassmates,
+  discoverPeople,
   getCircle,
   getCircleStatus,
   markCircleAccessSeen,
@@ -17,6 +17,10 @@ import {
 } from '../services/circleApi'
 
 const UPI_ID = '7780615656@ybl'
+
+// Someone from search carries an opaque id; someone from the requests list a
+// roll number (as did search results before ids).
+const personRef = (person) => (person.id ? { personId: person.id } : { rollNumber: person.rollNumber })
 
 function attendanceTone(percent) {
   if (percent == null) return { bg: '#3A3550', fg: '#CFC5E8' }
@@ -119,7 +123,7 @@ function Paywall({ status, token, onChanged, reason, onClose }) {
         {reason && <p className="mt-2 rounded-lg bg-white/60 px-2.5 py-1.5 text-[13px] font-semibold">{reason}</p>}
         <h2 className="mt-1 font-['Space_Grotesk'] text-[22px] font-bold leading-tight">Friend Circle</h2>
         <ul className="mt-2 space-y-1.5 text-[13px]">
-          <li>• Send friend requests to classmates</li>
+          <li>• Send friend requests to anyone at your college</li>
           <li>• See your friends&apos; attendance side by side</li>
           <li>• Friends only join when they accept</li>
         </ul>
@@ -242,7 +246,7 @@ function CircleTab({ token, data, status, onChanged, setError }) {
       {data.friends.length === 0 ? (
         <div className="rounded-xl border-2 border-dashed border-white/20 p-5 text-center">
           <Users className="mx-auto h-6 w-6 text-[#CFC5E8]" />
-          <p className="mt-2 text-[13px] text-[#CFC5E8]">Your circle is empty. Search a classmate in Discover and send a request.</p>
+          <p className="mt-2 text-[13px] text-[#CFC5E8]">Your circle is empty. Search anyone in Discover and send a request.</p>
         </div>
       ) : (
         data.friends.map((f) => <FriendRow key={f.rollNumber} friend={f} onRemove={() => remove(f)} />)
@@ -259,7 +263,7 @@ const introKey = (collegeId) => collegeId === 'cmr' ? `${INTRO_KEY}:cmr` : INTRO
 
 function Intro({ onDismiss }) {
   const steps = [
-    ['1', 'Search', 'Type a classmate\'s name'],
+    ['1', 'Search', 'Type anyone\'s name'],
     ['2', 'Send a request', 'Premium. They get a notification'],
     ['3', 'Compare', 'You see their attendance once they accept'],
   ]
@@ -295,7 +299,7 @@ function DiscoverTab({ token, collegeId, canSend, setError, onChanged, onAccept,
 
   const load = useCallback(async (q) => {
     try {
-      setPeople(await discoverClassmates({ token, q }))
+      setPeople(await discoverPeople({ token, q }))
     } catch (err) {
       setError(err.message)
       setPeople([])
@@ -320,7 +324,7 @@ function DiscoverTab({ token, collegeId, canSend, setError, onChanged, onAccept,
       return
     }
     try {
-      await sendFriendRequest({ token, rollNumber: person.rollNumber })
+      await sendFriendRequest({ token, ...personRef(person) })
       await load(query.trim())
       onChanged()
     } catch (err) {
@@ -336,20 +340,23 @@ function DiscoverTab({ token, collegeId, canSend, setError, onChanged, onAccept,
       {showIntro && <Intro onDismiss={dismissIntro} />}
       <div className="flex items-center gap-2 rounded-xl border-2 border-white/15 bg-white/[0.06] px-3 py-2">
         <Search className="h-4 w-4 text-[#CFC5E8]" />
-        <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search a classmate by name"
+        <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search anyone by name"
           className="min-w-0 flex-1 bg-transparent text-[14px] text-[#F7F4FF] outline-none placeholder:text-[#CFC5E8]/60" />
       </div>
       {!ready ? (
-        <p className="px-1 text-[12px] text-[#CFC5E8]">Type at least 2 letters. Only students in your own class show up.</p>
+        <p className="px-1 text-[12px] text-[#CFC5E8]">Type at least 2 letters to search everyone at your college. Your classmates show first.</p>
       ) : people === null ? <Spinner /> : people.length === 0 ? (
-        <p className="px-1 text-[13px] text-[#CFC5E8]">No classmate with that name in your class.</p>
+        <p className="px-1 text-[13px] text-[#CFC5E8]">Nobody with that name has used Attend75 yet.</p>
       ) : (
         <>
-          <SectionTitle>CLASSMATES</SectionTitle>
+          <SectionTitle>PEOPLE</SectionTitle>
           {people.map((p) => (
-            <div key={p.rollNumber} className="a75-sticker flex items-center gap-3 rounded-xl bg-[#F7F4FF] px-3 py-2.5" style={{ color: INK }}>
+            <div key={p.id || p.rollNumber} className="a75-sticker flex items-center gap-3 rounded-xl bg-[#F7F4FF] px-3 py-2.5" style={{ color: INK }}>
               <Avatar name={p.name} />
-              <p className="min-w-0 flex-1 truncate font-['Space_Grotesk'] text-[14px] font-bold">{p.name}</p>
+              <div className="min-w-0 flex-1">
+                <p className="truncate font-['Space_Grotesk'] text-[14px] font-bold">{p.name}</p>
+                {p.classmate ? <p className="text-[11px] font-semibold opacity-60">Your class</p> : null}
+              </div>
               {p.relation === 'none' ? (
                 <button type="button" onClick={() => add(p)}
                   className="a75-sticker flex items-center gap-1 rounded-lg bg-[#4EF0A0] px-2.5 py-1.5 text-[12px] font-bold">
@@ -414,7 +421,7 @@ export default function Circle() {
   // Accepting is free. Only sending a request needs paid access.
   const accept = async (person) => {
     try {
-      await respondToRequest({ token, rollNumber: person.rollNumber, accept: true })
+      await respondToRequest({ token, ...personRef(person), accept: true })
       await reload()
     } catch (err) {
       setError(err.message)
@@ -428,7 +435,7 @@ export default function Circle() {
 
   const decline = async (person) => {
     try {
-      await respondToRequest({ token, rollNumber: person.rollNumber, accept: false })
+      await respondToRequest({ token, ...personRef(person), accept: false })
       await reload()
     } catch (err) {
       setError(err.message)

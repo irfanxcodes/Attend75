@@ -45,7 +45,7 @@ export default function CircleRequestToast({ latestRequest, waiting, collegeId, 
   if (sentAt && rollNumber && tourFinished && sentAt !== handledSentAt) {
     setHandledSentAt(sentAt)
     if (sentAt > readSeen(key)) {
-      setShown({ name: latestRequest.name || 'A classmate', others: Math.max(0, (waiting || 1) - 1), sentAt })
+      setShown({ name: latestRequest.name || 'Someone', others: Math.max(0, (waiting || 1) - 1), sentAt })
     }
   }
 

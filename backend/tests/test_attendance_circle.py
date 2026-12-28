@@ -80,17 +80,71 @@ def test_rejected_student_stays_locked_and_can_reapply(circle):
     assert circle.request_access("A", "Asha R", "UTR2")["access"] == "pending"
 
 
-def test_search_is_free_names_only_and_limited_to_the_same_class(circle):
+def test_search_is_free_names_only_and_open_to_the_whole_college(circle):
+    from services.circle_ids import roll_from_person_id
     # A has not paid and has not opted in to anything.
     found = circle.discover("A", "e")
     assert circle.discover("A", "") == [] and circle.discover("A", "b") == []   # needs 2+ letters
     names = [f["name"] for f in circle.discover("A", "il")]
     assert names == ["Bilal"]
     assert [f["name"] for f in circle.discover("A", "sha")] == ["Esha"]          # Asha herself is excluded
-    assert circle.discover("A", "chi") == []   # Chitra is Semester I
-    assert circle.discover("A", "dev") == []   # Dev is in BCA
-    assert all(set(f) == {"rollNumber", "name", "relation"} for f in circle.discover("A", "il"))
+    chitra = circle.discover("A", "chi")      # Chitra is in Semester I
+    dev = circle.discover("A", "dev")         # Dev is in BCA
+    assert [(f["name"], f["classmate"]) for f in chitra + dev] == [("Chitra", False), ("Dev", False)]
+    assert circle.discover("A", "il")[0]["classmate"] is True
+    # Names only: no attendance, and an opaque id instead of the roll number.
+    everyone = circle.discover("A", "il") + chitra + dev
+    assert all(set(f) == {"id", "name", "relation", "classmate"} for f in everyone)
+    assert [roll_from_person_id("icfai", f["id"]) for f in everyone] == ["B", "C", "D"]
     assert found == []
+
+
+def _add_students(svc, rows):
+    from db.models.student_registry import StudentRegistry
+    with svc.SessionLocal() as s:
+        for roll, name, program, sem in rows:
+            s.add(StudentRegistry(roll_number=roll, display_name=name, program=program, current_semester=sem,
+                                  last_login_method="guest", created_via="guest",
+                                  first_seen_at=datetime.utcnow(), last_seen_at=datetime.utcnow()))
+        s.commit()
+
+
+def test_search_lists_classmates_first_then_names_that_start_with_it(circle):
+    _add_students(circle, [
+        ("F", "Ayesha", "BCA", "Semester - III"),
+        ("G", "Shabana", "B.Sc Psychology", "Semester - I"),
+        ("H", "Nisha Shah", BBA, "Semester - III"),
+    ])
+    # Bilal (BBA, Semester V) searches "sha": Asha and Esha are his classmates.
+    found = circle.discover("B", "sha")
+    assert [(f["name"], f["classmate"]) for f in found] == [
+        ("Asha", True), ("Esha", True),          # classmates first
+        ("Shabana", False),                      # the name starts with it
+        ("Nisha Shah", False),                   # a later word starts with it
+        ("Ayesha", False),                       # inside a word
+    ]
+
+
+def test_search_returns_at_most_twenty_and_treats_symbols_as_text(circle):
+    _add_students(circle, [(f"M{i:02d}", f"Meera {i:02d}", "BCA", "Semester - I") for i in range(30)])
+    found = circle.discover("A", "meera")
+    assert len(found) == 20 and found[0]["name"] == "Meera 00"
+    # "%" and "_" are matched as written, not as SQL wildcards.
+    assert circle.discover("A", "%%") == [] and circle.discover("A", "__") == []
+
+
+def test_search_ids_are_opaque_and_tied_to_the_college(circle):
+    from services.circle_ids import person_id, roll_from_person_id
+    bilal = circle.discover("A", "bil")[0]["id"]
+    assert bilal.startswith("p_") and "B" not in bilal.split("_", 1)[0]
+    assert roll_from_person_id("icfai", bilal) == "B"
+    assert roll_from_person_id("cmr", bilal) is None
+    assert roll_from_person_id("icfai", bilal[:-4] + "AAAA") is None        # tampered
+    assert roll_from_person_id("icfai", "B") is None                        # a plain roll is not an id
+    _unlock(circle, "A")
+    with pytest.raises(CircleError) as exc:                                  # a CMR id at ICFAI
+        circle.send_request("A", person_id("cmr", "B"))
+    assert exc.value.status_code == 404
 
 
 def test_free_student_cannot_send_a_request(circle):
@@ -112,12 +166,19 @@ def test_paid_student_sends_a_request_and_the_other_is_notified(circle):
     assert circle.discover("B", "ash")[0]["relation"] == "incoming"
 
 
-def test_cannot_request_yourself_or_another_class(circle):
+def test_can_request_anyone_at_the_college_but_not_yourself_or_a_stranger(circle):
     _unlock(circle, "A")
-    for target in ("A", "C", "D", "NOPE"):
+    for target in ("A", "NOPE", "p_not-a-real-id"):
         with pytest.raises(CircleError):
             circle.send_request("A", target)
     assert circle.pushes == []
+    # Chitra (another semester) and Dev (another program), found by search.
+    for query in ("chi", "dev"):
+        person = circle.discover("A", query)[0]
+        assert circle.send_request("A", person["id"])["relation"] == "requested"
+        assert circle.discover("A", query)[0]["relation"] == "requested"
+    assert circle.pushes == [("C", "A", "Asha"), ("D", "A", "Asha")]
+    assert [r["name"] for r in circle.circle_overview("D")["incoming"]] == ["Asha"]
 
 
 def test_free_student_accepts_a_paid_students_request_without_paying(circle):
@@ -225,10 +286,12 @@ def test_http_flow_free_search_paid_send_free_accept(circle, monkeypatch):
 
     assert client.get("/circle/status", params={"token": "nope"}).status_code == 401
     found = client.get("/circle/discover", params={"token": "ta", "q": "bil"}).json()["data"]
-    assert [p["rollNumber"] for p in found["people"]] == ["B"]   # search is free
+    assert [p["name"] for p in found["people"]] == ["Bilal"]   # search is free
+    assert "rollNumber" not in found["people"][0]
+    bilal = found["people"][0]["id"]
 
     # Asha is free: sending is locked.
-    r = client.post("/circle/friend-request", json={"token": "ta", "roll_number": "B"})
+    r = client.post("/circle/friend-request", json={"token": "ta", "person_id": bilal})
     assert r.status_code == 403 and "send" in r.json()["message"]
 
     # She pays, the admin approves, and the request goes out.
@@ -236,7 +299,9 @@ def test_http_flow_free_search_paid_send_free_accept(circle, monkeypatch):
     assert r.status_code == 200 and r.json()["data"]["access"] == "pending"
     assert client.post("/circle/request-access", json={"token": "ta", "payer_name": ""}).status_code == 400
     circle.admin_decide("A", "approved")
-    assert client.post("/circle/friend-request", json={"token": "ta", "roll_number": "B"}).status_code == 200
+    assert client.post("/circle/friend-request", json={"token": "ta", "person_id": bilal}).status_code == 200
+    # A roll number still works, for clients that have not updated yet.
+    assert client.post("/circle/friend-request", json={"token": "ta", "roll_number": "B"}).json()["data"]["relation"] == "requested"
     assert client.post("/circle/friend-request", json={"token": "ta", "roll_number": "E-NOPE"}).status_code == 404
 
     # Bilal is free. He sees the request and accepts it without paying.
@@ -350,9 +415,12 @@ def test_student_without_a_name_is_shown_by_roll_number(circle):
                               current_semester="Semester - V", last_login_method="guest", created_via="guest",
                               first_seen_at=datetime.utcnow(), last_seen_at=datetime.utcnow()))
         s.commit()
-    # Both have no real name on file, so both are shown, and found, by roll number.
-    names = {p["rollNumber"]: p["name"] for p in circle.discover("A", "bba77")}
+    # Both have no real name on file, so both are shown, and found, by roll number...
+    from services.circle_ids import roll_from_person_id
+    names = {roll_from_person_id("icfai", p["id"]): p["name"] for p in circle.discover("A", "bba77")}
     assert names == {"25BBA777": "25BBA777", "25BBA778": "25BBA778"}
+    # ...but only to their classmates: Dev (BCA) does not see bare roll numbers.
+    assert circle.discover("D", "bba77") == []
 
 
 def test_opening_the_dashboard_saves_attendance_for_friends_through_the_real_fetch(circle, monkeypatch):

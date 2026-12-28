@@ -1,5 +1,9 @@
 """
-Friend Circle router: classmate search, friend requests, paid circles.
+Friend Circle router: student search, friend requests, paid circles.
+
+Search results name people by an opaque id (person_id), never a roll number.
+Sending or answering a request takes that id, or a roll number from the
+friends and requests lists.
 """
 import logging
 
@@ -16,6 +20,10 @@ from services.session_store import session_store
 
 router = APIRouter(prefix="/circle", tags=["circle"])
 logger = logging.getLogger(__name__)
+
+
+def _person(payload: dict) -> str:
+    return str(payload.get("person_id") or payload.get("roll_number") or "")
 
 
 def _fail(status_code: int, message: str) -> JSONResponse:
@@ -86,17 +94,17 @@ async def requests(token: str = Query(...)):
 
 @router.post("/friend-request", response_model=ApiResponse)
 async def friend_request(payload: dict):
-    return await _run(payload.get("token"), "send_request", str(payload.get("roll_number") or ""))
+    return await _run(payload.get("token"), "send_request", _person(payload))
 
 
 @router.post("/respond", response_model=ApiResponse)
 async def respond(payload: dict):
     return await _run(
         payload.get("token"), "respond",
-        str(payload.get("roll_number") or ""), bool(payload.get("accept")),
+        _person(payload), bool(payload.get("accept")),
     )
 
 
 @router.post("/remove", response_model=ApiResponse)
 async def remove(payload: dict):
-    return await _run(payload.get("token"), "remove_friend", str(payload.get("roll_number") or ""))
+    return await _run(payload.get("token"), "remove_friend", _person(payload))

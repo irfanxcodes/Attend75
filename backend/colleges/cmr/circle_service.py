@@ -9,10 +9,13 @@ from __future__ import annotations
 import re
 from datetime import datetime, timedelta
 
-from sqlalchemy import or_
+from sqlalchemy import func, or_
 
 from colleges.cmr.models import CmrCircleFriendship, CmrCircleMember, CmrStudentRegistry
 from db.session import SessionLocal
+from services.circle_ids import person_id, resolve_person
+
+COLLEGE_ID = "cmr"
 
 CIRCLE_PRICE_INR = 49
 DISCOVER_LIMIT = 20
@@ -40,11 +43,15 @@ def _semester_number(label: str | None) -> int | None:
     return None
 
 
+def _real_name(student) -> str | None:
+    name = str(student.display_name or "").strip()
+    return name if name and name.upper() != student.roll_number.upper() else None
+
+
 def _display_name(student: CmrStudentRegistry | None) -> str:
     if student is None:
         return "Student"
-    name = str(student.display_name or "").strip()
-    return name if name and name.upper() != student.roll_number.upper() else student.roll_number
+    return _real_name(student) or student.roll_number
 
 
 def _same_class(viewer: CmrStudentRegistry | None, other: CmrStudentRegistry) -> bool:
@@ -168,18 +175,40 @@ def request_access(roll: str, payer_name: str, utr_reference: str | None) -> dic
     return get_status(roll)
 
 
+def _match_rank(name: str, q: str) -> int:
+    """0: the name starts with the search, 1: a later word does, 2: it is inside a word."""
+    lower = name.lower()
+    if lower.startswith(q):
+        return 0
+    return 1 if any(word.startswith(q) for word in lower.split()) else 2
+
+
 def discover(roll: str, query: str | None) -> list[dict]:
+    """
+    Search everyone at CMR by name; names only, never roll numbers or
+    attendance. Classmates come first, then names that start with the search.
+    A student with no name on file shows up, by roll number, only for their
+    classmates.
+    """
     q = (query or "").strip().lower()
     if len(q) < MIN_SEARCH_CHARS:
         return []
     with SessionLocal() as session:
         viewer = session.get(CmrStudentRegistry, roll)
-        if viewer is None or not viewer.program or not viewer.section:
+        if viewer is None:
             return []
-        candidates = session.query(CmrStudentRegistry).filter(
-            CmrStudentRegistry.program == viewer.program,
-            CmrStudentRegistry.section == viewer.section,
+        candidates = session.query(
+            CmrStudentRegistry.roll_number,
+            CmrStudentRegistry.display_name,
+            CmrStudentRegistry.program,
+            CmrStudentRegistry.section,
+            CmrStudentRegistry.current_semester,
+        ).filter(
             CmrStudentRegistry.roll_number != roll,
+            or_(
+                func.lower(CmrStudentRegistry.display_name).contains(q, autoescape=True),
+                func.lower(CmrStudentRegistry.roll_number).contains(q, autoescape=True),
+            ),
         ).all()
         pairs = {}
         for pair in session.query(CmrCircleFriendship).filter(or_(
@@ -188,31 +217,37 @@ def discover(roll: str, query: str | None) -> list[dict]:
         )):
             other = pair.addressee if pair.requester == roll else pair.requester
             pairs[other] = pair
-        results = []
+        ranked = []
         for other in candidates:
-            if not _same_class(viewer, other):
+            classmate = _same_class(viewer, other)
+            name = _real_name(other)
+            if name is None and not classmate:
                 continue
-            name = _display_name(other)
+            name = name or other.roll_number
             if q not in name.lower():
                 continue
-            results.append({
-                "rollNumber": other.roll_number,
+            ranked.append(((not classmate, _match_rank(name, q), name.lower()), other.roll_number, name, classmate))
+        ranked.sort()
+        return [
+            {
+                "id": person_id(COLLEGE_ID, other_roll),
                 "name": name,
-                "relation": _relation(pairs.get(other.roll_number), roll),
-            })
-        results.sort(key=lambda item: item["name"].lower())
-        return results[:DISCOVER_LIMIT]
+                "relation": _relation(pairs.get(other_roll), roll),
+                "classmate": classmate,
+            }
+            for _, other_roll, name, classmate in ranked[:DISCOVER_LIMIT]
+        ]
 
 
 def send_request(roll: str, target: str) -> dict:
-    target = str(target or "").strip().upper()
+    """Ask anyone at CMR to join your circle. `target` is a search id or a roll number."""
+    target = resolve_person(COLLEGE_ID, target).upper()
     if not target or target == roll.upper():
-        raise CmrCircleError("Pick a classmate to add.")
+        raise CmrCircleError("Pick someone to add.")
     with SessionLocal() as session:
-        viewer = session.get(CmrStudentRegistry, roll)
         other = session.get(CmrStudentRegistry, target)
-        if other is None or not _same_class(viewer, other):
-            raise CmrCircleError("That classmate is not available.", 404)
+        if other is None:
+            raise CmrCircleError("That student is not available.", 404)
         pair = _pair(session, roll, target)
         if pair is not None:
             if pair.status == "accepted":
@@ -241,7 +276,7 @@ def send_request(roll: str, target: str) -> dict:
 
 
 def respond(roll: str, requester: str, accept: bool) -> dict:
-    requester = str(requester or "").strip().upper()
+    requester = resolve_person(COLLEGE_ID, requester).upper()
     with SessionLocal() as session:
         pair = session.query(CmrCircleFriendship).filter(
             CmrCircleFriendship.requester == requester,
@@ -257,7 +292,7 @@ def respond(roll: str, requester: str, accept: bool) -> dict:
 
 def remove_friend(roll: str, other: str) -> dict:
     with SessionLocal() as session:
-        pair = _pair(session, roll, str(other or "").strip().upper())
+        pair = _pair(session, roll, resolve_person(COLLEGE_ID, other).upper())
         if pair is not None and pair.status == "accepted":
             session.delete(pair)
             session.commit()

@@ -9,7 +9,7 @@ vi.mock('../hooks/useAppStore', () => ({
 const api = vi.hoisted(() => ({
   getCircleStatus: vi.fn(),
   getCircle: vi.fn(),
-  discoverClassmates: vi.fn(),
+  discoverPeople: vi.fn(),
   sendFriendRequest: vi.fn(),
   respondToRequest: vi.fn(),
   removeFriend: vi.fn(),
@@ -57,12 +57,12 @@ describe('Friend Circle', () => {
   it('searches for free but asks a free student to pay before sending a request', async () => {
     api.getCircleStatus.mockResolvedValue(status('none'))
     api.getCircle.mockResolvedValue(overview({ incoming: [] }))
-    api.discoverClassmates.mockResolvedValue([{ rollNumber: 'S002', name: 'Bilal Khan', relation: 'none' }])
+    api.discoverPeople.mockResolvedValue([{ id: 'p_S002', name: 'Bilal Khan', relation: 'none', classmate: true }])
     renderPage()
-    const box = await screen.findByPlaceholderText('Search a classmate by name')
+    const box = await screen.findByPlaceholderText('Search anyone by name')
     fireEvent.change(box, { target: { value: 'b' } })
     await new Promise((r) => setTimeout(r, 400))
-    expect(api.discoverClassmates).not.toHaveBeenCalled()   // needs two letters
+    expect(api.discoverPeople).not.toHaveBeenCalled()   // needs two letters
     fireEvent.change(box, { target: { value: 'bil' } })
     fireEvent.click(await screen.findByText('Add'))
     expect(await screen.findByText(/Unlock Friend Circle to send Bilal Khan a request/)).toBeTruthy()
@@ -73,22 +73,22 @@ describe('Friend Circle', () => {
   it('sends a request straight away for a paid student', async () => {
     api.getCircleStatus.mockResolvedValue(status('approved'))
     api.getCircle.mockResolvedValue(overview({ locked: false, incoming: [] }))
-    api.discoverClassmates.mockResolvedValue([{ rollNumber: 'S002', name: 'Bilal Khan', relation: 'none' }])
+    api.discoverPeople.mockResolvedValue([{ id: 'p_S002', name: 'Bilal Khan', relation: 'none', classmate: true }])
     api.sendFriendRequest.mockResolvedValue({})
     renderPage()
-    fireEvent.change(await screen.findByPlaceholderText('Search a classmate by name'), { target: { value: 'bil' } })
+    fireEvent.change(await screen.findByPlaceholderText('Search anyone by name'), { target: { value: 'bil' } })
     fireEvent.click(await screen.findByText('Add'))
-    await waitFor(() => expect(api.sendFriendRequest).toHaveBeenCalledWith({ token: 'tok', rollNumber: 'S002' }))
+    await waitFor(() => expect(api.sendFriendRequest).toHaveBeenCalledWith({ token: 'tok', personId: 'p_S002' }))
     expect(screen.queryByText(/Unlock Friend Circle to send/)).toBeNull()
   })
 
   it('shows the payment card if the server refuses a send the page thought was allowed', async () => {
     api.getCircleStatus.mockResolvedValue(status('approved'))   // stale: access was revoked meanwhile
     api.getCircle.mockResolvedValue(overview({ locked: false, incoming: [] }))
-    api.discoverClassmates.mockResolvedValue([{ rollNumber: 'S002', name: 'Bilal Khan', relation: 'none' }])
+    api.discoverPeople.mockResolvedValue([{ id: 'p_S002', name: 'Bilal Khan', relation: 'none', classmate: true }])
     api.sendFriendRequest.mockRejectedValue(Object.assign(new Error('Unlock Friend Circle to send friend requests.'), { status: 403 }))
     renderPage()
-    fireEvent.change(await screen.findByPlaceholderText('Search a classmate by name'), { target: { value: 'bil' } })
+    fireEvent.change(await screen.findByPlaceholderText('Search anyone by name'), { target: { value: 'bil' } })
     fireEvent.click(await screen.findByText('Add'))
     expect(await screen.findByText(/Unlock Friend Circle to send Bilal Khan a request/)).toBeTruthy()
   })
@@ -96,15 +96,39 @@ describe('Friend Circle', () => {
   it('lets a free student accept from the search results too', async () => {
     api.getCircleStatus.mockResolvedValue(status('none'))
     api.getCircle.mockResolvedValue(overview({ incoming: [] }))
-    api.discoverClassmates.mockResolvedValue([{ rollNumber: 'S005', name: 'Esha Verma', relation: 'incoming' }])
+    api.discoverPeople.mockResolvedValue([{ id: 'p_S005', name: 'Esha Verma', relation: 'incoming', classmate: false }])
     api.respondToRequest.mockResolvedValue({})
     renderPage()
-    fireEvent.change(await screen.findByPlaceholderText('Search a classmate by name'), { target: { value: 'esh' } })
+    fireEvent.change(await screen.findByPlaceholderText('Search anyone by name'), { target: { value: 'esh' } })
     fireEvent.click(await screen.findByText('Accept'))
-    await waitFor(() => expect(api.respondToRequest).toHaveBeenCalledWith({ token: 'tok', rollNumber: 'S005', accept: true }))
+    await waitFor(() => expect(api.respondToRequest).toHaveBeenCalledWith({ token: 'tok', personId: 'p_S005', accept: true }))
     expect(api.sendFriendRequest).not.toHaveBeenCalled()
   })
 
+  it('searches everyone at the college and marks classmates', async () => {
+    api.getCircleStatus.mockResolvedValue(status('approved'))
+    api.getCircle.mockResolvedValue(overview({ locked: false, incoming: [] }))
+    api.discoverPeople.mockResolvedValue([
+      { id: 'p_1', name: 'Sana Rao', relation: 'none', classmate: true },
+      { id: 'p_2', name: 'Sana Ali', relation: 'none', classmate: false },
+    ])
+    renderPage()
+    expect(await screen.findByText('Type at least 2 letters to search everyone at your college. Your classmates show first.')).toBeTruthy()
+    fireEvent.change(screen.getByPlaceholderText('Search anyone by name'), { target: { value: 'sana' } })
+    expect(await screen.findByText('Sana Ali')).toBeTruthy()
+    expect(screen.getByText('PEOPLE')).toBeTruthy()
+    expect(screen.getAllByText('Your class')).toHaveLength(1)
+    expect(screen.getByText('Sana Rao').parentElement.textContent).toContain('Your class')
+    expect(screen.getByText('Sana Ali').parentElement.textContent).not.toContain('Your class')
+  })
+  it('says when nobody with that name has used Attend75', async () => {
+    api.getCircleStatus.mockResolvedValue(status('none'))
+    api.getCircle.mockResolvedValue(overview({ incoming: [] }))
+    api.discoverPeople.mockResolvedValue([])
+    renderPage()
+    fireEvent.change(await screen.findByPlaceholderText('Search anyone by name'), { target: { value: 'zz' } })
+    expect(await screen.findByText('Nobody with that name has used Attend75 yet.')).toBeTruthy()
+  })
   it('hides friends\' attendance behind the paywall until unlocked', async () => {
     api.getCircleStatus.mockResolvedValue(status('none'))
     api.getCircle.mockResolvedValue(overview({ incoming: [], friendCount: 2 }))

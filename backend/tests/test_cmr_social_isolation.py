@@ -81,11 +81,18 @@ def social_db(monkeypatch, tmp_path):
     )
 
 
-def test_cmr_friend_circle_is_separate_and_section_scoped(social_db):
+def test_cmr_friend_circle_is_separate_and_open_to_all_of_cmr(social_db):
     circle = social_db.circle
+    from services.circle_ids import roll_from_person_id
 
     assert [person["name"] for person in circle.discover("24CMR0001", "bil")] == ["Bilal"]
-    assert circle.discover("24CMR0001", "chi") == []
+    # Chitra is in another section: found too, after classmates.
+    chitra = circle.discover("24CMR0001", "chi")
+    assert [(p["name"], p["classmate"]) for p in chitra] == [("Chitra", False)]
+    assert roll_from_person_id("cmr", chitra[0]["id"]) == "24CMR0003"
+    assert roll_from_person_id("icfai", chitra[0]["id"]) is None
+    # The ICFAI student with the same roll number never shows up at CMR.
+    assert circle.discover("24CMR0002", "same roll") == []
 
     circle.request_access("24CMR0001", "Asha Payer", "CMR-UTR")
     circle.admin_decide("24CMR0001", "approved")

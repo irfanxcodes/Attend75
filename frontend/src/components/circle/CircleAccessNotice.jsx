@@ -71,7 +71,7 @@ export default function CircleAccessNotice() {
       <SheetEmoji>🎉</SheetEmoji>
       <SheetTitle id="circle-access-title">Friend Circle unlocked</SheetTitle>
       <p id="circle-access-desc" className="mt-1 text-[14px] leading-relaxed opacity-80">
-        Your access is approved. Find classmates, send friend requests and compare attendance with your circle.
+        Your access is approved. Find anyone at your college, send friend requests and compare attendance with your circle.
       </p>
       <div className="mt-5 space-y-2">
         <SheetButton variant="ink" onClick={() => finish(true)}>Open Friend Circle</SheetButton>
