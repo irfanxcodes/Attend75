@@ -115,15 +115,17 @@ function ArcadeGamePage() {
         <div className="flex items-center gap-3">
           <button
             type="button"
-            onClick={() => navigate(`/app/arcade/${gameSlug}`)}
-            className="flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm font-medium text-[#F7F4FF] transition hover:bg-white/10 active:scale-95"
-            aria-label="Back to game"
+            onClick={() => (window.history.length > 1 ? navigate(-1) : navigate('/app/arcade'))}
+            className="flex h-9 w-9 items-center justify-center rounded-full border-[2.5px] border-[#16131F] bg-[#FFF8EC] text-[#16131F] shadow-[2px_2px_0_#16131F] transition active:translate-x-px active:translate-y-px active:shadow-none"
+            aria-label="Back"
           >
-            <ArrowLeft size={18} />
+            <ArrowLeft size={18} strokeWidth={3} />
           </button>
-          <h1 className="text-xl font-bold text-[#F7F4FF]">Leaderboard</h1>
+          <h1 className="text-2xl font-extrabold tracking-tight text-[#F7F4FF]">Leaderboard</h1>
+          <span className="ml-auto rounded-full border-[2.5px] border-[#16131F] bg-[#FFD84D] px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-[#16131F] shadow-[2px_2px_0_#16131F]">
+            {game.title}
+          </span>
         </div>
-
         {/* Leaderboard content */}
         <Leaderboard gameSlug={gameSlug} token={token} />
       </section>

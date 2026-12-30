@@ -495,6 +495,12 @@ function MobileGameSlide({ game, personalBest, leaderboard, navigate }) {
     checkScroll()
   }, [leaderboard])
 
+  // The card and its "View all" link both open the full ranked list.
+  const openLeaderboard = (event) => {
+    event.stopPropagation()
+    navigate(`/app/arcade/${game.slug}?view=leaderboard`)
+  }
+
   return (
     <div className="h-full flex flex-col relative overflow-hidden">
       {/* Back Button - Fixed Top Left - Smaller */}
@@ -548,18 +554,24 @@ function MobileGameSlide({ game, personalBest, leaderboard, navigate }) {
           
           {/* Compact Scrollable Leaderboard */}
           {leaderboard.entries.length > 0 && (
-            <div className="rounded-2xl bg-black/40 backdrop-blur-md overflow-hidden">
+            <div
+              className="rounded-2xl bg-black/40 backdrop-blur-md overflow-hidden"
+              onClick={openLeaderboard}
+            >
               {/* Header - compact */}
-              <div className="flex items-center justify-between px-4 py-2 border-b border-white/10">
+              <button
+                type="button"
+                onClick={openLeaderboard}
+                aria-label={`View the full ${game.title} leaderboard`}
+                className="flex w-full items-center justify-between px-4 py-2 border-b border-white/10 text-left"
+              >
                 <span className="text-xs font-bold text-white flex items-center gap-1.5">
                   🏆 Leaderboard
                 </span>
-                {canScrollRight && (
-                  <span className="text-[10px] text-white/50 flex items-center gap-1">
-                    Swipe <span className="animate-pulse">→</span>
-                  </span>
-                )}
-              </div>
+                <span className="text-[11px] font-bold text-[#B8F77D] flex items-center gap-1">
+                  View all <span aria-hidden="true">→</span>
+                </span>
+              </button>
               
               {/* Scrollable Player Cards - compact */}
               <div className="relative">
