@@ -122,6 +122,21 @@ describe('Friend Circle', () => {
     expect(screen.getByText('Sana Ali').parentElement.textContent).toBe('Sana Ali')
     expect(screen.queryByText('Your class')).toBeNull()
   })
+  it('tells your section apart from the rest of your batch', async () => {
+    api.getCircleStatus.mockResolvedValue(status('approved'))
+    api.getCircle.mockResolvedValue(overview({ locked: false, incoming: [] }))
+    api.discoverPeople.mockResolvedValue([
+      { id: 'p_1', name: 'Sameer Ali', relation: 'none', group: 'section', classmate: true },
+      { id: 'p_2', name: 'Sameer Khan', relation: 'none', group: 'batch', classmate: true },
+      { id: 'p_3', name: 'Sameer Pasha', relation: 'none', group: null, classmate: false },
+    ])
+    renderPage()
+    fireEvent.change(await screen.findByPlaceholderText('Search anyone by name'), { target: { value: 'sameer' } })
+    expect(await screen.findByText('Sameer Pasha')).toBeTruthy()
+    expect(screen.getByText('Sameer Ali').parentElement.textContent).toBe('Sameer AliYour section')
+    expect(screen.getByText('Sameer Khan').parentElement.textContent).toBe('Sameer KhanYour batch')
+    expect(screen.getByText('Sameer Pasha').parentElement.textContent).toBe('Sameer Pasha')
+  })
   it('marks your class at CMR, and reads the older classmate flag', async () => {
     api.getCircleStatus.mockResolvedValue(status('approved'))
     api.getCircle.mockResolvedValue(overview({ locked: false, incoming: [] }))

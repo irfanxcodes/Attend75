@@ -22,9 +22,10 @@ const UPI_ID = '7780615656@ybl'
 // roll number (as did search results before ids).
 const personRef = (person) => (person.id ? { personId: person.id } : { rollNumber: person.rollNumber })
 
-// How a search result is related to you: "batch" is the same program and year
-// (IBS), "class" the same section (CMR). Older servers only sent `classmate`.
-const GROUP_LABEL = { batch: 'Your batch', class: 'Your class' }
+// How a search result is related to you: "section" is your exact section,
+// "batch" the same program and year in another section. ("class" came from
+// an older server.) Older servers still only sent `classmate`.
+const GROUP_LABEL = { section: 'Your section', batch: 'Your batch', class: 'Your class' }
 const groupLabel = (person) => GROUP_LABEL[person.group] || (person.group === undefined && person.classmate ? 'Your class' : null)
 
 function attendanceTone(percent) {
@@ -360,7 +361,9 @@ function DiscoverTab({ token, collegeId, canSend, setError, onChanged, onAccept,
               <Avatar name={p.name} />
               <div className="min-w-0 flex-1">
                 <p className="truncate font-['Space_Grotesk'] text-[14px] font-bold">{p.name}</p>
-                {groupLabel(p) ? <p className="text-[11px] font-semibold opacity-60">{groupLabel(p)}</p> : null}
+                {groupLabel(p) ? (
+                  <p className={`text-[11px] ${p.group === 'section' ? 'font-bold opacity-80' : 'font-semibold opacity-60'}`}>{groupLabel(p)}</p>
+                ) : null}
               </div>
               {p.relation === 'none' ? (
                 <button type="button" onClick={() => add(p)}

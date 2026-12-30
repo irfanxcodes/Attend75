@@ -19,7 +19,7 @@ from services.feature_usage_metrics import observe_history_open, observe_marks_o
 from services.scraper_metrics import observe_scrape
 from services import portal_health
 from services.session_store import session_store
-from services.student_registry_service import get_known_display_name, refresh_student_snapshot, register_student_login
+from services.student_registry_service import get_known_display_name, main_section, refresh_student_snapshot, register_student_login
 from services.crypto_service import credential_crypto_service
 from db.models.portal_credential import PortalCredential
 from db.session import SessionLocal
@@ -660,6 +660,7 @@ def _login_user_impl(
                 user_agent=user_agent,
                 program=data.get("program_full"),
                 current_semester=_resolve_semester_label(data),
+                section=main_section(attendance_rows),
             )
 
         return {
@@ -707,6 +708,7 @@ def _save_student_snapshot(record, attendance_items: list[dict]) -> None:
             display_name=record.user_name,
             program=record.program_full,
             current_semester=record.selected_semester_label,
+            section=main_section(attendance_items),
         )
     except Exception:
         _logger.warning("Could not save attendance snapshot for %s", getattr(record, "roll_number", "?"), exc_info=True)

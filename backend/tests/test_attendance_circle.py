@@ -152,6 +152,75 @@ def test_your_batch_uses_the_year_in_the_roll_number_not_the_saved_semester(circ
     assert [f["classmate"] for f in found] == [True, True, True, True, False, False]
 
 
+def _set_section(svc, roll, section, semester):
+    from db.models.student_registry import StudentRegistry
+    with svc.SessionLocal() as s:
+        row = s.get(StudentRegistry, roll)
+        row.section, row.section_semester = section, semester
+        s.commit()
+
+
+def test_your_section_first_then_your_batch(circle):
+    _add_students(circle, [
+        ("24FMUCHH014059", "Ibran Ansari", BBA, "Semester - VI"),
+        ("24FMUCHH011111", "Sameer Ali", BBA, "Semester - VI"),       # section L this semester
+        ("24FMUCHH011112", "Sameer Khan", BBA, "Semester - VI"),      # section K this semester
+        ("24FMUCHH011113", "Sameer Rao", BBA, "Semester - V"),        # section L, saved last semester
+        ("24FMUCHH011114", "Sameer Baig", BBA, "Semester - V"),       # no section saved yet
+        ("23FMUCHH000999", "Sameer Pasha", BBA, "Semester - VIII"),   # a senior, also in an "L"
+    ])
+    _set_section(circle, "24FMUCHH014059", "L", "Semester - VI")
+    _set_section(circle, "24FMUCHH011111", "L", "Semester - VI")
+    _set_section(circle, "24FMUCHH011112", "K", "Semester - VI")
+    _set_section(circle, "24FMUCHH011113", "L", "Semester - V")
+    _set_section(circle, "23FMUCHH000999", "L", "Semester - VIII")
+    found = circle.discover("24FMUCHH014059", "sameer")
+    assert [(f["name"], f["group"]) for f in found] == [
+        ("Sameer Ali", "section"),
+        # Same year, other or unknown section. Sameer Rao's "L" is from last
+        # semester, and sections can change, so it does not count yet.
+        ("Sameer Baig", "batch"),
+        ("Sameer Khan", "batch"),
+        ("Sameer Rao", "batch"),
+        ("Sameer Pasha", None),
+    ]
+    assert [f["classmate"] for f in found] == [True, True, True, True, False]
+    # Until the viewer's own section is saved, everyone in the batch is "batch".
+    _set_section(circle, "24FMUCHH014059", None, None)
+    assert {f["group"] for f in circle.discover("24FMUCHH014059", "sameer ali")} == {"batch"}
+
+
+def test_main_section_is_where_most_courses_are_and_never_a_guess():
+    from services.student_registry_service import main_section
+    rows = lambda *sections: [{"course_abbr": f"C{i}", "section": sec} for i, sec in enumerate(sections)]
+    assert main_section(rows("L", "L", "l ", "K")) == "L"       # an elective elsewhere does not matter
+    assert main_section(rows("L", "K")) is None                 # tied: unknown
+    assert main_section(rows("", "-", None)) is None            # no real section
+    assert main_section([]) is None and main_section(None) is None
+
+
+def test_the_section_is_saved_with_its_semester_at_login_and_on_refresh(circle):
+    from db.models.student_registry import StudentRegistry
+    from services import student_registry_service as registry
+    registry.SessionLocal = circle.SessionLocal
+    registry.register_student_login("24FMUCHH020001", "guest", display_name="New Student", program=BBA,
+                                    current_semester="Semester - VI", section="L")
+    with circle.SessionLocal() as s:
+        row = s.get(StudentRegistry, "24FMUCHH020001")
+        assert (row.section, row.section_semester) == ("L", "Semester - VI")
+    # A login without attendance (a new term not started) keeps the old pair.
+    registry.register_student_login("24FMUCHH020001", "guest", program=BBA, current_semester="Semester - VII")
+    with circle.SessionLocal() as s:
+        row = s.get(StudentRegistry, "24FMUCHH020001")
+        assert (row.current_semester, row.section, row.section_semester) == ("Semester - VII", "L", "Semester - VI")
+    # Opening the dashboard in the new term saves the new section with it.
+    assert registry.refresh_student_snapshot("24FMUCHH020001", current_semester="Semester - VII", section="k") is True
+    assert registry.refresh_student_snapshot("24FMUCHH020001", current_semester="Semester - VII", section="K") is False
+    with circle.SessionLocal() as s:
+        row = s.get(StudentRegistry, "24FMUCHH020001")
+        assert (row.section, row.section_semester) == ("K", "Semester - VII")
+
+
 def test_search_returns_at_most_twenty_and_treats_symbols_as_text(circle):
     _add_students(circle, [(f"M{i:02d}", f"Meera {i:02d}", "BCA", "Semester - I") for i in range(30)])
     found = circle.discover("A", "meera")
@@ -482,6 +551,10 @@ def test_opening_the_dashboard_saves_attendance_for_friends_through_the_real_fet
 
     friend = circle.circle_overview("A")["friends"][0]
     assert friend["attendancePercent"] == 75.0 and friend["updatedAt"]
+    from db.models.student_registry import StudentRegistry
+    with circle.SessionLocal() as s:
+        row = s.get(StudentRegistry, "B")
+        assert (row.section, row.section_semester) == ("A", "Semester - V")
 
     # Looking at an older semester must not overwrite the current number.
     record.selected_semester_label = "Semester - V"

@@ -4,8 +4,8 @@ Friend Circle: student search, friend requests, and paid circles.
 Rules:
 - Anyone can search every student at their college by name. Search shows
   names only, never attendance or roll numbers (results carry an opaque id,
-  see circle_ids). Students of the same program and year ("your batch") come
-  first.
+  see circle_ids). Students of your section come first, then the rest of your
+  batch (same program and year).
 - Sending a request and viewing the circle need paid access. A free student
   who is asked can accept or decline without paying.
 - The person asked decides. Attendance is visible only between accepted friends,
@@ -115,6 +115,26 @@ def _same_batch(viewer, other) -> bool:
     return a is not None and a == b
 
 
+GROUP_ORDER = {"section": 0, "batch": 1, None: 2}
+
+
+def _group(viewer, other) -> str | None:
+    """
+    How `other` is related to the viewer:
+    "section": same batch and same section, both read in the same semester
+      (a section saved a semester ago may have changed since);
+    "batch": same program and year of joining, any other or unknown section;
+    None: anyone else.
+    """
+    if not _same_batch(viewer, other):
+        return None
+    term_mine = semester_number(viewer.section_semester)
+    same_term = term_mine is not None and term_mine == semester_number(other.section_semester)
+    if same_term and viewer.section and viewer.section == other.section:
+        return "section"
+    return "batch"
+
+
 # ── Status and access ───────────────────────────────────────────────────────
 def _access_is_news(member) -> bool:
     """Access was granted after the student last saw the "unlocked" notice."""
@@ -211,9 +231,9 @@ def _match_rank(name: str, q: str) -> int:
 def discover(roll: str, query: str | None) -> list[dict]:
     """
     Search everyone at the college by name. Free for everyone; names only.
-    Your batch (same program, same year of joining) comes first, then names
-    that start with the search. A student with no name on file shows up, by
-    roll number, only for their batch.
+    Your section comes first, then the rest of your batch (same program, same
+    year of joining), then names that start with the search. A student with no
+    name on file shows up, by roll number, only for their batch.
     """
     q = (query or "").strip().lower()
     if len(q) < MIN_SEARCH_CHARS:
@@ -228,6 +248,8 @@ def discover(roll: str, query: str | None) -> list[dict]:
             StudentRegistry.display_name,
             StudentRegistry.program,
             StudentRegistry.current_semester,
+            StudentRegistry.section,
+            StudentRegistry.section_semester,
         ).filter(
             StudentRegistry.roll_number != roll,
             or_(
@@ -243,22 +265,22 @@ def discover(roll: str, query: str | None) -> list[dict]:
             pairs[pair.addressee if pair.requester == roll else pair.requester] = pair
         ranked = []
         for other in candidates:
-            group = "batch" if _same_batch(me, other) else None
+            group = _group(me, other)
             name = _real_name(other)
             if name is None and group is None:
                 continue
             name = name or other.roll_number
             if q not in name.lower():
                 continue
-            ranked.append(((group is None, _match_rank(name, q), name.lower()), other.roll_number, name, group))
+            ranked.append(((GROUP_ORDER[group], _match_rank(name, q), name.lower()), other.roll_number, name, group))
         ranked.sort()
         return [
             {
                 "id": person_id(COLLEGE_ID, other_roll),
                 "name": name,
                 "relation": _relation(pairs.get(other_roll), roll),
-                # "batch": same program and year. `classmate` is kept for app
-                # versions from before `group`.
+                # "section" or "batch" (see _group). `classmate` is kept for
+                # app versions from before `group`.
                 "group": group,
                 "classmate": group is not None,
             }

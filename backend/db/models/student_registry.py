@@ -28,3 +28,9 @@ class StudentRegistry(Base):
     # stale number is never mistaken for a fresh one.
     attendance_updated_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     last_device: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    # The section most of the student's courses are in ("L"), read from their
+    # attendance, and the semester it was read in. Friend Circle shows "Your
+    # section" only when two students' sections were read in the same semester,
+    # because sections can change from one semester to the next.
+    section: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    section_semester: Mapped[str | None] = mapped_column(String(64), nullable=True)
