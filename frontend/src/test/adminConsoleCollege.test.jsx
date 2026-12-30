@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -26,13 +26,13 @@ vi.mock('../components/admin/CircleAccessPage', () => ({ default: ({ collegeId }
 import AdminDashboard from '../pages/admin/AdminDashboard'
 import { sectionNote } from '../components/admin/adminColleges'
 
-const overviewFor = (collegeId) => ({ collegeId, homepage: { totalUsers: collegeId === 'cmr' ? 2 : 3803 } })
+const overviewFor = (collegeId) => ({ collegeId, homepage: { totalUsers: 3803 } })
 
 function renderConsole() {
   return render(<MemoryRouter initialEntries={['/bunk']}><AdminDashboard /></MemoryRouter>)
 }
 
-describe('admin college switch', () => {
+describe('admin console college', () => {
   beforeEach(() => {
     Object.values(api).forEach((fn) => fn.mockReset?.())
     api.parseAdminSession.mockReturnValue({ sessionToken: 'admin-token', username: 'admin' })
@@ -40,7 +40,7 @@ describe('admin college switch', () => {
     api.fetchAdminAnalytics.mockImplementation(async (_token, collegeId) => ({ collegeId }))
     api.fetchAdminFeedbackLog.mockResolvedValue({ items: [], totalCount: 0, unreadCount: 0 })
     api.fetchAdminDashboardPosts.mockResolvedValue({ pending: [], live: [], past: [], counts: { pending: 0, live: 0 } })
-    api.getCircleRequests.mockImplementation(async (_status, _q, collegeId) => ({ requests: collegeId === 'cmr' ? [{}, {}] : [] }))
+    api.getCircleRequests.mockResolvedValue({ requests: [] })
     window.localStorage.clear()
   })
 
@@ -51,69 +51,42 @@ describe('admin college switch', () => {
     expect(api.fetchAdminAnalytics).toHaveBeenCalledWith('admin-token', 'icfai')
     expect(api.fetchAdminFeedbackLog).toHaveBeenCalledWith('admin-token', expect.objectContaining({ collegeId: 'icfai' }))
     expect(screen.getByText('ICFAI / IBS')).toBeTruthy()
-    expect(screen.getByRole('button', { name: 'IBS' }).getAttribute('aria-pressed')).toBe('true')
   })
 
-  it('switches every request to CMR and remembers the choice', async () => {
+  it('shows no college switch while there is a single college', async () => {
     renderConsole()
     await screen.findByText('users:3803')
-    fireEvent.click(screen.getByRole('button', { name: /CMR/ }))
-    expect(await screen.findByText('users:2')).toBeTruthy()
-    expect(api.fetchAdminOverview).toHaveBeenLastCalledWith('admin-token', 'cmr')
-    expect(api.fetchAdminAnalytics).toHaveBeenLastCalledWith('admin-token', 'cmr')
-    expect(api.fetchAdminFeedbackLog).toHaveBeenLastCalledWith('admin-token', expect.objectContaining({ collegeId: 'cmr' }))
-    expect(api.fetchAdminDashboardPosts).toHaveBeenLastCalledWith('admin-token', 'cmr')
-    expect(screen.getByText('CMR Engineering College')).toBeTruthy()
-    expect(window.localStorage.getItem('attend75.admin.college')).toBe('cmr')
+    expect(screen.queryByRole('group', { name: 'College' })).toBeNull()
   })
 
-  it('starts on the college chosen last time', async () => {
-    window.localStorage.setItem('attend75.admin.college', 'cmr')
+  it('ignores a college saved by an older version of the console', async () => {
+    window.localStorage.setItem('attend75.admin.college', 'removed-college')
     renderConsole()
-    expect(await screen.findByText('users:2')).toBeTruthy()
-    expect(api.fetchAdminOverview).not.toHaveBeenCalledWith('admin-token', 'icfai')
+    expect(await screen.findByText('users:3803')).toBeTruthy()
+    expect(api.fetchAdminOverview).toHaveBeenCalledWith('admin-token', 'icfai')
+    expect(api.fetchAdminOverview).not.toHaveBeenCalledWith('admin-token', 'removed-college')
   })
 
-  it('never shows a slow reply for the previous college', async () => {
-    let releaseIbs
-    api.fetchAdminOverview.mockImplementation((_token, collegeId) => (
-      collegeId === 'icfai'
-        ? new Promise((resolve) => { releaseIbs = () => resolve(overviewFor('icfai')) })
-        : Promise.resolve(overviewFor('cmr'))
-    ))
-    renderConsole()
-    await waitFor(() => expect(releaseIbs).toBeTypeOf('function'))
-    fireEvent.click(screen.getByRole('button', { name: /CMR/ }))
-    expect(await screen.findByText('users:2')).toBeTruthy()
-    await act(async () => { releaseIbs() })
-    expect(screen.queryByText('users:3803')).toBeNull()
-    expect(screen.getByText('users:2')).toBeTruthy()
-  })
-
-  it('flags CMR Friend Circle payments while IBS is selected, and hands the college to the Circle page', async () => {
+  it('hands the college to the Circle page', async () => {
     renderConsole()
     await screen.findByText('users:3803')
-    expect(await screen.findByLabelText('2 waiting in CMR')).toBeTruthy()
     fireEvent.click(screen.getByText('Circle Access'))
     expect(await screen.findByText('circle page for icfai')).toBeTruthy()
-    fireEvent.click(screen.getByRole('button', { name: /CMR/ }))
-    expect(await screen.findByText('circle page for cmr')).toBeTruthy()
   })
 
   it('explains pages whose numbers are not split by college', async () => {
     renderConsole()
     await screen.findByText('users:3803')
     fireEvent.click(screen.getByText('System Health'))
-    expect(await screen.findByText(/whole server, which both colleges share/)).toBeTruthy()
+    expect(await screen.findByText(/whole server/)).toBeTruthy()
   })
 })
 
 describe('section notes', () => {
   it('describes each kind of page', () => {
-    expect(sectionNote('dashboard', 'cmr')).toBe('')
+    expect(sectionNote('dashboard', 'icfai')).toBe('')
     expect(sectionNote('studyme-analytics', 'icfai')).toBe('')
-    expect(sectionNote('studyme-analytics', 'cmr')).toMatch(/IBS-only feature/)
-    expect(sectionNote('college-interest', 'icfai')).toMatch(/same for both colleges/)
-    expect(sectionNote('proxy-monitor', 'cmr')).toMatch(/whole server/)
+    expect(sectionNote('college-interest', 'icfai')).toMatch(/not linked to a college/)
+    expect(sectionNote('proxy-monitor', 'icfai')).toMatch(/whole server/)
   })
 })

@@ -234,12 +234,12 @@ def test_search_ids_are_opaque_and_tied_to_the_college(circle):
     bilal = circle.discover("A", "bil")[0]["id"]
     assert bilal.startswith("p_") and "B" not in bilal.split("_", 1)[0]
     assert roll_from_person_id("icfai", bilal) == "B"
-    assert roll_from_person_id("cmr", bilal) is None
+    assert roll_from_person_id("other", bilal) is None
     assert roll_from_person_id("icfai", bilal[:-4] + "AAAA") is None        # tampered
     assert roll_from_person_id("icfai", "B") is None                        # a plain roll is not an id
     _unlock(circle, "A")
-    with pytest.raises(CircleError) as exc:                                  # a CMR id at ICFAI
-        circle.send_request("A", person_id("cmr", "B"))
+    with pytest.raises(CircleError) as exc:                                  # another college's id at ICFAI
+        circle.send_request("A", person_id("other", "B"))
     assert exc.value.status_code == 404
 
 

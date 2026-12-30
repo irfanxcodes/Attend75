@@ -18,9 +18,9 @@ describe('City Clash API', () => {
         places: [{
           id: 'cafe-niloufer', name: 'Cafe Niloufer', area: 'Red Hills', category: 'cafe', emoji: '🫖', rarity: 'epic', xp: 25,
           lat: 17.4006, lng: 78.46285, radius_m: 130, blurb: 'Irani chai', includes: [], distance_from_campus_km: 26.1,
-          ruler: { alias: 'Haleem Hunter', college_id: 'cmr', is_me: false, visits: 3 },
+          ruler: { alias: 'Haleem Hunter', college_id: 'icfai', is_me: false, visits: 3 },
           my_visits: 1, visited_today: false, first_visit_day: '2026-12-01', my_rank: 2, contenders: 2,
-          challengers: [{ alias: 'Haleem Hunter', college_id: 'cmr', is_me: false, visits: 3, rank: 1 }],
+          challengers: [{ alias: 'Haleem Hunter', college_id: 'icfai', is_me: false, visits: 3, rank: 1 }],
         }],
         leaderboard: { players: [], me: null, colleges: [{ college_id: 'icfai', label: 'IBS / ICFAI', ruled: 4 }], total_explorers: 9 },
         quests: [{ id: 'anywhere', title: 'Check in anywhere', detail: 'Any spot', xp: 20, goal: 1, progress: 0, done: false }],
@@ -37,36 +37,40 @@ describe('City Clash API', () => {
     expect(url).not.toContain('secret')
     expect(JSON.parse(options.body)).toEqual({ token: 'secret token' })
     expect(state.player).toMatchObject({ alias: 'Chai Rider', collegeId: 'icfai', levelTitle: 'Rookie Explorer', nextLevelXp: 300 })
-    expect(state.places[0]).toMatchObject({ radiusM: 130, myVisits: 1, ruler: { alias: 'Haleem Hunter', collegeId: 'cmr', visits: 3, isMe: false } })
+    expect(state.places[0]).toMatchObject({ radiusM: 130, myVisits: 1, ruler: { alias: 'Haleem Hunter', collegeId: 'icfai', visits: 3, isMe: false } })
     expect(state.leaderboard.colleges[0]).toEqual({ collegeId: 'icfai', label: 'IBS / ICFAI', ruled: 4 })
     expect(state.lost[0]).toMatchObject({ placeId: 'paradise', newRuler: { alias: 'Neon Nawab' } })
     expect(state.rules.pause.active).toBe(true)
   })
 
-  it('ranks explorers within each college, even from an older server', () => {
+  it('ranks explorers within the college, even from an older server', () => {
     const state = normalizeCityState({
       leaderboard: {
         by_college: {
-          cmr: { label: 'CMR', players: [{ alias: 'Neon Nawab', college_id: 'cmr', is_me: false, rank: 1, ruled: 3, xp: 120, level: 2 }], me: null, total_explorers: 4, ruled: 5 },
+          icfai: { label: 'IBS / ICFAI', players: [{ alias: 'Neon Nawab', college_id: 'icfai', is_me: false, rank: 1, ruled: 3, xp: 120, level: 2 }], me: null, total_explorers: 4, ruled: 5 },
         },
       },
     })
-    expect(state.leaderboard.byCollege.cmr).toMatchObject({
-      collegeId: 'cmr', label: 'CMR', totalExplorers: 4, ruled: 5, me: null,
-      players: [{ alias: 'Neon Nawab', collegeId: 'cmr', rank: 1, ruled: 3, xp: 120 }],
+    expect(state.leaderboard.byCollege.icfai).toMatchObject({
+      collegeId: 'icfai', label: 'IBS / ICFAI', totalExplorers: 4, ruled: 5, me: null,
+      players: [{ alias: 'Neon Nawab', collegeId: 'icfai', rank: 1, ruled: 3, xp: 120 }],
     })
 
     const legacy = normalizeCityState({
       leaderboard: {
         players: [
-          { alias: 'Haleem Hunter', college_id: 'cmr', rank: 1, ruled: 2, xp: 90 },
+          { alias: 'Haleem Hunter', college_id: 'icfai', rank: 1, ruled: 2, xp: 90 },
           { alias: 'Chai Rider', college_id: 'icfai', is_me: true, rank: 2, ruled: 1, xp: 80 },
         ],
-        colleges: [{ college_id: 'icfai', label: 'IBS / ICFAI', ruled: 1 }, { college_id: 'cmr', label: 'CMR', ruled: 2 }],
+        colleges: [{ college_id: 'icfai', label: 'IBS / ICFAI', ruled: 3 }],
       },
     })
-    expect(legacy.leaderboard.byCollege.icfai).toMatchObject({ totalExplorers: 1, ruled: 1, players: [{ alias: 'Chai Rider', rank: 1 }], me: { alias: 'Chai Rider', rank: 1 } })
-    expect(legacy.leaderboard.byCollege.cmr.players[0]).toMatchObject({ alias: 'Haleem Hunter', rank: 1 })
+    expect(legacy.leaderboard.byCollege.icfai).toMatchObject({
+      totalExplorers: 2,
+      ruled: 3,
+      players: [{ alias: 'Haleem Hunter', rank: 1 }, { alias: 'Chai Rider', rank: 2 }],
+      me: { alias: 'Chai Rider', rank: 2 },
+    })
   })
 
   it('normalizes check-in outcomes and surfaces API errors', async () => {

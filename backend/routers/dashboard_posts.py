@@ -78,7 +78,7 @@ async def live_dashboard_posts(payload: LivePostsRequest):
 @router.get("/admin/dashboard-posts")
 async def admin_dashboard_posts(
     _: dict = Depends(require_admin_user),
-    college_id: str = Query(default="icfai", pattern="^(icfai|cmr)$"),
+    college_id: str = Query(default="icfai", pattern="^icfai$"),
 ):
     return await _run(posts.admin_posts, college_id)
 
@@ -88,6 +88,6 @@ async def admin_decide_dashboard_post(
     post_id: int,
     action: str = Path(..., pattern="^(approve|reject|remove)$"),
     _: dict = Depends(require_admin_user),
-    college_id: str = Query(default="icfai", pattern="^(icfai|cmr)$"),
+    college_id: str = Query(default="icfai", pattern="^icfai$"),
 ):
     return await _run(posts.decide, post_id, college_id, action)

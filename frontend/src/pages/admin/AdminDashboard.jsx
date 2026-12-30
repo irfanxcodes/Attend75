@@ -156,14 +156,12 @@ function AdminDashboard() {
 
   // Friend Circle payments waiting for a manual check. Refreshed every 30s so
   // the badge shows up without reloading the console.
-  // Counted for both colleges: the sidebar badge shows the selected college,
-  // and the switch puts a dot on the other college when it has some waiting.
-  const [circlePending, setCirclePending] = useState({ icfai: 0, cmr: 0 })
+  const [circlePending, setCirclePending] = useState({ icfai: 0 })
   useEffect(() => {
     if (!sessionToken) return undefined
     let live = true
     const load = () => {
-      for (const id of ['icfai', 'cmr']) {
+      for (const id of ['icfai']) {
         getCircleRequests('pending', '', id)
           .then((result) => { if (live) setCirclePending((prev) => ({ ...prev, [id]: (result.requests || []).length })) })
           .catch(() => {})

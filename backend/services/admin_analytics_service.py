@@ -518,7 +518,7 @@ def get_auth_breakdown(college_id: str = "icfai") -> dict:
         total_students = int(
             session.query(func.count(Registry.roll_number)).scalar() or 0
         )
-        # Google linking exists only for ICFAI; every CMR student is a guest login.
+        # Google linking exists only for ICFAI.
         google_linked = int(
             session.query(func.count(StudentRegistry.roll_number))
             .filter(StudentRegistry.has_google_linked == True)
@@ -611,8 +611,7 @@ def get_notice_analytics() -> dict:
 # ---------------------------------------------------------------------------
 
 # Sections that only exist for ICFAI students (StudyMe, notices, premium
-# waitlist, Firebase-based retention, subject requests). CMR gets the same
-# shape with zeros, never another college's numbers.
+# waitlist, Firebase-based retention, subject requests).
 ICFAI_ONLY_SECTIONS = ("subjectRequests", "retention", "guestEngagement", "notices", "waitlist")
 
 # Sections with no student or college attached to the data: prospective-college
@@ -932,71 +931,7 @@ def get_waitlist_analytics() -> dict:
     }
 
 
-def _arcade_analytics_for_cmr() -> dict:
-    """Arcade numbers from cmr_game_scores (players are CMR roll numbers)."""
-    from colleges.cmr.models import CmrGameScore as Score
-
-    today = date.today()
-    window_start = today - timedelta(days=13)
-    week_ago = today - timedelta(days=6)
-    player = Score.roll_number
-    with SessionLocal() as session:
-        total_players = int(session.query(func.count(func.distinct(player))).scalar() or 0)
-        total_games_played = int(session.query(func.count(Score.id)).scalar() or 0)
-        per_game = [
-            {
-                "game": row.game_name,
-                "uniquePlayers": int(row.unique_players),
-                "totalPlays": int(row.total_plays),
-                "topScore": int(row.top_score) if row.top_score is not None else 0,
-            }
-            for row in (
-                session.query(
-                    Score.game_name,
-                    func.count(func.distinct(player)).label("unique_players"),
-                    func.count(Score.id).label("total_plays"),
-                    func.max(Score.score).label("top_score"),
-                )
-                .group_by(Score.game_name)
-                .order_by(func.count(func.distinct(player)).desc())
-                .all()
-            )
-        ]
-        new_players_7d = int(
-            session.query(func.count(func.distinct(player)))
-            .filter(player.in_(
-                session.query(player).group_by(player)
-                .having(func.min(func.date(Score.created_at)) >= week_ago.isoformat())
-            ))
-            .scalar() or 0
-        )
-        daily_rows = (
-            session.query(
-                func.date(Score.created_at).label("day"),
-                func.count(Score.id).label("plays"),
-                func.count(func.distinct(player)).label("players"),
-            )
-            .filter(func.date(Score.created_at) >= window_start.isoformat())
-            .group_by(func.date(Score.created_at))
-            .all()
-        )
-    daily_map = {str(row.day): {"plays": int(row.plays), "players": int(row.players)} for row in daily_rows}
-    daily_trend = []
-    for i in range(14):
-        d = (window_start + timedelta(days=i)).isoformat()
-        daily_trend.append({"date": d, "plays": daily_map.get(d, {}).get("plays", 0), "players": daily_map.get(d, {}).get("players", 0)})
-    return {
-        "totalPlayers": total_players,
-        "totalGamesPlayed": total_games_played,
-        "newPlayers7d": new_players_7d,
-        "perGame": per_game,
-        "dailyTrend": daily_trend,
-    }
-
-
 def get_arcade_analytics(college_id: str = "icfai") -> dict:
-    if college_id == "cmr":
-        return _arcade_analytics_for_cmr()
     """Arcade game analytics — total players, total games played, per-game breakdown, and daily activity (last 14 days)."""
     from db.models.game_score import GameScore
     from db.models.user import User

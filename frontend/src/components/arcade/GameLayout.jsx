@@ -13,7 +13,7 @@ import useAppStore from '../../hooks/useAppStore'
 const QUEUE_KEY = 'attend75.arcade.scoreQueue'
 const QUEUE_LIMIT = 25
 const QUEUE_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000
-const scoreQueueKey = (collegeId) => collegeId === 'cmr' ? `${QUEUE_KEY}:cmr` : QUEUE_KEY
+const scoreQueueKey = () => QUEUE_KEY
 
 const isScoredGame = (slug) => Boolean(gameRegistry[slug]) && gameRegistry[slug].leaderboard !== false
 

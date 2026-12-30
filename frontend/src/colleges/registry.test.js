@@ -16,30 +16,13 @@ describe('college registry foundation', () => {
     expect(getCollegeConfig('')).toMatchObject({ id: 'icfai', loginLabel: 'Roll number' })
   })
 
-  it('defines CMR separately but keeps it hidden during foundation work', () => {
-    const cmr = getCollegeConfig('cmr')
-    expect(cmr).toMatchObject({ id: 'cmr', brandLabel: 'A75 XCMR', loginEnabled: false })
-    expect(cmr.capabilities).toMatchObject({
-      attendance: true,
-      marks: true,
-      attendanceHistory: true,
-      streak: false,
-      facultyContacts: false,
-      grades: false,
-      calendar: true,
-      notices: true,
-      studyTools: false,
-      friendCircle: true,
-      arcade: true,
-      pushNotifications: false,
-      googleLinking: false,
-    })
+  it('lists ICFAI as the only college', () => {
     expect(getLoginEnabledColleges().map((college) => college.id)).toEqual(['icfai'])
-    expect(getAllColleges().map((college) => college.id)).toEqual(['icfai', 'cmr'])
+    expect(getAllColleges().map((college) => college.id)).toEqual(['icfai'])
   })
 
   it('normalizes backend snake-case capabilities for route and navigation guards', () => {
-    const capabilities = resolveCollegeCapabilities('cmr', {
+    const capabilities = resolveCollegeCapabilities('icfai', {
       attendance: true,
       marks: true,
       attendance_history: false,

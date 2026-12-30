@@ -1,11 +1,13 @@
 import { ADMIN_COLLEGES } from './adminColleges'
 
 /**
- * IBS / CMR toggle for the admin console. `attention` maps a college id to a
- * count (for example Friend Circle payments waiting), shown as a dot on the
- * college that is not selected so nothing is missed.
+ * College toggle for the admin console. It renders nothing while there is only
+ * one college. `attention` maps a college id to a count (for example Friend
+ * Circle payments waiting), shown as a dot on the college that is not selected
+ * so nothing is missed.
  */
 export default function CollegeSwitch({ value, onChange, attention = {}, disabled = false }) {
+  if (ADMIN_COLLEGES.length < 2) return null
   return (
     <div role="group" aria-label="College" className="flex shrink-0 rounded-lg border border-white/10 bg-black/25 p-0.5">
       {ADMIN_COLLEGES.map((college) => {

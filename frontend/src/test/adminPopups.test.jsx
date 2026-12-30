@@ -9,7 +9,6 @@ vi.mock('../components/common/NotificationPromptBanner', () => ({ default: () =>
 
 import StudentPopups from '../components/common/StudentPopups'
 import { AppStateProvider } from '../store/AppStateProvider'
-import { getCollegeConfig } from '../colleges/registry'
 import { isAdminPath } from '../utils/adminPath'
 
 const popups = ['install-popup', 'ios-install-popup', 'college-popup', 'notify-popup']
@@ -28,22 +27,6 @@ describe('student popups', () => {
   it.each(['/app/dashboard', '/login', '/'])('still show for students on %s', (path) => {
     at(path)
     popups.forEach((text) => expect(screen.getByText(text)).toBeTruthy())
-  })
-
-  it('does not offer ICFAI interest or push prompts to CMR students', () => {
-    at('/app/dashboard', {
-      id: '24CMR0001',
-      rollNumber: '24CMR0001',
-      name: 'CMR Student',
-      token: 'cmr-token',
-      collegeId: 'cmr',
-      capabilities: getCollegeConfig('cmr').capabilities,
-    })
-
-    expect(screen.getByText('install-popup')).toBeTruthy()
-    expect(screen.getByText('ios-install-popup')).toBeTruthy()
-    expect(screen.queryByText('college-popup')).toBeNull()
-    expect(screen.queryByText('notify-popup')).toBeNull()
   })
 
   it('does not treat lookalike student paths as admin', () => {

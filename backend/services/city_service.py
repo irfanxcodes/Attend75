@@ -54,7 +54,7 @@ ALIAS_RENAME_COOLDOWN = timedelta(hours=24)
 TOP_CHALLENGERS = 5
 LEADERBOARD_SIZE = 25
 
-COLLEGE_LABELS = {"icfai": "IBS / ICFAI", "cmr": "CMR"}
+COLLEGE_LABELS = {"icfai": "IBS / ICFAI"}
 
 LEVEL_TITLES = (
     (16, "Nawab of the City"),

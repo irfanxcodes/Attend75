@@ -1,11 +1,9 @@
-import { CMR_COLLEGE } from './cmr'
 import { ICFAI_COLLEGE } from './icfai'
 
 export const DEFAULT_COLLEGE_ID = ICFAI_COLLEGE.id
 
 const COLLEGES = Object.freeze({
   [ICFAI_COLLEGE.id]: ICFAI_COLLEGE,
-  [CMR_COLLEGE.id]: CMR_COLLEGE,
 })
 
 export function normalizeCollegeId(value) {

@@ -22,7 +22,7 @@ class SessionRecord:
     expires_at: float
     college_id: str = DEFAULT_COLLEGE_ID
     portal_login_id: str | None = None
-    # Encrypted and process-local. Used only to renew an expired CMR portal
+    # Encrypted and process-local. Used only to renew an expired portal
     # cookie during this Attend75 session; never returned or persisted.
     encrypted_portal_password: str | None = None
     attendance_percent: float | None = None
@@ -299,7 +299,7 @@ class SessionStore:
             )
 
         # Deduplicate within a college. Roll-number formats can overlap across
-        # institutions, so CMR and ICFAI sessions must never suppress each other.
+        # institutions, so sessions of different colleges never suppress each other.
         seen_students: set[tuple[str, str]] = set()
         deduped: list[SessionRecord] = []
         for record in sorted_sessions:

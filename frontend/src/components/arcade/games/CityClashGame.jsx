@@ -385,7 +385,6 @@ function CityClashGame() {
               {tab === 'leaders' ? (
                 <LeadersView
                   leaderboard={data.leaderboard}
-                  myCollegeId={myCollegeId}
                   places={places}
                   onOpenPlace={openPlace}
                   onRefresh={() => { void refresh() }}

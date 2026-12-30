@@ -60,7 +60,6 @@ def test_a_direct_connection_timeout_is_down_but_a_slow_read_is_not():
     timed_out = _classify(requests.ConnectionError("Connection to 111.93.16.209 timed out"))
     assert portal_health.is_unreachable_error(timed_out)
     assert not portal_health.is_unreachable_error(PortalNetworkError("slow", code="ATTENDANCE_FETCH_TIMEOUT"))
-    assert not portal_health.is_unreachable_error(PortalNetworkError("dhondi", code="CMR_PORTAL_UNREACHABLE"))
 
 
 # ── Health state ──────────────────────────────────────────────────────────
@@ -72,7 +71,6 @@ def test_down_holds_for_a_while_and_a_success_clears_it():
     assert portal_health.is_down("icfai", now=1030)
     assert portal_health.status("icfai", now=1030)["portal_status"] == "down"
     assert not portal_health.is_down("icfai", now=1046)
-    assert not portal_health.is_down("cmr", now=1030)
     portal_health.record_unreachable("icfai", now=2000)
     portal_health.record_ok("icfai", now=2001)
     assert not portal_health.is_down("icfai", now=2002)
@@ -181,5 +179,4 @@ def test_portal_health_endpoint_answers_without_contacting_the_portal():
     portal_health.record_unreachable("icfai")
     body = client.get("/portal/health", params={"college": "icfai"}).json()
     assert body["data"]["portal_status"] == "down"
-    assert client.get("/portal/health", params={"college": "cmr"}).json()["data"]["portal_status"] == "unknown"
     assert client.get("/portal/health", params={"college": "nope"}).status_code == 400

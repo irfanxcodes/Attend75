@@ -127,4 +127,22 @@ export async function getPersonalBest(token, gameSlug) {
   return parseResponse(response)
 }
 
+/**
+ * Games where someone at the student's college passed their best after
+ * `since` (a time in ms, or null), newest first:
+ * [{ game, by_name, by_score, others, your_best, your_rank, at }].
+ */
+export async function getBeatenScores(token, since = null) {
+  const params = new URLSearchParams({ token })
+  if (since) params.set('since', new Date(since).toISOString())
+  let response
+  try {
+    response = await fetch(`${API_BASE_URL}/api/arcade/beaten?${params}`, { method: 'GET', cache: 'no-store' })
+  } catch {
+    throw new ArcadeApiError('Unable to check scores right now.', { code: 'NETWORK_ERROR', status: 0 })
+  }
+  const data = await parseResponse(response)
+  return Array.isArray(data?.events) ? data.events : []
+}
+
 export { ArcadeApiError }

@@ -42,7 +42,7 @@ const SESSION = {
 }
 
 const me = { alias: 'Chai Rider', college_id: 'icfai', is_me: true }
-const rival = { alias: 'Haleem Hunter', college_id: 'cmr', is_me: false }
+const rival = { alias: 'Haleem Hunter', college_id: 'icfai', is_me: false }
 
 function rawState({ player = true } = {}) {
   return {
@@ -76,7 +76,7 @@ function rawState({ player = true } = {}) {
         ...(player ? [{ ...me, rank: 2, ruled: 1, xp: 140, level: 2 }] : []),
       ],
       me: player ? { ...me, rank: 2, ruled: 1, xp: 140, level: 2 } : null,
-      colleges: [{ college_id: 'icfai', label: 'IBS / ICFAI', ruled: 1 }, { college_id: 'cmr', label: 'CMR', ruled: 1 }],
+      colleges: [{ college_id: 'icfai', label: 'IBS / ICFAI', ruled: 2 }],
       by_college: {
         icfai: {
           label: 'IBS / ICFAI',
@@ -87,7 +87,6 @@ function rawState({ player = true } = {}) {
           total_explorers: player ? 2 : 0,
           ruled: 1,
         },
-        cmr: { label: 'CMR', players: [{ ...rival, rank: 1, ruled: 1, xp: 200, level: 2 }], me: null, total_explorers: 1, ruled: 1 },
       },
       total_explorers: player ? 2 : 1,
     },
@@ -209,7 +208,7 @@ describe('City Clash', () => {
     expect(checkInAtPlace).not.toHaveBeenCalled()
   })
 
-  it('shows only the student’s own college leaderboard', async () => {
+  it('shows the college leaderboard with a refresh button', async () => {
     fetchCityState.mockResolvedValue(normalizeCityState(rawState()))
     renderGame()
 
@@ -227,21 +226,8 @@ describe('City Clash', () => {
     expect(await screen.findByText('Top rivalry · IBS / ICFAI')).toBeInTheDocument()
     expect(screen.getByText('You lead by 1 spot.')).toBeInTheDocument()
     expect(screen.getAllByText('Biryani Baron').length).toBeGreaterThan(0)
-    expect(screen.queryByText('Haleem Hunter')).not.toBeInTheDocument()
-    expect(screen.queryByRole('tab', { name: 'CMR' })).not.toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Refresh leaderboard' })).toBeInTheDocument()
-  })
-
-  it('shows CMR students only the CMR board, with no ICFAI option', async () => {
-    fetchCityState.mockResolvedValue(normalizeCityState(rawState()))
-    renderGame({ ...SESSION, collegeId: 'cmr' })
-
-    fireEvent.click(await screen.findByRole('button', { name: 'Leaders' }))
-    expect(await screen.findByText('Top rivalry · CMR')).toBeInTheDocument()
-    expect(screen.getByText('Haleem Hunter holds #1. The #2 seat is open.')).toBeInTheDocument()
-    expect(screen.queryByText('Top rivalry · IBS / ICFAI')).not.toBeInTheDocument()
     expect(screen.queryByRole('tab')).not.toBeInTheDocument()
-    expect(screen.queryByText(/IBS \/ ICFAI explorers/)).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Refresh leaderboard' })).toBeInTheDocument()
   })
 
   it('shows the IBS campus as home base and opens nearby spots', async () => {

@@ -23,9 +23,9 @@ const UPI_ID = '7780615656@ybl'
 const personRef = (person) => (person.id ? { personId: person.id } : { rollNumber: person.rollNumber })
 
 // How a search result is related to you: "section" is your exact section,
-// "batch" the same program and year in another section. ("class" came from
-// an older server.) Older servers still only sent `classmate`.
-const GROUP_LABEL = { section: 'Your section', batch: 'Your batch', class: 'Your class' }
+// "batch" the same program and year in another section. Older servers still
+// only sent `classmate`.
+const GROUP_LABEL = { section: 'Your section', batch: 'Your batch' }
 const groupLabel = (person) => GROUP_LABEL[person.group] || (person.group === undefined && person.classmate ? 'Your class' : null)
 
 function attendanceTone(percent) {
@@ -265,7 +265,7 @@ function CircleTab({ token, data, status, onChanged, setError }) {
 }
 
 const INTRO_KEY = 'attend75.circleIntroSeen'
-const introKey = (collegeId) => collegeId === 'cmr' ? `${INTRO_KEY}:cmr` : INTRO_KEY
+const introKey = () => INTRO_KEY
 
 function Intro({ onDismiss }) {
   const steps = [

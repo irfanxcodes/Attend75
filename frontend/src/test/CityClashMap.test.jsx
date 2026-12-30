@@ -44,7 +44,7 @@ describe('City Clash map', () => {
   it('shows rivals who rules a spot and how many visits a takeover needs', () => {
     renderPin({
       ...basePlace,
-      ruler: { alias: 'Haleem Hunter', collegeId: 'cmr', isMe: false, visits: 3 },
+      ruler: { alias: 'Haleem Hunter', collegeId: 'icfai', isMe: false, visits: 3 },
     })
     expect(screen.getByText('Haleem Hunter')).toBeInTheDocument()
     expect(screen.getByText('3 visits to take')).toBeInTheDocument()
@@ -62,10 +62,10 @@ describe('City Clash map', () => {
   it('draws ruled spots as a tower with the place emoji on it', () => {
     const { container } = renderPin({
       ...basePlace,
-      ruler: { alias: 'Haleem Hunter', collegeId: 'cmr', isMe: false, visits: 3 },
+      ruler: { alias: 'Haleem Hunter', collegeId: 'icfai', isMe: false, visits: 3 },
     })
     expect(container.querySelector('.cc-tower')).not.toBeNull()
-    expect(container.querySelector('.cc-pin').getAttribute('data-state')).toBe('rival')
+    expect(container.querySelector('.cc-pin').getAttribute('data-state')).toBe('ally')
     expect(screen.getByText('🫖')).toBeInTheDocument()
   })
 })

@@ -300,7 +300,7 @@ function Login() {
     event.preventDefault()
     setError('')
     if (!form.username.trim()) {
-      showFieldError('username', collegeId === 'cmr' ? 'Enter your registered mobile number.' : 'Enter your roll number.')
+      showFieldError('username', 'Enter your roll number.')
       return
     }
     if (!form.password) {
@@ -358,9 +358,7 @@ function Login() {
     } catch (requestError) {
       if (requestError?.name !== 'AbortError') {
         const field = FIELD_FOR_ERROR_CODE[(requestError?.code || '').toUpperCase()]
-        const message = collegeId === 'cmr' && field === 'username'
-          ? 'That registered mobile number was not accepted. Please check and try again.'
-          : requestError.message
+        const message = requestError.message
         // The welcome-back card has no roll number box, so roll number errors go above the button.
         if (field && !(field === 'username' && showWelcomeBack)) {
           showFieldError(field, message)
@@ -544,17 +542,16 @@ function Login() {
             {showWelcomeBack ? null : (
               <LoginField
                 id="login-username"
-                label={collegeId === 'cmr' ? college.loginLabel : 'Login ID'}
+                label="Login ID"
                 icon={<UserIcon />}
                 inputRef={usernameInputRef}
-                type={collegeId === 'cmr' ? 'tel' : 'text'}
-                inputMode={collegeId === 'cmr' ? 'numeric' : undefined}
+                type="text"
                 autoComplete="username"
-                autoCapitalize={collegeId === 'cmr' ? 'none' : 'characters'}
+                autoCapitalize="characters"
                 spellCheck={false}
                 value={form.username}
                 onChange={(event) => updateField('username', event.target.value)}
-                placeholder={collegeId === 'cmr' ? 'Registered mobile number' : 'Roll number'}
+                placeholder="Roll number"
                 readOnly={isSubmitting}
                 error={fieldErrors.username}
                 shake={shakeField === 'username'}

@@ -5,7 +5,6 @@
 
 export const ADMIN_COLLEGES = [
   { id: 'icfai', short: 'IBS', name: 'ICFAI / IBS' },
-  { id: 'cmr', short: 'CMR', name: 'CMR Engineering College' },
 ]
 
 const STORAGE_KEY = 'attend75.admin.college'
@@ -29,7 +28,7 @@ export function saveAdminCollege(id) {
 
 /**
  * Sections whose numbers are not split by college:
- * - server: measures the backend itself (both colleges share one server)
+ * - server: measures the backend itself
  * - shared: the data has no student or college attached
  * - ibs: the feature exists only for IBS students
  * Every other section shows the selected college only.
@@ -50,8 +49,8 @@ export const SECTION_SCOPE = {
 
 export function sectionNote(sectionId, collegeId) {
   const scope = SECTION_SCOPE[sectionId]
-  if (scope === 'server') return 'These numbers are for the whole server, which both colleges share.'
-  if (scope === 'shared') return 'This page is the same for both colleges. Its data is not linked to a college.'
-  if (scope === 'ibs' && collegeId !== 'icfai') return 'This is an IBS-only feature. CMR College does not have it, so these numbers are IBS.'
+  if (scope === 'server') return 'These numbers are for the whole server.'
+  if (scope === 'shared') return 'This page\'s data is not linked to a college.'
+  if (scope === 'ibs' && collegeId !== 'icfai') return 'This is an IBS-only feature.'
   return ''
 }

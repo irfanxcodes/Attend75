@@ -138,7 +138,7 @@ def test_one_counted_visit_per_spot_per_game_day(city):
 
 
 def test_most_visits_rules_ties_keep_the_ruler_and_nothing_expires(city):
-    a, b = student("A1"), student("B1", college="cmr")
+    a, b = student("A1"), student("B1")
     city.set_alias(a, "Chai Rider", now=at(1, 9))
     city.set_alias(b, "Haleem Hunter", now=at(1, 9))
 
@@ -160,24 +160,21 @@ def test_most_visits_rules_ties_keep_the_ruler_and_nothing_expires(city):
     assert spot["ruler"]["alias"] == "Haleem Hunter" and spot["ruler"]["visits"] == 3
     assert [c["alias"] for c in spot["challengers"]] == ["Haleem Hunter", "Chai Rider"]
     colleges = {c["college_id"]: c["ruled"] for c in state["leaderboard"]["colleges"]}
-    assert colleges == {"icfai": 0, "cmr": 1}
+    assert colleges == {"icfai": 1}
 
 
-def test_each_college_gets_its_own_ranking(city):
-    ibs_a, ibs_b, cmr_a = student("I1"), student("I2"), student("C1", college="cmr")
-    for who, alias in ((ibs_a, "Chai Rider"), (ibs_b, "Pixel Peacock"), (cmr_a, "Haleem Hunter")):
+def test_the_college_board_ranks_explorers_by_spots_ruled(city):
+    ibs_a, ibs_b = student("I1"), student("I2")
+    for who, alias in ((ibs_a, "Chai Rider"), (ibs_b, "Pixel Peacock")):
         city.set_alias(who, alias, now=at(1, 8))
-    visit(city, cmr_a, "paradise", at(1, 9))
-    visit(city, cmr_a, "cafe-niloufer", at(1, 10))
     visit(city, ibs_a, "concu", at(1, 9))
     visit(city, ibs_b, "golconda-fort", at(1, 9))
     visit(city, ibs_b, "charminar", at(1, 10))
 
     board = city.get_state(ibs_a, now=at(2, 12))["leaderboard"]["by_college"]
+    assert list(board) == ["icfai"]
     assert [(p["alias"], p["rank"], p["ruled"]) for p in board["icfai"]["players"]] == [("Pixel Peacock", 1, 2), ("Chai Rider", 2, 1)]
     assert board["icfai"]["me"]["rank"] == 2 and board["icfai"]["total_explorers"] == 2
-    assert [(p["alias"], p["rank"]) for p in board["cmr"]["players"]] == [("Haleem Hunter", 1)]
-    assert board["cmr"]["me"] is None and board["cmr"]["ruled"] == 2
 
 
 def test_public_delay_defaults_to_five_seconds(city, monkeypatch):
@@ -225,7 +222,7 @@ def test_lost_spots_are_reported_once(city):
 
 def test_state_never_exposes_real_names_rolls_or_times(city):
     a = student("23STUQ0001", name="Asha Rao")
-    b = student("9876543210", college="cmr", name="Bilal Khan")
+    b = student("9876543210", name="Bilal Khan")
     city.set_alias(a, "Chai Rider", now=at(1, 9))
     city.set_alias(b, "Haleem Hunter", now=at(1, 9))
     visit(city, a, "charminar", at(1, 10))
@@ -275,7 +272,7 @@ def test_account_deletion_removes_city_data(city):
 def api(city, monkeypatch):
     import routers.city as city_router
 
-    sessions = {"tok-a": student("A1"), "tok-b": student("B1", college="cmr")}
+    sessions = {"tok-a": student("A1"), "tok-b": student("B1")}
     monkeypatch.setattr(city_router, "session_store", SimpleNamespace(get=sessions.get))
     monkeypatch.setattr(city, "utc_now", lambda: at(20, 12))
     app = FastAPI()

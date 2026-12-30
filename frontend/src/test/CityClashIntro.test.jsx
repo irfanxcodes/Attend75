@@ -13,10 +13,10 @@ const person = (alias, collegeId, visits, isMe = false) => ({ alias, collegeId, 
 const STATE = {
   places: [
     { id: 'irani', name: 'Irani Chai Stop', emoji: '🫖', distanceFromCampusKm: 0.35, myVisits: 9, ruler: person('Ibran', 'icfai', 9, true) },
-    { id: 'roastery', name: 'Roastery Café', emoji: '☕', distanceFromCampusKm: 1.2, myVisits: 3, ruler: person('Riya', 'cmr', 4) },
-    { id: 'far', name: 'Far Café', emoji: '☕', distanceFromCampusKm: 9, myVisits: 0, ruler: person('Zed', 'cmr', 2) },
+    { id: 'roastery', name: 'Roastery Café', emoji: '☕', distanceFromCampusKm: 1.2, myVisits: 3, ruler: person('Riya', 'icfai', 4) },
+    { id: 'far', name: 'Far Café', emoji: '☕', distanceFromCampusKm: 9, myVisits: 0, ruler: person('Zed', 'icfai', 2) },
     { id: 'biryani', name: 'Biryani House', emoji: '🍛', distanceFromCampusKm: 0.8, myVisits: 0, ruler: null },
-    { id: 'charminar', name: 'Charminar & Laad Bazaar', emoji: '🏛', distanceFromCampusKm: 14, myVisits: 0, ruler: person('Riya', 'cmr', 5) },
+    { id: 'charminar', name: 'Charminar & Laad Bazaar', emoji: '🏛', distanceFromCampusKm: 14, myVisits: 0, ruler: person('Riya', 'icfai', 5) },
   ],
 }
 
@@ -47,7 +47,7 @@ describe('buildIntroCards', () => {
 
 describe('charminarHeadline', () => {
   it('names the college that holds Charminar', () => {
-    expect(charminarHeadline(STATE, 'x')).toEqual({ text: 'CMR holds Charminar', ruled: true })
+    expect(charminarHeadline(STATE, 'x')).toEqual({ text: 'IBS holds Charminar', ruled: true })
   })
   it('says when you rule it or nobody does', () => {
     const mine = { places: [{ id: 'charminar', ruler: person('Me', 'icfai', 3, true) }] }
@@ -65,7 +65,7 @@ describe('CityClashIntro', () => {
     const onPlay = vi.fn()
     const onBack = vi.fn()
     render(<CityClashIntro game={GAME} onPlay={onPlay} onBack={onBack} />)
-    expect(screen.getByText('CMR holds Charminar')).toBeTruthy()
+    expect(screen.getByText('IBS holds Charminar')).toBeTruthy()
     expect(screen.getByText('Roastery Café')).toBeTruthy()
     fireEvent.click(screen.getByText('▶ Start exploring'))
     fireEvent.click(screen.getByLabelText('Back'))

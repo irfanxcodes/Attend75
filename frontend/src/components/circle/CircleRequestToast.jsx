@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { AnimatePresence, MotionConfig, motion as Motion } from 'framer-motion'
 import { X } from 'lucide-react'
-import { isTourActive, subscribe } from '../../pwa/attentionQueue'
-import { isWalkthroughDone } from '../../pwa/installCoordinator'
+import useTourFinished from '../../hooks/useTourFinished'
+import { useTopBannerSlot } from '../../pwa/topBannerSlot'
 
 const INK = '#16131F'
 
@@ -18,13 +18,6 @@ function readSeen(key) {
 
 function writeSeen(key, value) {
   try { window.localStorage.setItem(key, String(value)) } catch { /* storage unavailable */ }
-}
-
-/** The tour (and its quiet gap) is over, so a banner won't talk over it. */
-function useTourFinished() {
-  const [finished, setFinished] = useState(() => isWalkthroughDone() && !isTourActive())
-  useEffect(() => subscribe(() => setFinished(isWalkthroughDone() && !isTourActive())), [])
-  return finished
 }
 
 /**
@@ -49,17 +42,20 @@ export default function CircleRequestToast({ latestRequest, waiting, collegeId, 
     }
   }
 
-  // Remember it on this device, so each request shows once even if the app
-  // closes while the banner is up.
+  // Another banner (Arcade) may hold the top of the screen; wait for it.
+  const visible = useTopBannerSlot('circle-request', Boolean(shown))
+
+  // Remember it on this device once it is on screen, so each request shows
+  // once even if the app closes while the banner is up.
   useEffect(() => {
-    if (shown) writeSeen(key, shown.sentAt)
-  }, [key, shown])
+    if (shown && visible) writeSeen(key, shown.sentAt)
+  }, [key, shown, visible])
 
   useEffect(() => {
-    if (!shown) return undefined
+    if (!shown || !visible) return undefined
     const id = window.setTimeout(() => setShown(null), REQUEST_TOAST_MS)
     return () => window.clearTimeout(id)
-  }, [shown])
+  }, [shown, visible])
 
   const initial = (shown?.name || '?').trim().charAt(0).toUpperCase()
   const who = shown?.others
@@ -74,7 +70,7 @@ export default function CircleRequestToast({ latestRequest, waiting, collegeId, 
         className="pointer-events-none fixed inset-x-0 top-[calc(env(safe-area-inset-top)+12px)] z-[110] flex justify-center px-3 md:top-[96px]"
       >
         <AnimatePresence>
-          {shown ? (
+          {shown && visible ? (
             <Motion.div
               key="circle-request"
               className="pointer-events-auto flex w-full max-w-sm items-center gap-3 rounded-2xl border-2 bg-white py-2.5 pl-2.5 pr-2"

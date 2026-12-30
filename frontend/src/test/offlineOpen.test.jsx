@@ -23,7 +23,6 @@ vi.mock('../services/firebaseAuth', () => ({
   subscribeToFirebaseAuthState: (callback) => { callback(null); return () => {} },
   signOutFirebaseUser: vi.fn(),
 }))
-vi.mock('../services/cmrAttendanceRefresh', () => ({ fetchRestoredCmrAttendance: vi.fn() }))
 
 function SubjectNames() {
   const { attendance, ui } = useAppState()
@@ -257,7 +256,7 @@ describe('offline copies', () => {
       .toEqual({ schedule: { Monday: [] } })
     expect(loadOfflineCopy('timetable', { ...owner, rollNumber: '24FMUCHH000001' })).toBeNull()
     expect(loadOfflineCopy('timetable', { ...owner, selectedSemester: '10' })).toBeNull()
-    expect(loadOfflineCopy('timetable', { ...owner, collegeId: 'cmr' })).toBeNull()
+    expect(loadOfflineCopy('timetable', { ...owner, collegeId: 'other' })).toBeNull()
   })
 
   it('is removed on logout', () => {

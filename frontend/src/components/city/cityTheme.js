@@ -3,11 +3,10 @@ export const INK = '#16131F'
 export const TEAM_COLORS = {
   me: '#FFD84D',
   icfai: '#FF8A5B',
-  cmr: '#38D9FF',
   open: '#B7B0D9',
 }
 
-export const COLLEGE_SHORT = { icfai: 'IBS', cmr: 'CMR' }
+export const COLLEGE_SHORT = { icfai: 'IBS' }
 
 // `ink` is a darker shade for stamps printed on the cream passport pages.
 export const CATEGORY_META = {

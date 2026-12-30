@@ -11,8 +11,6 @@ from fastapi import APIRouter, Query
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse
 
-from colleges.cmr import circle_service as cmr_circle_service
-from colleges.cmr.circle_service import CmrCircleError
 from models.schemas import ApiResponse
 from services import circle_service
 from services.circle_service import CircleError
@@ -31,7 +29,7 @@ def _fail(status_code: int, message: str) -> JSONResponse:
 
 
 def _service_for(record):
-    return cmr_circle_service if getattr(record, "college_id", "icfai") == "cmr" else circle_service
+    return circle_service
 
 
 async def _run(token: str, operation: str, *args, message: str = "OK", wrap: str | None = None):
@@ -46,7 +44,7 @@ async def _run(token: str, operation: str, *args, message: str = "OK", wrap: str
         if wrap:
             data = {wrap: data}
         return ApiResponse(status="success", message=message, data=data)
-    except (CircleError, CmrCircleError) as exc:
+    except CircleError as exc:
         return _fail(exc.status_code, str(exc))
     except Exception:
         logger.exception(

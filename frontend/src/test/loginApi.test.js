@@ -1,9 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { login, revokeSession } from '../services/attendanceApi'
 import {
-  loadAttendanceSnapshot,
   loadPersistedSession,
-  persistAttendanceSnapshot,
   persistSession,
 } from '../services/sessionPersistence'
 
@@ -56,16 +54,16 @@ describe('login API security contract', () => {
     expect(fetch.mock.calls.map(([url]) => String(url)).some((url) => url.includes('/parse/login'))).toBe(false)
   })
 
-  it('sends CMR explicitly and keeps backend capabilities on the session', async () => {
+  it('keeps backend capabilities on the session', async () => {
     fetch
-      .mockResolvedValueOnce(jsonResponse({ status: 'pending', job_id: 'job-cmr' }, 202))
+      .mockResolvedValueOnce(jsonResponse({ status: 'pending', job_id: 'job-1' }, 202))
       .mockResolvedValueOnce(jsonResponse({
         status: 'success',
         data: {
-          token: 'token-cmr',
-          college_id: 'cmr',
-          roll_number: '24CMR0001',
-          student_name: 'CMR Student',
+          token: 'token-1',
+          college_id: 'icfai',
+          roll_number: '24ICF0001',
+          student_name: 'Icfai Student',
           session_expires_at: '2030-01-01T00:00:00Z',
           attendance: [],
           capabilities: {
@@ -79,17 +77,17 @@ describe('login API security contract', () => {
         },
       }))
 
-    const promise = login({ username: '9000000000', password: 'secret', collegeId: 'cmr' })
+    const promise = login({ username: '24ICF0001', password: 'secret', collegeId: 'icfai' })
     await vi.advanceTimersByTimeAsync(0)
     const session = await promise
 
     expect(JSON.parse(fetch.mock.calls[0][1].body)).toMatchObject({
-      roll_number: '9000000000',
-      college_id: 'cmr',
+      roll_number: '24ICF0001',
+      college_id: 'icfai',
     })
     expect(session).toMatchObject({
-      collegeId: 'cmr',
-      rollNumber: '24CMR0001',
+      collegeId: 'icfai',
+      rollNumber: '24ICF0001',
       capabilities: {
         attendance: true,
         marks: true,
@@ -184,25 +182,6 @@ describe('server-issued session expiry', () => {
       expiresAt: '2030-01-01T00:00:00Z',
       collegeId: 'icfai',
     })
-  })
-
-  it('keeps CMR persisted sessions and snapshots isolated from ICFAI', () => {
-    persistSession({
-      token: 'cmr-token',
-      expiresAt: '2030-01-01T00:00:00Z',
-      rollNumber: 'SAME1',
-      authProvider: 'guest',
-      collegeId: 'cmr',
-    })
-    persistAttendanceSnapshot(
-      { subjects: [{ id: 'cmr-subject' }] },
-      { rollNumber: 'SAME1', collegeId: 'cmr' },
-    )
-
-    expect(loadPersistedSession()).toMatchObject({ token: 'cmr-token', collegeId: 'cmr' })
-    expect(loadAttendanceSnapshot({ rollNumber: 'SAME1', collegeId: 'cmr' })?.subjects)
-      .toEqual([{ id: 'cmr-subject' }])
-    expect(loadAttendanceSnapshot({ rollNumber: 'SAME1', collegeId: 'icfai' })).toBeNull()
   })
 
   it('removes expired and legacy sessions', () => {

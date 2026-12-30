@@ -6,7 +6,6 @@ import { CollegeChip, ExplorerAvatar } from './CitySheets'
 
 const COLLEGE_META = {
   icfai: { label: 'IBS / ICFAI', icon: '🎓' },
-  cmr: { label: 'CMR', icon: '⚙️' },
 }
 
 function formatDelay(seconds) {
@@ -184,7 +183,6 @@ function Row({ row, index }) {
 
 export default function LeadersView({
   leaderboard,
-  myCollegeId,
   places,
   onOpenPlace,
   onRefresh,
@@ -198,7 +196,7 @@ export default function LeadersView({
     return () => clearInterval(timer)
   }, [])
 
-  const collegeId = myCollegeId === 'cmr' ? 'cmr' : 'icfai'
+  const collegeId = 'icfai'
   const meta = COLLEGE_META[collegeId]
   const board = leaderboard.byCollege?.[collegeId] || { collegeId, label: meta.label, players: [], me: null, totalExplorers: 0, ruled: 0 }
   const accent = collegeColor(collegeId)

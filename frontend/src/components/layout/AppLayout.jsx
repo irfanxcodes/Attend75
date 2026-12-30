@@ -3,6 +3,7 @@ import { Outlet, useLocation } from 'react-router-dom'
 import BottomNav from './BottomNav'
 import DesktopNav from './DesktopNav'
 import GuestBanner from '../common/GuestBanner'
+import ArcadeBeatenToast from '../arcade/ArcadeBeatenToast'
 import CircleAccessNotice from '../circle/CircleAccessNotice'
 import CircleEdgeTab from '../circle/CircleEdgeTab'
 import DashboardSkeleton from '../skeleton/DashboardSkeleton'
@@ -27,6 +28,9 @@ function AppLayout() {
 
   // Arcade pages are full screen, so they get no navigation bar
   const hideNav = location.pathname.includes('/arcade')
+  // A game (or its leaderboard) is open: no score news over it. Leaving
+  // remounts the banner, so it checks again after the new run.
+  const inGame = /^\/app\/arcade\/[^/]+/.test(location.pathname)
 
   return (
     <div className="min-h-dvh w-full text-[#F7F4FF]">
@@ -40,6 +44,7 @@ function AppLayout() {
         </Suspense>
       </main>
       <CircleEdgeTab />
+      {inGame ? null : <ArcadeBeatenToast />}
       <CircleAccessNotice />
       {!hideNav && !isDesktop ? <BottomNav /> : null}
     </div>

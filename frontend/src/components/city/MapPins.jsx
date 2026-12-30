@@ -91,9 +91,7 @@ export function PlacePin({ place, myCollegeId, selected, dimmed, delay = 0, onSe
               <small>
                 {state === 'mine'
                   ? `Your turf · ${ruler.visits} ${ruler.visits === 1 ? 'visit' : 'visits'}`
-                  : state === 'ally'
-                    ? `Ally · ${ruler.visits} ${ruler.visits === 1 ? 'visit' : 'visits'}`
-                    : `${away} ${away === 1 ? 'visit' : 'visits'} to take`}
+                  : `${away} ${away === 1 ? 'visit' : 'visits'} to take`}
               </small>
             </span>
           </span>
@@ -137,7 +135,7 @@ export function CampusBadge({ home, onOpen }) {
 export function ClusterBubble({ count, mine = 0, ally = 0, rival = 0, myCollegeId, onOpen }) {
   const open = Math.max(0, count - mine - ally - rival)
   const allyColor = TEAM_COLORS[myCollegeId] || TEAM_COLORS.icfai
-  const rivalColor = myCollegeId === 'cmr' ? TEAM_COLORS.icfai : TEAM_COLORS.cmr
+  const rivalColor = TEAM_COLORS.open
   const parts = [
     [mine, TEAM_COLORS.me],
     [ally, allyColor],

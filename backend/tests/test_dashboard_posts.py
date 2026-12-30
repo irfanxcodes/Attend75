@@ -28,11 +28,10 @@ def svc(monkeypatch):
     from db.base import Base
     from db.models.dashboard_post import DashboardPost
     from db.models.student_registry import StudentRegistry
-    from colleges.cmr.models import CmrStudentRegistry
     import services.dashboard_post_service as service
 
     engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
-    Base.metadata.create_all(engine, tables=[DashboardPost.__table__, StudentRegistry.__table__, CmrStudentRegistry.__table__])
+    Base.metadata.create_all(engine, tables=[DashboardPost.__table__, StudentRegistry.__table__])
     factory = sessionmaker(bind=engine)
     monkeypatch.setattr(service, "SessionLocal", factory)
     with factory() as db:
@@ -205,17 +204,6 @@ def test_limits_per_student(svc):
     assert svc.create_post(student(), message("next day"), now=at(26, 9, 1))["status"] == "pending"
 
 
-def test_colleges_are_kept_apart(svc):
-    cmr = svc.create_post(student(roll="CMR1", college="cmr"), message("CMR only"), now=at(25, 9))
-    with pytest.raises(svc.PostError) as err:
-        svc.decide(cmr["id"], "icfai", "approve", now=at(25, 10))
-    assert err.value.code == "NOT_FOUND"
-    svc.decide(cmr["id"], "cmr", "approve", now=at(25, 10))
-    assert svc.live_posts("cmr", now=at(25, 11))["message"]["text"] == "CMR only"
-    assert svc.live_posts("icfai", now=at(25, 11))["message"] is None
-    assert svc.admin_posts("icfai", now=at(25, 11))["counts"] == {"pending": 0, "live": 0}
-
-
 def test_past_posts_list_rejected_and_removed_posts_of_both_kinds_newest_first(svc):
     message = svc.create_post(student(), message_body("no thanks"), now=at(25, 9))
     shown = svc.create_post(student(), event(title="Shown"), now=at(25, 9, 1))
@@ -286,7 +274,7 @@ def api(svc, monkeypatch):
     import routers.dashboard_posts as router_module
     from services.admin_service import require_admin_user
 
-    sessions = {"tok-a": student(), "tok-cmr": student(roll="CMR1", college="cmr")}
+    sessions = {"tok-a": student()}
     monkeypatch.setattr(router_module, "session_store", SimpleNamespace(get=sessions.get))
     monkeypatch.setattr(svc, "utc_now", lambda: at(25, 10))
     app = FastAPI()
@@ -309,15 +297,13 @@ def test_api_flow(api):
     post_id = listing["pending"][0]["id"]
     assert listing["counts"]["pending"] == 1
     assert admin.post(f"/admin/dashboard-posts/{post_id}/publish?college_id=icfai").status_code == 422
-    assert admin.post(f"/admin/dashboard-posts/{post_id}/approve?college_id=cmr").status_code == 404
     approved = admin.post(f"/admin/dashboard-posts/{post_id}/approve?college_id=icfai").json()["data"]
     assert approved["status"] == "live"
 
     live = client.post("/dashboard-posts/live", json={"token": "tok-a"}).json()["data"]
     assert live["event"]["title"] == "Open Mic Night" and live["message"] is None
-    # Guests (no session) pass their college; a CMR session sees only CMR posts.
+    # Guests (no session) pass their college.
     assert client.post("/dashboard-posts/live", json={"college_id": "icfai"}).json()["data"]["event"]["id"] == post_id
-    assert client.post("/dashboard-posts/live", json={"token": "tok-cmr", "college_id": "icfai"}).json()["data"]["event"] is None
 
     assert admin.post(f"/admin/dashboard-posts/{post_id}/remove?college_id=icfai").json()["data"]["status"] == "removed"
     assert client.post("/dashboard-posts/live", json={"token": "tok-a"}).json()["data"]["event"] is None

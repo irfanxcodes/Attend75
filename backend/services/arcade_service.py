@@ -18,8 +18,16 @@ from db.models.game_score import GameScore
 from db.models.portal_credential import PortalCredential
 from db.models.student_registry import StudentRegistry
 from db.models.user import User
-from services.arcade_ranking import LEADERBOARD_SIZE, Standing, board_entry, clean_name, merge_standings
-from services.score_validator import DUPLICATE_WINDOW_SECONDS, check_score_value, should_save
+from services.arcade_ranking import (
+    LEADERBOARD_SIZE,
+    Standing,
+    beaten_event,
+    board_entry,
+    clean_name,
+    merge_standings,
+    passes_since,
+)
+from services.score_validator import DUPLICATE_WINDOW_SECONDS, REGISTERED_GAMES, check_score_value, should_save
 
 COLLEGE_ID = "icfai"
 FALLBACK_PREFIX = "portal:"
@@ -205,3 +213,57 @@ def get_personal_best(roll_number: str, game_name: str, db_session: Session) -> 
         return None
     rank, standing = result
     return {"score": standing.best, "rank": rank}
+
+
+def get_beaten(roll_number: str, since: datetime | None, db_session: Session, now: datetime | None = None) -> dict:
+    """Games where someone has passed this student's best since `since`.
+
+    One entry per game, newest first. Only the student's own college is
+    looked at (this table is ICFAI's), the same players their leaderboard shows.
+    """
+    roll = _roll(roll_number)
+    now = now or datetime.now(timezone.utc)
+    accounts = _account_ids(roll, db_session)
+    if not accounts:
+        return {"events": []}
+    mine = db_session.query(GameScore).filter(GameScore.user_id.in_(accounts), GameScore.game_name.in_(REGISTERED_GAMES))
+    bests = mine.with_entities(GameScore.game_name, func.max(GameScore.score)).group_by(GameScore.game_name).all()
+
+    events = []
+    for game_name, my_best in bests:
+        reached_at = mine.filter(GameScore.game_name == game_name, GameScore.score == my_best).with_entities(
+            func.min(GameScore.created_at),
+        ).scalar()
+        above = (
+            db_session.query(GameScore.user_id, func.max(GameScore.score), func.min(GameScore.created_at))
+            .filter(GameScore.game_name == game_name, GameScore.score > my_best, GameScore.user_id.notin_(accounts))
+            .group_by(GameScore.user_id)
+            .all()
+        )
+        if not above:
+            continue
+        players = _players_of([user_id for user_id, _, _ in above], db_session)
+        rows = [(players[user_id], top, at) for user_id, top, at in above if user_id in players]
+        passes = passes_since(rows, roll, reached_at, since, now)
+        if not passes:
+            continue
+        ordered, account_names = _standings(game_name, db_session)
+        rank = next((i for i, standing in enumerate(ordered, start=1) if standing.player == roll), None)
+        if rank is None:
+            continue
+        names = _display_names([passes[0].player], account_names, db_session)
+        events.append(beaten_event(game_name, passes, names, ordered[rank - 1].best, rank))
+    events.sort(key=lambda event: event["at"], reverse=True)
+    return {"events": events}
+
+
+def _players_of(user_ids: list[int], session: Session) -> dict[int, str]:
+    """The student (roll number) behind each account."""
+    rows = (
+        session.query(User.id, User.firebase_uid, PortalCredential.roll_number)
+        .outerjoin(PortalCredential, PortalCredential.user_id == User.id)
+        .filter(User.id.in_(user_ids))
+        .all()
+    )
+    # Same mapping as the leaderboard (_standings), so a player is the same student in both.
+    return {user_id: _player_key(user_id, firebase_uid, credential_roll) for user_id, firebase_uid, credential_roll in rows}

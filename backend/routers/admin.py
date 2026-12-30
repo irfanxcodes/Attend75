@@ -139,9 +139,9 @@ async def admin_logout(admin_user: dict = Depends(require_admin_user)):
 @router.get("/overview", response_model=ApiResponse)
 async def admin_overview(
 	_: dict = Depends(require_admin_user),
-	college_id: str = Query(default="icfai", pattern="^(icfai|cmr)$"),
+	college_id: str = Query(default="icfai", pattern="^icfai$"),
 ):
-	"""Overview for one college (icfai = IBS, cmr = CMR College)."""
+	"""Overview for one college (icfai = IBS)."""
 	try:
 		data = await run_in_threadpool(get_admin_overview, college_id)
 		return ApiResponse(status="success", message="Admin overview fetched", data=data)
@@ -162,7 +162,7 @@ async def admin_feedback(
 	end_date: date | None = Query(default=None),
 	status: str | None = Query(default=None),
 	sort: str = Query(default="latest"),
-	college_id: str = Query(default="icfai", pattern="^(icfai|cmr)$"),
+	college_id: str = Query(default="icfai", pattern="^icfai$"),
 ):
 	try:
 		items = await run_in_threadpool(get_feedback_log, limit, query, start_date, end_date, status, sort, college_id)
@@ -234,7 +234,7 @@ async def admin_studyme_analytics(_: dict = Depends(require_admin_user)):
 @router.get("/analytics", response_model=ApiResponse)
 async def admin_analytics(
     _: dict = Depends(require_admin_user),
-    college_id: str = Query(default="icfai", pattern="^(icfai|cmr)$"),
+    college_id: str = Query(default="icfai", pattern="^icfai$"),
 ):
     """Expanded analytics for one college: ratings, engagement, retention, feature adoption, subject requests, college interests."""
     try:
@@ -1162,11 +1162,6 @@ async def admin_update_contribution(
 # ═══════════════════════════════════════════════════════════════════════════
 
 def _circle_admin_service(college_id: str):
-	from colleges.registry import normalize_college_id
-	resolved = normalize_college_id(college_id)
-	if resolved == "cmr":
-		from colleges.cmr import circle_service as service
-		return service
 	from services import circle_service as service
 	return service
 
@@ -1174,7 +1169,7 @@ def _circle_admin_service(college_id: str):
 @router.get("/circle/summary", response_model=ApiResponse)
 async def admin_circle_summary(
 	_: dict = Depends(require_admin_user),
-	college_id: str = Query("icfai", pattern="^(icfai|cmr)$"),
+	college_id: str = Query("icfai", pattern="^icfai$"),
 ):
 	"""Friend Circle numbers for one isolated college."""
 	service = _circle_admin_service(college_id)
@@ -1192,7 +1187,7 @@ async def admin_circle_requests(
 	_: dict = Depends(require_admin_user),
 	status: str | None = Query(None, pattern="^(pending|approved|rejected)$"),
 	q: str | None = Query(None, max_length=80),
-	college_id: str = Query("icfai", pattern="^(icfai|cmr)$"),
+	college_id: str = Query("icfai", pattern="^icfai$"),
 ):
 	"""List isolated Friend Circle access requests for one college."""
 	service = _circle_admin_service(college_id)
@@ -1210,7 +1205,7 @@ async def admin_circle_decide(
 	roll_number: str,
 	payload: dict,
 	_: dict = Depends(require_admin_user),
-	college_id: str = Query("icfai", pattern="^(icfai|cmr)$"),
+	college_id: str = Query("icfai", pattern="^icfai$"),
 ):
 	"""Approve, reject, or reset one college's request."""
 	service = _circle_admin_service(college_id)

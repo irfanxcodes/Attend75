@@ -2,7 +2,7 @@
 
 from colleges.registry import DEFAULT_COLLEGE_ID, normalize_college_id
 
-ADMIN_COLLEGE_IDS = ("icfai", "cmr")
+ADMIN_COLLEGE_IDS = ("icfai",)
 
 
 def college_of(value) -> str:
@@ -19,10 +19,7 @@ def session_college(record) -> str:
 
 
 def registry_model(college_id: str):
-    """The student registry table for a college. Each college has its own."""
-    if college_of(college_id) == "cmr":
-        from colleges.cmr.models import CmrStudentRegistry
-        return CmrStudentRegistry
+    """The student registry table for a college."""
     from db.models.student_registry import StudentRegistry
     return StudentRegistry
 
@@ -38,8 +35,7 @@ def can_access_chapter(record, upload) -> bool:
 def empty_like(value):
     """
     The same shape with nothing in it. Used for sections a college does not
-    have (for example StudyMe for CMR), so the admin pages render zeros instead
-    of another college's numbers.
+    have, so the admin pages render zeros instead of another college's numbers.
     """
     if isinstance(value, dict):
         return {key: empty_like(item) for key, item in value.items()}

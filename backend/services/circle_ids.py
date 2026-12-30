@@ -3,8 +3,7 @@
 Search covers the whole college, so its results carry an id instead of the
 roll number: the roll number sealed with a key only this server has. Sending
 or answering a friend request with the id works the same as with the roll
-number. An id is tied to its college, so a CMR id never opens an ICFAI roll
-number, and the other way round.
+number. An id is tied to its college.
 """
 import base64
 import hashlib

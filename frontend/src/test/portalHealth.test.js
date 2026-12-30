@@ -17,7 +17,7 @@ describe('fetchPortalHealth', () => {
 
   it('treats an older server without the check as reachable but unknown', async () => {
     vi.stubGlobal('fetch', vi.fn(() => reply(404, { detail: 'Not Found' })))
-    expect(await fetchPortalHealth('cmr')).toEqual({ reachable: true, portalStatus: 'unknown' })
+    expect(await fetchPortalHealth('icfai')).toEqual({ reachable: true, portalStatus: 'unknown' })
   })
 
   it('treats a failing server or no connection as unreachable', async () => {

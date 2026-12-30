@@ -423,7 +423,7 @@ def get_admin_overview(college_id: str = "icfai") -> dict:
     scraper_metrics = get_scraper_metrics_snapshot()
     feature_usage = get_feature_usage_snapshot(college_id)
     mail_faculty_usage = get_mail_faculty_usage_summary(limit_subjects=5, college_id=college_id)
-    # StudyMe is an ICFAI feature; CMR gets the same shape with zeros.
+    # StudyMe is an ICFAI feature.
     studyme_analytics = get_studyme_analytics()
     if not is_icfai:
         studyme_analytics = empty_like(studyme_analytics)

@@ -43,7 +43,7 @@ function BottomNav() {
   const isProfileActive = location.pathname.startsWith('/app/profile')
   const isOnNotices = location.pathname.startsWith('/app/notices')
   const noticesEnabled = collegeSupports(session?.capabilities, 'notices')
-  const noticeStatsEnabled = noticesEnabled && session?.collegeId !== 'cmr'
+  const noticeStatsEnabled = noticesEnabled
   const visibleNavItems = useMemo(
     () => navItems.filter((item) => !item.capability || collegeSupports(session?.capabilities, item.capability)),
     [session?.capabilities],
@@ -83,7 +83,7 @@ function BottomNav() {
 
   const tabItems = visibleNavItems.map((item) => ({
     ...item,
-    label: session?.collegeId === 'cmr' && item.to.endsWith('/notices') ? 'Feed' : item.label,
+    label: item.label,
     walkthrough: walkthroughId(item.to),
     badge: item.to.endsWith('/notices') && unreadNotices > 0 && !isOnNotices ? (unreadNotices > 9 ? '9+' : String(unreadNotices)) : null,
   }))

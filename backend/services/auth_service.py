@@ -7,7 +7,6 @@ from concurrent.futures import CancelledError
 from colleges.contracts import (
     CollegeUnavailableError,
     PortalAuthenticationError,
-    PortalFeatureNotSupportedError,
     PortalNetworkError,
 )
 from colleges.factory import create_portal_scraper
@@ -99,7 +98,7 @@ def _relogin_with_session_password(record, encrypted_password: str) -> bool:
     callback = getattr(record.scraper, "on_authenticated", None)
     record.scraper.on_authenticated = None
     # Start from a clean slate, as a normal login does. Old cookies can make
-    # the portal skip its login form (DHONDI shows the dashboard instead).
+    # the portal skip its login form (it shows the dashboard instead).
     try:
         record.scraper.session.cookies.clear()
     except Exception:
@@ -159,14 +158,8 @@ def _try_refresh_portal_session(record):
     college_id = getattr(record, "college_id", DEFAULT_COLLEGE_ID)
     encrypted_password = getattr(record, "encrypted_portal_password", None)
     if encrypted_password:
-        # "Keep me signed in" (any college), or CMR's in-memory session credential.
+        # "Keep me signed in": the saved credential renews the portal login.
         return _relogin_with_session_password(record, encrypted_password)
-    if college_id == "cmr":
-        _logger.warning(
-            "[auth_service] Cannot refresh CMR portal session for %s: session credential unavailable",
-            record.roll_number,
-        )
-        return False
 
     # ICFAI credentials are persisted only for linked accounts. Never look up
     # another college's credential by roll number.
@@ -511,35 +504,6 @@ def _login_user_impl(
                 raise
             finally:
                 db.close()
-    else:
-        # CMR talks directly to DHONDI. It must never inherit ICFAI's Lambda,
-        # API Gateway or proxy rotation because those tiers hold ICFAI state.
-        _raise_if_cancelled(cancel_event)
-        db = SessionLocal()
-        candidate = None
-        try:
-            candidate = create_portal_scraper(
-                college_id,
-                session=None,
-                base_url=None,
-                db_session=db,
-            )
-            if on_authenticated is not None:
-                candidate.on_authenticated = on_authenticated
-            data = candidate.login(roll_number=roll_number, password=password)
-            _raise_if_cancelled(cancel_event)
-            scraper = candidate
-        except PortalNetworkError as exc:
-            if candidate is not None:
-                candidate.session.close()
-            last_retryable_exc = exc
-        except Exception:
-            if candidate is not None:
-                candidate.session.close()
-            raise
-        finally:
-            db.close()
-
     if data is None:
         if isinstance(last_retryable_exc, PortalNetworkError):
             observe_scrape(
@@ -558,7 +522,7 @@ def _login_user_impl(
         canonical_roll = str(data.get("student_roll_number") or roll_number).strip().upper()
         resolved_user_name = str(data.get("student_name") or canonical_roll).strip() or canonical_roll
         # The ICFAI portal sometimes gives no name. Preserve its existing
-        # registry fallback; CMR guest sessions intentionally make no DB lookup.
+        # registry fallback.
         if (
             college_id == DEFAULT_COLLEGE_ID
             and resolved_user_name.upper() == canonical_roll
@@ -576,10 +540,9 @@ def _login_user_impl(
 
         _raise_if_cancelled(cancel_event)
         encrypted_session_password = None
-        # CMR always keeps it for this session (in memory) to renew DHONDI
-        # cookies. "Keep me signed in" also saves it with the session so the
+        # "Keep me signed in" saves the credential with the session so the
         # portal login can be renewed after a restart (session_store.create).
-        if college_id == "cmr" or keep_signed_in:
+        if keep_signed_in:
             try:
                 encrypted_session_password = credential_crypto_service.encrypt(password)
             except Exception:
@@ -606,22 +569,6 @@ def _login_user_impl(
         if cancel_event is not None and cancel_event.is_set():
             session_store.revoke(record.token)
             raise CancelledError("Login was cancelled")
-
-        if college_id == "cmr":
-            try:
-                from colleges.cmr.student_service import register_student_login as register_cmr_student
-                register_cmr_student(
-                    canonical_roll,
-                    display_name=resolved_user_name,
-                    program=data.get("program_full"),
-                    current_semester=data.get("current_term") or _resolve_semester_label(data),
-                    section=data.get("section") or data.get("program_sn"),
-                    attendance_percent=overall_percent,
-                )
-            except Exception:
-                # Social registration must never break attendance login. The
-                # migration can be applied independently before CMR is enabled.
-                _logger.warning("Could not update CMR social registry", exc_info=True)
 
         if attendance_rows:
             subjects = []
@@ -694,14 +641,6 @@ def _save_student_snapshot(record, attendance_items: list[dict]) -> None:
         attended = sum(int(row.get("attended") or 0) for row in attendance_items)
         sessions = sum(int(row.get("sessions") or 0) for row in attendance_items)
         percent = round((attended / sessions) * 100, 1) if sessions > 0 else None
-        if getattr(record, "college_id", DEFAULT_COLLEGE_ID) == "cmr":
-            from colleges.cmr.student_service import refresh_attendance_snapshot
-            refresh_attendance_snapshot(
-                record.roll_number,
-                attendance_percent=percent,
-                display_name=record.user_name,
-            )
-            return
         refresh_student_snapshot(
             record.roll_number,
             attendance_percent=percent,
@@ -857,76 +796,6 @@ def fetch_consolidated_marks(token: str, semester_id: str | None, force_refresh:
     except Exception:
         observe_scrape(success=False, duration_ms=(time.perf_counter() - started) * 1000, failure_kind="unknown")
         raise
-
-
-def fetch_mid_examinations(
-    token: str,
-    exam_id: str | None = None,
-    force_refresh: bool = False,
-) -> dict:
-    record = session_store.get(token)
-    if record is None:
-        raise PortalAuthenticationError(
-            "Session token not found while fetching mid examinations",
-            code="SESSION_EXPIRED",
-        )
-    if getattr(record, "college_id", DEFAULT_COLLEGE_ID) != "cmr":
-        raise PortalFeatureNotSupportedError("cmr_mid_examinations")
-    return _run_with_session_lock(
-        record,
-        lambda: _run_with_portal_session_refresh(
-            record,
-            lambda: _run_with_network_retry(
-                lambda: record.scraper.fetch_mid_examinations(
-                    exam_id=exam_id,
-                    force_refresh=force_refresh,
-                )
-            ),
-            operation_name="fetch_mid_examinations",
-        ),
-    )
-
-
-def fetch_cmr_feed(token: str, force_refresh: bool = False) -> dict:
-    record = session_store.get(token)
-    if record is None:
-        raise PortalAuthenticationError(
-            "Session token not found while fetching CMR feed",
-            code="SESSION_EXPIRED",
-        )
-    if getattr(record, "college_id", DEFAULT_COLLEGE_ID) != "cmr":
-        raise PortalFeatureNotSupportedError("cmr_feed")
-    return _run_with_session_lock(
-        record,
-        lambda: _run_with_portal_session_refresh(
-            record,
-            lambda: _run_with_network_retry(
-                lambda: record.scraper.fetch_feed(force_refresh=force_refresh)
-            ),
-            operation_name="fetch_cmr_feed",
-        ),
-    )
-
-
-def fetch_cmr_feed_document(token: str, document_hash: str) -> dict:
-    record = session_store.get(token)
-    if record is None:
-        raise PortalAuthenticationError(
-            "Session token not found while fetching CMR feed document",
-            code="SESSION_EXPIRED",
-        )
-    if getattr(record, "college_id", DEFAULT_COLLEGE_ID) != "cmr":
-        raise PortalFeatureNotSupportedError("cmr_feed")
-    return _run_with_session_lock(
-        record,
-        lambda: _run_with_portal_session_refresh(
-            record,
-            lambda: _run_with_network_retry(
-                lambda: record.scraper.fetch_feed_document(document_hash)
-            ),
-            operation_name="fetch_cmr_feed_document",
-        ),
-    )
 
 
 def fetch_faculty_contacts(token: str, semester_id: str | None, force_refresh: bool = False, program_id: str | None = None) -> dict:

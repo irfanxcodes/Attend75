@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import os
 
-from colleges.cmr.config import DEFINITION as CMR
 from colleges.contracts import CollegeDefinition, CollegeUnavailableError
 from colleges.icfai.config import DEFINITION as ICFAI
 
@@ -13,7 +12,6 @@ DEFAULT_COLLEGE_ID = ICFAI.college_id
 
 _COLLEGES: dict[str, CollegeDefinition] = {
     ICFAI.college_id: ICFAI,
-    CMR.college_id: CMR,
 }
 
 

@@ -8,8 +8,7 @@ spending most of a minute on retries, and the app tells the student the
 portal is down. Any successful portal request marks it up again.
 
 A slow portal is not "down": read timeouts and HTTP errors keep the normal
-retry path. Only the ICFAI scraper produces the codes below today, so CMR
-behaviour is unchanged.
+retry path. Only the ICFAI scraper produces the codes below.
 """
 
 from __future__ import annotations

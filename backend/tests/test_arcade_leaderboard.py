@@ -9,7 +9,6 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
-from colleges.cmr.models import CmrGameScore, CmrStudentRegistry
 from db.base import Base
 from db.models.game_score import GameScore
 from db.models.portal_credential import PortalCredential
@@ -27,8 +26,6 @@ def db():
         PortalCredential.__table__,
         StudentRegistry.__table__,
         GameScore.__table__,
-        CmrStudentRegistry.__table__,
-        CmrGameScore.__table__,
     ])
     Session = sessionmaker(bind=engine)
     with Session() as session:
@@ -210,19 +207,3 @@ def test_icfai_api_saves_and_ranks_by_the_session_roll(db, monkeypatch):
     assert best == {"score": 120, "rank": 1}
     assert client.get("/api/arcade/helix/leaderboard").status_code == 404
     assert client.post("/api/arcade/geodash/score", json={"token": "gone", "score": 5}).status_code == 401
-
-
-def test_cmr_uses_the_same_tie_and_double_send_rules(db):
-    from colleges.cmr import arcade_service as cmr
-
-    s = db.session
-    for roll, name in (("24CMR0001", "Asha"), ("24CMR0002", "Bilal")):
-        s.add(CmrStudentRegistry(roll_number=roll, display_name=name, first_seen_at=T0, last_seen_at=T0))
-    s.add(CmrGameScore(roll_number="24CMR0002", game_name="stack", score=10, created_at=T0))
-    s.flush()
-
-    assert cmr.submit_score("24cmr0001", "Asha", "stack", 10, s)["rank"] == 2
-    assert cmr.submit_score("24CMR0001", "Asha", "stack", 10, s)["saved"] is False
-    board = cmr.get_leaderboard("stack", s, roll_number="24CMR0001")
-    assert board_rows(board) == [(1, "Bilal", 10), (2, "Asha", 10)]
-    assert board["user_entry"] == board["entries"][1]

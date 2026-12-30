@@ -9,7 +9,6 @@ const isRollNumber = (value, roll) => !value || String(value).trim().toUpperCase
 import DashboardSkeleton from '../components/skeleton/DashboardSkeleton'
 import { parseAdminSession } from '../services/adminApi'
 import { fetchAttendance, fetchPortalHealth, fetchSessionStatus, loginWithFirebase } from '../services/attendanceApi'
-import { fetchRestoredCmrAttendance } from '../services/cmrAttendanceRefresh'
 import { subscribeToFirebaseAuthState } from '../services/firebaseAuth'
 import {
   clearPersistedSession,
@@ -339,19 +338,14 @@ function AppRoutes() {
             // refreshed attendance back before opening, so a student with
             // internet sees today's attendance, not the copy saved last time.
             const resolvedCollegeId = serverCollegeId || persistedSession.collegeId
-            let freshCmrAttendance = null
+            let freshAttendance = null
             if (status === 'linked') {
               try {
-                freshCmrAttendance = resolvedCollegeId === 'cmr'
-                  ? await fetchRestoredCmrAttendance({
-                    ...persistedSession,
-                    collegeId: resolvedCollegeId,
-                  })
-                  : await fetchAttendance({
-                    token: persistedSession.token,
-                    semesterId: persistedSession.selectedSemester,
-                    programId: persistedSession.selectedProgram,
-                  })
+                freshAttendance = await fetchAttendance({
+                  token: persistedSession.token,
+                  semesterId: persistedSession.selectedSemester,
+                  programId: persistedSession.selectedProgram,
+                })
               } catch {
                 // Keep offline/session restoration available when the portal is busy.
               }
@@ -360,14 +354,14 @@ function AppRoutes() {
             isSettled = true
 
             // Only reuse cached attendance when a fresh response was not available.
-            const cachedAttendance = freshCmrAttendance ? null : loadAttendanceSnapshot(persistedSession)
-            const restoredSemester = freshCmrAttendance?.selectedSemester || persistedSession.selectedSemester
-            const restoredProgram = freshCmrAttendance?.selectedProgram ?? persistedSession.selectedProgram
-            const restoredSemesters = freshCmrAttendance?.semesters?.length
-              ? freshCmrAttendance.semesters
+            const cachedAttendance = freshAttendance ? null : loadAttendanceSnapshot(persistedSession)
+            const restoredSemester = freshAttendance?.selectedSemester || persistedSession.selectedSemester
+            const restoredProgram = freshAttendance?.selectedProgram ?? persistedSession.selectedProgram
+            const restoredSemesters = freshAttendance?.semesters?.length
+              ? freshAttendance.semesters
               : persistedSession.semesters
-            const restoredPrograms = freshCmrAttendance?.programs?.length
-              ? freshCmrAttendance.programs
+            const restoredPrograms = freshAttendance?.programs?.length
+              ? freshAttendance.programs
               : persistedSession.programs
 
             // Older sessions saved the roll number as the name; the server
@@ -392,8 +386,8 @@ function AppRoutes() {
             }
             actions.setAuthSession(restoredSession)
 
-            if (freshCmrAttendance) {
-              actions.setAttendanceData(freshCmrAttendance.attendanceData, restoredSession)
+            if (freshAttendance) {
+              actions.setAttendanceData(freshAttendance.attendanceData, restoredSession)
             } else if (cachedAttendance) {
               actions.setAttendanceData(cachedAttendance, persistedSession, { restoredFromSnapshot: true })
             }

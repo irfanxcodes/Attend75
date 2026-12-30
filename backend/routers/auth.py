@@ -5,7 +5,7 @@ from fastapi import APIRouter, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse
 
-from models.schemas import ApiResponse, AttendanceHistoryRequest, AttendanceRequest, FeatureUsageEventRequest, LoginRequest, MidExamRequest, RatingRequest, SessionStatusRequest
+from models.schemas import ApiResponse, AttendanceHistoryRequest, AttendanceRequest, FeatureUsageEventRequest, LoginRequest, RatingRequest, SessionStatusRequest
 from scrapers.portal_scraper import PortalAuthenticationError, PortalNetworkError
 from colleges.registry import normalize_college_id
 from services import portal_health
@@ -15,7 +15,6 @@ from services.auth_service import (
     fetch_consolidated_marks,
     fetch_faculty_contacts,
     fetch_grade_list,
-    fetch_mid_examinations,
     fetch_subject_history,
     get_mails_sent,
     get_session_status,
@@ -458,31 +457,6 @@ async def marks_consolidated(payload: AttendanceRequest):
         return _data_error_response(mapped_code, status_code=status_code)
     except Exception:
         logger.exception("Unexpected consolidated marks fetch error")
-        return _data_error_response("DATA_FETCH_FAILED", status_code=500)
-
-
-@router.post("/exams/mid", response_model=ApiResponse)
-async def mid_examinations(payload: MidExamRequest):
-    try:
-        data = await run_in_threadpool(
-            fetch_mid_examinations,
-            payload.token,
-            payload.exam_id,
-            payload.force_refresh,
-        )
-        return ApiResponse(status="success", message="Mid examinations fetched", data=data)
-    except PortalAuthenticationError as exc:
-        error_code = getattr(exc, "code", "SESSION_EXPIRED")
-        status_code = 401 if str(error_code).upper().startswith("SESSION_EXPIRED") else 502
-        return _data_error_response(error_code, status_code=status_code)
-    except PortalNetworkError as exc:
-        error_code = getattr(exc, "code", "DATA_FETCH_FAILED")
-        status_code = int(getattr(exc, "http_status", 502) or 502)
-        if status_code < 400:
-            status_code = 502
-        return _data_error_response(error_code, status_code=status_code)
-    except Exception:
-        logger.exception("Unexpected mid examination fetch error")
         return _data_error_response("DATA_FETCH_FAILED", status_code=500)
 
 

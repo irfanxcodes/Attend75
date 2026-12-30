@@ -17,54 +17,26 @@ function storageWith(initial = {}) {
   }
 }
 
-const bothColleges = getAllColleges()
+const icfaiOnly = getAllColleges()
 
-describe('first-time college selection', () => {
-  it('keeps legacy ICFAI automatic while offering an optional switch', () => {
-    const storage = storageWith({ 'attend75.rememberedLoginId': 'ROLL1' })
-
-    expect(resolveInitialCollegeSelection({ storage, enabledColleges: bothColleges })).toEqual({
-      collegeId: 'icfai',
-      needsSelection: false,
-      canChangeCollege: true,
-    })
-  })
-
-  it('asks a genuinely new browser to select once', () => {
-    const storage = storageWith()
-
-    expect(resolveInitialCollegeSelection({ storage, enabledColleges: bothColleges })).toEqual({
-      collegeId: null,
-      needsSelection: true,
-      canChangeCollege: true,
-    })
-  })
-
-  it('restores an explicit CMR choice and stores college-scoped remembered keys', () => {
-    const storage = storageWith()
-    persistCollegeSelection('cmr', { storage, enabledColleges: bothColleges })
-
-    expect(storage.getItem(SELECTED_COLLEGE_KEY)).toBe('cmr')
-    expect(resolveInitialCollegeSelection({ storage, enabledColleges: bothColleges })).toEqual({
-      collegeId: 'cmr',
-      needsSelection: false,
-      canChangeCollege: true,
-    })
-    expect(rememberedLoginIdKey('icfai')).toBe('attend75.rememberedLoginId')
-    expect(rememberedLoginIdKey('cmr')).toBe('attend75.rememberedLoginId:cmr')
-    expect(rememberedProfileKey('cmr')).toBe('attend75.rememberedProfile:cmr')
-  })
-
-  it('keeps the current ICFAI login when CMR is not released', () => {
-    const storage = storageWith()
-    const icfaiOnly = bothColleges.filter((college) => college.id === 'icfai')
-
-    expect(resolveInitialCollegeSelection({ storage, enabledColleges: icfaiOnly })).toEqual({
+describe('college selection', () => {
+  it('opens ICFAI directly because it is the only college', () => {
+    expect(resolveInitialCollegeSelection({ storage: storageWith(), enabledColleges: icfaiOnly })).toEqual({
       collegeId: 'icfai',
       needsSelection: false,
       canChangeCollege: false,
     })
-    expect(() => persistCollegeSelection('cmr', { storage, enabledColleges: icfaiOnly }))
-      .toThrow('College is not enabled')
+  })
+
+  it('keeps the legacy remembered-login keys for ICFAI', () => {
+    expect(rememberedLoginIdKey('icfai')).toBe('attend75.rememberedLoginId')
+    expect(rememberedProfileKey('icfai')).toBe('attend75.rememberedProfile')
+  })
+
+  it('stores an ICFAI choice and refuses a college that does not exist', () => {
+    const storage = storageWith()
+    persistCollegeSelection('icfai', { storage, enabledColleges: icfaiOnly })
+    expect(storage.getItem(SELECTED_COLLEGE_KEY)).toBe('icfai')
+    expect(() => persistCollegeSelection('unknown', { storage, enabledColleges: icfaiOnly })).toThrow('Unknown college')
   })
 })

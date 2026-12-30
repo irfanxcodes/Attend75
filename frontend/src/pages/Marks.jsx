@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom'
 import { MotionConfig } from 'framer-motion'
 import { PendingRow, Podium, StatSticker, StickerRow } from '../components/marks/MarksPodium'
 import MarksSheet from '../components/marks/MarksSheet'
-import CmrMidExams from '../components/marks/CmrMidExams'
 import { formatMark, rankSubjects, weightedAverage } from '../components/marks/marksUtils'
 import useAppStore from '../hooks/useAppStore'
 import { fetchConsolidatedMarks, fetchGradeList, isSessionExpiredError } from '../services/attendanceApi'
@@ -333,8 +332,7 @@ function IcfaiMarks() {
   )
 }
 function Marks() {
-  const { state: { session } } = useAppStore()
-  return session.collegeId === 'cmr' ? <CmrMidExams /> : <IcfaiMarks />
+  return <IcfaiMarks />
 }
 
 export default Marks

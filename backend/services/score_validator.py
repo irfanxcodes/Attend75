@@ -1,4 +1,4 @@
-"""Score rules for the Arcade, shared by the ICFAI and CMR leaderboards.
+"""Score rules for the Arcade leaderboard.
 
 A score is rejected only when it can't be real: an unknown game, a score of
 zero or less, or more than the game's ceiling. Everything else gets a
